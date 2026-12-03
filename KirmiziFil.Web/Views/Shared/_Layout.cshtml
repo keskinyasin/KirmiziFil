@@ -3,17 +3,54 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
+    
+    <!-- Primary Meta Tags (SEO) -->
     <title>@ViewData["Title"] | Kırmızı Fil</title>
-
+    <meta name="title" content="@ViewData["Title"] | Kırmızı Fil" />
     <meta name="description" content="Kırmızı Fil - Repair Cafe, Döngüsel Ekonomi, İkinci El ve Topluluk Platformu" />
-
+    <meta name="keywords" content="repair cafe, döngüsel ekonomi, ikinci el, topluluk, kırmızı fil" />
+    <meta name="author" content="Kırmızı Fil" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#C0503D" />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://example.com/" />
+    <meta property="og:title" content="@ViewData["Title"] | Kırmızı Fil" />
+    <meta property="og:description" content="Kırmızı Fil - Repair Cafe, Döngüsel Ekonomi, İkinci El ve Topluluk Platformu" />
+    <meta property="og:image" content="https://example.com/images/og-image.png" />
+    <meta property="og:site_name" content="Kırmızı Fil" />
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://example.com/" />
+    <meta property="twitter:title" content="@ViewData["Title"] | Kırmızı Fil" />
+    <meta property="twitter:description" content="Kırmızı Fil - Repair Cafe, Döngüsel Ekonomi, İkinci El ve Topluluk Platformu" />
+    <meta property="twitter:image" content="https://example.com/images/og-image.png" />
+    
+    <!-- PWA Meta Tags -->
+    <meta name="application-name" content="Kırmızı Fil" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Kırmızı Fil" />
+    
+    <!-- Icons & Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="~/favicon-32x32.png" asp-append-version="true" />
+    <link rel="icon" type="image/png" sizes="16x16" href="~/favicon-16x16.png" asp-append-version="true" />
+    <link rel="apple-touch-icon" href="~/apple-touch-icon.png" asp-append-version="true" />
+    <link rel="manifest" href="~/manifest.json" />
+    
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://example.com/" />
+    
     <partial name="_Styles" />
 
     @await RenderSectionAsync("Styles", required: false)
 </head>
 
 <body>
+
+    <partial name="_Icons" />
 
     <partial name="_Header" />
 
@@ -27,6 +64,5 @@
 
     @await RenderSectionAsync("Scripts", required: false)
 
-    
 </body>
-</html>
+</html><!DOCTYPE html>
