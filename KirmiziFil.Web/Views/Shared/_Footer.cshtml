@@ -1,2 +1,106 @@
 ﻿<footer class="footer">
+
+    <div class="container">
+
+        <div class="footer__grid">
+
+            <div class="footer__brand">
+
+                <a asp-controller="Home" asp-action="Index" class="footer__logo">
+                    <svg class="footer__logo-icon icon" viewBox="0 0 64 64"><use href="#icon-elephant" /></svg>
+                    <span class="footer__logo-text">Kırmızı Fil</span>
+                </a>
+
+                <p class="footer__description">
+                    Repair cafe, ikinci el market, atölye ve topluluk buluşma noktası.
+                    Onarıyoruz, dönüştürüyoruz, paylaşıyoruz.
+                </p>
+
+                <div class="footer__social">
+                    <a href="#" class="footer__social-link" aria-label="Instagram">
+                        <svg class="icon"><use href="#icon-instagram" /></svg>
+                    </a>
+                    <a href="#" class="footer__social-link" aria-label="Facebook">
+                        <svg class="icon"><use href="#icon-facebook" /></svg>
+                    </a>
+                    <a href="#" class="footer__social-link" aria-label="X">
+                        <svg class="icon"><use href="#icon-x" /></svg>
+                    </a>
+                </div>
+
+            </div>
+
+            <div class="footer__col">
+
+                <h3 class="footer__col-title">Keşfet</h3>
+
+                <ul class="footer__links">
+                    <li><a href="#" class="footer__link">Repair</a></li>
+                    <li><a href="#" class="footer__link">İkinci El</a></li>
+                    <li><a href="#" class="footer__link">Atölyeler</a></li>
+                    <li><a href="#" class="footer__link">Etkinlikler</a></li>
+                    <li><a href="#" class="footer__link">Blog</a></li>
+                </ul>
+
+            </div>
+
+            <div class="footer__col">
+
+                <h3 class="footer__col-title">İletişim</h3>
+
+                <div class="footer__contact-item">
+                    <svg class="icon icon--sm"><use href="#icon-pin" /></svg>
+                    Ankara, Türkiye
+                </div>
+
+                <div class="footer__contact-item">
+                    <svg class="icon icon--sm"><use href="#icon-mail" /></svg>
+                    merhaba@kirmizifil.com
+                </div>
+
+                <div class="footer__contact-item">
+                    <svg class="icon icon--sm"><use href="#icon-phone" /></svg>
+                    +90 (312) 000 00 00
+                </div>
+
+            </div>
+
+            <div class="footer__col">
+
+                <h3 class="footer__col-title">Bültenimize Katıl</h3>
+
+                <p class="footer__newsletter-text">
+                    Yeni atölyeler ve etkinliklerden ilk sen haberdar ol.
+                </p>
+
+                <form class="footer__newsletter-form">
+                    <input type="email"
+                           class="footer__newsletter-input"
+                           placeholder="E-posta adresin"
+                           required />
+
+                    <button type="submit" class="btn btn--primary btn--sm">
+                        Katıl
+                    </button>
+                </form>
+
+            </div>
+
+        </div>
+
+        <div class="footer__bottom">
+
+            <p class="footer__copyright">
+                © @DateTime.Now.Year Kırmızı Fil. Tüm hakları saklıdır.
+            </p>
+
+            <ul class="footer__legal-links">
+                <li><a href="#" class="footer__legal-link">Gizlilik Politikası</a></li>
+                <li><a href="#" class="footer__legal-link">Kullanım Şartları</a></li>
+            </ul>
+
+        </div>
+
+    </div>
+
 </footer>

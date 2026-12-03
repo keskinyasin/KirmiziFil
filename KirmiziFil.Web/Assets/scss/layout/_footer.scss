@@ -1,0 +1,239 @@
+/* ==========================================
+   FOOTER
+========================================== */
+
+@use "../abstracts/colors" as *;
+@use "../abstracts/spacing" as *;
+@use "../abstracts/typography" as *;
+@use "../abstracts/radius" as *;
+@use "../abstracts/transitions" as *;
+@use "../abstracts/mixins" as *;
+
+.icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: currentColor;
+}
+
+.icon--sm {
+    width: 16px;
+    height: 16px;
+}
+
+.footer__logo-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    color: $color-primary;
+}
+
+.footer__contact-item {
+    display: flex;
+    align-items: center;
+    gap: $space-8;
+}
+
+.footer {
+    background-color: $color-header-bg;
+    color: $color-header-text;
+    padding-top: $space-64;
+    padding-bottom: $space-32;
+}
+
+.footer__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $space-48;
+    padding-bottom: $space-48;
+    border-bottom: 1px solid rgba($paper-highlight, 0.15);
+
+    @include md {
+        grid-template-columns: 2fr 0.7fr 1fr 1.3fr;
+        gap: $space-32;
+    }
+}
+
+/* ==========================================
+   BRAND COLUMN
+========================================== */
+
+.footer__brand {
+    display: flex;
+    flex-direction: column;
+    gap: $space-16;
+}
+
+.footer__logo {
+    display: flex;
+    align-items: center;
+    gap: $space-8;
+    text-decoration: none;
+}
+
+.footer__logo-icon {
+    font-size: $text-xl;
+}
+
+.footer__logo-text {
+    font-family: $font-heading;
+    font-size: $text-xl;
+    font-weight: $font-bold;
+    color: $color-primary;
+}
+
+.footer__description {
+    font-size: $text-sm;
+    line-height: 1.7;
+    color: rgba($color-header-text, 0.75);
+    max-width: 320px;
+}
+
+.footer__social {
+    display: flex;
+    gap: $space-12;
+    margin-top: $space-8;
+}
+
+.footer__social-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: $radius-pill;
+    border: 1px solid rgba($paper-highlight, 0.3);
+    color: $color-header-text;
+    text-decoration: none;
+    font-size: $text-sm;
+    transition: background-color $transition-fast, border-color $transition-fast;
+
+    &:hover {
+        background-color: rgba($paper-highlight, 0.12);
+        border-color: rgba($paper-highlight, 0.5);
+    }
+}
+
+/* ==========================================
+   LINK COLUMNS
+========================================== */
+
+.footer__col-title {
+    font-size: $text-sm;
+    font-weight: $font-bold;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: $paper-highlight;
+    margin-bottom: $space-16;
+}
+
+.footer__links {
+    display: flex;
+    flex-direction: column;
+    gap: $space-12;
+    list-style: none;
+}
+
+.footer__link {
+    font-size: $text-sm;
+    color: rgba($color-header-text, 0.8);
+    text-decoration: none;
+    transition: color $transition-fast;
+
+    &:hover {
+        color: $color-primary;
+    }
+}
+
+/* ==========================================
+   CONTACT
+========================================== */
+
+.footer__contact-item {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-8;
+    font-size: $text-sm;
+    color: rgba($color-header-text, 0.8);
+    margin-bottom: $space-12;
+    line-height: 1.5;
+}
+
+/* ==========================================
+   NEWSLETTER
+========================================== */
+
+.footer__newsletter-text {
+    font-size: $text-sm;
+    color: rgba($color-header-text, 0.75);
+    margin-bottom: $space-16;
+    line-height: 1.6;
+}
+
+.footer__newsletter-form {
+    display: flex;
+    flex-direction: column;
+    gap: $space-8;
+
+    @include sm {
+        flex-direction: row;
+    }
+}
+
+.footer__newsletter-input {
+    flex: 1;
+    padding: $space-8 $space-16;
+    border-radius: $radius-xs;
+    border: 1px solid rgba($paper-highlight, 0.3);
+    background-color: rgba($paper-highlight, 0.08);
+    color: $color-header-text;
+    font-size: $text-sm;
+
+    &::placeholder {
+        color: rgba($color-header-text, 0.5);
+    }
+
+    &:focus {
+        outline: none;
+        border-color: $color-primary;
+    }
+}
+
+/* ==========================================
+   BOTTOM BAR
+========================================== */
+
+.footer__bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: $space-16;
+    padding-top: $space-32;
+    text-align: center;
+
+    @include md {
+        flex-direction: row;
+        justify-content: space-between;
+        text-align: left;
+    }
+}
+
+.footer__copyright {
+    font-size: $text-sm;
+    color: rgba($color-header-text, 0.6);
+}
+
+.footer__legal-links {
+    display: flex;
+    gap: $space-24;
+    list-style: none;
+}
+
+.footer__legal-link {
+    font-size: $text-sm;
+    color: rgba($color-header-text, 0.6);
+    text-decoration: none;
+
+    &:hover {
+        color: $color-primary;
+    }
+}

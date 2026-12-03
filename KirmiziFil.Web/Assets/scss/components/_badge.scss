@@ -1,10 +1,10 @@
 /* ==========================================
    BADGE
 ========================================== */
-@import "../abstracts/colors";
-@import "../abstracts/spacing";
-@import "../abstracts/radius";
-@import "../abstracts/typography";
+@use "../abstracts/colors" as *;
+@use "../abstracts/spacing" as *;
+@use "../abstracts/radius" as *;
+@use "../abstracts/typography" as *;
 
 .badge {
   display: inline-flex;
