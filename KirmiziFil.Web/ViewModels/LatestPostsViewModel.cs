@@ -1,0 +1,49 @@
+﻿using System.Globalization;
+using KirmiziFil.Web.Entities;
+
+namespace KirmiziFil.Web.ViewModels;
+
+public class LatestPostsViewModel
+{
+    public string AllPostsUrl { get; set; } = "#";
+    public List<BlogPostItem> Posts { get; set; } = new();
+}
+
+public class BlogPostItem
+{
+    private static readonly CultureInfo Turkish = new("tr-TR");
+
+    private static readonly Dictionary<string, string> CategoryColors = new()
+    {
+        ["Repair"] = "red",
+        ["İkinci El"] = "green",
+        ["Workshop"] = "yellow",
+        ["Kafe"] = "blue"
+    };
+
+    public string Title { get; set; } = "";
+    public string Summary { get; set; } = "";
+    public string Category { get; set; } = "";
+    public string Color { get; set; } = "red";
+    public string Date { get; set; } = "";
+    public string DateIso { get; set; } = "";
+    public string Url { get; set; } = "#";
+    public string? ImageUrl { get; set; }
+
+    public static BlogPostItem FromEntity(BlogPost entity)
+    {
+        var publishedAt = entity.PublishedAt ?? entity.CreatedAt;
+
+        return new BlogPostItem
+        {
+            Title = entity.Title,
+            Summary = entity.Summary,
+            Category = entity.Category,
+            Color = CategoryColors.GetValueOrDefault(entity.Category, "red"),
+            Date = publishedAt.ToString("d MMMM yyyy", Turkish),
+            DateIso = publishedAt.ToString("yyyy-MM-dd"),
+            Url = $"/blog/{entity.Slug}",
+            ImageUrl = entity.ImageUrl
+        };
+    }
+}

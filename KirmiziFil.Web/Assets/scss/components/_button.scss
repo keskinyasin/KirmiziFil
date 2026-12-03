@@ -53,6 +53,17 @@
     padding-inline: 0;
 }
 
+.btn--light {
+    background-color: $paper-highlight;
+    color: $red-700;
+}
+
+.btn--outline-light {
+    background-color: transparent;
+    color: $paper-highlight;
+    border: 2px solid $paper-highlight;
+}
+
 .btn--icon {
     padding: $space-12;
     aspect-ratio: 1;
