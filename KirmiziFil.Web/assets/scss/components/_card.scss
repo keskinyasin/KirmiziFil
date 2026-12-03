@@ -1,12 +1,12 @@
 /* ==========================================
    CARD
 ========================================== */
-@import "../abstracts/colors";
-@import "../abstracts/spacing";
-@import "../abstracts/radius";
-@import "../abstracts/shadows";
-@import "../abstracts/transitions";
-@import "../abstracts/typography";
+@use "../abstracts/colors" as *;
+@use "../abstracts/spacing" as *;
+@use "../abstracts/radius" as *;
+@use "../abstracts/shadows" as *;
+@use "../abstracts/transitions" as *;
+@use "../abstracts/typography" as *;
 
 .card {
     display: flex;
