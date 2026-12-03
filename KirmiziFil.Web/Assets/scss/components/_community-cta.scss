@@ -1,0 +1,77 @@
+/* ==========================================
+   COMMUNITY CTA
+========================================== */
+
+@use "../abstracts/colors" as *;
+@use "../abstracts/spacing" as *;
+@use "../abstracts/typography" as *;
+@use "../abstracts/radius" as *;
+@use "../abstracts/mixins" as *;
+
+.community-cta {
+    padding-top: $space-32;
+    padding-bottom: $space-80;
+}
+
+.community-cta__box {
+    display: flex;
+    flex-direction: column;
+    gap: $space-24;
+    padding: $space-40 $space-32;
+    border-radius: $radius-xs;
+    background-color: $red-600;
+    background-image: url("/images/hero/card-grain-texture.svg");
+    background-blend-mode: multiply;
+    background-repeat: repeat;
+    background-size: 200px 200px;
+    color: $paper-highlight;
+
+    @include lg {
+        flex-direction: row;
+        align-items: center;
+        gap: $space-40;
+        padding: $space-48 $space-64;
+    }
+}
+
+.community-cta__icon {
+    flex-shrink: 0;
+    width: 80px;
+    height: 80px;
+    padding: $space-12;
+    border-radius: $radius-circle;
+    background-color: $paper-highlight;
+
+    @include lg {
+        width: 104px;
+        height: 104px;
+        padding: $space-16;
+    }
+}
+
+.community-cta__content {
+    flex: 1;
+}
+
+.community-cta__title {
+    margin: 0 0 $space-8;
+    font-family: $font-heading;
+    font-size: $text-3xl;
+    font-weight: 800;
+    line-height: $leading-tight;
+    color: $paper-highlight;
+}
+
+.community-cta__description {
+    max-width: 560px;
+    margin: 0;
+    line-height: 1.6;
+    color: rgba($paper-highlight, .85);
+}
+
+.community-cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-16;
+    flex-shrink: 0;
+}

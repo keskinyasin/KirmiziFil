@@ -7,17 +7,21 @@ namespace KirmiziFil.Web.Controllers;
 public class HomeController : Controller
 {
     private const int UpcomingEventCount = 4;
+    private const int LatestPostCount = 3;
 
     private readonly IEventService _eventService;
+    private readonly IBlogService _blogService;
 
-    public HomeController(IEventService eventService)
+    public HomeController(IEventService eventService, IBlogService blogService)
     {
         _eventService = eventService;
+        _blogService = blogService;
     }
 
     public async Task<IActionResult> Index()
     {
         var upcomingEvents = await _eventService.GetUpcomingEventsAsync(UpcomingEventCount);
+        var latestPosts = await _blogService.GetLatestPostsAsync(LatestPostCount);
 
         var vm = new HomeViewModel
         {
@@ -49,6 +53,29 @@ public class HomeController : Controller
                 AllEventsUrl = "/etkinlikler",
 
                 Events = upcomingEvents.Select(EventItem.FromEntity).ToList()
+            },
+
+            LatestPosts = new LatestPostsViewModel
+            {
+                AllPostsUrl = "/blog",
+
+                Posts = latestPosts.Select(BlogPostItem.FromEntity).ToList()
+            },
+
+            CommunityCta = new CommunityCtaViewModel
+            {
+                Title = "Topluluğa Katıl",
+
+                Description =
+                    "Onarım atölyelerinde gönüllü ol, bilgini paylaş ya da sadece bir kahve için uğra. Kırmızı Fil, birlikte büyüyen bir topluluk.",
+
+                PrimaryButtonText = "Gönüllü Ol",
+
+                PrimaryButtonUrl = "/topluluk/gonullu-ol",
+
+                SecondaryButtonText = "Üye Ol",
+
+                SecondaryButtonUrl = "/topluluk/uyelik"
             }
         };
 

@@ -28,6 +28,8 @@
 @use "components/section";
 @use "components/hero";
 @use "components/events" as event-component;
+@use "components/blog-card";
+@use "components/community-cta";
 
 @use "pages/home";
 @use "pages/repair";

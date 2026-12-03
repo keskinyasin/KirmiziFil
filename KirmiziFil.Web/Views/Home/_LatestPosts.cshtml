@@ -1,0 +1,66 @@
+﻿@model KirmiziFil.Web.ViewModels.LatestPostsViewModel
+
+@if (Model.Posts.Count > 0)
+{
+    <section class="latest-posts" aria-labelledby="latest-posts-title">
+
+        <div class="container">
+
+            <div class="latest-posts__header">
+
+                <h2 id="latest-posts-title" class="latest-posts__title">Son Blog Yazıları</h2>
+
+                <a href="@Model.AllPostsUrl" class="latest-posts__link">
+                    Tüm Yazılar →
+                </a>
+
+            </div>
+
+            <div class="latest-posts__list">
+
+                @foreach (var post in Model.Posts)
+                {
+                    <article class="blog-card blog-card--@post.Color">
+
+                        <a href="@post.Url" class="blog-card__media" tabindex="-1" aria-hidden="true">
+
+                            @if (!string.IsNullOrEmpty(post.ImageUrl))
+                            {
+                                <img src="@post.ImageUrl" alt="" class="blog-card__image" loading="lazy" />
+                            }
+                            else
+                            {
+                                <svg class="blog-card__placeholder-icon" viewBox="0 0 80 80"><use href="#icon-elephant" /></svg>
+                            }
+
+                        </a>
+
+                        <div class="blog-card__body">
+
+                            <div class="blog-card__meta">
+                                <span class="blog-card__category">@post.Category</span>
+                                <time class="blog-card__date" datetime="@post.DateIso">@post.Date</time>
+                            </div>
+
+                            <h3 class="blog-card__title">
+                                <a href="@post.Url">@post.Title</a>
+                            </h3>
+
+                            <p class="blog-card__summary">@post.Summary</p>
+
+                            <a href="@post.Url" class="blog-card__link">
+                                Devamını Oku →
+                                <span class="visually-hidden">: @post.Title</span>
+                            </a>
+
+                        </div>
+
+                    </article>
+                }
+
+            </div>
+
+        </div>
+
+    </section>
+}
