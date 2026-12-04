@@ -54,36 +54,54 @@
     }
 }
 
-/* ========= CARD ========= */
+/* ========= CARD (hero-card ile aynı dil) ========= */
 
 .blog-card {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    border: 1px solid $neutral-900;
     border-radius: $radius-xs;
+    box-shadow: 0 2px 4px rgba($neutral-900, 0.15);
     background-color: $paper-base;
     background-image: url("/images/hero/card-grain-texture.svg");
     background-repeat: repeat;
     background-size: 200px 200px;
-    transition: transform $transition-normal;
+    transition: transform .35s;
 
     &:hover {
-        transform: translateY(-6px);
+        transform: translateY(-10px);
     }
 }
 
-.blog-card__media {
+.blog-card__header {
     display: flex;
     align-items: center;
-    justify-content: center;
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
+    justify-content: space-between;
+    gap: $space-8;
+    padding: $space-16 $space-24;
     background-image: url("/images/hero/card-grain-texture.svg");
     background-blend-mode: multiply;
     background-repeat: repeat;
     background-size: 200px 200px;
-    border-bottom: 1px solid $neutral-900;
+    color: $color-text-light;
+}
+
+.blog-card__category {
+    font-size: $text-sm;
+    font-weight: $font-bold;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.blog-card__date {
+    font-size: $text-xs;
+    opacity: .9;
+}
+
+.blog-card__media {
+    display: block;
+    aspect-ratio: 2 / 1;
+    overflow: hidden;
 }
 
 .blog-card__image {
@@ -92,41 +110,12 @@
     object-fit: cover;
 }
 
-.blog-card__placeholder-icon {
-    width: 96px;
-    height: 96px;
-    padding: $space-16;
-    border-radius: $radius-circle;
-    background-color: $paper-highlight;
-}
-
 .blog-card__body {
     display: flex;
     flex-direction: column;
     flex: 1;
     gap: $space-12;
     padding: $space-24;
-}
-
-.blog-card__meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: $space-8;
-    font-size: $text-xs;
-}
-
-.blog-card__category {
-    padding: $space-4 $space-8;
-    border-radius: $radius-xs;
-    font-weight: $font-semibold;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-    color: $color-text-light;
-}
-
-.blog-card__date {
-    color: $color-text-muted;
 }
 
 .blog-card__title {
@@ -176,8 +165,7 @@ $blog-card-colors: (
 
 @each $name, $color in $blog-card-colors {
     .blog-card--#{$name} {
-        .blog-card__media,
-        .blog-card__category {
+        .blog-card__header {
             background-color: $color;
         }
 

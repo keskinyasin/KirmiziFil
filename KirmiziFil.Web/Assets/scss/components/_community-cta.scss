@@ -1,5 +1,6 @@
 /* ==========================================
    COMMUNITY CTA
+   Tam genişlik, footer'a bitişik bant
 ========================================== */
 
 @use "../abstracts/colors" as *;
@@ -9,16 +10,7 @@
 @use "../abstracts/mixins" as *;
 
 .community-cta {
-    padding-top: $space-32;
-    padding-bottom: $space-80;
-}
-
-.community-cta__box {
-    display: flex;
-    flex-direction: column;
-    gap: $space-24;
-    padding: $space-40 $space-32;
-    border-radius: $radius-xs;
+    padding-block: $space-48;
     background-color: $red-600;
     background-image: url("/images/hero/card-grain-texture.svg");
     background-blend-mode: multiply;
@@ -27,10 +19,19 @@
     color: $paper-highlight;
 
     @include lg {
+        padding-block: $space-64;
+    }
+}
+
+.community-cta__container {
+    display: flex;
+    flex-direction: column;
+    gap: $space-24;
+
+    @include lg {
         flex-direction: row;
         align-items: center;
         gap: $space-40;
-        padding: $space-48 $space-64;
     }
 }
 

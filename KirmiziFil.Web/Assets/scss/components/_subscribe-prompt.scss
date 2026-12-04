@@ -1,0 +1,101 @@
+/* ==========================================
+   SUBSCRIBE PROMPT (mobil alt panel)
+========================================== */
+
+@use "../abstracts/colors" as *;
+@use "../abstracts/spacing" as *;
+@use "../abstracts/typography" as *;
+@use "../abstracts/radius" as *;
+@use "../abstracts/z-index" as *;
+@use "../abstracts/mixins" as *;
+
+.subscribe-prompt {
+    position: fixed;
+    right: $space-12;
+    bottom: $space-12;
+    left: $space-12;
+    z-index: $z-modal;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: $space-8;
+    padding: $space-24;
+    padding-bottom: calc(#{$space-24} + env(safe-area-inset-bottom));
+    border-top: 6px solid $red-600;
+    border-radius: $radius-xs;
+    background-color: $petrol-700;
+    background-image: url("/images/hero/card-grain-texture.svg");
+    background-blend-mode: multiply;
+    background-repeat: repeat;
+    background-size: 200px 200px;
+    color: $paper-highlight;
+    box-shadow: 0 -4px 24px rgba($neutral-900, .4);
+    transform: translateY(calc(100% + #{$space-24}));
+    transition: transform .4s ease;
+
+    &.is-visible {
+        transform: translateY(0);
+    }
+
+    &[hidden] {
+        display: none;
+    }
+
+    // Masaüstünde hiç gösterilmez
+    @include md {
+        display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+.subscribe-prompt__close {
+    position: absolute;
+    top: $space-8;
+    right: $space-8;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: transparent;
+    font-size: 1.75rem;
+    line-height: 1;
+    color: rgba($paper-highlight, .75);
+    cursor: pointer;
+}
+
+.subscribe-prompt__icon {
+    width: 56px;
+    height: 56px;
+    padding: $space-8;
+    border-radius: $radius-circle;
+    background-color: $paper-highlight;
+}
+
+.subscribe-prompt__title {
+    margin: 0;
+    font-family: $font-heading;
+    font-size: $text-xl;
+    font-weight: $font-bold;
+    color: $paper-highlight;
+}
+
+.subscribe-prompt__text {
+    margin: 0;
+    font-size: $text-sm;
+    line-height: 1.6;
+    color: rgba($paper-highlight, .85);
+}
+
+.subscribe-prompt__actions {
+    display: flex;
+    align-items: center;
+    gap: $space-16;
+    margin-top: $space-8;
+
+    // "Şimdi Değil" koyu zeminde okunabilir olsun
+    .btn--text {
+        color: $paper-highlight;
+    }
+}
