@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using KirmiziFil.Dto;
 
 namespace KirmiziFil.Web.ViewModels;
 
@@ -42,4 +43,18 @@ public class RepairRequestFormModel
 
     /// <summary>Spam botları için gizli alan. Gerçek kullanıcılar bunu görmez ve boş bırakır.</summary>
     public string? Website { get; set; }
+
+    public RepairRequestCreateDto ToDto()
+    {
+        return new RepairRequestCreateDto
+        {
+            FullName = FullName,
+            Email = Email,
+            Phone = Phone,
+            ItemCategory = ItemCategory,
+            ItemName = ItemName,
+            ProblemDescription = ProblemDescription,
+            EventId = EventId
+        };
+    }
 }

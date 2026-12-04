@@ -22,31 +22,33 @@ Bu proje uzun yıllar geliştirilebilecek şekilde ölçeklenebilir tasarlanacak
 
 # Mimari
 
-Presentation Layer
+5 katmanlı yapı; her katman ayrı bir projedir.
 
-- ASP.NET Core MVC
-
-Business Layer
-
-- Services
-
-Data Layer
-
-- Repository Pattern
-- Entity Framework Core + SQL Server
+| # | Proje | Sorumluluk | Referans verdiği projeler |
+|---|-------|------------|---------------------------|
+| 1 | KirmiziFil.Entities | Veritabanı modelleri, ortak enum'lar ve sabitler | — |
+| 2 | KirmiziFil.DataAccess | AppDbContext, tablo ayarları, SeedData, Migrations, Repository'ler | Entities |
+| 3 | KirmiziFil.Dto | Katmanlar arası veri taşıyan sınıflar (EventDto, WorkshopDto, RegistrationRequestDto…) | Entities (yalnızca enum'lar) |
+| 4 | KirmiziFil.Business | Servisler (iş kuralları), Entity → DTO eşlemesi, DI kaydı (AddBusinessLayer) | DataAccess, Dto |
+| 5 | KirmiziFil.Web | Controller, View, ViewModel, SCSS/JS | Business, Dto |
 
 Akış
 
-Controller → Service → Repository → AppDbContext → Database
+Controller → Service (Business) → Repository (DataAccess) → AppDbContext → Database
 
-Klasörler (KirmiziFil.Web)
+Veri dönüşü: Entity → DTO (Business) → ViewModel (Web) → View
 
-- Entities: veritabanı modelleri (BaseEntity, Event, BlogPost)
-- Data: AppDbContext, tablo ayarları (Configurations), SeedData
-- Repositories: veri erişimi
-- Services: iş kuralları
-- ViewModels: view'a giden modeller (entity'ler view'a gönderilmez)
-- Migrations: EF Core migration dosyaları
+Kurallar
+
+- Web, DbContext'i ve repository'leri doğrudan kullanmaz; yalnızca servisleri çağırır.
+- Servisler Web'e entity değil DTO döndürür.
+- Web, Entities'ten yalnızca enum ve sabitleri kullanır (ParticipationType, EventCategories).
+- Form modelleri (doğrulama kuralları) Web'de kalır; servise ToDto() ile DTO olarak gönderilir.
+
+Migration komutları (Package Manager Console)
+
+- Startup project: KirmiziFil.Web
+- Default project: KirmiziFil.DataAccess
 
 Future
 

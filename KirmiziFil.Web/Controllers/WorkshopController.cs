@@ -1,5 +1,5 @@
-using KirmiziFil.Web.Entities;
-using KirmiziFil.Web.Services;
+using KirmiziFil.Business.Services;
+using KirmiziFil.Dto;
 using KirmiziFil.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 
@@ -21,7 +21,6 @@ public class WorkshopController : Controller
     public async Task<IActionResult> Index()
     {
         var workshops = await _workshopService.GetOpenWorkshopsAsync();
-        var counts = await _workshopService.GetConfirmedCountsAsync(workshops.Select(w => w.Id));
 
         var vm = new WorkshopIndexViewModel
         {
@@ -36,7 +35,7 @@ public class WorkshopController : Controller
             },
 
             Workshops = workshops
-                .Select(w => WorkshopInfo.FromEntity(w, counts.GetValueOrDefault(w.Id)))
+                .Select(WorkshopInfo.FromDto)
                 .ToList()
         };
 
@@ -53,7 +52,7 @@ public class WorkshopController : Controller
             return NotFound();
         }
 
-        var vm = await BuildDetailAsync(workshop, new RegistrationFormModel());
+        var vm = BuildDetail(workshop, new RegistrationFormModel());
         vm.RegistrationResult = TempData[ResultKey] as string;
 
         return View(vm);
@@ -79,7 +78,7 @@ public class WorkshopController : Controller
 
         if (ModelState.IsValid)
         {
-            var result = await _workshopService.RegisterAsync(workshop, form);
+            var result = await _workshopService.RegisterAsync(slug, form.ToDto());
 
             switch (result)
             {
@@ -98,21 +97,17 @@ public class WorkshopController : Controller
             }
         }
 
-        var vm = await BuildDetailAsync(workshop, form);
+        var vm = BuildDetail(workshop, form);
         return View(vm);
     }
 
-    private async Task<WorkshopDetailViewModel> BuildDetailAsync(
-        Workshop workshop,
-        RegistrationFormModel form)
+    private static WorkshopDetailViewModel BuildDetail(WorkshopDto workshop, RegistrationFormModel form)
     {
-        var counts = await _workshopService.GetConfirmedCountsAsync([workshop.Id]);
-
         return new WorkshopDetailViewModel
         {
-            Workshop = WorkshopInfo.FromEntity(workshop, counts.GetValueOrDefault(workshop.Id)),
+            Workshop = WorkshopInfo.FromDto(workshop),
             Form = form,
-            IsRegistrationOpen = _workshopService.IsRegistrationOpen(workshop)
+            IsRegistrationOpen = workshop.IsRegistrationOpen
         };
     }
 }

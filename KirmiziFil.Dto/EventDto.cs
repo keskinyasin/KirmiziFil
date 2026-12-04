@@ -1,0 +1,25 @@
+﻿using KirmiziFil.Entities;
+
+namespace KirmiziFil.Dto;
+
+public class EventDto
+{
+    public int Id { get; set; }
+    public string Title { get; set; } = "";
+    public string Slug { get; set; } = "";
+    public string Category { get; set; } = "";
+    public string Summary { get; set; } = "";
+    public string? Description { get; set; }
+    public DateTime StartDate { get; set; }
+    public DateTime? EndDate { get; set; }
+    public string? Location { get; set; }
+    public decimal Price { get; set; }
+    public ParticipationType Participation { get; set; }
+    public int? Capacity { get; set; }
+
+    /// <summary>Onaylı kayıt sayısı</summary>
+    public int ConfirmedCount { get; set; }
+
+    /// <summary>Etkinlik başlamadıysa ve katılım için form gerekiyorsa true</summary>
+    public bool IsRegistrationOpen { get; set; }
+}

@@ -1,5 +1,5 @@
 ﻿using System.Globalization;
-using KirmiziFil.Web.Entities;
+using KirmiziFil.Dto;
 
 namespace KirmiziFil.Web.ViewModels;
 
@@ -30,7 +30,7 @@ public class BlogPostItem
     public string Url { get; set; } = "#";
     public string? ImageUrl { get; set; }
 
-    public static BlogPostItem FromEntity(BlogPost entity)
+    public static BlogPostItem FromDto(BlogPostDto entity)
     {
         var publishedAt = entity.PublishedAt ?? entity.CreatedAt;
 

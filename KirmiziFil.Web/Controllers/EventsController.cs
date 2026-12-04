@@ -1,6 +1,6 @@
 using System.Globalization;
-using KirmiziFil.Web.Entities;
-using KirmiziFil.Web.Services;
+using KirmiziFil.Business.Services;
+using KirmiziFil.Dto;
 using KirmiziFil.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 
@@ -26,7 +26,6 @@ public class EventsController : Controller
     public async Task<IActionResult> Index()
     {
         var events = await _eventService.GetUpcomingEventsAsync(MaxListedEvents);
-        var counts = await _eventService.GetConfirmedCountsAsync(events.Select(e => e.Id));
 
         var vm = new EventIndexViewModel
         {
@@ -45,7 +44,7 @@ public class EventsController : Controller
                 .Select(g => new EventMonthGroup
                 {
                     Title = new DateTime(g.Key.Year, g.Key.Month, 1).ToString("MMMM yyyy", Turkish),
-                    Events = g.Select(e => EventInfo.FromEntity(e, counts.GetValueOrDefault(e.Id))).ToList()
+                    Events = g.Select(EventInfo.FromDto).ToList()
                 })
                 .ToList()
         };
@@ -63,7 +62,7 @@ public class EventsController : Controller
             return NotFound();
         }
 
-        var vm = await BuildDetailAsync(ev, new RegistrationFormModel());
+        var vm = BuildDetail(ev, new RegistrationFormModel());
         vm.RegistrationResult = TempData[ResultKey] as string;
 
         return View(vm);
@@ -89,7 +88,7 @@ public class EventsController : Controller
 
         if (ModelState.IsValid)
         {
-            var result = await _eventService.RegisterAsync(ev, form);
+            var result = await _eventService.RegisterAsync(slug, form.ToDto());
 
             switch (result)
             {
@@ -108,19 +107,17 @@ public class EventsController : Controller
             }
         }
 
-        var vm = await BuildDetailAsync(ev, form);
+        var vm = BuildDetail(ev, form);
         return View(vm);
     }
 
-    private async Task<EventDetailViewModel> BuildDetailAsync(Event ev, RegistrationFormModel form)
+    private static EventDetailViewModel BuildDetail(EventDto ev, RegistrationFormModel form)
     {
-        var counts = await _eventService.GetConfirmedCountsAsync([ev.Id]);
-
         return new EventDetailViewModel
         {
-            Event = EventInfo.FromEntity(ev, counts.GetValueOrDefault(ev.Id)),
+            Event = EventInfo.FromDto(ev),
             Form = form,
-            IsRegistrationOpen = _eventService.IsRegistrationOpen(ev)
+            IsRegistrationOpen = ev.IsRegistrationOpen
         };
     }
 }

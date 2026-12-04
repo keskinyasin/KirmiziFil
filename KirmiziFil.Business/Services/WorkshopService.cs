@@ -1,0 +1,89 @@
+using KirmiziFil.Business.Mapping;
+using KirmiziFil.DataAccess.Repositories;
+using KirmiziFil.Dto;
+using KirmiziFil.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace KirmiziFil.Business.Services;
+
+public class WorkshopService : IWorkshopService
+{
+    private readonly IWorkshopRepository _workshopRepository;
+
+    public WorkshopService(IWorkshopRepository workshopRepository)
+    {
+        _workshopRepository = workshopRepository;
+    }
+
+    public async Task<IReadOnlyList<WorkshopDto>> GetOpenWorkshopsAsync()
+    {
+        var workshops = await _workshopRepository.GetOpenAsync(DateTime.Now);
+        var counts = await _workshopRepository.GetConfirmedCountsAsync(workshops.Select(w => w.Id));
+
+        return workshops
+            .Select(w => w.ToDto(counts.GetValueOrDefault(w.Id), IsRegistrationOpen(w)))
+            .ToList();
+    }
+
+    public async Task<WorkshopDto?> GetBySlugAsync(string slug)
+    {
+        var workshop = await _workshopRepository.GetBySlugAsync(slug);
+
+        if (workshop is null)
+        {
+            return null;
+        }
+
+        var counts = await _workshopRepository.GetConfirmedCountsAsync([workshop.Id]);
+
+        return workshop.ToDto(counts.GetValueOrDefault(workshop.Id), IsRegistrationOpen(workshop));
+    }
+
+    public async Task<RegistrationResult> RegisterAsync(string slug, RegistrationRequestDto request)
+    {
+        var workshop = await _workshopRepository.GetBySlugAsync(slug);
+
+        if (workshop is null || !IsRegistrationOpen(workshop))
+        {
+            return RegistrationResult.Closed;
+        }
+
+        var email = request.Email.Trim().ToLowerInvariant();
+
+        if (await _workshopRepository.HasActiveRegistrationAsync(workshop.Id, email))
+        {
+            return RegistrationResult.AlreadyRegistered;
+        }
+
+        var registration = new WorkshopRegistration
+        {
+            WorkshopId = workshop.Id,
+            FullName = request.FullName.Trim(),
+            Email = email,
+            Phone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim(),
+            Note = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim(),
+            ConsentGivenAt = DateTime.Now
+        };
+
+        try
+        {
+            var status = await _workshopRepository.AddRegistrationAsync(registration, workshop.Capacity);
+
+            return status == RegistrationStatus.Confirmed
+                ? RegistrationResult.Confirmed
+                : RegistrationResult.Waitlisted;
+        }
+        catch (DbUpdateException)
+        {
+            // Aynı anda gelen çift kayıt benzersiz indekse takıldı
+            return RegistrationResult.AlreadyRegistered;
+        }
+    }
+
+    /// <summary>Kayıt, ilk oturum başlayana kadar açıktır.</summary>
+    private static bool IsRegistrationOpen(Workshop workshop)
+    {
+        return workshop.Sessions.Count > 0
+            && workshop.Sessions.Min(s => s.StartDate) > DateTime.Now;
+    }
+}

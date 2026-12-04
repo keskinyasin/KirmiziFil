@@ -1,4 +1,4 @@
-using KirmiziFil.Web.Services;
+using KirmiziFil.Business.Services;
 using KirmiziFil.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 
@@ -56,7 +56,7 @@ public class HomeController : Controller
             {
                 AllEventsUrl = "/etkinlikler",
 
-                Events = upcomingEvents.Select(EventItem.FromEntity).ToList()
+                Events = upcomingEvents.Select(EventItem.FromDto).ToList()
             },
 
             Workshops = new EventsViewModel
@@ -75,7 +75,7 @@ public class HomeController : Controller
             {
                 AllPostsUrl = "/blog",
 
-                Posts = latestPosts.Select(BlogPostItem.FromEntity).ToList()
+                Posts = latestPosts.Select(BlogPostItem.FromDto).ToList()
             },
 
             CommunityCta = new CommunityCtaViewModel

@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using KirmiziFil.Dto;
 
 namespace KirmiziFil.Web.ViewModels;
 
@@ -30,4 +31,15 @@ public class RegistrationFormModel
 
     /// <summary>Spam botları için gizli alan.</summary>
     public string? Website { get; set; }
+
+    public RegistrationRequestDto ToDto()
+    {
+        return new RegistrationRequestDto
+        {
+            FullName = FullName,
+            Email = Email,
+            Phone = Phone,
+            Note = Note
+        };
+    }
 }

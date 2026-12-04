@@ -1,5 +1,5 @@
 ﻿using System.Globalization;
-using KirmiziFil.Web.Entities;
+using KirmiziFil.Dto;
 
 namespace KirmiziFil.Web.ViewModels;
 
@@ -50,8 +50,9 @@ public class WorkshopInfo
         _ => $"{SpotsLeft} yer var"
     };
 
-    public static WorkshopInfo FromEntity(Workshop entity, int confirmedCount)
+    public static WorkshopInfo FromDto(WorkshopDto entity)
     {
+        var confirmedCount = entity.ConfirmedCount;
         var sessions = entity.Sessions.OrderBy(s => s.StartDate).ToList();
         var first = sessions.FirstOrDefault();
 
@@ -76,7 +77,7 @@ public class WorkshopInfo
         };
     }
 
-    private static string FormatSession(WorkshopSession s)
+    private static string FormatSession(WorkshopSessionDto s)
     {
         return $"{s.StartDate.ToString("d MMMM dddd", Turkish)} · {s.StartDate:HH\\:mm}–{s.EndDate:HH\\:mm}";
     }
