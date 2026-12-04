@@ -33,6 +33,20 @@ Business Layer
 Data Layer
 
 - Repository Pattern
+- Entity Framework Core + SQL Server
+
+Akış
+
+Controller → Service → Repository → AppDbContext → Database
+
+Klasörler (KirmiziFil.Web)
+
+- Entities: veritabanı modelleri (BaseEntity, Event, BlogPost)
+- Data: AppDbContext, tablo ayarları (Configurations), SeedData
+- Repositories: veri erişimi
+- Services: iş kuralları
+- ViewModels: view'a giden modeller (entity'ler view'a gönderilmez)
+- Migrations: EF Core migration dosyaları
 
 Future
 

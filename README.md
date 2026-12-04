@@ -23,6 +23,7 @@ olarak geliştirmek.
 ## Teknolojiler
 
 - ASP.NET Core MVC (.NET 10)
+- Entity Framework Core + SQL Server
 - SCSS (Sass)
 - Vanilla JavaScript
 - Progressive Web App (PWA)
@@ -37,9 +38,10 @@ olarak geliştirmek.
 
 - [x] ASP.NET Core MVC kurulumu
 - [x] Git altyapısı
-- [ ] Design System
-- [ ] Component Library
-- [ ] Home Page
+- [x] Design System
+- [x] Component Library
+- [x] Home Page
+- [x] Veri Katmanı (EF Core)
 - [ ] Repair
 - [ ] Workshop
 - [ ] Events
@@ -49,6 +51,21 @@ olarak geliştirmek.
 - [ ] Admin Panel
 - [ ] PWA
 - [ ] Çoklu Dil
+
+---
+
+## Geliştirme Ortamı
+
+1. Visual Studio ile `KirmiziFil.slnx` dosyasını açın.
+2. Package Manager Console'da (Default project: `KirmiziFil.Web`) veritabanını oluşturun:
+
+   ```powershell
+   Update-Database
+   ```
+
+   Bağlantı dizesi `appsettings.json` içindedir (varsayılan: `(localdb)\MSSQLLocalDB`, veritabanı `KirmiziFilDb`).
+3. Stiller için proje kökünde `npm install`, ardından `npm run build` (ya da geliştirirken `npm run watch`).
+4. F5 ile çalıştırın.
 
 ---
 
