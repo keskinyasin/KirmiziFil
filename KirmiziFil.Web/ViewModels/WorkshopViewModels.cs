@@ -1,0 +1,89 @@
+﻿using System.Globalization;
+using KirmiziFil.Web.Entities;
+
+namespace KirmiziFil.Web.ViewModels;
+
+public class WorkshopIndexViewModel
+{
+    public PageHeroViewModel Hero { get; set; } = new();
+    public List<WorkshopInfo> Workshops { get; set; } = new();
+}
+
+public class WorkshopDetailViewModel
+{
+    public WorkshopInfo Workshop { get; set; } = new();
+    public WorkshopRegistrationFormModel Form { get; set; } = new();
+    public bool IsRegistrationOpen { get; set; }
+
+    /// <summary>Son başarılı kaydın sonucu: "Confirmed" ya da "Waitlisted"</summary>
+    public string? RegistrationResult { get; set; }
+}
+
+/// <summary>Kart ve detay sayfası için atölyenin biçimlendirilmiş hâli.</summary>
+public class WorkshopInfo
+{
+    private static readonly CultureInfo Turkish = new("tr-TR");
+    private static readonly string[] Colors = ["red", "green", "yellow", "blue"];
+
+    public int Id { get; set; }
+    public string Title { get; set; } = "";
+    public string Slug { get; set; } = "";
+    public string Url { get; set; } = "#";
+    public string Color { get; set; } = "red";
+    public string Summary { get; set; } = "";
+    public string Description { get; set; } = "";
+    public string? Instructor { get; set; }
+    public string? Location { get; set; }
+    public string PriceText { get; set; } = "";
+    public bool IsFree { get; set; }
+    public string DateText { get; set; } = "";
+    public string? SessionCountText { get; set; }
+    public List<string> Sessions { get; set; } = new();
+    public int Capacity { get; set; }
+    public int SpotsLeft { get; set; }
+    public bool IsFull => SpotsLeft <= 0;
+
+    public string SpotsText => SpotsLeft switch
+    {
+        <= 0 => "Dolu · bekleme listesi açık",
+        <= 3 => $"Son {SpotsLeft} yer",
+        _ => $"{SpotsLeft} yer var"
+    };
+
+    public static WorkshopInfo FromEntity(Workshop entity, int confirmedCount)
+    {
+        var sessions = entity.Sessions.OrderBy(s => s.StartDate).ToList();
+        var first = sessions.FirstOrDefault();
+
+        return new WorkshopInfo
+        {
+            Id = entity.Id,
+            Title = entity.Title,
+            Slug = entity.Slug,
+            Url = $"/workshop/{entity.Slug}",
+            Color = ColorFor(entity.Id),
+            Summary = entity.Summary,
+            Description = entity.Description,
+            Instructor = entity.Instructor,
+            Location = entity.Location,
+            IsFree = entity.Price <= 0,
+            PriceText = entity.Price <= 0 ? "Ücretsiz" : entity.Price.ToString("C0", Turkish),
+            DateText = first is null ? "Tarih yakında" : FormatSession(first),
+            SessionCountText = sessions.Count > 1 ? $"{sessions.Count} oturum" : null,
+            Sessions = sessions.Select(FormatSession).ToList(),
+            Capacity = entity.Capacity,
+            SpotsLeft = Math.Max(0, entity.Capacity - confirmedCount)
+        };
+    }
+
+    private static string FormatSession(WorkshopSession s)
+    {
+        return $"{s.StartDate.ToString("d MMMM dddd", Turkish)} · {s.StartDate:HH\\:mm}–{s.EndDate:HH\\:mm}";
+    }
+
+    /// <summary>Atölye numarasına göre sırayla renk verir; kart ve detay sayfası aynı rengi kullanır.</summary>
+    public static string ColorFor(int id)
+    {
+        return Colors[Math.Abs(id - 1) % Colors.Length];
+    }
+}

@@ -6,7 +6,10 @@
 
         <div class="page-hero__content">
 
-            <span class="page-hero__eyebrow">@Model.Eyebrow</span>
+            @if (!string.IsNullOrEmpty(Model.Eyebrow))
+            {
+                <span class="page-hero__eyebrow">@Model.Eyebrow</span>
+            }
 
             <h1 class="page-hero__title">@Model.Title</h1>
 

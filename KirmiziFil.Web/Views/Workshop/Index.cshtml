@@ -1,0 +1,64 @@
+﻿@model KirmiziFil.Web.ViewModels.WorkshopIndexViewModel
+
+@{
+    ViewData["Title"] = "Atölyeler";
+}
+
+<partial name="_PageHero" model="Model.Hero" />
+
+<section class="workshops" id="atolyeler" aria-labelledby="workshops-title">
+
+    <div class="container">
+
+        <h2 id="workshops-title" class="workshops__title">Yaklaşan atölyeler</h2>
+
+        @if (Model.Workshops.Count == 0)
+        {
+            <p class="events__empty">Şu an kaydı açık bir atölye yok. Yenileri çok yakında!</p>
+        }
+
+        <div class="workshops__list">
+
+            @foreach (var item in Model.Workshops)
+            {
+                <article class="workshop-card workshop-card--@item.Color">
+
+                    <div class="workshop-card__header">
+                        <h3 class="workshop-card__title">
+                            <a href="@item.Url">@item.Title</a>
+                        </h3>
+                    </div>
+
+                    <div class="workshop-card__body">
+
+                        <p class="workshop-card__summary">@item.Summary</p>
+
+                        <ul class="workshop-card__meta">
+                            <li>
+                                @item.DateText
+                                @if (item.SessionCountText is not null)
+                                {
+                                    <span class="workshop-card__sessions">· @item.SessionCountText</span>
+                                }
+                            </li>
+                            <li class="workshop-card__meta-row">
+                                <span class="workshop-card__price">@item.PriceText</span>
+                                <span class="workshop-card__spots @(item.IsFull ? "is-full" : "")">@item.SpotsText</span>
+                            </li>
+                        </ul>
+
+                        <a href="@item.Url" class="workshop-card__link">
+                            Detaylar ve Kayıt →
+                            <span class="visually-hidden">: @item.Title</span>
+                        </a>
+
+                    </div>
+
+                </article>
+            }
+
+        </div>
+
+    </div>
+
+</section>

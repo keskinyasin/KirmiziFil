@@ -161,3 +161,25 @@
     background-color: $green-100;
     color: $green-900;
 }
+
+.form-alert--info {
+    border-color: $mustard-600;
+    background-color: $mustard-100;
+    color: $mustard-900;
+}
+
+.form-alert--error {
+    border-color: $red-600;
+    background-color: $red-100;
+    color: $red-900;
+
+    ul {
+        margin: 0;
+        padding-left: $space-16;
+    }
+}
+
+/* ASP.NET Core: hata yokken özet kutusunu gizle */
+.validation-summary-valid {
+    display: none;
+}
