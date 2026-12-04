@@ -1,0 +1,29 @@
+﻿namespace KirmiziFil.Dto;
+
+public class WorkshopDto
+{
+    public int Id { get; set; }
+    public string Title { get; set; } = "";
+    public string Slug { get; set; } = "";
+    public string Summary { get; set; } = "";
+    public string Description { get; set; } = "";
+    public string? Instructor { get; set; }
+    public string? Location { get; set; }
+    public decimal Price { get; set; }
+    public int Capacity { get; set; }
+
+    /// <summary>Tarihe göre sıralı oturumlar</summary>
+    public List<WorkshopSessionDto> Sessions { get; set; } = new();
+
+    /// <summary>Onaylı kayıt sayısı</summary>
+    public int ConfirmedCount { get; set; }
+
+    /// <summary>İlk oturum başlamadıysa true</summary>
+    public bool IsRegistrationOpen { get; set; }
+}
+
+public class WorkshopSessionDto
+{
+    public DateTime StartDate { get; set; }
+    public DateTime EndDate { get; set; }
+}

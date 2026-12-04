@@ -1,5 +1,5 @@
 ﻿using System.Globalization;
-using KirmiziFil.Web.Entities;
+using KirmiziFil.Dto;
 
 namespace KirmiziFil.Web.ViewModels;
 
@@ -22,13 +22,13 @@ public class EventItem
     public string Time { get; set; } = "";
     public string Url { get; set; } = "#";
 
-    public static EventItem FromEntity(Event entity)
+    public static EventItem FromDto(EventDto dto)
     {
-        return Create(entity.Title, entity.StartDate, $"/etkinlikler/{entity.Slug}");
+        return Create(dto.Title, dto.StartDate, $"/etkinlikler/{dto.Slug}");
     }
 
     /// <summary>Ana sayfadaki "Yaklaşan Atölyeler" için: ilk oturumun tarihi gösterilir.</summary>
-    public static EventItem FromWorkshop(Workshop workshop)
+    public static EventItem FromWorkshop(WorkshopDto workshop)
     {
         var start = workshop.Sessions.Count > 0
             ? workshop.Sessions.Min(s => s.StartDate)

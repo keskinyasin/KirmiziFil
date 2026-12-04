@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
-using KirmiziFil.Web.Entities;
+using KirmiziFil.Dto;
+using KirmiziFil.Entities;
 
 namespace KirmiziFil.Web.ViewModels;
 
@@ -60,8 +61,9 @@ public class EventInfo
         }
     };
 
-    public static EventInfo FromEntity(Event entity, int confirmedCount)
+    public static EventInfo FromDto(EventDto entity)
     {
+        var confirmedCount = entity.ConfirmedCount;
         var start = entity.StartDate;
         var dateText = start.ToString("d MMMM dddd", Turkish) + " · " + start.ToString("HH:mm", Turkish);
 

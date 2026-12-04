@@ -1,6 +1,6 @@
 using System.Globalization;
-using KirmiziFil.Web.Entities;
-using KirmiziFil.Web.Services;
+using KirmiziFil.Business.Services;
+using KirmiziFil.Entities;
 using KirmiziFil.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -63,7 +63,7 @@ public class RepairController : Controller
             return View(vm);
         }
 
-        await _repairService.CreateRequestAsync(form);
+        await _repairService.CreateRequestAsync(form.ToDto());
 
         // Post/Redirect/Get: sayfa yenilenince form tekrar gönderilmesin
         TempData[SuccessKey] = true;
@@ -90,14 +90,14 @@ public class RepairController : Controller
                 SecondaryButtonUrl = "#nasil-calisir"
             },
 
-            Stories = stories.Select(BlogPostItem.FromEntity).ToList(),
+            Stories = stories.Select(BlogPostItem.FromDto).ToList(),
 
             Events = new EventsViewModel
             {
                 Title = "Yaklaşan Repair Etkinlikleri",
                 EmptyMessage = "Şu an planlanmış bir Repair etkinliği yok. Formu doldurursan yeni etkinlikte sana haber veririz.",
                 AllEventsUrl = "/etkinlikler",
-                Events = events.Select(EventItem.FromEntity).ToList()
+                Events = events.Select(EventItem.FromDto).ToList()
             },
 
             Form = form,

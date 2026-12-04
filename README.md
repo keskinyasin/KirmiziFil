@@ -24,6 +24,7 @@ olarak geliştirmek.
 
 - ASP.NET Core MVC (.NET 10)
 - Entity Framework Core + SQL Server
+- 5 katmanlı mimari (Entities, DataAccess, Dto, Business, Web)
 - SCSS (Sass)
 - Vanilla JavaScript
 - Progressive Web App (PWA)
@@ -57,7 +58,7 @@ olarak geliştirmek.
 ## Geliştirme Ortamı
 
 1. Visual Studio ile `KirmiziFil.slnx` dosyasını açın.
-2. Package Manager Console'da (Default project: `KirmiziFil.Web`) veritabanını oluşturun:
+2. `KirmiziFil.Web` projesini başlangıç projesi yapın (sağ tık → Set as Startup Project). Package Manager Console'da **Default project: `KirmiziFil.DataAccess`** seçip veritabanını oluşturun:
 
    ```powershell
    Update-Database

@@ -1,0 +1,34 @@
+﻿using KirmiziFil.Entities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace KirmiziFil.DataAccess.Configurations;
+
+public class WorkshopConfiguration : IEntityTypeConfiguration<Workshop>
+{
+    public void Configure(EntityTypeBuilder<Workshop> builder)
+    {
+        builder.Property(w => w.Title).HasMaxLength(150).IsRequired();
+        builder.Property(w => w.Slug).HasMaxLength(180).IsRequired();
+        builder.Property(w => w.Summary).HasMaxLength(300).IsRequired();
+        builder.Property(w => w.Description).IsRequired();
+        builder.Property(w => w.Instructor).HasMaxLength(100);
+        builder.Property(w => w.Location).HasMaxLength(200);
+        builder.Property(w => w.Price).HasPrecision(10, 2);
+        builder.Property(w => w.ImageUrl).HasMaxLength(300);
+
+        builder.HasIndex(w => w.Slug).IsUnique();
+
+        builder.HasMany(w => w.Sessions)
+            .WithOne(s => s.Workshop)
+            .HasForeignKey(s => s.WorkshopId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasMany(w => w.Registrations)
+            .WithOne(r => r.Workshop)
+            .HasForeignKey(r => r.WorkshopId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasData(SeedData.Workshops);
+    }
+}

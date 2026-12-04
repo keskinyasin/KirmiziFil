@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <!-- Yalnızca ortak enum'lar (ParticipationType, RegistrationStatus) için -->
+  <ItemGroup>
+    <ProjectReference Include="..\KirmiziFil.Entities\KirmiziFil.Entities.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,3 +1,17 @@
 <Solution>
-  <Project Path="KirmiziFil.Web/KirmiziFil.Web.csproj" />
+  <Folder Name="/1-Entities/">
+    <Project Path="KirmiziFil.Entities/KirmiziFil.Entities.csproj" />
+  </Folder>
+  <Folder Name="/2-DataAccess/">
+    <Project Path="KirmiziFil.DataAccess/KirmiziFil.DataAccess.csproj" />
+  </Folder>
+  <Folder Name="/3-Dto/">
+    <Project Path="KirmiziFil.Dto/KirmiziFil.Dto.csproj" />
+  </Folder>
+  <Folder Name="/4-Business/">
+    <Project Path="KirmiziFil.Business/KirmiziFil.Business.csproj" />
+  </Folder>
+  <Folder Name="/5-Web/">
+    <Project Path="KirmiziFil.Web/KirmiziFil.Web.csproj" />
+  </Folder>
 </Solution>

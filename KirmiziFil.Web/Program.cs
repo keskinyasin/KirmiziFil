@@ -1,7 +1,4 @@
-using KirmiziFil.Web.Data;
-using KirmiziFil.Web.Repositories;
-using KirmiziFil.Web.Services;
-using Microsoft.EntityFrameworkCore;
+using KirmiziFil.Business;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,18 +7,11 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
 
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+// Business + DataAccess katmanları (DbContext, repository'ler, servisler)
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("'DefaultConnection' bağlantı dizesi bulunamadı.");
 
-builder.Services.AddScoped<IEventRepository, EventRepository>();
-builder.Services.AddScoped<IBlogPostRepository, BlogPostRepository>();
-builder.Services.AddScoped<IRepairRequestRepository, RepairRequestRepository>();
-builder.Services.AddScoped<IWorkshopRepository, WorkshopRepository>();
-
-builder.Services.AddScoped<IEventService, EventService>();
-builder.Services.AddScoped<IBlogService, BlogService>();
-builder.Services.AddScoped<IRepairService, RepairService>();
-builder.Services.AddScoped<IWorkshopService, WorkshopService>();
+builder.Services.AddBusinessLayer(connectionString);
 
 var app = builder.Build();
 
