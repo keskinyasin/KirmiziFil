@@ -1,39 +1,39 @@
-# Kırmızı Fil Design System
+# KÄ±rmÄ±zÄ± Fil Design System
 
-## Amaç
+## AmaÃ§
 
-Kırmızı Fil Design System; sürdürülebilirlik, onarım kültürü, topluluk dayanışması ve döngüsel ekonomiyi modern, erişilebilir ve tutarlı bir kullanıcı deneyimiyle buluşturmayı amaçlar.
+KÄ±rmÄ±zÄ± Fil Design System; sÃ¼rdÃ¼rÃ¼lebilirlik, onarÄ±m kÃ¼ltÃ¼rÃ¼, topluluk dayanÄ±ÅŸmasÄ± ve dÃ¶ngÃ¼sel ekonomiyi modern, eriÅŸilebilir ve tutarlÄ± bir kullanÄ±cÄ± deneyimiyle buluÅŸturmayÄ± amaÃ§lar.
 
-Bu doküman; tasarım dili, kullanıcı deneyimi, bileşenler ve görsel kimlik için tek referans kaynağıdır.
+Bu dokÃ¼man; tasarÄ±m dili, kullanÄ±cÄ± deneyimi, bileÅŸenler ve gÃ¶rsel kimlik iÃ§in tek referans kaynaÄŸÄ±dÄ±r.
 
 ---
 
-# Tasarım Prensipleri
+# TasarÄ±m Prensipleri
 
-Kırmızı Fil;
+KÄ±rmÄ±zÄ± Fil;
 
 - Samimi
-- Güven veren
-- Sıcak
-- Doğal
+- GÃ¼ven veren
+- SÄ±cak
+- DoÄŸal
 - Modern
 - Minimal
-- Zamansız
-- Erişilebilir
+- ZamansÄ±z
+- EriÅŸilebilir
 
-bir görsel dile sahip olacaktır.
+bir gÃ¶rsel dile sahip olacaktÄ±r.
 
-Kullanıcı siteye girdiğinde ticari bir e-ticaret sitesi değil, yaşayan bir topluluk hissini almalıdır.
+KullanÄ±cÄ± siteye girdiÄŸinde ticari bir e-ticaret sitesi deÄŸil, yaÅŸayan bir topluluk hissini almalÄ±dÄ±r.
 
 ---
 
-# Görsel Kimlik
+# GÃ¶rsel Kimlik
 
-Markanın en önemli görsel öğesi Kırmızı Fil illüstrasyonudur.
+MarkanÄ±n en Ã¶nemli gÃ¶rsel Ã¶ÄŸesi KÄ±rmÄ±zÄ± Fil illÃ¼strasyonudur.
 
-Bu illüstrasyon markanın karakteridir.
+Bu illÃ¼strasyon markanÄ±n karakteridir.
 
-Hero alanı başta olmak üzere sistem genelinde kullanılacaktır.
+Hero alanÄ± baÅŸta olmak Ã¼zere sistem genelinde kullanÄ±lacaktÄ±r.
 
 ---
 
@@ -41,59 +41,59 @@ Hero alanı başta olmak üzere sistem genelinde kullanılacaktır.
 
 ## Ana Karakter
 
-Kırmızı Fil
+KÄ±rmÄ±zÄ± Fil
 
 ## Stil
 
 - Vintage Illustration
 - Paper Texture
-- El çizimi hissi
+- El Ã§izimi hissi
 - Organik formlar
-- Doğal renk paleti
-- Yumuşak gölgeler
-- Şeffaf PNG
+- DoÄŸal renk paleti
+- YumuÅŸak gÃ¶lgeler
+- Åeffaf PNG
 
 ## Arka Plan
 
-- Eskitilmiş kağıt
+- EskitilmiÅŸ kaÄŸÄ±t
 - Hafif gren
 - Organik lekeler
-- Yeşilimsi daire
+- YeÅŸilimsi daire
 - Yapraklar
-- Koyu renk kuşlar
+- Koyu renk kuÅŸlar
 
-## Kullanım Kuralları
+## KullanÄ±m KurallarÄ±
 
-İllüstrasyon;
+Ä°llÃ¼strasyon;
 
-- Hero alanında büyük kullanılabilir.
-- Sayfa başlıklarında küçük kullanılabilir.
-- Loading ekranında kullanılabilir.
-- 404 sayfasında kullanılabilir.
-- Empty State ekranlarında kullanılabilir.
-- PWA Splash Screen'de kullanılabilir.
-- Mobil görünümde oranı korunmalıdır.
-- Renkleri değiştirilmez.
-- Şeffaf arka plan korunur.
+- Hero alanÄ±nda bÃ¼yÃ¼k kullanÄ±labilir.
+- Sayfa baÅŸlÄ±klarÄ±nda kÃ¼Ã§Ã¼k kullanÄ±labilir.
+- Loading ekranÄ±nda kullanÄ±labilir.
+- 404 sayfasÄ±nda kullanÄ±labilir.
+- Empty State ekranlarÄ±nda kullanÄ±labilir.
+- PWA Splash Screen'de kullanÄ±labilir.
+- Mobil gÃ¶rÃ¼nÃ¼mde oranÄ± korunmalÄ±dÄ±r.
+- Renkleri deÄŸiÅŸtirilmez.
+- Åeffaf arka plan korunur.
 
 ---
 
 # Marka Karakteri
 
-Kırmızı Fil;
+KÄ±rmÄ±zÄ± Fil;
 
-- Onarır.
-- Üretir.
-- Öğretir.
-- Paylaşır.
-- Doğayı korur.
-- Topluluğu bir araya getirir.
+- OnarÄ±r.
+- Ãœretir.
+- Ã–ÄŸretir.
+- PaylaÅŸÄ±r.
+- DoÄŸayÄ± korur.
+- TopluluÄŸu bir araya getirir.
 
-Her illüstrasyonda bu ruh korunacaktır.
+Her illÃ¼strasyonda bu ruh korunacaktÄ±r.
 
 ---
 
-# Kullanılacak İllüstrasyonlar
+# KullanÄ±lacak Ä°llÃ¼strasyonlar
 
 Hero
 
@@ -113,9 +113,9 @@ Etkinlikler
 
 404
 
-Boş Sayfa
+BoÅŸ Sayfa
 
-Başarılı İşlem
+BaÅŸarÄ±lÄ± Ä°ÅŸlem
 
 Loading
 
@@ -123,37 +123,37 @@ PWA Splash
 
 ---
 
-# Tasarım Dili
+# TasarÄ±m Dili
 
-Doğadan ilham alan;
+DoÄŸadan ilham alan;
 
-- Ahşap
+- AhÅŸap
 - Keten
-- Kraft Kağıdı
-- Geri Dönüştürülmüş Malzemeler
+- Kraft KaÄŸÄ±dÄ±
+- Geri DÃ¶nÃ¼ÅŸtÃ¼rÃ¼lmÃ¼ÅŸ Malzemeler
 - Metal
 - Seramik
 - Bitkiler
 
-tasarımın temel öğeleridir.
+tasarÄ±mÄ±n temel Ã¶ÄŸeleridir.
 
 ---
 
-# Kullanıcı Deneyimi
+# KullanÄ±cÄ± Deneyimi
 
-Tasarım;
+TasarÄ±m;
 
 - Sade
-- Hızlı
-- Dikkat dağıtmayan
-- Akıcı
+- HÄ±zlÄ±
+- Dikkat daÄŸÄ±tmayan
+- AkÄ±cÄ±
 - Modern
 
-olacaktır.
+olacaktÄ±r.
 
-Her animasyonun bir amacı olacaktır.
+Her animasyonun bir amacÄ± olacaktÄ±r.
 
-Gereksiz hareketlerden kaçınılacaktır.
+Gereksiz hareketlerden kaÃ§Ä±nÄ±lacaktÄ±r.
 
 ---
 
@@ -169,13 +169,13 @@ Gereksiz hareketlerden kaçınılacaktır.
 - Animations
 - Icons
 
-Bu başlıkların detayları ilerleyen bölümlerde tanımlanacaktır.
+Bu baÅŸlÄ±klarÄ±n detaylarÄ± ilerleyen bÃ¶lÃ¼mlerde tanÄ±mlanacaktÄ±r.
 
 ---
 
 # Responsive
 
-Mobile First yaklaşımı kullanılacaktır.
+Mobile First yaklaÅŸÄ±mÄ± kullanÄ±lacaktÄ±r.
 
 Desteklenen ekranlar;
 
@@ -189,13 +189,13 @@ Desteklenen ekranlar;
 
 # Accessibility
 
-WCAG AA standartları hedeflenecektir.
+WCAG AA standartlarÄ± hedeflenecektir.
 
-- Klavye desteği
-- Focus durumları
+- Klavye desteÄŸi
+- Focus durumlarÄ±
 - Yeterli kontrast
 - Alt metinler
-- Reduced Motion desteği
+- Reduced Motion desteÄŸi
 
 zorunludur.
 
@@ -203,23 +203,23 @@ zorunludur.
 
 # PWA
 
-Kırmızı Fil;
+KÄ±rmÄ±zÄ± Fil;
 
-Progressive Web App olarak geliştirilecektir.
+Progressive Web App olarak geliÅŸtirilecektir.
 
-Desteklenecek özellikler;
+Desteklenecek Ã¶zellikler;
 
 - Ana ekrana ekleme
-- Offline çalışma
+- Offline Ã§alÄ±ÅŸma
 - Push Notification
 - Splash Screen
 - App Icon
-- Arka planda güncelleme
+- Arka planda gÃ¼ncelleme
 
 ---
 
 # Hedef
 
-Kırmızı Fil yalnızca bir web sitesi değil;
+KÄ±rmÄ±zÄ± Fil yalnÄ±zca bir web sitesi deÄŸil;
 
-Onarım kültürünü, topluluk dayanışmasını ve döngüsel ekonomiyi dijital ortamda temsil eden sürdürülebilir bir platform olacaktır.
+OnarÄ±m kÃ¼ltÃ¼rÃ¼nÃ¼, topluluk dayanÄ±ÅŸmasÄ±nÄ± ve dÃ¶ngÃ¼sel ekonomiyi dijital ortamda temsil eden sÃ¼rdÃ¼rÃ¼lebilir bir platform olacaktÄ±r.

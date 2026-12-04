@@ -17,11 +17,11 @@ Her sprint sonunda çalışan ve üretime hazır bir sürüm elde edilmesi hedef
 - [x] GitHub
 - [x] README
 - [x] Architecture
-- [ ] Roadmap
-- [ ] Pages
-- [ ] Design System
-- [ ] Git Workflow
-- [ ] Coding Standards
+- [x] Roadmap
+- [x] Pages
+- [x] Design System
+- [x] Git Workflow
+- [x] Coding Standards
 
 ---
 
@@ -29,17 +29,17 @@ Her sprint sonunda çalışan ve üretime hazır bir sürüm elde edilmesi hedef
 
 ## Design System
 
-- [ ] Color Palette
-- [ ] Typography
-- [ ] Spacing
-- [ ] Grid
-- [ ] Border Radius
-- [ ] Shadows
-- [ ] Buttons
+- [x] Color Palette
+- [x] Typography
+- [x] Spacing
+- [x] Grid
+- [x] Border Radius
+- [x] Shadows
+- [x] Buttons
 - [ ] Forms
-- [ ] Cards
-- [ ] Icons
-- [ ] Illustration Rules
+- [x] Cards
+- [x] Icons
+- [x] Illustration Rules
 
 ---
 
@@ -47,12 +47,13 @@ Her sprint sonunda çalışan ve üretime hazır bir sürüm elde edilmesi hedef
 
 ## Global Components
 
-- [ ] Header
-- [ ] Navigation
-- [ ] Footer
-- [ ] Buttons
-- [ ] Cards
-- [ ] Section Title
+- [x] Header
+- [x] Navigation (mobil menü dahil)
+- [x] Footer
+- [x] Buttons
+- [x] Cards
+- [x] Section Title
+- [x] SVG Icon Sprite
 - [ ] Form Components
 
 ---
@@ -61,12 +62,26 @@ Her sprint sonunda çalışan ve üretime hazır bir sürüm elde edilmesi hedef
 
 ## Home Page
 
-- [ ] Hero
-- [ ] Services
-- [ ] Upcoming Events
-- [ ] Manifesto
-- [ ] Latest Blog Posts
-- [ ] Community CTA
+- [x] Hero
+- [x] Services (Hero kartları)
+- [x] Upcoming Events (veritabanından)
+- [x] ~~Manifesto~~ — ana sayfadan çıkarıldı; Hero'daki "Manifestoyu Oku" butonu yeterli
+- [x] Latest Blog Posts (veritabanından)
+- [x] Community CTA
+- [x] Mobil abonelik daveti (alt panel)
+
+---
+
+# Sprint 04.5
+
+## Data Layer
+
+Ana sayfa verilerinin elle yazılmak yerine veritabanından gelmesi için öne alındı.
+
+- [x] Entity Framework Core + SQL Server (geliştirmede LocalDB)
+- [x] Event ve BlogPost entity'leri
+- [x] Repository ve Service katmanları
+- [x] Seed data + InitialCreate migration
 
 ---
 
