@@ -1,4 +1,5 @@
-﻿using KirmiziFil.Web.Data;
+﻿using System.Data;
+using KirmiziFil.Web.Data;
 using KirmiziFil.Web.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -37,5 +38,58 @@ public class EventRepository : IEventRepository
             e.IsPublished &&
             e.StartDate >= from &&
             e.Category == category);
+    }
+
+    public Task<Event?> GetBySlugAsync(string slug)
+    {
+        return _context.Events
+            .AsNoTracking()
+            .FirstOrDefaultAsync(e => e.IsPublished && e.Slug == slug);
+    }
+
+    public async Task<Dictionary<int, int>> GetConfirmedCountsAsync(IEnumerable<int> eventIds)
+    {
+        var ids = eventIds.ToList();
+
+        return await _context.EventRegistrations
+            .Where(r => ids.Contains(r.EventId) && r.Status == RegistrationStatus.Confirmed)
+            .GroupBy(r => r.EventId)
+            .Select(g => new { EventId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.EventId, x => x.Count);
+    }
+
+    public Task<bool> HasActiveRegistrationAsync(int eventId, string email)
+    {
+        return _context.EventRegistrations.AnyAsync(r =>
+            r.EventId == eventId &&
+            r.Email == email &&
+            r.Status != RegistrationStatus.Cancelled);
+    }
+
+    public async Task<RegistrationStatus> AddRegistrationAsync(EventRegistration registration, int? capacity)
+    {
+        if (capacity is null)
+        {
+            registration.Status = RegistrationStatus.Confirmed;
+            _context.EventRegistrations.Add(registration);
+            await _context.SaveChangesAsync();
+            return registration.Status;
+        }
+
+        await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+
+        var confirmedCount = await _context.EventRegistrations.CountAsync(r =>
+            r.EventId == registration.EventId &&
+            r.Status == RegistrationStatus.Confirmed);
+
+        registration.Status = confirmedCount < capacity
+            ? RegistrationStatus.Confirmed
+            : RegistrationStatus.Waitlisted;
+
+        _context.EventRegistrations.Add(registration);
+        await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        return registration.Status;
     }
 }

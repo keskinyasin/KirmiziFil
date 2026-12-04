@@ -1,0 +1,68 @@
+﻿@model KirmiziFil.Web.ViewModels.EventIndexViewModel
+@using KirmiziFil.Web.Entities
+
+@{
+    ViewData["Title"] = "Etkinlikler";
+}
+
+<partial name="_PageHero" model="Model.Hero" />
+
+<section class="listing" id="etkinlikler" aria-labelledby="events-title">
+
+    <div class="container">
+
+        <h2 id="events-title" class="listing__title">Yaklaşan etkinlikler</h2>
+
+        @if (Model.Months.Count == 0)
+        {
+            <p class="events__empty">Şu an planlanmış bir etkinlik yok. Yenileri çok yakında!</p>
+        }
+
+        @foreach (var month in Model.Months)
+        {
+            <h3 class="listing__month">@month.Title</h3>
+
+            <div class="listing__list">
+
+                @foreach (var item in month.Events)
+                {
+                    <article class="listing-card listing-card--@item.Color">
+
+                        <div class="listing-card__header">
+                            <h4 class="listing-card__title">
+                                <a href="@item.Url">@item.Title</a>
+                            </h4>
+                        </div>
+
+                        <div class="listing-card__body">
+
+                            <p class="listing-card__summary">@item.Summary</p>
+
+                            <ul class="listing-card__meta">
+                                <li>@item.DateText</li>
+                                @if (!string.IsNullOrEmpty(item.Location))
+                                {
+                                    <li class="listing-card__sessions">@item.Location</li>
+                                }
+                                <li class="listing-card__meta-row">
+                                    <span class="listing-card__price">@item.PriceText</span>
+                                    <span class="listing-card__spots @(item.IsFull ? "is-full" : "") @(item.Participation == ParticipationType.None ? "is-open" : "")">@item.ParticipationText</span>
+                                </li>
+                            </ul>
+
+                            <a href="@item.Url" class="listing-card__link">
+                                @(item.Participation == ParticipationType.None ? "Detaylar →" : "Detaylar ve Katılım →")
+                                <span class="visually-hidden">: @item.Title</span>
+                            </a>
+
+                        </div>
+
+                    </article>
+                }
+
+            </div>
+        }
+
+    </div>
+
+</section>

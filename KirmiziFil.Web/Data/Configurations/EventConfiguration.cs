@@ -11,12 +11,23 @@ public class EventConfiguration : IEntityTypeConfiguration<Event>
         builder.Property(e => e.Title).HasMaxLength(150).IsRequired();
         builder.Property(e => e.Slug).HasMaxLength(180).IsRequired();
         builder.Property(e => e.Category).HasMaxLength(40).IsRequired();
+        builder.Property(e => e.Summary).HasMaxLength(300).IsRequired();
         builder.Property(e => e.Location).HasMaxLength(200);
+        builder.Property(e => e.Price).HasPrecision(10, 2);
+
+        builder.Property(e => e.Participation)
+            .HasConversion<string>()
+            .HasMaxLength(20);
         builder.Property(e => e.ImageUrl).HasMaxLength(300);
 
         builder.HasIndex(e => e.Slug).IsUnique();
         builder.HasIndex(e => e.StartDate);
         builder.HasIndex(e => e.Category);
+
+        builder.HasMany(e => e.Registrations)
+            .WithOne(r => r.Event)
+            .HasForeignKey(r => r.EventId)
+            .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasData(SeedData.Events);
     }

@@ -144,6 +144,9 @@ namespace KirmiziFil.Web.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("Capacity")
+                        .HasColumnType("int");
+
                     b.Property<string>("Category")
                         .IsRequired()
                         .HasMaxLength(40)
@@ -154,6 +157,9 @@ namespace KirmiziFil.Web.Migrations
 
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("ImageUrl")
                         .HasMaxLength(300)
@@ -166,6 +172,15 @@ namespace KirmiziFil.Web.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("Participation")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasMaxLength(180)
@@ -173,6 +188,11 @@ namespace KirmiziFil.Web.Migrations
 
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -196,61 +216,203 @@ namespace KirmiziFil.Web.Migrations
                             Id = 1,
                             Category = "Repair",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            EndDate = new DateTime(2026, 12, 11, 17, 0, 0, 0, DateTimeKind.Unspecified),
                             IsPublished = true,
-                            Slug = "elektronik-onarim-atolyesi",
+                            Location = "Kırmızı Fil Kafe",
+                            Participation = "None",
+                            Price = 0m,
+                            Slug = "repair-cafe-elektronik-onarim-gunu",
                             StartDate = new DateTime(2026, 12, 11, 14, 0, 0, 0, DateTimeKind.Unspecified),
-                            Title = "Elektronik Onarım Atölyesi"
+                            Summary = "Bozulan elektronik eşyanı getir, gönüllü tamircilerimizle birlikte onaralım. Kayıt için Repair sayfasındaki formu kullanabilirsin.",
+                            Title = "Repair Cafe: Elektronik Onarım Günü"
                         },
                         new
                         {
                             Id = 2,
-                            Category = "Workshop",
+                            Category = "Repair",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            EndDate = new DateTime(2026, 12, 26, 17, 0, 0, 0, DateTimeKind.Unspecified),
                             IsPublished = true,
-                            Slug = "dikis-atolyesi",
-                            StartDate = new DateTime(2026, 12, 19, 13, 0, 0, 0, DateTimeKind.Unspecified),
-                            Title = "Dikiş Atölyesi"
+                            Location = "Kırmızı Fil Kafe",
+                            Participation = "Rsvp",
+                            Price = 0m,
+                            Slug = "dikis-ve-tamir-bulusmasi",
+                            StartDate = new DateTime(2026, 12, 26, 14, 0, 0, 0, DateTimeKind.Unspecified),
+                            Summary = "Söküğü olan, düğmesi kopmuş kıyafetlerini getir; birlikte onaralım, sohbet edelim, deneyimlerimizi paylaşalım.",
+                            Title = "Dikiş ve Tamir Buluşması"
                         },
                         new
                         {
                             Id = 3,
                             Category = "Repair",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            EndDate = new DateTime(2026, 12, 27, 17, 0, 0, 0, DateTimeKind.Unspecified),
                             IsPublished = true,
-                            Slug = "eski-mobilya-yenileme",
+                            Location = "Kırmızı Fil Atölye",
+                            Participation = "None",
+                            Price = 0m,
+                            Slug = "repair-cafe-mobilya-yenileme-gunu",
                             StartDate = new DateTime(2026, 12, 27, 14, 0, 0, 0, DateTimeKind.Unspecified),
-                            Title = "Eski Mobilya Yenileme"
+                            Summary = "Sallanan sandalyeni, çizilmiş sehpanı getir; gönüllülerimizle birlikte elden geçirelim.",
+                            Title = "Repair Cafe: Mobilya Yenileme Günü"
                         },
                         new
                         {
                             Id = 4,
+                            Capacity = 25,
                             Category = "Kafe",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            EndDate = new DateTime(2027, 1, 3, 14, 0, 0, 0, DateTimeKind.Unspecified),
                             IsPublished = true,
-                            Slug = "kahve-demleme-atolyesi",
-                            StartDate = new DateTime(2027, 1, 5, 15, 0, 0, 0, DateTimeKind.Unspecified),
-                            Title = "Kahve Demleme Atölyesi"
+                            Location = "Kırmızı Fil Kafe",
+                            Participation = "Registration",
+                            Price = 350m,
+                            Slug = "vegan-brunch",
+                            StartDate = new DateTime(2027, 1, 3, 11, 0, 0, 0, DateTimeKind.Unspecified),
+                            Summary = "Mevsim ürünleriyle hazırlanan vegan brunch sofrasında buluşuyoruz. Yer sınırlı, kayıt gerekli.",
+                            Title = "Vegan Brunch"
                         },
                         new
                         {
                             Id = 5,
                             Category = "Repair",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            EndDate = new DateTime(2027, 1, 16, 15, 0, 0, 0, DateTimeKind.Unspecified),
                             IsPublished = true,
-                            Slug = "bisiklet-tamir-gunu",
+                            Location = "Kırmızı Fil Bahçe",
+                            Participation = "None",
+                            Price = 0m,
+                            Slug = "repair-cafe-bisiklet-tamir-gunu",
                             StartDate = new DateTime(2027, 1, 16, 11, 0, 0, 0, DateTimeKind.Unspecified),
-                            Title = "Bisiklet Tamir Günü"
+                            Summary = "Patlak lastik, gevşek fren, paslı zincir... Bisikletini getir, birlikte bakımını yapalım.",
+                            Title = "Repair Cafe: Bisiklet Tamir Günü"
                         },
                         new
                         {
                             Id = 6,
                             Category = "Repair",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            EndDate = new DateTime(2027, 1, 23, 17, 0, 0, 0, DateTimeKind.Unspecified),
                             IsPublished = true,
-                            Slug = "kucuk-ev-aletleri-onarimi",
+                            Location = "Kırmızı Fil Kafe",
+                            Participation = "None",
+                            Price = 0m,
+                            Slug = "repair-cafe-kucuk-ev-aletleri",
                             StartDate = new DateTime(2027, 1, 23, 14, 0, 0, 0, DateTimeKind.Unspecified),
-                            Title = "Küçük Ev Aletleri Onarımı"
+                            Summary = "Tost makinesi, saç kurutma makinesi, mikser... Çalışmayan küçük ev aletlerini birlikte onarıyoruz.",
+                            Title = "Repair Cafe: Küçük Ev Aletleri"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Category = "Kitap Kulübü",
+                            CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            EndDate = new DateTime(2026, 12, 17, 21, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsPublished = true,
+                            Location = "Kırmızı Fil Kafe",
+                            Participation = "Rsvp",
+                            Price = 0m,
+                            Slug = "kitap-kulubu-aralik-bulusmasi",
+                            StartDate = new DateTime(2026, 12, 17, 19, 0, 0, 0, DateTimeKind.Unspecified),
+                            Summary = "Ayın kitabını kahve eşliğinde birlikte konuşuyoruz. Kitabı bitirmemiş olsan da gel.",
+                            Title = "Kitap Kulübü: Aralık Buluşması"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Category = "Film",
+                            CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            EndDate = new DateTime(2026, 12, 20, 22, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsPublished = true,
+                            Location = "Kırmızı Fil Kafe",
+                            Participation = "None",
+                            Price = 0m,
+                            Slug = "film-gosterimi-onarim-uzerine",
+                            StartDate = new DateTime(2026, 12, 20, 19, 30, 0, 0, DateTimeKind.Unspecified),
+                            Summary = "Tüketim ve onarım üzerine bir belgesel izliyor, ardından sohbet ediyoruz.",
+                            Title = "Film Gösterimi: Onarım Üzerine"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Category = "Söyleşi",
+                            CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            EndDate = new DateTime(2027, 1, 14, 21, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsPublished = true,
+                            Location = "Kırmızı Fil Kafe",
+                            Participation = "Rsvp",
+                            Price = 0m,
+                            Slug = "soylesi-dongusel-ekonomi-ve-mahalle",
+                            StartDate = new DateTime(2027, 1, 14, 19, 0, 0, 0, DateTimeKind.Unspecified),
+                            Summary = "Mahallede onarım, paylaşım ve yeniden kullanım nasıl yaygınlaşır? Konuklarımızla birlikte tartışıyoruz.",
+                            Title = "Söyleşi: Döngüsel Ekonomi ve Mahalle"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Category = "Takas",
+                            CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            EndDate = new DateTime(2027, 1, 24, 17, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsPublished = true,
+                            Location = "Kırmızı Fil Kafe",
+                            Participation = "None",
+                            Price = 0m,
+                            Slug = "takas-gunu",
+                            StartDate = new DateTime(2027, 1, 24, 12, 0, 0, 0, DateTimeKind.Unspecified),
+                            Summary = "Kullanmadığın kıyafet, kitap ve eşyaları getir, ihtiyacın olanı al. Para yok, paylaşım var.",
+                            Title = "Takas Günü"
                         });
+                });
+
+            modelBuilder.Entity("KirmiziFil.Web.Entities.EventRegistration", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("ConsentGivenAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<int>("EventId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("EventId", "Email")
+                        .IsUnique()
+                        .HasFilter("[Status] <> 'Cancelled'");
+
+                    b.ToTable("EventRegistrations");
                 });
 
             modelBuilder.Entity("KirmiziFil.Web.Entities.RepairRequest", b =>
@@ -378,15 +540,15 @@ namespace KirmiziFil.Web.Migrations
                         new
                         {
                             Id = 1,
-                            Capacity = 20,
+                            Capacity = 12,
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "Bu atölyenin detaylı açıklaması yakında eklenecek.",
                             IsPublished = true,
-                            Location = "Kırmızı Fil Kafe",
-                            Price = 0m,
-                            Slug = "kitap-kulubu-aralik-bulusmasi",
-                            Summary = "Ayın kitabını kahve eşliğinde birlikte konuşuyoruz. Kitabı bitirmemiş olsan da gel.",
-                            Title = "Kitap Kulübü: Aralık Buluşması"
+                            Location = "Kırmızı Fil Atölye",
+                            Price = 100m,
+                            Slug = "fanzin-hazirlama-atolyesi",
+                            Summary = "Kes, yapıştır, yaz, çoğalt! Kendi fanzinini baştan sona hazırlıyoruz; malzemeler bizden.",
+                            Title = "Fanzin Hazırlama Atölyesi"
                         },
                         new
                         {
@@ -404,15 +566,15 @@ namespace KirmiziFil.Web.Migrations
                         new
                         {
                             Id = 3,
-                            Capacity = 30,
+                            Capacity = 10,
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "Bu atölyenin detaylı açıklaması yakında eklenecek.",
                             IsPublished = true,
                             Location = "Kırmızı Fil Kafe",
-                            Price = 0m,
-                            Slug = "film-gecesi-onarim-uzerine",
-                            Summary = "Tüketim ve onarım üzerine bir belgesel izliyor, ardından sohbet ediyoruz.",
-                            Title = "Film Gecesi: Onarım Üzerine"
+                            Price = 350m,
+                            Slug = "vegan-peynir-yapim-atolyesi",
+                            Summary = "Kaju ve fermantasyonla evde vegan peynir yapmayı öğreniyoruz; yaptığın peyniri evine götürüyorsun.",
+                            Title = "Vegan Peynir Yapım Atölyesi"
                         },
                         new
                         {
@@ -439,6 +601,19 @@ namespace KirmiziFil.Web.Migrations
                             Slug = "ahsap-kasik-oyma",
                             Summary = "Bir parça ahşaptan, el aletleriyle kendi kaşığını oy. Malzemeler dahildir.",
                             Title = "Ahşap Kaşık Oyma"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Capacity = 10,
+                            CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "Bu atölyenin detaylı açıklaması yakında eklenecek.",
+                            IsPublished = true,
+                            Location = "Kırmızı Fil Atölye",
+                            Price = 300m,
+                            Slug = "linol-baski-atolyesi",
+                            Summary = "Linol kalıbını oy, mürekkeple, kendi baskılarını çıkar. Başlangıç seviyesine uygundur.",
+                            Title = "Linol Baskı Atölyesi"
                         });
                 });
 
@@ -522,8 +697,8 @@ namespace KirmiziFil.Web.Migrations
                         new
                         {
                             Id = 1,
-                            EndDate = new DateTime(2026, 12, 17, 21, 0, 0, 0, DateTimeKind.Unspecified),
-                            StartDate = new DateTime(2026, 12, 17, 19, 0, 0, 0, DateTimeKind.Unspecified),
+                            EndDate = new DateTime(2026, 12, 16, 21, 30, 0, 0, DateTimeKind.Unspecified),
+                            StartDate = new DateTime(2026, 12, 16, 19, 0, 0, 0, DateTimeKind.Unspecified),
                             WorkshopId = 1
                         },
                         new
@@ -536,8 +711,8 @@ namespace KirmiziFil.Web.Migrations
                         new
                         {
                             Id = 3,
-                            EndDate = new DateTime(2026, 12, 20, 22, 0, 0, 0, DateTimeKind.Unspecified),
-                            StartDate = new DateTime(2026, 12, 20, 19, 30, 0, 0, DateTimeKind.Unspecified),
+                            EndDate = new DateTime(2026, 12, 20, 16, 0, 0, 0, DateTimeKind.Unspecified),
+                            StartDate = new DateTime(2026, 12, 20, 13, 0, 0, 0, DateTimeKind.Unspecified),
                             WorkshopId = 3
                         },
                         new
@@ -574,7 +749,25 @@ namespace KirmiziFil.Web.Migrations
                             EndDate = new DateTime(2027, 1, 10, 15, 0, 0, 0, DateTimeKind.Unspecified),
                             StartDate = new DateTime(2027, 1, 10, 11, 0, 0, 0, DateTimeKind.Unspecified),
                             WorkshopId = 5
+                        },
+                        new
+                        {
+                            Id = 9,
+                            EndDate = new DateTime(2027, 1, 17, 17, 0, 0, 0, DateTimeKind.Unspecified),
+                            StartDate = new DateTime(2027, 1, 17, 14, 0, 0, 0, DateTimeKind.Unspecified),
+                            WorkshopId = 6
                         });
+                });
+
+            modelBuilder.Entity("KirmiziFil.Web.Entities.EventRegistration", b =>
+                {
+                    b.HasOne("KirmiziFil.Web.Entities.Event", "Event")
+                        .WithMany("Registrations")
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Event");
                 });
 
             modelBuilder.Entity("KirmiziFil.Web.Entities.RepairRequest", b =>
@@ -607,6 +800,11 @@ namespace KirmiziFil.Web.Migrations
                         .IsRequired();
 
                     b.Navigation("Workshop");
+                });
+
+            modelBuilder.Entity("KirmiziFil.Web.Entities.Event", b =>
+                {
+                    b.Navigation("Registrations");
                 });
 
             modelBuilder.Entity("KirmiziFil.Web.Entities.Workshop", b =>

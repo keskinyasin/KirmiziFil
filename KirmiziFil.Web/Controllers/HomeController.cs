@@ -7,20 +7,24 @@ namespace KirmiziFil.Web.Controllers;
 public class HomeController : Controller
 {
     private const int UpcomingEventCount = 4;
+    private const int UpcomingWorkshopCount = 4;
     private const int LatestPostCount = 3;
 
     private readonly IEventService _eventService;
+    private readonly IWorkshopService _workshopService;
     private readonly IBlogService _blogService;
 
-    public HomeController(IEventService eventService, IBlogService blogService)
+    public HomeController(IEventService eventService, IWorkshopService workshopService, IBlogService blogService)
     {
         _eventService = eventService;
+        _workshopService = workshopService;
         _blogService = blogService;
     }
 
     public async Task<IActionResult> Index()
     {
         var upcomingEvents = await _eventService.GetUpcomingEventsAsync(UpcomingEventCount);
+        var upcomingWorkshops = await _workshopService.GetOpenWorkshopsAsync();
         var latestPosts = await _blogService.GetLatestPostsAsync(LatestPostCount);
 
         var vm = new HomeViewModel
@@ -53,6 +57,18 @@ public class HomeController : Controller
                 AllEventsUrl = "/etkinlikler",
 
                 Events = upcomingEvents.Select(EventItem.FromEntity).ToList()
+            },
+
+            Workshops = new EventsViewModel
+            {
+                Title = "Yaklaşan Atölyeler",
+                EmptyMessage = "Şu an kaydı açık bir atölye yok. Yakında yenileri eklenecek!",
+                AllEventsUrl = "/workshop",
+
+                Events = upcomingWorkshops
+                    .Take(UpcomingWorkshopCount)
+                    .Select(EventItem.FromWorkshop)
+                    .ToList()
             },
 
             LatestPosts = new LatestPostsViewModel

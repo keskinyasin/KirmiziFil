@@ -29,7 +29,7 @@ public class WorkshopController : Controller
             {
                 Title = "Öğren, üret, paylaş.",
                 Description =
-                    "Seramikten kitap kulübüne, dikişten film gecelerine; mekânımızda birlikte üretiyor ve öğreniyoruz. Sana uygun atölyeyi seç, yerini ayırt.",
+                    "Seramikten fanzine, dikişten linol baskıya; mekânımızda birlikte öğreniyor, üretiyor ve deneyimliyoruz. Sana uygun atölyeyi seç, yerini ayırt.",
                 Color = "yellow",
                 PrimaryButtonText = "Atölyeleri Gör",
                 PrimaryButtonUrl = "#atolyeler"
@@ -53,7 +53,7 @@ public class WorkshopController : Controller
             return NotFound();
         }
 
-        var vm = await BuildDetailAsync(workshop, new WorkshopRegistrationFormModel());
+        var vm = await BuildDetailAsync(workshop, new RegistrationFormModel());
         vm.RegistrationResult = TempData[ResultKey] as string;
 
         return View(vm);
@@ -61,7 +61,7 @@ public class WorkshopController : Controller
 
     [HttpPost("workshop/{slug}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Detail(string slug, [Bind(Prefix = "Form")] WorkshopRegistrationFormModel form)
+    public async Task<IActionResult> Detail(string slug, [Bind(Prefix = "Form")] RegistrationFormModel form)
     {
         var workshop = await _workshopService.GetBySlugAsync(slug);
 
@@ -73,7 +73,7 @@ public class WorkshopController : Controller
         // Gizli alan doluysa büyük olasılıkla bot: kaydetmeden başarılı gibi davran.
         if (!string.IsNullOrEmpty(form.Website))
         {
-            TempData[ResultKey] = nameof(WorkshopRegistrationResult.Confirmed);
+            TempData[ResultKey] = nameof(RegistrationResult.Confirmed);
             return RedirectToAction(nameof(Detail), null, new { slug }, FormFragment);
         }
 
@@ -83,16 +83,16 @@ public class WorkshopController : Controller
 
             switch (result)
             {
-                case WorkshopRegistrationResult.Confirmed:
-                case WorkshopRegistrationResult.Waitlisted:
+                case RegistrationResult.Confirmed:
+                case RegistrationResult.Waitlisted:
                     TempData[ResultKey] = result.ToString();
                     return RedirectToAction(nameof(Detail), null, new { slug }, FormFragment);
 
-                case WorkshopRegistrationResult.AlreadyRegistered:
+                case RegistrationResult.AlreadyRegistered:
                     ModelState.AddModelError("Form.Email", "Bu e-posta adresiyle bu atölyeye zaten kayıt olunmuş.");
                     break;
 
-                case WorkshopRegistrationResult.Closed:
+                case RegistrationResult.Closed:
                     ModelState.AddModelError(string.Empty, "Bu atölyenin kaydı kapandı.");
                     break;
             }
@@ -104,7 +104,7 @@ public class WorkshopController : Controller
 
     private async Task<WorkshopDetailViewModel> BuildDetailAsync(
         Workshop workshop,
-        WorkshopRegistrationFormModel form)
+        RegistrationFormModel form)
     {
         var counts = await _workshopService.GetConfirmedCountsAsync([workshop.Id]);
 

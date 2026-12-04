@@ -2,7 +2,8 @@
 
 namespace KirmiziFil.Web.ViewModels;
 
-public class WorkshopRegistrationFormModel
+/// <summary>Atölye ve etkinlik kayıt formlarının ortak modeli.</summary>
+public class RegistrationFormModel
 {
     [Display(Name = "Ad Soyad")]
     [Required(ErrorMessage = "Lütfen adını ve soyadını yaz.")]

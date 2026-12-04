@@ -119,14 +119,42 @@
     min-width: 0;
 }
 
+/* Kartın tamamı tıklanabilir: başlıktaki linkin alanı kartı kaplar */
+.event-card {
+    position: relative;
+}
+
+.event-card__link {
+    color: inherit;
+    text-decoration: none;
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+    }
+
+    &:focus-visible {
+        outline: none;
+    }
+}
+
+.event-card:focus-within {
+    outline: 3px solid rgba($color-primary, .35);
+    outline-offset: 2px;
+}
+
 .event-card__title {
     font-size: $text-sm;
     font-weight: $font-semibold;
     color: $color-text;
     margin: 0 0 $space-8;
-    white-space: nowrap;
+    line-height: 1.3;
+    // Uzun başlıklar en fazla iki satır
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
     overflow: hidden;
-    text-overflow: ellipsis;
 }
 
 .event-card__meta {

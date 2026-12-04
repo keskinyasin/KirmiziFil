@@ -13,5 +13,5 @@ public interface IWorkshopService
 
     bool IsRegistrationOpen(Workshop workshop);
 
-    Task<WorkshopRegistrationResult> RegisterAsync(Workshop workshop, WorkshopRegistrationFormModel form);
+    Task<RegistrationResult> RegisterAsync(Workshop workshop, RegistrationFormModel form);
 }

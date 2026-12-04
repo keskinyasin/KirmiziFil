@@ -1,0 +1,93 @@
+﻿using System.Globalization;
+using KirmiziFil.Web.Entities;
+
+namespace KirmiziFil.Web.ViewModels;
+
+public class EventIndexViewModel
+{
+    public PageHeroViewModel Hero { get; set; } = new();
+    public List<EventMonthGroup> Months { get; set; } = new();
+}
+
+/// <summary>Etkinlik listesinde bir ayın başlığı ve o aydaki etkinlikler.</summary>
+public class EventMonthGroup
+{
+    public string Title { get; set; } = "";
+    public List<EventInfo> Events { get; set; } = new();
+}
+
+public class EventDetailViewModel
+{
+    public EventInfo Event { get; set; } = new();
+    public RegistrationFormModel Form { get; set; } = new();
+    public bool IsRegistrationOpen { get; set; }
+
+    /// <summary>Son başarılı kaydın sonucu: "Confirmed" ya da "Waitlisted"</summary>
+    public string? RegistrationResult { get; set; }
+}
+
+/// <summary>Kart ve detay sayfası için etkinliğin biçimlendirilmiş hâli.</summary>
+public class EventInfo
+{
+    private static readonly CultureInfo Turkish = new("tr-TR");
+
+    public int Id { get; set; }
+    public string Title { get; set; } = "";
+    public string Slug { get; set; } = "";
+    public string Url { get; set; } = "#";
+    public string Color { get; set; } = "red";
+    public string Summary { get; set; } = "";
+    public string? Description { get; set; }
+    public string? Location { get; set; }
+    public string DateText { get; set; } = "";
+    public string PriceText { get; set; } = "";
+    public bool IsFree { get; set; }
+    public ParticipationType Participation { get; set; }
+    public int? Capacity { get; set; }
+    public int? SpotsLeft { get; set; }
+    public bool IsFull => SpotsLeft is <= 0;
+
+    /// <summary>Kartta ve detayda gösterilen katılım bilgisi.</summary>
+    public string ParticipationText => Participation switch
+    {
+        ParticipationType.None => "Kayıt gerekmez",
+        ParticipationType.Rsvp => "Katılacağını bildir",
+        _ => SpotsLeft switch
+        {
+            <= 0 => "Dolu · bekleme listesi açık",
+            <= 3 => $"Son {SpotsLeft} yer",
+            _ => $"{SpotsLeft} yer var"
+        }
+    };
+
+    public static EventInfo FromEntity(Event entity, int confirmedCount)
+    {
+        var start = entity.StartDate;
+        var dateText = start.ToString("d MMMM dddd", Turkish) + " · " + start.ToString("HH:mm", Turkish);
+
+        if (entity.EndDate is DateTime end)
+        {
+            dateText += "–" + end.ToString("HH:mm", Turkish);
+        }
+
+        var hasCapacity = entity.Participation == ParticipationType.Registration && entity.Capacity is not null;
+
+        return new EventInfo
+        {
+            Id = entity.Id,
+            Title = entity.Title,
+            Slug = entity.Slug,
+            Url = $"/etkinlikler/{entity.Slug}",
+            Color = WorkshopInfo.ColorFor(entity.Id),
+            Summary = entity.Summary,
+            Description = entity.Description,
+            Location = entity.Location,
+            DateText = dateText,
+            IsFree = entity.Price <= 0,
+            PriceText = entity.Price <= 0 ? "Ücretsiz" : entity.Price.ToString("C0", Turkish),
+            Participation = entity.Participation,
+            Capacity = hasCapacity ? entity.Capacity : null,
+            SpotsLeft = hasCapacity ? Math.Max(0, entity.Capacity!.Value - confirmedCount) : null
+        };
+    }
+}

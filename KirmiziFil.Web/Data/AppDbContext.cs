@@ -22,6 +22,8 @@ public class AppDbContext : DbContext
 
     public DbSet<WorkshopRegistration> WorkshopRegistrations => Set<WorkshopRegistration>();
 
+    public DbSet<EventRegistration> EventRegistrations => Set<EventRegistration>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
