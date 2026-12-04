@@ -20,16 +20,33 @@ public class EventItem
     public string Title { get; set; } = "";
     public string DayOfWeek { get; set; } = "";
     public string Time { get; set; } = "";
+    public string Url { get; set; } = "#";
 
     public static EventItem FromEntity(Event entity)
     {
+        return Create(entity.Title, entity.StartDate, $"/etkinlikler/{entity.Slug}");
+    }
+
+    /// <summary>Ana sayfadaki "Yaklaşan Atölyeler" için: ilk oturumun tarihi gösterilir.</summary>
+    public static EventItem FromWorkshop(Workshop workshop)
+    {
+        var start = workshop.Sessions.Count > 0
+            ? workshop.Sessions.Min(s => s.StartDate)
+            : DateTime.MinValue;
+
+        return Create(workshop.Title, start, $"/workshop/{workshop.Slug}");
+    }
+
+    private static EventItem Create(string title, DateTime start, string url)
+    {
         return new EventItem
         {
-            Day = entity.StartDate.ToString("dd", Turkish),
-            Month = entity.StartDate.ToString("MMM", Turkish).ToUpper(Turkish),
-            Title = entity.Title,
-            DayOfWeek = entity.StartDate.ToString("dddd", Turkish),
-            Time = entity.StartDate.ToString("HH:mm", Turkish)
+            Day = start.ToString("dd", Turkish),
+            Month = start.ToString("MMM", Turkish).ToUpper(Turkish),
+            Title = title,
+            DayOfWeek = start.ToString("dddd", Turkish),
+            Time = start.ToString("HH:mm", Turkish),
+            Url = url
         };
     }
 }

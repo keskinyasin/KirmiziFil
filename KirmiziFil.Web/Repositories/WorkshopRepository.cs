@@ -44,7 +44,7 @@ public class WorkshopRepository : IWorkshopRepository
         var ids = workshopIds.ToList();
 
         return await _context.WorkshopRegistrations
-            .Where(r => ids.Contains(r.WorkshopId) && r.Status == WorkshopRegistrationStatus.Confirmed)
+            .Where(r => ids.Contains(r.WorkshopId) && r.Status == RegistrationStatus.Confirmed)
             .GroupBy(r => r.WorkshopId)
             .Select(g => new { WorkshopId = g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.WorkshopId, x => x.Count);
@@ -55,20 +55,20 @@ public class WorkshopRepository : IWorkshopRepository
         return _context.WorkshopRegistrations.AnyAsync(r =>
             r.WorkshopId == workshopId &&
             r.Email == email &&
-            r.Status != WorkshopRegistrationStatus.Cancelled);
+            r.Status != RegistrationStatus.Cancelled);
     }
 
-    public async Task<WorkshopRegistrationStatus> AddRegistrationAsync(WorkshopRegistration registration, int capacity)
+    public async Task<RegistrationStatus> AddRegistrationAsync(WorkshopRegistration registration, int capacity)
     {
         await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
 
         var confirmedCount = await _context.WorkshopRegistrations.CountAsync(r =>
             r.WorkshopId == registration.WorkshopId &&
-            r.Status == WorkshopRegistrationStatus.Confirmed);
+            r.Status == RegistrationStatus.Confirmed);
 
         registration.Status = confirmedCount < capacity
-            ? WorkshopRegistrationStatus.Confirmed
-            : WorkshopRegistrationStatus.Waitlisted;
+            ? RegistrationStatus.Confirmed
+            : RegistrationStatus.Waitlisted;
 
         _context.WorkshopRegistrations.Add(registration);
         await _context.SaveChangesAsync();

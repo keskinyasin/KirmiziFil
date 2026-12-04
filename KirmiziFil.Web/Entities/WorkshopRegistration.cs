@@ -14,14 +14,7 @@ public class WorkshopRegistration : BaseEntity
 
     public string? Note { get; set; }
 
-    public WorkshopRegistrationStatus Status { get; set; }
+    public RegistrationStatus Status { get; set; }
 
     public DateTime ConsentGivenAt { get; set; }
-}
-
-public enum WorkshopRegistrationStatus
-{
-    Confirmed,
-    Waitlisted,
-    Cancelled
 }

@@ -36,18 +36,18 @@ public class WorkshopService : IWorkshopService
             && workshop.Sessions.Min(s => s.StartDate) > DateTime.Now;
     }
 
-    public async Task<WorkshopRegistrationResult> RegisterAsync(Workshop workshop, WorkshopRegistrationFormModel form)
+    public async Task<RegistrationResult> RegisterAsync(Workshop workshop, RegistrationFormModel form)
     {
         if (!IsRegistrationOpen(workshop))
         {
-            return WorkshopRegistrationResult.Closed;
+            return RegistrationResult.Closed;
         }
 
         var email = form.Email.Trim().ToLowerInvariant();
 
         if (await _workshopRepository.HasActiveRegistrationAsync(workshop.Id, email))
         {
-            return WorkshopRegistrationResult.AlreadyRegistered;
+            return RegistrationResult.AlreadyRegistered;
         }
 
         var registration = new WorkshopRegistration
@@ -64,14 +64,14 @@ public class WorkshopService : IWorkshopService
         {
             var status = await _workshopRepository.AddRegistrationAsync(registration, workshop.Capacity);
 
-            return status == WorkshopRegistrationStatus.Confirmed
-                ? WorkshopRegistrationResult.Confirmed
-                : WorkshopRegistrationResult.Waitlisted;
+            return status == RegistrationStatus.Confirmed
+                ? RegistrationResult.Confirmed
+                : RegistrationResult.Waitlisted;
         }
         catch (DbUpdateException)
         {
             // Aynı anda gelen çift kayıt benzersiz indekse takıldı
-            return WorkshopRegistrationResult.AlreadyRegistered;
+            return RegistrationResult.AlreadyRegistered;
         }
     }
 }

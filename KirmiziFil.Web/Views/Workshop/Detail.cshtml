@@ -6,33 +6,33 @@
     var paragraphs = w.Description.Split(new[] { "\r\n\r\n", "\n\n" }, StringSplitOptions.RemoveEmptyEntries);
 }
 
-<section class="workshop-detail workshop-detail--@w.Color">
+<section class="listing-detail listing-detail--@w.Color">
 
     <div class="container">
 
-        <a asp-action="Index" class="workshop-detail__back">← Tüm atölyeler</a>
+        <a asp-action="Index" class="listing-detail__back">← Tüm atölyeler</a>
 
-        <header class="workshop-detail__header">
-            <h1 class="workshop-detail__title">@w.Title</h1>
-            <p class="workshop-detail__summary">@w.Summary</p>
+        <header class="listing-detail__header">
+            <h1 class="listing-detail__title">@w.Title</h1>
+            <p class="listing-detail__summary">@w.Summary</p>
         </header>
 
-        <div class="workshop-detail__grid">
+        <div class="listing-detail__grid">
 
-            <div class="workshop-detail__main">
+            <div class="listing-detail__main">
 
-                <div class="workshop-detail__description">
+                <div class="listing-detail__description">
                     @foreach (var paragraph in paragraphs)
                     {
                         <p>@paragraph</p>
                     }
                 </div>
 
-                <h2 class="workshop-detail__subtitle">
+                <h2 class="listing-detail__subtitle">
                     @(w.Sessions.Count > 1 ? $"Oturumlar ({w.Sessions.Count})" : "Tarih")
                 </h2>
 
-                <ol class="workshop-detail__sessions">
+                <ol class="listing-detail__sessions">
                     @foreach (var session in w.Sessions)
                     {
                         <li>@session</li>
@@ -41,18 +41,18 @@
 
             </div>
 
-            <aside class="workshop-detail__aside">
+            <aside class="listing-detail__aside">
 
-                <dl class="workshop-info">
+                <dl class="listing-info">
 
-                    <div class="workshop-info__row">
+                    <div class="listing-info__row">
                         <dt>Ücret</dt>
                         <dd>@w.PriceText</dd>
                     </div>
 
                     @if (!string.IsNullOrEmpty(w.Location))
                     {
-                        <div class="workshop-info__row">
+                        <div class="listing-info__row">
                             <dt>Yer</dt>
                             <dd>@w.Location</dd>
                         </div>
@@ -60,25 +60,25 @@
 
                     @if (!string.IsNullOrEmpty(w.Instructor))
                     {
-                        <div class="workshop-info__row">
+                        <div class="listing-info__row">
                             <dt>Eğitmen</dt>
                             <dd>@w.Instructor</dd>
                         </div>
                     }
 
-                    <div class="workshop-info__row">
+                    <div class="listing-info__row">
                         <dt>Kontenjan</dt>
                         <dd>
                             @w.Capacity kişi ·
-                            <span class="workshop-card__spots @(w.IsFull ? "is-full" : "")">@w.SpotsText</span>
+                            <span class="listing-card__spots @(w.IsFull ? "is-full" : "")">@w.SpotsText</span>
                         </dd>
                     </div>
 
                 </dl>
 
-                <div class="workshop-register" id="kayit">
+                <div class="listing-register" id="kayit">
 
-                    <h2 class="workshop-detail__subtitle">Kayıt ol</h2>
+                    <h2 class="listing-detail__subtitle">Kayıt ol</h2>
 
                     @if (Model.RegistrationResult == "Confirmed")
                     {
@@ -99,13 +99,13 @@
 
                     @if (!Model.IsRegistrationOpen)
                     {
-                        <p class="workshop-register__closed">Bu atölyenin kaydı kapandı.</p>
+                        <p class="listing-register__closed">Bu atölyenin kaydı kapandı.</p>
                     }
                     else
                     {
                         if (w.IsFull)
                         {
-                            <p class="workshop-register__note">
+                            <p class="listing-register__note">
                                 Kontenjan dolu. Kayıt olursan <strong>bekleme listesine</strong> alınırsın; yer açılırsa sana haber veririz.
                             </p>
                         }

@@ -12,7 +12,7 @@ public class WorkshopIndexViewModel
 public class WorkshopDetailViewModel
 {
     public WorkshopInfo Workshop { get; set; } = new();
-    public WorkshopRegistrationFormModel Form { get; set; } = new();
+    public RegistrationFormModel Form { get; set; } = new();
     public bool IsRegistrationOpen { get; set; }
 
     /// <summary>Son başarılı kaydın sonucu: "Confirmed" ya da "Waitlisted"</summary>

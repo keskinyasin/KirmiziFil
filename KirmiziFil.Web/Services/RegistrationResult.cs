@@ -1,6 +1,7 @@
 ﻿namespace KirmiziFil.Web.Services;
 
-public enum WorkshopRegistrationResult
+/// <summary>Atölye ve etkinlik kaydının sonucu.</summary>
+public enum RegistrationResult
 {
     Confirmed,
     Waitlisted,

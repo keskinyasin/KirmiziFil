@@ -1,0 +1,390 @@
+/* ==========================================
+   LISTING
+   Atölye ve etkinlik sayfalarının ortak
+   liste, kart, detay ve kayıt bileşenleri
+========================================== */
+
+@use "../abstracts/colors" as *;
+@use "../abstracts/spacing" as *;
+@use "../abstracts/typography" as *;
+@use "../abstracts/radius" as *;
+@use "../abstracts/transitions" as *;
+@use "../abstracts/mixins" as *;
+
+$listing-colors: (
+    "red": $red-600,
+    "green": $green-600,
+    "yellow": $mustard-600,
+    "blue": $blue-600
+);
+
+/* ========= LİSTE ========= */
+
+.listing {
+    padding-bottom: $space-80;
+    scroll-margin-top: $space-24;
+}
+
+.listing__title {
+    margin: 0 0 $space-32;
+    font-family: $font-heading;
+    font-size: $text-2xl;
+    font-weight: $font-bold;
+    color: $color-text;
+}
+
+.listing__month {
+    margin: $space-40 0 $space-16;
+    padding-bottom: $space-8;
+    border-bottom: 1px solid $neutral-900;
+    font-family: $font-heading;
+    font-size: $text-lg;
+    font-weight: $font-bold;
+    text-transform: capitalize;
+    color: $color-text-muted;
+
+    .listing__title + & {
+        margin-top: 0;
+    }
+}
+
+.listing__list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $space-24;
+
+    @include md {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include lg {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* ========= KART ========= */
+
+.listing-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: $radius-xs;
+    box-shadow: 0 2px 4px rgba($neutral-900, .15);
+    background-color: $paper-base;
+    background-image: url("/images/hero/card-grain-texture.svg");
+    background-repeat: repeat;
+    background-size: 200px 200px;
+    transition: transform .35s;
+
+    &:hover {
+        transform: translateY(-10px);
+    }
+}
+
+.listing-card__header {
+    padding: $space-16 $space-24;
+    background-image: url("/images/hero/card-grain-texture.svg");
+    background-blend-mode: multiply;
+    background-repeat: repeat;
+    background-size: 200px 200px;
+    color: $color-text-light;
+}
+
+
+.listing-card__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: $space-12;
+    padding: $space-24;
+}
+
+.listing-card__title {
+    margin: 0;
+    font-family: $font-heading;
+    font-size: $text-xl;
+    font-weight: $font-bold;
+    line-height: $leading-tight;
+
+    a {
+        color: $color-text-light;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+.listing-card__summary {
+    flex: 1;
+    margin: 0;
+    font-size: $text-sm;
+    line-height: 1.6;
+    color: $color-text-muted;
+}
+
+.listing-card__meta {
+    display: flex;
+    flex-direction: column;
+    gap: $space-4;
+    margin: 0;
+    padding: $space-12 0 0;
+    border-top: 1px dashed rgba($neutral-900, .3);
+    list-style: none;
+    font-size: $text-sm;
+    color: $color-text;
+}
+
+.listing-card__sessions {
+    color: $color-text-muted;
+}
+
+.listing-card__meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-8;
+}
+
+.listing-card__price {
+    font-weight: $font-bold;
+    color: $color-text;
+}
+
+.listing-card__spots {
+    font-weight: $font-semibold;
+    color: $green-700;
+
+    &.is-full {
+        color: $red-700;
+    }
+
+    &.is-open {
+        color: $color-text-muted;
+    }
+}
+
+.listing-card__link {
+    align-self: flex-start;
+    font-size: $text-sm;
+    font-weight: $font-semibold;
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+@each $name, $color in $listing-colors {
+    .listing-card--#{$name} {
+        .listing-card__header {
+            background-color: $color;
+        }
+
+        .listing-card__link {
+            color: $color;
+        }
+    }
+}
+
+/* ========= DETAY ========= */
+
+.listing-detail {
+    padding-top: $space-32;
+    padding-bottom: $space-80;
+}
+
+.listing-detail__back {
+    display: inline-block;
+    margin-bottom: $space-24;
+    font-size: $text-sm;
+    font-weight: $font-semibold;
+    color: $color-text-muted;
+    text-decoration: none;
+
+    &:hover {
+        color: $color-text;
+    }
+}
+
+.listing-detail__header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: $space-12;
+    max-width: 760px;
+    margin-bottom: $space-48;
+
+    // Atölye renginde kısa vurgu çizgisi
+    &::before {
+        content: "";
+        width: 64px;
+        height: 6px;
+        border-radius: $radius-xs;
+    }
+}
+
+.listing-detail__title {
+    margin: 0;
+    font-family: $font-heading;
+    font-size: clamp(2rem, 4.5vw, 3.25rem);
+    font-weight: 800;
+    line-height: 1.05;
+}
+
+.listing-detail__summary {
+    margin: 0;
+    font-size: $text-lg;
+    line-height: 1.7;
+    color: $color-text-muted;
+}
+
+.listing-detail__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $space-48;
+
+    @include lg {
+        grid-template-columns: 1.4fr 1fr;
+        align-items: start;
+    }
+}
+
+.listing-detail__description p {
+    margin: 0 0 $space-16;
+    line-height: 1.8;
+    color: $color-text-muted;
+}
+
+.listing-detail__subtitle {
+    margin: $space-32 0 $space-16;
+    font-family: $font-heading;
+    font-size: $text-xl;
+    font-weight: $font-bold;
+}
+
+.listing-detail__sessions {
+    display: flex;
+    flex-direction: column;
+    gap: $space-8;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: session;
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: $space-12;
+        padding: $space-12 $space-16;
+        border: 1px solid $neutral-900;
+        border-radius: $radius-xs;
+        font-size: $text-sm;
+        counter-increment: session;
+
+        // Tek tarih varsa numara gösterme
+        &:only-child::before {
+            display: none;
+        }
+
+        &::before {
+            content: counter(session);
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            width: 28px;
+            height: 28px;
+            border-radius: $radius-circle;
+            font-size: $text-xs;
+            font-weight: $font-bold;
+            color: $color-text-light;
+        }
+    }
+}
+
+.listing-detail__aside {
+    display: flex;
+    flex-direction: column;
+    gap: $space-24;
+}
+
+.listing-info {
+    margin: 0;
+    padding: $space-24;
+    border-radius: $radius-xs;
+    background-color: $paper-highlight;
+    box-shadow: 0 2px 4px rgba($neutral-900, .15);
+}
+
+.listing-info__row {
+    display: flex;
+    justify-content: space-between;
+    gap: $space-16;
+    padding: $space-12 0;
+    border-bottom: 1px dashed rgba($neutral-900, .3);
+    font-size: $text-sm;
+
+    &:first-child {
+        padding-top: 0;
+    }
+
+    &:last-child {
+        padding-bottom: 0;
+        border-bottom: 0;
+    }
+
+    dt {
+        font-weight: $font-semibold;
+        color: $color-text-muted;
+    }
+
+    dd {
+        margin: 0;
+        text-align: right;
+        font-weight: $font-semibold;
+        color: $color-text;
+    }
+}
+
+.listing-register {
+    padding: $space-24;
+    border-radius: $radius-xs;
+    background-color: $paper-base;
+    background-image: url("/images/hero/card-grain-texture.svg");
+    background-repeat: repeat;
+    background-size: 200px 200px;
+    box-shadow: 0 2px 4px rgba($neutral-900, .15);
+    scroll-margin-top: $space-24;
+
+    @include md {
+        padding: $space-32;
+    }
+
+    .listing-detail__subtitle {
+        margin-top: 0;
+    }
+}
+
+.listing-register__note,
+.listing-register__closed {
+    margin: 0 0 $space-24;
+    font-size: $text-sm;
+    line-height: 1.6;
+    color: $color-text-muted;
+}
+
+.listing-register__closed {
+    font-weight: $font-semibold;
+    color: $red-700;
+}
+
+@each $name, $color in $listing-colors {
+    .listing-detail--#{$name} {
+        .listing-detail__header::before,
+        .listing-detail__sessions li::before {
+            background-color: $color;
+        }
+    }
+}

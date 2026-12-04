@@ -19,5 +19,5 @@ public interface IWorkshopRepository
     /// Sayım ve ekleme aynı işlem (transaction) içinde yapılır; aynı anda gelen
     /// iki kayıt kontenjanı aşamaz.
     /// </summary>
-    Task<WorkshopRegistrationStatus> AddRegistrationAsync(WorkshopRegistration registration, int capacity);
+    Task<RegistrationStatus> AddRegistrationAsync(WorkshopRegistration registration, int capacity);
 }
