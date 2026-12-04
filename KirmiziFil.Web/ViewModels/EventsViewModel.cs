@@ -5,6 +5,8 @@ namespace KirmiziFil.Web.ViewModels;
 
 public class EventsViewModel
 {
+    public string Title { get; set; } = "Yaklaşan Etkinlikler";
+    public string EmptyMessage { get; set; } = "Şu an planlanmış bir etkinlik yok. Yakında yenileri eklenecek!";
     public string AllEventsUrl { get; set; } = "#";
     public List<EventItem> Events { get; set; } = new();
 }

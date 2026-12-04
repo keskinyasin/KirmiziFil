@@ -4,5 +4,5 @@ namespace KirmiziFil.Web.Repositories;
 
 public interface IBlogPostRepository
 {
-    Task<IReadOnlyList<BlogPost>> GetLatestAsync(int count);
+    Task<IReadOnlyList<BlogPost>> GetLatestAsync(int count, string? category = null);
 }

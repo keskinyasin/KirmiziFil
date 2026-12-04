@@ -1,0 +1,163 @@
+/* ==========================================
+   FORM
+========================================== */
+
+@use "../abstracts/colors" as *;
+@use "../abstracts/spacing" as *;
+@use "../abstracts/typography" as *;
+@use "../abstracts/radius" as *;
+@use "../abstracts/transitions" as *;
+@use "../abstracts/mixins" as *;
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: $space-24;
+}
+
+.form__row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $space-24;
+
+    @include md {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.form__group {
+    display: flex;
+    flex-direction: column;
+    gap: $space-8;
+    min-width: 0;
+}
+
+.form__label {
+    font-size: $text-sm;
+    font-weight: $font-semibold;
+    color: $color-text;
+}
+
+.form__input,
+.form__select,
+.form__textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: $space-12 $space-16;
+    border: 1px solid $neutral-900;
+    border-radius: $radius-xs;
+    background-color: $paper-highlight;
+    font-family: inherit;
+    font-size: $text-md;
+    color: $color-text;
+    transition: border-color $transition-fast, box-shadow $transition-fast;
+
+    &::placeholder {
+        color: $neutral-500;
+    }
+
+    &:focus {
+        outline: none;
+        border-color: $color-primary;
+        box-shadow: 0 0 0 3px rgba($color-primary, .25);
+    }
+}
+
+.form__textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.form__select {
+    appearance: none;
+    padding-right: $space-40;
+    background-image:
+        linear-gradient(45deg, transparent 50%, $neutral-900 50%),
+        linear-gradient(135deg, $neutral-900 50%, transparent 50%);
+    background-position:
+        calc(100% - 20px) 50%,
+        calc(100% - 15px) 50%;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+}
+
+/* ASP.NET Core hata alan sınıfları */
+
+.input-validation-error {
+    border-color: $color-error;
+    border-width: 2px;
+}
+
+.form__error {
+    font-size: $text-sm;
+    color: $red-700;
+
+    &:empty {
+        display: none;
+    }
+}
+
+/* Checkbox */
+
+.form__check {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-12;
+    font-size: $text-sm;
+    line-height: 1.6;
+    color: $color-text-muted;
+    cursor: pointer;
+
+    a {
+        color: $color-primary;
+        font-weight: $font-semibold;
+    }
+}
+
+.form__checkbox {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    accent-color: $color-primary;
+    cursor: pointer;
+}
+
+/* Spam botları için gizli alan */
+
+.form__honeypot {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+.form__submit {
+    align-self: flex-start;
+}
+
+/* ==========================================
+   FORM ALERT
+========================================== */
+
+.form-alert {
+    margin-bottom: $space-24;
+    padding: $space-16 $space-24;
+    border-left: 6px solid;
+    border-radius: $radius-xs;
+    font-size: $text-sm;
+    line-height: 1.6;
+
+    strong {
+        display: block;
+        margin-bottom: $space-4;
+        font-size: $text-md;
+    }
+}
+
+.form-alert--success {
+    border-color: $green-600;
+    background-color: $green-100;
+    color: $green-900;
+}

@@ -4,5 +4,5 @@ namespace KirmiziFil.Web.Services;
 
 public interface IBlogService
 {
-    Task<IReadOnlyList<BlogPost>> GetLatestPostsAsync(int count);
+    Task<IReadOnlyList<BlogPost>> GetLatestPostsAsync(int count, string? category = null);
 }

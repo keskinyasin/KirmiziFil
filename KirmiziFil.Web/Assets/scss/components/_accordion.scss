@@ -1,0 +1,71 @@
+/* ==========================================
+   ACCORDION (details / summary)
+========================================== */
+
+@use "../abstracts/colors" as *;
+@use "../abstracts/spacing" as *;
+@use "../abstracts/typography" as *;
+@use "../abstracts/radius" as *;
+@use "../abstracts/transitions" as *;
+@use "../abstracts/mixins" as *;
+
+.accordion {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid $neutral-900;
+}
+
+.accordion__item {
+    border-bottom: 1px solid $neutral-900;
+}
+
+.accordion__question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-16;
+    padding: $space-24 0;
+    font-family: $font-heading;
+    font-size: $text-lg;
+    font-weight: $font-bold;
+    color: $color-text;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+        display: none;
+    }
+
+    &::after {
+        content: "+";
+        flex-shrink: 0;
+        font-size: $text-2xl;
+        font-weight: $font-regular;
+        color: $color-primary;
+        transition: transform $transition-fast;
+    }
+
+    &:focus-visible {
+        outline: 3px solid rgba($color-primary, .25);
+        outline-offset: 4px;
+    }
+}
+
+.accordion__item[open] .accordion__question::after {
+    transform: rotate(45deg);
+}
+
+.accordion__answer {
+    padding-bottom: $space-24;
+    color: $color-text-muted;
+    line-height: 1.7;
+
+    p {
+        margin: 0;
+    }
+
+    a {
+        color: $color-primary;
+        font-weight: $font-semibold;
+    }
+}

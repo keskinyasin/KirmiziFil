@@ -40,6 +40,14 @@
     }
 }
 
+.events__empty {
+    margin: 0;
+    padding: $space-24;
+    border: 1px dashed $neutral-900;
+    border-radius: $radius-xs;
+    color: $color-text-muted;
+}
+
 .events__list {
     display: grid;
     grid-template-columns: repeat(4, 1fr);

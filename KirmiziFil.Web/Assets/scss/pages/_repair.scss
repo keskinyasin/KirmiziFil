@@ -1,0 +1,185 @@
+/* ==========================================
+   REPAIR PAGE
+========================================== */
+
+@use "../abstracts/colors" as *;
+@use "../abstracts/spacing" as *;
+@use "../abstracts/typography" as *;
+@use "../abstracts/radius" as *;
+@use "../abstracts/transitions" as *;
+@use "../abstracts/mixins" as *;
+
+.repair-section-title {
+    margin: 0 0 $space-24;
+    font-family: $font-heading;
+    font-size: $text-3xl;
+    font-weight: 800;
+    line-height: $leading-tight;
+    color: $color-text;
+}
+
+/* ========= REPAIR NEDİR ========= */
+
+.repair-intro {
+    padding-bottom: $space-64;
+}
+
+.repair-intro__container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $space-40;
+
+    @include lg {
+        grid-template-columns: 1.3fr 1fr;
+        gap: $space-64;
+        align-items: start;
+    }
+}
+
+.repair-intro__text p {
+    margin: 0 0 $space-16;
+    line-height: 1.8;
+    color: $color-text-muted;
+}
+
+.repair-intro__box {
+    padding: $space-32;
+    border-radius: $radius-xs;
+    background-color: $paper-highlight;
+    box-shadow: 0 2px 4px rgba($neutral-900, .15);
+}
+
+.repair-intro__box-title {
+    margin: 0 0 $space-16;
+    font-family: $font-heading;
+    font-size: $text-xl;
+    font-weight: $font-bold;
+}
+
+.repair-intro__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-8;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        padding: $space-8 $space-12;
+        border: 1px solid $red-600;
+        border-radius: $radius-pill;
+        font-size: $text-sm;
+        font-weight: $font-medium;
+        color: $red-700;
+    }
+}
+
+/* ========= NASIL ÇALIŞIR ========= */
+
+.repair-steps {
+    padding-block: $space-64;
+    background-color: rgba($paper-highlight, .6);
+}
+
+.repair-steps__list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $space-24;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @include md {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include lg {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+.repair-step {
+    padding: $space-24;
+    border-top: 6px solid $red-600;
+    border-radius: $radius-xs;
+    background-color: $paper-base;
+    box-shadow: 0 2px 4px rgba($neutral-900, .15);
+}
+
+.repair-step__number {
+    display: block;
+    margin-bottom: $space-12;
+    font-family: $font-heading;
+    font-size: $text-3xl;
+    font-weight: 800;
+    line-height: 1;
+    color: $red-600;
+}
+
+.repair-step__title {
+    margin: 0 0 $space-8;
+    font-family: $font-heading;
+    font-size: $text-xl;
+    font-weight: $font-bold;
+}
+
+.repair-step__text {
+    margin: 0;
+    font-size: $text-sm;
+    line-height: 1.6;
+    color: $color-text-muted;
+}
+
+/* ========= KAYIT FORMU ========= */
+
+.repair-form {
+    padding-block: $space-64;
+    scroll-margin-top: $space-24;
+}
+
+.repair-form__container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $space-32;
+
+    @include lg {
+        grid-template-columns: 1fr 1.6fr;
+        gap: $space-64;
+        align-items: start;
+    }
+}
+
+.repair-form__intro p {
+    margin: 0 0 $space-16;
+    line-height: 1.8;
+    color: $color-text-muted;
+}
+
+.repair-form__note {
+    font-size: $text-sm;
+}
+
+.repair-form__panel {
+    padding: $space-24;
+    border-radius: $radius-xs;
+    background-color: $paper-base;
+    background-image: url("/images/hero/card-grain-texture.svg");
+    background-repeat: repeat;
+    background-size: 200px 200px;
+    box-shadow: 0 2px 4px rgba($neutral-900, .15);
+
+    @include md {
+        padding: $space-40;
+    }
+}
+
+/* ========= SSS ========= */
+
+.repair-faq {
+    padding-top: $space-32;
+    padding-bottom: $space-80;
+}
+
+.repair-faq__container {
+    max-width: 860px;
+}

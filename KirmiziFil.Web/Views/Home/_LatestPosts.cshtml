@@ -20,36 +20,7 @@
 
                 @foreach (var post in Model.Posts)
                 {
-                    <article class="blog-card blog-card--@post.Color">
-
-                        <div class="blog-card__header">
-                            <span class="blog-card__category">@post.Category</span>
-                            <time class="blog-card__date" datetime="@post.DateIso">@post.Date</time>
-                        </div>
-
-                        @if (!string.IsNullOrEmpty(post.ImageUrl))
-                        {
-                            <a href="@post.Url" class="blog-card__media" tabindex="-1" aria-hidden="true">
-                                <img src="@post.ImageUrl" alt="" class="blog-card__image" loading="lazy" />
-                            </a>
-                        }
-
-                        <div class="blog-card__body">
-
-                            <h3 class="blog-card__title">
-                                <a href="@post.Url">@post.Title</a>
-                            </h3>
-
-                            <p class="blog-card__summary">@post.Summary</p>
-
-                            <a href="@post.Url" class="blog-card__link">
-                                Devamını Oku →
-                                <span class="visually-hidden">: @post.Title</span>
-                            </a>
-
-                        </div>
-
-                    </article>
+                    <partial name="_BlogCard" model="post" />
                 }
 
             </div>

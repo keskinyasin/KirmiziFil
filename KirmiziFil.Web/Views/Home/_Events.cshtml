@@ -10,13 +10,18 @@
 
         <div class="events__header">
 
-            <h2 class="events__title">Yaklaşan Etkinlikler</h2>
+            <h2 class="events__title">@Model.Title</h2>
 
             <a href="@Model.AllEventsUrl" class="events__link">
                 Tümünü Gör →
             </a>
 
         </div>
+
+        @if (Model.Events.Count == 0)
+        {
+            <p class="events__empty">@Model.EmptyMessage</p>
+        }
 
         <div class="events__list">
 

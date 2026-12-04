@@ -13,6 +13,7 @@ public static class SeedData
             Id = 1,
             Title = "Elektronik Onarım Atölyesi",
             Slug = "elektronik-onarim-atolyesi",
+            Category = EventCategories.Repair,
             StartDate = new DateTime(2026, 12, 11, 14, 0, 0),
             IsPublished = true,
             CreatedAt = SeedCreatedAt
@@ -22,6 +23,7 @@ public static class SeedData
             Id = 2,
             Title = "Dikiş Atölyesi",
             Slug = "dikis-atolyesi",
+            Category = EventCategories.Workshop,
             StartDate = new DateTime(2026, 12, 19, 13, 0, 0),
             IsPublished = true,
             CreatedAt = SeedCreatedAt
@@ -31,6 +33,7 @@ public static class SeedData
             Id = 3,
             Title = "Eski Mobilya Yenileme",
             Slug = "eski-mobilya-yenileme",
+            Category = EventCategories.Repair,
             StartDate = new DateTime(2026, 12, 27, 14, 0, 0),
             IsPublished = true,
             CreatedAt = SeedCreatedAt
@@ -40,7 +43,28 @@ public static class SeedData
             Id = 4,
             Title = "Kahve Demleme Atölyesi",
             Slug = "kahve-demleme-atolyesi",
+            Category = EventCategories.Kafe,
             StartDate = new DateTime(2027, 1, 5, 15, 0, 0),
+            IsPublished = true,
+            CreatedAt = SeedCreatedAt
+        },
+        new Event
+        {
+            Id = 5,
+            Title = "Bisiklet Tamir Günü",
+            Slug = "bisiklet-tamir-gunu",
+            Category = EventCategories.Repair,
+            StartDate = new DateTime(2027, 1, 16, 11, 0, 0),
+            IsPublished = true,
+            CreatedAt = SeedCreatedAt
+        },
+        new Event
+        {
+            Id = 6,
+            Title = "Küçük Ev Aletleri Onarımı",
+            Slug = "kucuk-ev-aletleri-onarimi",
+            Category = EventCategories.Repair,
+            StartDate = new DateTime(2027, 1, 23, 14, 0, 0),
             IsPublished = true,
             CreatedAt = SeedCreatedAt
         }
@@ -84,6 +108,19 @@ public static class SeedData
             Category = "Kafe",
             Author = "Kırmızı Fil",
             PublishedAt = new DateTime(2026, 12, 1),
+            IsPublished = true,
+            CreatedAt = SeedCreatedAt
+        },
+        new BlogPost
+        {
+            Id = 4,
+            Title = "Bir Masa Lambasının İkinci Hayatı",
+            Slug = "bir-masa-lambasinin-ikinci-hayati",
+            Summary = "Annesinden kalan lambayı Repair Cafe'ye getiren Ayşe Hanım'ın hikâyesi: yeni bir kablo, bir duy ve bolca sabır.",
+            Content = "Bu yazının içeriği yakında eklenecek.",
+            Category = "Repair",
+            Author = "Kırmızı Fil",
+            PublishedAt = new DateTime(2026, 10, 30),
             IsPublished = true,
             CreatedAt = SeedCreatedAt
         }

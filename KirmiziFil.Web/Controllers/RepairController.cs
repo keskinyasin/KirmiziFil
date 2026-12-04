@@ -1,0 +1,116 @@
+using System.Globalization;
+using KirmiziFil.Web.Entities;
+using KirmiziFil.Web.Services;
+using KirmiziFil.Web.ViewModels;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+
+namespace KirmiziFil.Web.Controllers;
+
+public class RepairController : Controller
+{
+    private const int StoryCount = 3;
+    private const int UpcomingEventCount = 4;
+    private const string SuccessKey = "RepairRequestSucceeded";
+    private const string FormFragment = "kayit";
+
+    private static readonly CultureInfo Turkish = new("tr-TR");
+
+    private readonly IEventService _eventService;
+    private readonly IBlogService _blogService;
+    private readonly IRepairService _repairService;
+
+    public RepairController(
+        IEventService eventService,
+        IBlogService blogService,
+        IRepairService repairService)
+    {
+        _eventService = eventService;
+        _blogService = blogService;
+        _repairService = repairService;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Index()
+    {
+        var vm = await BuildViewModelAsync(new RepairRequestFormModel());
+
+        vm.SubmitSucceeded = TempData[SuccessKey] is true;
+
+        return View(vm);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Index([Bind(Prefix = "Form")] RepairRequestFormModel form)
+    {
+        // Gizli alan doluysa gönderen büyük olasılıkla bir bot: kaydetmeden başarılı gibi davran.
+        if (!string.IsNullOrEmpty(form.Website))
+        {
+            TempData[SuccessKey] = true;
+            return RedirectToAction(nameof(Index), null, null, FormFragment);
+        }
+
+        if (!string.IsNullOrEmpty(form.ItemCategory) &&
+            !_repairService.ItemCategories.Contains(form.ItemCategory))
+        {
+            ModelState.AddModelError("Form.ItemCategory", "Lütfen listeden bir eşya türü seç.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            var vm = await BuildViewModelAsync(form);
+            return View(vm);
+        }
+
+        await _repairService.CreateRequestAsync(form);
+
+        // Post/Redirect/Get: sayfa yenilenince form tekrar gönderilmesin
+        TempData[SuccessKey] = true;
+        return RedirectToAction(nameof(Index), null, null, FormFragment);
+    }
+
+    private async Task<RepairPageViewModel> BuildViewModelAsync(RepairRequestFormModel form)
+    {
+        var events = await _eventService.GetUpcomingEventsAsync(UpcomingEventCount, EventCategories.Repair);
+        var stories = await _blogService.GetLatestPostsAsync(StoryCount, "Repair");
+
+        return new RepairPageViewModel
+        {
+            Hero = new PageHeroViewModel
+            {
+                Eyebrow = "Repair Cafe",
+                Title = "Atma, birlikte onaralım.",
+                Description =
+                    "Bozulan eşyanı getir, gönüllü tamircilerimizle birlikte onaralım. Eşyan ikinci bir hayat bulsun, sen de tamir etmeyi öğren.",
+                Color = "red",
+                PrimaryButtonText = "Kayıt Ol",
+                PrimaryButtonUrl = "#" + FormFragment,
+                SecondaryButtonText = "Nasıl Çalışır?",
+                SecondaryButtonUrl = "#nasil-calisir"
+            },
+
+            Stories = stories.Select(BlogPostItem.FromEntity).ToList(),
+
+            Events = new EventsViewModel
+            {
+                Title = "Yaklaşan Repair Etkinlikleri",
+                EmptyMessage = "Şu an planlanmış bir Repair etkinliği yok. Formu doldurursan yeni etkinlikte sana haber veririz.",
+                AllEventsUrl = "/etkinlikler",
+                Events = events.Select(EventItem.FromEntity).ToList()
+            },
+
+            Form = form,
+
+            CategoryOptions = _repairService.ItemCategories
+                .Select(c => new SelectListItem(c, c))
+                .ToList(),
+
+            EventOptions = events
+                .Select(e => new SelectListItem(
+                    $"{e.Title} – {e.StartDate.ToString("d MMMM dddd, HH:mm", Turkish)}",
+                    e.Id.ToString(CultureInfo.InvariantCulture)))
+                .ToList()
+        };
+    }
+}
