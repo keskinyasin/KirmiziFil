@@ -14,6 +14,8 @@ public class AppDbContext : DbContext
 
     public DbSet<BlogPost> BlogPosts => Set<BlogPost>();
 
+    public DbSet<RepairRequest> RepairRequests => Set<RepairRequest>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

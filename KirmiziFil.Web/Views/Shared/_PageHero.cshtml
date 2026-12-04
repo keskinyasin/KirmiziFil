@@ -1,0 +1,38 @@
+﻿@model KirmiziFil.Web.ViewModels.PageHeroViewModel
+
+<section class="page-hero page-hero--@Model.Color">
+
+    <div class="container page-hero__container">
+
+        <div class="page-hero__content">
+
+            <span class="page-hero__eyebrow">@Model.Eyebrow</span>
+
+            <h1 class="page-hero__title">@Model.Title</h1>
+
+            <p class="page-hero__description">@Model.Description</p>
+
+            @if (!string.IsNullOrEmpty(Model.PrimaryButtonText) || !string.IsNullOrEmpty(Model.SecondaryButtonText))
+            {
+                <div class="page-hero__actions">
+
+                    @if (!string.IsNullOrEmpty(Model.PrimaryButtonText))
+                    {
+                        <a href="@Model.PrimaryButtonUrl" class="btn btn--primary btn--md">@Model.PrimaryButtonText</a>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.SecondaryButtonText))
+                    {
+                        <a href="@Model.SecondaryButtonUrl" class="btn btn--outline btn--md">@Model.SecondaryButtonText</a>
+                    }
+
+                </div>
+            }
+
+        </div>
+
+        <svg class="page-hero__icon" viewBox="0 0 80 80" aria-hidden="true"><use href="#icon-elephant" /></svg>
+
+    </div>
+
+</section>

@@ -1,0 +1,108 @@
+/* ==========================================
+   PAGE HERO (modül sayfaları)
+========================================== */
+
+@use "../abstracts/colors" as *;
+@use "../abstracts/spacing" as *;
+@use "../abstracts/typography" as *;
+@use "../abstracts/radius" as *;
+@use "../abstracts/transitions" as *;
+@use "../abstracts/mixins" as *;
+
+.page-hero {
+    padding-top: $space-48;
+    padding-bottom: $space-64;
+
+    @include lg {
+        padding-top: $space-64;
+        padding-bottom: $space-80;
+    }
+}
+
+.page-hero__container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-48;
+}
+
+.page-hero__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: $space-16;
+    max-width: 680px;
+}
+
+.page-hero__eyebrow {
+    padding: $space-4 $space-12;
+    border-radius: $radius-xs;
+    font-size: $text-xs;
+    font-weight: $font-bold;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: $color-text-light;
+}
+
+.page-hero__title {
+    margin: 0;
+    font-family: $font-heading;
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    font-weight: 800;
+    line-height: 1;
+    color: $color-text;
+}
+
+.page-hero__description {
+    margin: 0;
+    max-width: 580px;
+    font-size: $text-lg;
+    line-height: 1.7;
+    color: $color-text-muted;
+}
+
+.page-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-16;
+    margin-top: $space-8;
+}
+
+.page-hero__icon {
+    display: none;
+    flex-shrink: 0;
+    width: 200px;
+    height: 200px;
+    padding: $space-32;
+    border-radius: $radius-circle;
+    background-color: $paper-highlight;
+    box-shadow: 0 2px 4px rgba($neutral-900, .15);
+
+    @include md {
+        display: block;
+    }
+
+    @include lg {
+        width: 260px;
+        height: 260px;
+    }
+}
+
+$page-hero-colors: (
+    "red": $red-600,
+    "green": $green-600,
+    "yellow": $mustard-600,
+    "blue": $blue-600
+);
+
+@each $name, $color in $page-hero-colors {
+    .page-hero--#{$name} {
+        .page-hero__eyebrow {
+            background-color: $color;
+        }
+
+        .page-hero__icon {
+            border: 6px solid $color;
+        }
+    }
+}

@@ -13,11 +13,18 @@ public class BlogPostRepository : IBlogPostRepository
         _context = context;
     }
 
-    public async Task<IReadOnlyList<BlogPost>> GetLatestAsync(int count)
+    public async Task<IReadOnlyList<BlogPost>> GetLatestAsync(int count, string? category = null)
     {
-        return await _context.BlogPosts
+        var query = _context.BlogPosts
             .AsNoTracking()
-            .Where(b => b.IsPublished && b.PublishedAt != null)
+            .Where(b => b.IsPublished && b.PublishedAt != null);
+
+        if (!string.IsNullOrEmpty(category))
+        {
+            query = query.Where(b => b.Category == category);
+        }
+
+        return await query
             .OrderByDescending(b => b.PublishedAt)
             .Take(count)
             .ToListAsync();

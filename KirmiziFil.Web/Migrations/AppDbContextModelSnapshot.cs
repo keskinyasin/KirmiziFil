@@ -120,6 +120,19 @@ namespace KirmiziFil.Web.Migrations
                             Slug = "askida-kahve-bir-fincanla-baslayan-dayanisma",
                             Summary = "Kafemizdeki askıda kahve uygulaması nasıl çalışıyor ve sen de nasıl katkı verebilirsin?",
                             Title = "Askıda Kahve: Bir Fincanla Başlayan Dayanışma"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Author = "Kırmızı Fil",
+                            Category = "Repair",
+                            Content = "Bu yazının içeriği yakında eklenecek.",
+                            CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsPublished = true,
+                            PublishedAt = new DateTime(2026, 10, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Slug = "bir-masa-lambasinin-ikinci-hayati",
+                            Summary = "Annesinden kalan lambayı Repair Cafe'ye getiren Ayşe Hanım'ın hikâyesi: yeni bir kablo, bir duy ve bolca sabır.",
+                            Title = "Bir Masa Lambasının İkinci Hayatı"
                         });
                 });
 
@@ -130,6 +143,11 @@ namespace KirmiziFil.Web.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -163,6 +181,8 @@ namespace KirmiziFil.Web.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Category");
+
                     b.HasIndex("Slug")
                         .IsUnique();
 
@@ -174,6 +194,7 @@ namespace KirmiziFil.Web.Migrations
                         new
                         {
                             Id = 1,
+                            Category = "Repair",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             IsPublished = true,
                             Slug = "elektronik-onarim-atolyesi",
@@ -183,6 +204,7 @@ namespace KirmiziFil.Web.Migrations
                         new
                         {
                             Id = 2,
+                            Category = "Workshop",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             IsPublished = true,
                             Slug = "dikis-atolyesi",
@@ -192,6 +214,7 @@ namespace KirmiziFil.Web.Migrations
                         new
                         {
                             Id = 3,
+                            Category = "Repair",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             IsPublished = true,
                             Slug = "eski-mobilya-yenileme",
@@ -201,12 +224,105 @@ namespace KirmiziFil.Web.Migrations
                         new
                         {
                             Id = 4,
+                            Category = "Kafe",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             IsPublished = true,
                             Slug = "kahve-demleme-atolyesi",
                             StartDate = new DateTime(2027, 1, 5, 15, 0, 0, 0, DateTimeKind.Unspecified),
                             Title = "Kahve Demleme Atölyesi"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Category = "Repair",
+                            CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsPublished = true,
+                            Slug = "bisiklet-tamir-gunu",
+                            StartDate = new DateTime(2027, 1, 16, 11, 0, 0, 0, DateTimeKind.Unspecified),
+                            Title = "Bisiklet Tamir Günü"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Category = "Repair",
+                            CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsPublished = true,
+                            Slug = "kucuk-ev-aletleri-onarimi",
+                            StartDate = new DateTime(2027, 1, 23, 14, 0, 0, 0, DateTimeKind.Unspecified),
+                            Title = "Küçük Ev Aletleri Onarımı"
                         });
+                });
+
+            modelBuilder.Entity("KirmiziFil.Web.Entities.RepairRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("ConsentGivenAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<int?>("EventId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ItemCategory")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("ItemName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("ProblemDescription")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("EventId");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("RepairRequests");
+                });
+
+            modelBuilder.Entity("KirmiziFil.Web.Entities.RepairRequest", b =>
+                {
+                    b.HasOne("KirmiziFil.Web.Entities.Event", "Event")
+                        .WithMany()
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Event");
                 });
 #pragma warning restore 612, 618
         }

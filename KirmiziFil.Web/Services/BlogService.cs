@@ -12,8 +12,8 @@ public class BlogService : IBlogService
         _blogPostRepository = blogPostRepository;
     }
 
-    public Task<IReadOnlyList<BlogPost>> GetLatestPostsAsync(int count)
+    public Task<IReadOnlyList<BlogPost>> GetLatestPostsAsync(int count, string? category = null)
     {
-        return _blogPostRepository.GetLatestAsync(count);
+        return _blogPostRepository.GetLatestAsync(count, category);
     }
 }

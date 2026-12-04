@@ -12,8 +12,8 @@ public class EventService : IEventService
         _eventRepository = eventRepository;
     }
 
-    public Task<IReadOnlyList<Event>> GetUpcomingEventsAsync(int count)
+    public Task<IReadOnlyList<Event>> GetUpcomingEventsAsync(int count, string? category = null)
     {
-        return _eventRepository.GetUpcomingAsync(DateTime.Now, count);
+        return _eventRepository.GetUpcomingAsync(DateTime.Now, count, category);
     }
 }
