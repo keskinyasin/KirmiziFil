@@ -1,0 +1,32 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace KirmiziFil.Web.ViewModels;
+
+public class WorkshopRegistrationFormModel
+{
+    [Display(Name = "Ad Soyad")]
+    [Required(ErrorMessage = "Lütfen adını ve soyadını yaz.")]
+    [StringLength(100, ErrorMessage = "En fazla {1} karakter yazabilirsin.")]
+    public string FullName { get; set; } = "";
+
+    [Display(Name = "E-posta")]
+    [Required(ErrorMessage = "Lütfen e-posta adresini yaz.")]
+    [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi yaz.")]
+    [StringLength(150, ErrorMessage = "En fazla {1} karakter yazabilirsin.")]
+    public string Email { get; set; } = "";
+
+    [Display(Name = "Telefon")]
+    [Phone(ErrorMessage = "Geçerli bir telefon numarası yaz.")]
+    [StringLength(20, ErrorMessage = "En fazla {1} karakter yazabilirsin.")]
+    public string? Phone { get; set; }
+
+    [Display(Name = "Not")]
+    [StringLength(500, ErrorMessage = "En fazla {1} karakter yazabilirsin.")]
+    public string? Note { get; set; }
+
+    [Range(typeof(bool), "true", "true", ErrorMessage = "Devam etmek için aydınlatma metnini onaylaman gerekiyor.")]
+    public bool ConsentAccepted { get; set; }
+
+    /// <summary>Spam botları için gizli alan.</summary>
+    public string? Website { get; set; }
+}

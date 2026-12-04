@@ -1,0 +1,176 @@
+﻿@model KirmiziFil.Web.ViewModels.WorkshopDetailViewModel
+
+@{
+    var w = Model.Workshop;
+    ViewData["Title"] = w.Title;
+    var paragraphs = w.Description.Split(new[] { "\r\n\r\n", "\n\n" }, StringSplitOptions.RemoveEmptyEntries);
+}
+
+<section class="workshop-detail workshop-detail--@w.Color">
+
+    <div class="container">
+
+        <a asp-action="Index" class="workshop-detail__back">← Tüm atölyeler</a>
+
+        <header class="workshop-detail__header">
+            <h1 class="workshop-detail__title">@w.Title</h1>
+            <p class="workshop-detail__summary">@w.Summary</p>
+        </header>
+
+        <div class="workshop-detail__grid">
+
+            <div class="workshop-detail__main">
+
+                <div class="workshop-detail__description">
+                    @foreach (var paragraph in paragraphs)
+                    {
+                        <p>@paragraph</p>
+                    }
+                </div>
+
+                <h2 class="workshop-detail__subtitle">
+                    @(w.Sessions.Count > 1 ? $"Oturumlar ({w.Sessions.Count})" : "Tarih")
+                </h2>
+
+                <ol class="workshop-detail__sessions">
+                    @foreach (var session in w.Sessions)
+                    {
+                        <li>@session</li>
+                    }
+                </ol>
+
+            </div>
+
+            <aside class="workshop-detail__aside">
+
+                <dl class="workshop-info">
+
+                    <div class="workshop-info__row">
+                        <dt>Ücret</dt>
+                        <dd>@w.PriceText</dd>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(w.Location))
+                    {
+                        <div class="workshop-info__row">
+                            <dt>Yer</dt>
+                            <dd>@w.Location</dd>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(w.Instructor))
+                    {
+                        <div class="workshop-info__row">
+                            <dt>Eğitmen</dt>
+                            <dd>@w.Instructor</dd>
+                        </div>
+                    }
+
+                    <div class="workshop-info__row">
+                        <dt>Kontenjan</dt>
+                        <dd>
+                            @w.Capacity kişi ·
+                            <span class="workshop-card__spots @(w.IsFull ? "is-full" : "")">@w.SpotsText</span>
+                        </dd>
+                    </div>
+
+                </dl>
+
+                <div class="workshop-register" id="kayit">
+
+                    <h2 class="workshop-detail__subtitle">Kayıt ol</h2>
+
+                    @if (Model.RegistrationResult == "Confirmed")
+                    {
+                        <div class="form-alert form-alert--success" role="status">
+                            <strong>Kaydın tamam, görüşmek üzere!</strong>
+                            @(w.IsFree
+                                ? "Atölye öncesinde e-posta ile hatırlatma göndereceğiz."
+                                : "Ödeme ve detaylar için e-posta ile seninle iletişime geçeceğiz.")
+                        </div>
+                    }
+                    else if (Model.RegistrationResult == "Waitlisted")
+                    {
+                        <div class="form-alert form-alert--info" role="status">
+                            <strong>Bekleme listesine alındın.</strong>
+                            Atölye şu an dolu. Yer açılırsa sırayla haber veriyoruz.
+                        </div>
+                    }
+
+                    @if (!Model.IsRegistrationOpen)
+                    {
+                        <p class="workshop-register__closed">Bu atölyenin kaydı kapandı.</p>
+                    }
+                    else
+                    {
+                        if (w.IsFull)
+                        {
+                            <p class="workshop-register__note">
+                                Kontenjan dolu. Kayıt olursan <strong>bekleme listesine</strong> alınırsın; yer açılırsa sana haber veririz.
+                            </p>
+                        }
+
+                        <form asp-action="Detail"
+                              asp-route-slug="@w.Slug"
+                              asp-fragment="kayit"
+                              method="post"
+                              class="form">
+
+                            <div asp-validation-summary="ModelOnly" class="form-alert form-alert--error"></div>
+
+                            <div class="form__group">
+                                <label asp-for="Form.FullName" class="form__label">Ad Soyad *</label>
+                                <input asp-for="Form.FullName" class="form__input" autocomplete="name" required />
+                                <span asp-validation-for="Form.FullName" class="form__error"></span>
+                            </div>
+
+                            <div class="form__group">
+                                <label asp-for="Form.Email" class="form__label">E-posta *</label>
+                                <input asp-for="Form.Email" class="form__input" autocomplete="email" required />
+                                <span asp-validation-for="Form.Email" class="form__error"></span>
+                            </div>
+
+                            <div class="form__group">
+                                <label asp-for="Form.Phone" class="form__label">Telefon</label>
+                                <input asp-for="Form.Phone" class="form__input" type="tel" autocomplete="tel" placeholder="05xx xxx xx xx" />
+                                <span asp-validation-for="Form.Phone" class="form__error"></span>
+                            </div>
+
+                            <div class="form__group">
+                                <label asp-for="Form.Note" class="form__label">Eklemek istediğin bir şey var mı?</label>
+                                <textarea asp-for="Form.Note" class="form__textarea" rows="3" maxlength="500"></textarea>
+                                <span asp-validation-for="Form.Note" class="form__error"></span>
+                            </div>
+
+                            <div class="form__honeypot" aria-hidden="true">
+                                <label for="Form_Website">Web sitesi</label>
+                                <input id="Form_Website" name="Form.Website" type="text" tabindex="-1" autocomplete="off" />
+                            </div>
+
+                            <div class="form__group">
+                                <label class="form__check">
+                                    <input asp-for="Form.ConsentAccepted" class="form__checkbox" required />
+                                    <span>
+                                        Kişisel verilerimin atölye kaydımın yürütülmesi amacıyla işlenmesine ilişkin
+                                        <a href="/kvkk" target="_blank" rel="noopener">Aydınlatma Metni</a>'ni okudum ve onaylıyorum. *
+                                    </span>
+                                </label>
+                                <span asp-validation-for="Form.ConsentAccepted" class="form__error"></span>
+                            </div>
+
+                            <button type="submit" class="btn btn--primary btn--lg form__submit">
+                                @(w.IsFull ? "Bekleme Listesine Katıl" : "Kayıt Ol")
+                            </button>
+
+                        </form>
+                    }
+
+                </div>
+
+            </aside>
+
+        </div>
+
+    </div>
+
+</section>

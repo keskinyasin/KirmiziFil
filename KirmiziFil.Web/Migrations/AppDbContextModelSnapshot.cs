@@ -315,6 +315,268 @@ namespace KirmiziFil.Web.Migrations
                     b.ToTable("RepairRequests");
                 });
 
+            modelBuilder.Entity("KirmiziFil.Web.Entities.Workshop", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Capacity")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("Instructor")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Location")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("nvarchar(180)");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("Workshops");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Capacity = 20,
+                            CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "Bu atölyenin detaylı açıklaması yakında eklenecek.",
+                            IsPublished = true,
+                            Location = "Kırmızı Fil Kafe",
+                            Price = 0m,
+                            Slug = "kitap-kulubu-aralik-bulusmasi",
+                            Summary = "Ayın kitabını kahve eşliğinde birlikte konuşuyoruz. Kitabı bitirmemiş olsan da gel.",
+                            Title = "Kitap Kulübü: Aralık Buluşması"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Capacity = 10,
+                            CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "Bu atölyenin detaylı açıklaması yakında eklenecek.",
+                            IsPublished = true,
+                            Location = "Kırmızı Fil Atölye",
+                            Price = 150m,
+                            Slug = "sokuklere-son-temel-dikis",
+                            Summary = "Düğme dikmekten paça kısaltmaya, günlük hayatta işine yarayacak temel dikiş teknikleri.",
+                            Title = "Söküklere Son: Temel Dikiş"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Capacity = 30,
+                            CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "Bu atölyenin detaylı açıklaması yakında eklenecek.",
+                            IsPublished = true,
+                            Location = "Kırmızı Fil Kafe",
+                            Price = 0m,
+                            Slug = "film-gecesi-onarim-uzerine",
+                            Summary = "Tüketim ve onarım üzerine bir belgesel izliyor, ardından sohbet ediyoruz.",
+                            Title = "Film Gecesi: Onarım Üzerine"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Capacity = 8,
+                            CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "Bu atölyenin detaylı açıklaması yakında eklenecek.",
+                            IsPublished = true,
+                            Location = "Kırmızı Fil Atölye",
+                            Price = 1200m,
+                            Slug = "seramige-giris-4-hafta",
+                            Summary = "Dört hafta boyunca elde şekillendirme, tornaya giriş ve sırlama. Kendi kupanı yapıp evine götür.",
+                            Title = "Seramiğe Giriş (4 Hafta)"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Capacity = 6,
+                            CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "Bu atölyenin detaylı açıklaması yakında eklenecek.",
+                            IsPublished = true,
+                            Location = "Kırmızı Fil Atölye",
+                            Price = 400m,
+                            Slug = "ahsap-kasik-oyma",
+                            Summary = "Bir parça ahşaptan, el aletleriyle kendi kaşığını oy. Malzemeler dahildir.",
+                            Title = "Ahşap Kaşık Oyma"
+                        });
+                });
+
+            modelBuilder.Entity("KirmiziFil.Web.Entities.WorkshopRegistration", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("ConsentGivenAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("WorkshopId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("WorkshopId", "Email")
+                        .IsUnique()
+                        .HasFilter("[Status] <> 'Cancelled'");
+
+                    b.ToTable("WorkshopRegistrations");
+                });
+
+            modelBuilder.Entity("KirmiziFil.Web.Entities.WorkshopSession", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("WorkshopId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StartDate");
+
+                    b.HasIndex("WorkshopId");
+
+                    b.ToTable("WorkshopSessions");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            EndDate = new DateTime(2026, 12, 17, 21, 0, 0, 0, DateTimeKind.Unspecified),
+                            StartDate = new DateTime(2026, 12, 17, 19, 0, 0, 0, DateTimeKind.Unspecified),
+                            WorkshopId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            EndDate = new DateTime(2026, 12, 19, 16, 0, 0, 0, DateTimeKind.Unspecified),
+                            StartDate = new DateTime(2026, 12, 19, 13, 0, 0, 0, DateTimeKind.Unspecified),
+                            WorkshopId = 2
+                        },
+                        new
+                        {
+                            Id = 3,
+                            EndDate = new DateTime(2026, 12, 20, 22, 0, 0, 0, DateTimeKind.Unspecified),
+                            StartDate = new DateTime(2026, 12, 20, 19, 30, 0, 0, DateTimeKind.Unspecified),
+                            WorkshopId = 3
+                        },
+                        new
+                        {
+                            Id = 4,
+                            EndDate = new DateTime(2027, 1, 9, 17, 0, 0, 0, DateTimeKind.Unspecified),
+                            StartDate = new DateTime(2027, 1, 9, 14, 0, 0, 0, DateTimeKind.Unspecified),
+                            WorkshopId = 4
+                        },
+                        new
+                        {
+                            Id = 5,
+                            EndDate = new DateTime(2027, 1, 16, 17, 0, 0, 0, DateTimeKind.Unspecified),
+                            StartDate = new DateTime(2027, 1, 16, 14, 0, 0, 0, DateTimeKind.Unspecified),
+                            WorkshopId = 4
+                        },
+                        new
+                        {
+                            Id = 6,
+                            EndDate = new DateTime(2027, 1, 23, 17, 0, 0, 0, DateTimeKind.Unspecified),
+                            StartDate = new DateTime(2027, 1, 23, 14, 0, 0, 0, DateTimeKind.Unspecified),
+                            WorkshopId = 4
+                        },
+                        new
+                        {
+                            Id = 7,
+                            EndDate = new DateTime(2027, 1, 30, 17, 0, 0, 0, DateTimeKind.Unspecified),
+                            StartDate = new DateTime(2027, 1, 30, 14, 0, 0, 0, DateTimeKind.Unspecified),
+                            WorkshopId = 4
+                        },
+                        new
+                        {
+                            Id = 8,
+                            EndDate = new DateTime(2027, 1, 10, 15, 0, 0, 0, DateTimeKind.Unspecified),
+                            StartDate = new DateTime(2027, 1, 10, 11, 0, 0, 0, DateTimeKind.Unspecified),
+                            WorkshopId = 5
+                        });
+                });
+
             modelBuilder.Entity("KirmiziFil.Web.Entities.RepairRequest", b =>
                 {
                     b.HasOne("KirmiziFil.Web.Entities.Event", "Event")
@@ -323,6 +585,35 @@ namespace KirmiziFil.Web.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Event");
+                });
+
+            modelBuilder.Entity("KirmiziFil.Web.Entities.WorkshopRegistration", b =>
+                {
+                    b.HasOne("KirmiziFil.Web.Entities.Workshop", "Workshop")
+                        .WithMany("Registrations")
+                        .HasForeignKey("WorkshopId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Workshop");
+                });
+
+            modelBuilder.Entity("KirmiziFil.Web.Entities.WorkshopSession", b =>
+                {
+                    b.HasOne("KirmiziFil.Web.Entities.Workshop", "Workshop")
+                        .WithMany("Sessions")
+                        .HasForeignKey("WorkshopId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Workshop");
+                });
+
+            modelBuilder.Entity("KirmiziFil.Web.Entities.Workshop", b =>
+                {
+                    b.Navigation("Registrations");
+
+                    b.Navigation("Sessions");
                 });
 #pragma warning restore 612, 618
         }
