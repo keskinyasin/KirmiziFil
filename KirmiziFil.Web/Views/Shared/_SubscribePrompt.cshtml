@@ -1,0 +1,44 @@
+﻿<!-- ==========================================
+     ABONELİK DAVETİ (yalnızca mobil)
+     Gösterim mantığı: wwwroot/js/subscribe-prompt.js
+========================================== -->
+
+<div class="subscribe-prompt"
+     id="subscribePrompt"
+     role="dialog"
+     aria-labelledby="subscribePromptTitle"
+     aria-describedby="subscribePromptText"
+     hidden>
+
+    <button type="button"
+            class="subscribe-prompt__close"
+            data-subscribe-dismiss
+            aria-label="Kapat">
+        &times;
+    </button>
+
+    <svg class="subscribe-prompt__icon" viewBox="0 0 80 80" aria-hidden="true"><use href="#icon-elephant" /></svg>
+
+    <h2 id="subscribePromptTitle" class="subscribe-prompt__title">Hiçbir şeyi kaçırma!</h2>
+
+    <p id="subscribePromptText" class="subscribe-prompt__text">
+        Etkinliklerimizden ve yeni blog yazılarımızdan haberdar olmak için üye olmak ister misin?
+    </p>
+
+    <div class="subscribe-prompt__actions">
+
+        <a href="/topluluk/uyelik"
+           class="btn btn--primary btn--md"
+           data-subscribe-accept>
+            Üye Ol
+        </a>
+
+        <button type="button"
+                class="btn btn--text btn--md"
+                data-subscribe-dismiss>
+            Şimdi Değil
+        </button>
+
+    </div>
+
+</div>

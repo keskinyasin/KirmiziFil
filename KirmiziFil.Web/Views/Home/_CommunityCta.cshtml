@@ -2,31 +2,27 @@
 
 <section class="community-cta" aria-labelledby="community-cta-title">
 
-    <div class="container">
+    <div class="container community-cta__container">
 
-        <div class="community-cta__box">
+        <svg class="community-cta__icon" viewBox="0 0 80 80" aria-hidden="true"><use href="#icon-elephant" /></svg>
 
-            <svg class="community-cta__icon" viewBox="0 0 80 80" aria-hidden="true"><use href="#icon-elephant" /></svg>
+        <div class="community-cta__content">
 
-            <div class="community-cta__content">
+            <h2 id="community-cta-title" class="community-cta__title">@Model.Title</h2>
 
-                <h2 id="community-cta-title" class="community-cta__title">@Model.Title</h2>
+            <p class="community-cta__description">@Model.Description</p>
 
-                <p class="community-cta__description">@Model.Description</p>
+        </div>
 
-            </div>
+        <div class="community-cta__actions">
 
-            <div class="community-cta__actions">
+            <a href="@Model.PrimaryButtonUrl" class="btn btn--light btn--md">
+                @Model.PrimaryButtonText
+            </a>
 
-                <a href="@Model.PrimaryButtonUrl" class="btn btn--light btn--md">
-                    @Model.PrimaryButtonText
-                </a>
-
-                <a href="@Model.SecondaryButtonUrl" class="btn btn--outline-light btn--md">
-                    @Model.SecondaryButtonText
-                </a>
-
-            </div>
+            <a href="@Model.SecondaryButtonUrl" class="btn btn--outline-light btn--md">
+                @Model.SecondaryButtonText
+            </a>
 
         </div>
 
