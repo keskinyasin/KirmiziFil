@@ -30,6 +30,10 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<int>, int>
 
     public DbSet<SiteContent> SiteContents => Set<SiteContent>();
 
+    public DbSet<PageView> PageViews => Set<PageView>();
+
+    public DbSet<ClickEvent> ClickEvents => Set<ClickEvent>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

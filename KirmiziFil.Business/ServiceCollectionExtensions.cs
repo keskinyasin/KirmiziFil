@@ -51,6 +51,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IWorkshopRepository, WorkshopRepository>();
         services.AddScoped<INewsletterRepository, NewsletterRepository>();
         services.AddScoped<ISiteContentRepository, SiteContentRepository>();
+        services.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
 
         services.AddScoped<IEventService, EventService>();
         services.AddScoped<IBlogService, BlogService>();
@@ -60,6 +61,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ISiteContentService, SiteContentService>();
         services.AddScoped<IAccountService, AccountService>();
         services.AddScoped<IUserAdminService, UserAdminService>();
+        services.AddScoped<IAnalyticsService, AnalyticsService>();
+        services.AddSingleton<Analytics.VisitorHasher>();
 
         return services;
     }

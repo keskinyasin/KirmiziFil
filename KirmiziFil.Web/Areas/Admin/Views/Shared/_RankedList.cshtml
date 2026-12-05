@@ -1,0 +1,41 @@
+﻿@model RankedListViewModel
+
+<section class="admin-card admin-rank">
+
+    <h2 class="admin-card__title">@Model.Title</h2>
+
+    @if (Model.Items.Count == 0)
+    {
+        <p class="admin-empty">Bu dönemde henüz veri yok.</p>
+    }
+    else
+    {
+        var max = Math.Max(1, Model.Items.Max(i => Model.ByVisitors ? i.Visitors : i.Count));
+
+        <ol class="admin-rank__list">
+            @foreach (var item in Model.Items)
+            {
+                var value = Model.ByVisitors ? item.Visitors : item.Count;
+                var width = Math.Max(2, value * 100 / max);
+
+                <li class="admin-rank__item">
+                    <span class="admin-rank__bar" style="width: @(width)%"></span>
+                    <span class="admin-rank__label">
+                        @item.Label
+                        @if (Model.ShowDetail && !string.IsNullOrEmpty(item.Detail) && item.Detail != item.Label)
+                        {
+                            <small>@item.Detail</small>
+                        }
+                    </span>
+                    <span class="admin-rank__value" title="@item.Count görüntüleme / tıklama · @item.Visitors tekil">@value</span>
+                </li>
+            }
+        </ol>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.Note))
+    {
+        <p class="admin-hint admin-rank__note">@Model.Note</p>
+    }
+
+</section>

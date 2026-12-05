@@ -21,12 +21,12 @@
 
                     @if (!string.IsNullOrEmpty(Model.PrimaryButtonText))
                     {
-                        <a href="@Model.PrimaryButtonUrl" class="btn btn--primary btn--md">@Model.PrimaryButtonText</a>
+                        <a href="@Model.PrimaryButtonUrl" class="btn btn--primary btn--md" data-track="page-hero-primary">@Model.PrimaryButtonText</a>
                     }
 
                     @if (!string.IsNullOrEmpty(Model.SecondaryButtonText))
                     {
-                        <a href="@Model.SecondaryButtonUrl" class="btn btn--outline btn--md">@Model.SecondaryButtonText</a>
+                        <a href="@Model.SecondaryButtonUrl" class="btn btn--outline btn--md" data-track="page-hero-secondary">@Model.SecondaryButtonText</a>
                     }
 
                 </div>

@@ -12,6 +12,18 @@
 
 <div class="admin-tiles">
 
+    <a asp-controller="Analytics" asp-action="Index" asp-route-gun="7" class="admin-tile admin-tile--green">
+        <span class="admin-tile__title">Ziyaret</span>
+        <span class="admin-tile__value">@Model.VisitorsToday</span>
+        <span class="admin-tile__text">bugün · son 7 günde @Model.VisitorsWeek</span>
+    </a>
+
+    <a asp-controller="Analytics" asp-action="Index" asp-route-gun="7" class="admin-tile admin-tile--blue">
+        <span class="admin-tile__title">Blog okuma</span>
+        <span class="admin-tile__value">@Model.BlogReadsWeek</span>
+        <span class="admin-tile__text">son 7 gün</span>
+    </a>
+
     <a asp-controller="SiteContent" asp-action="Index" class="admin-tile admin-tile--red">
         <span class="admin-tile__title">Sayfa Metinleri</span>
         <span class="admin-tile__value">@Model.CustomizedTextCount / @Model.TextCount</span>
@@ -31,7 +43,6 @@
 <div class="admin-card">
     <h2 class="admin-card__title">Yakında</h2>
     <ul class="admin-list">
-        <li><strong>İstatistikler:</strong> ziyaretler, en çok okunan yazılar, tıklamalar, kayıt ve abone sayıları</li>
         <li><strong>Dilek ve Öneriler:</strong> ziyaretçilerden gelen mesajlar</li>
         <li><strong>Blog, Atölyeler, Etkinlikler:</strong> ekleme, düzenleme, kayıtlar ve bekleme listesi</li>
     </ul>

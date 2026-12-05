@@ -1,0 +1,157 @@
+﻿@model AnalyticsReportDto
+
+@{
+    ViewData["Title"] = "İstatistikler";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+
+    // 90 günden uzun dönemlerde grafik haftalık toplanır.
+    var weekly = Model.Days > 90;
+    var bars = weekly
+        ? Model.Daily
+            .Select((d, i) => new { d, i })
+            .GroupBy(x => x.i / 7)
+            .Select(g => new DailyTrafficDto
+            {
+                Date = g.First().d.Date,
+                PageViews = g.Sum(x => x.d.PageViews),
+                Visitors = g.Sum(x => x.d.Visitors)
+            })
+            .ToList()
+        : Model.Daily;
+
+    var maxViews = Math.Max(1, bars.Max(b => b.PageViews));
+    var labelEvery = Math.Max(1, bars.Count / 8);
+    var invariant = System.Globalization.CultureInfo.InvariantCulture;
+
+    var pagesList = new RankedListViewModel
+    {
+        Title = "En çok ziyaret edilen sayfalar",
+        Items = Model.TopPages,
+        Note = "Sayı: görüntüleme."
+    };
+
+    var postsList = new RankedListViewModel
+    {
+        Title = "En çok okunan yazılar",
+        Items = Model.TopPosts,
+        ByVisitors = true,
+        Note = "Sayı: okuma (aynı kişi aynı gün bir kez)."
+    };
+
+    var sourcesList = new RankedListViewModel
+    {
+        Title = "Nereden geliyorlar?",
+        Items = Model.Sources,
+        ByVisitors = true,
+        ShowDetail = false,
+        Note = "Instagram paylaşımlarında bağlantının sonuna ?utm_source=instagram eklersen bu ziyaretler kesin olarak Instagram'a yazılır."
+    };
+
+    var devicesList = new RankedListViewModel
+    {
+        Title = "Cihaz",
+        Items = Model.Devices,
+        ByVisitors = true,
+        ShowDetail = false
+    };
+
+    var clicksList = new RankedListViewModel
+    {
+        Title = "Tıklamalar",
+        Items = Model.ClickItems,
+        ShowDetail = false,
+        Note = "Sayının üzerine gelince tekil kişi sayısını görebilirsin."
+    };
+}
+
+<div class="admin-header">
+    <h1 class="admin-header__title">İstatistikler</h1>
+    <p class="admin-header__text">
+        @Model.From.ToString("d MMMM yyyy", tr) – bugün.
+        Çerez kullanılmaz; aynı kişi aynı gün bir kez “ziyaret” sayılır.
+    </p>
+</div>
+
+<nav class="admin-tabs" aria-label="Dönem">
+    @foreach (var option in AnalyticsController.PeriodOptions)
+    {
+        <a asp-action="Index" asp-route-gun="@option"
+           class="admin-tabs__tab @(option == Model.Days ? "admin-tabs__tab--active" : "")">
+            @(option == 365 ? "1 yıl" : $"{option} gün")
+        </a>
+    }
+</nav>
+
+<div class="admin-tiles">
+    <div class="admin-tile admin-tile--green">
+        <span class="admin-tile__title">Ziyaret</span>
+        <span class="admin-tile__value">@Model.Visitors.ToString("N0", tr)</span>
+        <span class="admin-tile__text">günlük tekil ziyaretçi toplamı</span>
+    </div>
+    <div class="admin-tile admin-tile--petrol">
+        <span class="admin-tile__title">Sayfa görüntüleme</span>
+        <span class="admin-tile__value">@Model.PageViews.ToString("N0", tr)</span>
+        <span class="admin-tile__text">açılan sayfa sayısı</span>
+    </div>
+    <div class="admin-tile admin-tile--blue">
+        <span class="admin-tile__title">Blog okuma</span>
+        <span class="admin-tile__value">@Model.BlogReads.ToString("N0", tr)</span>
+        <span class="admin-tile__text">yazı başına günde bir kez</span>
+    </div>
+    <div class="admin-tile admin-tile--red">
+        <span class="admin-tile__title">Tıklama</span>
+        <span class="admin-tile__value">@Model.Clicks.ToString("N0", tr)</span>
+        <span class="admin-tile__text">işaretli butonlarda</span>
+    </div>
+</div>
+
+<section class="admin-card">
+
+    <div class="admin-chart__head">
+        <h2 class="admin-card__title">@(weekly ? "Haftalık" : "Günlük") trafik</h2>
+        <div class="admin-chart__legend">
+            <span class="admin-chart__key admin-chart__key--views">Sayfa görüntüleme</span>
+            <span class="admin-chart__key admin-chart__key--visitors">Ziyaret</span>
+        </div>
+    </div>
+
+    <div class="admin-chart" role="img"
+         aria-label="@(weekly ? "Haftalık" : "Günlük") sayfa görüntüleme ve ziyaret grafiği">
+        @for (var i = 0; i < bars.Count; i++)
+        {
+            var bar = bars[i];
+            var viewsHeight = (bar.PageViews * 100.0 / maxViews).ToString("0.#", invariant);
+            var visitorsHeight = (bar.Visitors * 100.0 / maxViews).ToString("0.#", invariant);
+            var title = $"{bar.Date.ToString(weekly ? "d MMM" : "d MMM ddd", tr)}{(weekly ? " haftası" : "")}: {bar.PageViews} görüntüleme, {bar.Visitors} ziyaret";
+
+            <div class="admin-chart__col" title="@title">
+                <div class="admin-chart__bars">
+                    <span class="admin-chart__bar admin-chart__bar--views" style="height: @(viewsHeight)%"></span>
+                    <span class="admin-chart__bar admin-chart__bar--visitors" style="height: @(visitorsHeight)%"></span>
+                </div>
+                <span class="admin-chart__label">@(i % labelEvery == 0 ? bar.Date.ToString("d MMM", tr) : "")</span>
+            </div>
+        }
+    </div>
+
+</section>
+
+<div class="admin-columns">
+    <partial name="_RankedList" model="pagesList" />
+    <partial name="_RankedList" model="postsList" />
+    <partial name="_RankedList" model="sourcesList" />
+    <partial name="_RankedList" model="devicesList" />
+</div>
+
+<partial name="_RankedList" model="clicksList" />
+
+<section class="admin-card">
+    <h2 class="admin-card__title">Kayıtlar ve başvurular <small class="admin-hint">(bu dönem)</small></h2>
+
+    <dl class="admin-stats">
+        <div><dt>Bülten aboneleri</dt><dd>@Model.Totals.NewsletterTotal <small>toplam · +@Model.Totals.NewsletterNew yeni</small></dd></div>
+        <div><dt>Atölye kayıtları</dt><dd>@Model.Totals.WorkshopConfirmed <small>+@Model.Totals.WorkshopWaitlisted bekleme listesinde</small></dd></div>
+        <div><dt>Etkinlik kayıtları</dt><dd>@Model.Totals.EventConfirmed <small>+@Model.Totals.EventWaitlisted bekleme listesinde</small></dd></div>
+        <div><dt>Onarım başvuruları</dt><dd>@Model.Totals.RepairRequests</dd></div>
+    </dl>
+</section>
