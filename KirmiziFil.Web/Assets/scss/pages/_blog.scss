@@ -1,0 +1,267 @@
+/* ==========================================
+   BLOG PAGES
+========================================== */
+
+@use "../abstracts/colors" as *;
+@use "../abstracts/spacing" as *;
+@use "../abstracts/typography" as *;
+@use "../abstracts/radius" as *;
+@use "../abstracts/transitions" as *;
+@use "../abstracts/mixins" as *;
+
+$blog-colors: (
+    "red": $red-600,
+    "green": $green-600,
+    "yellow": $mustard-600,
+    "blue": $blue-600
+);
+
+/* ========= LİSTE ========= */
+
+.blog-list {
+    padding-bottom: $space-64;
+    scroll-margin-top: $space-24;
+}
+
+.blog-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-12;
+    margin-bottom: $space-24;
+}
+
+.blog-toolbar__search {
+    flex: 1 1 280px;
+}
+
+.blog-toolbar__archive {
+    flex: 0 1 240px;
+}
+
+.blog-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-8;
+    margin-bottom: $space-32;
+}
+
+.blog-category {
+    padding: $space-8 $space-16;
+    border: 1px solid $neutral-900;
+    border-radius: $radius-pill;
+    font-size: $text-sm;
+    font-weight: $font-medium;
+    color: $color-text;
+    text-decoration: none;
+    transition: background-color $transition-fast, color $transition-fast;
+
+    &:hover {
+        background-color: $paper-highlight;
+    }
+
+    &.is-active {
+        background-color: $neutral-900;
+        color: $paper-highlight;
+    }
+}
+
+.blog-list__info {
+    margin: 0 0 $space-24;
+    font-size: $text-sm;
+    color: $color-text-muted;
+
+    a {
+        font-weight: $font-semibold;
+        color: $color-primary;
+    }
+}
+
+/* ========= YAZI DETAYI ========= */
+
+.article {
+    padding-top: $space-32;
+    padding-bottom: $space-64;
+}
+
+.article__container {
+    max-width: 760px;
+}
+
+.article__header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: $space-12;
+    margin-bottom: $space-40;
+}
+
+.article__category {
+    padding: $space-4 $space-12;
+    border-radius: $radius-xs;
+    font-size: $text-xs;
+    font-weight: $font-bold;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: $color-text-light;
+    text-decoration: none;
+}
+
+/* Başlık, özet ve tarih boyutları her yazıda aynıdır */
+.article__title {
+    margin: 0;
+    font-family: $font-heading;
+    font-size: clamp(2rem, 4.5vw, 3rem);
+    font-weight: 800;
+    line-height: 1.1;
+    color: $color-text;
+}
+
+.article__summary {
+    margin: 0;
+    font-size: $text-xl;
+    line-height: 1.6;
+    color: $color-text-muted;
+}
+
+.article__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-8;
+    margin: 0;
+    font-size: $text-sm;
+    color: $color-text-muted;
+}
+
+.article__cover {
+    margin: 0 0 $space-40;
+
+    img {
+        display: block;
+        width: 100%;
+        border-radius: $radius-xs;
+    }
+}
+
+@each $name, $color in $blog-colors {
+    .article--#{$name} .article__category {
+        background-color: $color;
+    }
+
+    .article--#{$name} .prose blockquote {
+        border-left-color: $color;
+    }
+}
+
+/* ==========================================
+   PROSE — yazı içeriği için sabit tipografi
+   Editörden gelen HTML yalnızca bu stillerle görünür;
+   punto/renk/yazı tipi seçimi yazara bırakılmaz.
+========================================== */
+
+.prose {
+    font-size: $text-lg;
+    line-height: 1.8;
+    color: $color-text;
+    overflow-wrap: break-word;
+
+    > * {
+        margin-top: 0;
+        margin-bottom: $space-24;
+    }
+
+    h2 {
+        margin-top: $space-48;
+        margin-bottom: $space-16;
+        font-family: $font-heading;
+        font-size: $text-2xl;
+        font-weight: $font-bold;
+        line-height: $leading-tight;
+    }
+
+    h3 {
+        margin-top: $space-32;
+        margin-bottom: $space-12;
+        font-family: $font-heading;
+        font-size: $text-xl;
+        font-weight: $font-bold;
+        line-height: $leading-tight;
+    }
+
+    ul,
+    ol {
+        padding-left: $space-24;
+    }
+
+    // Genel sıfırlama stili liste işaretlerini kaldırıyor; yazıda geri getir
+    ul {
+        list-style: disc;
+    }
+
+    ol {
+        list-style: decimal;
+    }
+
+    li::marker {
+        color: $color-primary;
+    }
+
+    li + li {
+        margin-top: $space-8;
+    }
+
+    a {
+        color: $color-primary;
+        font-weight: $font-semibold;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    blockquote {
+        margin-left: 0;
+        margin-right: 0;
+        padding: $space-16 $space-24;
+        border-left: 6px solid $red-600;
+        background-color: rgba($paper-highlight, .7);
+        font-family: $font-serif;
+        font-size: $text-2xl;
+        font-style: italic;
+        line-height: 1.5;
+    }
+
+    img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin-inline: auto;
+        border-radius: $radius-xs;
+    }
+
+    figure {
+        margin-inline: 0;
+    }
+
+    figcaption {
+        margin-top: $space-8;
+        font-size: $text-sm;
+        text-align: center;
+        color: $color-text-muted;
+    }
+
+    hr {
+        border: 0;
+        border-top: 1px solid rgba($neutral-900, .25);
+        margin-block: $space-40;
+    }
+
+    /* Dipnot */
+    small {
+        display: inline-block;
+        font-size: $text-sm;
+        line-height: 1.6;
+        color: $color-text-muted;
+    }
+
+    > *:last-child {
+        margin-bottom: 0;
+    }
+}

@@ -1,0 +1,70 @@
+﻿@model KirmiziFil.Web.ViewModels.BlogDetailViewModel
+
+@{
+    var p = Model.Post;
+    ViewData["Title"] = p.Title;
+}
+
+<article class="article article--@p.Color">
+
+    <div class="container article__container">
+
+        <a asp-action="Index" class="listing-detail__back">← Tüm yazılar</a>
+
+        <header class="article__header">
+
+            <a href="@p.CategoryUrl" class="article__category">@p.Category</a>
+
+            <h1 class="article__title">@p.Title</h1>
+
+            <p class="article__summary">@p.Summary</p>
+
+            <p class="article__meta">
+                <span>@p.Author</span>
+                <span aria-hidden="true">·</span>
+                <time datetime="@p.DateIso">@p.Date</time>
+                <span aria-hidden="true">·</span>
+                <span>@p.ReadingMinutes dk okuma</span>
+            </p>
+
+        </header>
+
+        @if (!string.IsNullOrEmpty(p.ImageUrl))
+        {
+            <figure class="article__cover">
+                <img src="@p.ImageUrl" alt="" />
+            </figure>
+        }
+
+        <div class="prose">
+            @Html.Raw(p.ContentHtml)
+        </div>
+
+    </div>
+
+</article>
+
+@if (Model.Related.Count > 0)
+{
+    <section class="latest-posts" aria-labelledby="related-title">
+
+        <div class="container">
+
+            <div class="latest-posts__header">
+                <h2 id="related-title" class="latest-posts__title">İlgili yazılar</h2>
+                <a asp-action="Index" class="latest-posts__link">Tüm Yazılar →</a>
+            </div>
+
+            <div class="latest-posts__list">
+                @foreach (var post in Model.Related)
+                {
+                    <partial name="_BlogCard" model="post" />
+                }
+            </div>
+
+        </div>
+
+    </section>
+}
+
+<partial name="_Newsletter" model="Model.Newsletter" />

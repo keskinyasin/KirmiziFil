@@ -51,17 +51,28 @@ public static class DtoMapper
 
     public static BlogPostDto ToDto(this BlogPost entity)
     {
-        return new BlogPostDto
-        {
-            Id = entity.Id,
-            Title = entity.Title,
-            Slug = entity.Slug,
-            Summary = entity.Summary,
-            Category = entity.Category,
-            Author = entity.Author,
-            ImageUrl = entity.ImageUrl,
-            PublishedAt = entity.PublishedAt,
-            CreatedAt = entity.CreatedAt
-        };
+        return Fill(entity, new BlogPostDto());
+    }
+
+    public static BlogPostDetailDto ToDetailDto(this BlogPost entity, string contentHtml, int readingMinutes)
+    {
+        var dto = Fill(entity, new BlogPostDetailDto());
+        dto.ContentHtml = contentHtml;
+        dto.ReadingMinutes = readingMinutes;
+        return dto;
+    }
+
+    private static T Fill<T>(BlogPost entity, T dto) where T : BlogPostDto
+    {
+        dto.Id = entity.Id;
+        dto.Title = entity.Title;
+        dto.Slug = entity.Slug;
+        dto.Summary = entity.Summary;
+        dto.Category = entity.Category;
+        dto.Author = entity.Author;
+        dto.ImageUrl = entity.ImageUrl;
+        dto.PublishedAt = entity.PublishedAt;
+        dto.CreatedAt = entity.CreatedAt;
+        return dto;
     }
 }

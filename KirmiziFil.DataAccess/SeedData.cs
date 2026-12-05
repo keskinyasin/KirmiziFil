@@ -169,7 +169,20 @@ public static class SeedData
             Title = "Bozuk Tost Makinesi Neden Çöpe Gitmemeli?",
             Slug = "bozuk-tost-makinesi-neden-cope-gitmemeli",
             Summary = "Küçük ev aletlerinin çoğu basit bir sigorta ya da kablo arızası yüzünden atılıyor. Repair Cafe'de neler öğrendik?",
-            Content = "Bu yazının içeriği yakında eklenecek.",
+            Content = """
+                <p>Repair Cafe'ye en sık gelen eşyaların başında <strong>tost makineleri</strong> geliyor. Çoğu zaman sahipleri cihazın "bittiğini" düşünüyor; oysa arızaların büyük kısmı birkaç liralık bir parçayla çözülüyor.</p>
+                <h2>En sık karşılaştığımız arızalar</h2>
+                <ul>
+                <li><strong>Kopmuş ya da ezilmiş kablo:</strong> Fişe yakın kısımda kırılan kablo, cihazın hiç çalışmamasına neden olur.</li>
+                <li><strong>Termal sigorta:</strong> Aşırı ısınmada kendini koruyan küçük bir parça; değiştirmesi kolaydır.</li>
+                <li><strong>Gevşemiş bağlantılar:</strong> Isınıp soğumayla zamanla gevşeyen vidalar.</li>
+                </ul>
+                <h2>Neden önemli?</h2>
+                <p>Bir tost makinesini onarmak, yenisini almaya göre hem cebinizi hem de doğayı korur. Elektronik atık, <em>en hızlı büyüyen</em> atık türlerinden biri.</p>
+                <blockquote>Her onarılan eşya, çöpe gitmeyen bir hikâyedir.</blockquote>
+                <p style="text-align: center;"><strong>Bir sonraki Repair Cafe'de görüşmek üzere!</strong></p>
+                <p><small>Not: Elektrikli cihazları onarmadan önce mutlaka fişten çekin; gönüllülerimiz güvenlik kontrolünü birlikte yapar.</small></p>
+                """,
             Category = "Repair",
             Author = "Kırmızı Fil",
             PublishedAt = new DateTime(2026, 11, 20),
@@ -182,7 +195,19 @@ public static class SeedData
             Title = "İkinci El Alışverişte Dikkat Edilecek 5 Şey",
             Slug = "ikinci-el-alisveriste-dikkat-edilecek-5-sey",
             Summary = "İkinci el bir eşya alırken nelere bakmalı, nasıl pazarlık etmeli ve eşyaya nasıl yeni bir hayat vermeli?",
-            Content = "Bu yazının içeriği yakında eklenecek.",
+            Content = """
+                <p>İkinci el alışveriş, hem bütçe hem de gezegen için akıllıca bir tercih. Ama birkaç noktaya dikkat etmek, pişmanlığı önler.</p>
+                <h2>1. Önce çalıştığını görün</h2>
+                <p>Elektronik bir eşya alıyorsanız mutlaka <strong>çalışır hâlde</strong> görmek isteyin.</p>
+                <h2>2. Parçaları eksiksiz mi?</h2>
+                <p>Şarj aleti, kapak, vida gibi küçük parçalar sonradan bulunması en zor olanlardır.</p>
+                <h2>3. Onarım payını hesaba katın</h2>
+                <p>Küçük bir kusur pazarlıkta avantajdır; Repair Cafe'de birlikte giderebiliriz.</p>
+                <h2>4. Malzemeye bakın</h2>
+                <p>Masif ahşap bir mobilya, sunta bir mobilyadan çok daha uzun ömürlüdür ve yenilenebilir.</p>
+                <h2>5. Hikâyesini sorun</h2>
+                <p><em>Eşyanın nereden geldiğini bilmek</em>, ona ikinci bir hayat verirken bağ kurmayı da kolaylaştırır.</p>
+                """,
             Category = "İkinci El",
             Author = "Kırmızı Fil",
             PublishedAt = new DateTime(2026, 11, 27),
@@ -195,7 +220,17 @@ public static class SeedData
             Title = "Askıda Kahve: Bir Fincanla Başlayan Dayanışma",
             Slug = "askida-kahve-bir-fincanla-baslayan-dayanisma",
             Summary = "Kafemizdeki askıda kahve uygulaması nasıl çalışıyor ve sen de nasıl katkı verebilirsin?",
-            Content = "Bu yazının içeriği yakında eklenecek.",
+            Content = """
+                <p>Askıda kahve, Napoli'den dünyaya yayılmış bir dayanışma geleneği: Bir kahve içerken bir tane de "askıya" bırakırsınız; ihtiyacı olan biri gelip onu içer.</p>
+                <h2>Kırmızı Fil'de nasıl işliyor?</h2>
+                <ol>
+                <li>Kasada <strong>askıda kahve</strong> için ödeme yaparsınız.</li>
+                <li>Askıdaki kahve sayısı panoya işlenir.</li>
+                <li>İhtiyacı olan herkes, soru sorulmadan kahvesini alabilir.</li>
+                </ol>
+                <blockquote>Bir fincan kahve küçük bir şey; ama paylaşıldığında bir mahalleyi ısıtabilir.</blockquote>
+                <p>Kahvenin yanında <em>askıda kitap</em> ve <em>askıda yemek</em> uygulamalarımızı da yakında başlatıyoruz.</p>
+                """,
             Category = "Kafe",
             Author = "Kırmızı Fil",
             PublishedAt = new DateTime(2026, 12, 1),
@@ -208,7 +243,15 @@ public static class SeedData
             Title = "Bir Masa Lambasının İkinci Hayatı",
             Slug = "bir-masa-lambasinin-ikinci-hayati",
             Summary = "Annesinden kalan lambayı Repair Cafe'ye getiren Ayşe Hanım'ın hikâyesi: yeni bir kablo, bir duy ve bolca sabır.",
-            Content = "Bu yazının içeriği yakında eklenecek.",
+            Content = """
+                <p>Ayşe Hanım, annesinden kalan masa lambasını bir kasım akşamı Repair Cafe'ye getirdi. Lamba yıllardır yanmıyordu ama atmaya da kıyamamıştı.</p>
+                <h2>Ne bulduk?</h2>
+                <p>Gönüllümüz Mehmet ile lambayı birlikte açtıklarında sorunun <strong>eskimiş bir kablo</strong> ve <strong>çatlamış bir duy</strong> olduğunu gördüler. Toplam parça maliyeti bir kahve parasından azdı.</p>
+                <blockquote>"Annemin masasında yanan ışığı yeniden görmek, sanki onu biraz geri getirdi."</blockquote>
+                <h2>Birlikte onarmak</h2>
+                <p>Ayşe Hanım kabloyu kendisi bağladı; artık bir sonraki arızada ne yapacağını biliyor. Repair Cafe'nin amacı da tam olarak bu: <em>onarımı birlikte öğrenmek.</em></p>
+                <p style="text-align: right;"><small>Fotoğraflar, Ayşe Hanım'ın izniyle yakında eklenecektir.</small></p>
+                """,
             Category = "Repair",
             Author = "Kırmızı Fil",
             PublishedAt = new DateTime(2026, 10, 30),

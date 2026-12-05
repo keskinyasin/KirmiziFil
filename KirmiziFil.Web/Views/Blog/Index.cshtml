@@ -1,0 +1,108 @@
+﻿@model KirmiziFil.Web.ViewModels.BlogIndexViewModel
+
+@{
+    ViewData["Title"] = "Blog";
+}
+
+<partial name="_PageHero" model="Model.Hero" />
+
+<section class="blog-list" id="yazilar" aria-labelledby="blog-list-title">
+
+    <div class="container">
+
+        <h2 id="blog-list-title" class="visually-hidden">Yazılar</h2>
+
+        <form method="get" action="/blog#yazilar" class="blog-toolbar" role="search">
+
+            @if (!string.IsNullOrEmpty(Model.SelectedCategory))
+            {
+                <input type="hidden" name="kategori" value="@Model.SelectedCategory" />
+            }
+
+            <div class="blog-toolbar__search">
+                <label for="blog-search" class="visually-hidden">Yazılarda ara</label>
+                <input id="blog-search" type="search" name="q" value="@Model.Search"
+                       class="form__input" placeholder="Yazılarda ara…" maxlength="100" />
+            </div>
+
+            @if (Model.ArchiveMonths.Count > 0)
+            {
+                <div class="blog-toolbar__archive">
+                    <label for="blog-archive" class="visually-hidden">Arşiv</label>
+                    <select id="blog-archive" name="ay" class="form__select">
+                        <option value="">Tüm tarihler</option>
+                        @foreach (var month in Model.ArchiveMonths)
+                        {
+                            <option value="@month.Value" selected="@(month.Value == Model.SelectedMonth)">@month.Label</option>
+                        }
+                    </select>
+                </div>
+            }
+
+            <button type="submit" class="btn btn--primary btn--md">Ara</button>
+
+        </form>
+
+        @if (Model.Categories.Count > 2)
+        {
+            <nav class="blog-categories" aria-label="Kategoriler">
+                @foreach (var category in Model.Categories)
+                {
+                    <a href="@category.Url"
+                       class="blog-category @(category.IsActive ? "is-active" : "")"
+                       aria-current="@(category.IsActive ? "page" : null)">@category.Label</a>
+                }
+            </nav>
+        }
+
+        @if (Model.IsFiltered)
+        {
+            <p class="blog-list__info">
+                @Model.TotalCount yazı bulundu ·
+                <a href="@Model.ClearFiltersUrl">Filtreleri temizle</a>
+            </p>
+        }
+
+        @if (Model.Posts.Count == 0)
+        {
+            <p class="events__empty">Aradığın kriterlere uyan bir yazı bulamadık. Farklı bir arama deneyebilirsin.</p>
+        }
+        else
+        {
+            <div class="latest-posts__list">
+                @foreach (var post in Model.Posts)
+                {
+                    <partial name="_BlogCard" model="post" />
+                }
+            </div>
+        }
+
+        @if (Model.Pages.Count > 1)
+        {
+            <nav class="pagination" aria-label="Sayfalar">
+
+                @if (Model.PreviousPageUrl is not null)
+                {
+                    <a href="@Model.PreviousPageUrl" class="pagination__link" rel="prev">← Önceki</a>
+                }
+
+                @foreach (var pageLink in Model.Pages)
+                {
+                    <a href="@pageLink.Url"
+                       class="pagination__link @(pageLink.IsCurrent ? "is-current" : "")"
+                       aria-current="@(pageLink.IsCurrent ? "page" : null)">@pageLink.Number</a>
+                }
+
+                @if (Model.NextPageUrl is not null)
+                {
+                    <a href="@Model.NextPageUrl" class="pagination__link" rel="next">Sonraki →</a>
+                }
+
+            </nav>
+        }
+
+    </div>
+
+</section>
+
+<partial name="_Newsletter" model="Model.Newsletter" />

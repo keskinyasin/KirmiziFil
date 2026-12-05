@@ -79,7 +79,7 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.HasIndex("Slug")
                         .IsUnique();
 
-                    b.ToTable("BlogPosts", (string)null);
+                    b.ToTable("BlogPosts");
 
                     b.HasData(
                         new
@@ -87,7 +87,7 @@ namespace KirmiziFil.DataAccess.Migrations
                             Id = 1,
                             Author = "Kırmızı Fil",
                             Category = "Repair",
-                            Content = "Bu yazının içeriği yakında eklenecek.",
+                            Content = "<p>Repair Cafe'ye en sık gelen eşyaların başında <strong>tost makineleri</strong> geliyor. Çoğu zaman sahipleri cihazın \"bittiğini\" düşünüyor; oysa arızaların büyük kısmı birkaç liralık bir parçayla çözülüyor.</p>\r\n<h2>En sık karşılaştığımız arızalar</h2>\r\n<ul>\r\n<li><strong>Kopmuş ya da ezilmiş kablo:</strong> Fişe yakın kısımda kırılan kablo, cihazın hiç çalışmamasına neden olur.</li>\r\n<li><strong>Termal sigorta:</strong> Aşırı ısınmada kendini koruyan küçük bir parça; değiştirmesi kolaydır.</li>\r\n<li><strong>Gevşemiş bağlantılar:</strong> Isınıp soğumayla zamanla gevşeyen vidalar.</li>\r\n</ul>\r\n<h2>Neden önemli?</h2>\r\n<p>Bir tost makinesini onarmak, yenisini almaya göre hem cebinizi hem de doğayı korur. Elektronik atık, <em>en hızlı büyüyen</em> atık türlerinden biri.</p>\r\n<blockquote>Her onarılan eşya, çöpe gitmeyen bir hikâyedir.</blockquote>\r\n<p style=\"text-align: center;\"><strong>Bir sonraki Repair Cafe'de görüşmek üzere!</strong></p>\r\n<p><small>Not: Elektrikli cihazları onarmadan önce mutlaka fişten çekin; gönüllülerimiz güvenlik kontrolünü birlikte yapar.</small></p>",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             IsPublished = true,
                             PublishedAt = new DateTime(2026, 11, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -100,7 +100,7 @@ namespace KirmiziFil.DataAccess.Migrations
                             Id = 2,
                             Author = "Kırmızı Fil",
                             Category = "İkinci El",
-                            Content = "Bu yazının içeriği yakında eklenecek.",
+                            Content = "<p>İkinci el alışveriş, hem bütçe hem de gezegen için akıllıca bir tercih. Ama birkaç noktaya dikkat etmek, pişmanlığı önler.</p>\r\n<h2>1. Önce çalıştığını görün</h2>\r\n<p>Elektronik bir eşya alıyorsanız mutlaka <strong>çalışır hâlde</strong> görmek isteyin.</p>\r\n<h2>2. Parçaları eksiksiz mi?</h2>\r\n<p>Şarj aleti, kapak, vida gibi küçük parçalar sonradan bulunması en zor olanlardır.</p>\r\n<h2>3. Onarım payını hesaba katın</h2>\r\n<p>Küçük bir kusur pazarlıkta avantajdır; Repair Cafe'de birlikte giderebiliriz.</p>\r\n<h2>4. Malzemeye bakın</h2>\r\n<p>Masif ahşap bir mobilya, sunta bir mobilyadan çok daha uzun ömürlüdür ve yenilenebilir.</p>\r\n<h2>5. Hikâyesini sorun</h2>\r\n<p><em>Eşyanın nereden geldiğini bilmek</em>, ona ikinci bir hayat verirken bağ kurmayı da kolaylaştırır.</p>",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             IsPublished = true,
                             PublishedAt = new DateTime(2026, 11, 27, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -113,7 +113,7 @@ namespace KirmiziFil.DataAccess.Migrations
                             Id = 3,
                             Author = "Kırmızı Fil",
                             Category = "Kafe",
-                            Content = "Bu yazının içeriği yakında eklenecek.",
+                            Content = "<p>Askıda kahve, Napoli'den dünyaya yayılmış bir dayanışma geleneği: Bir kahve içerken bir tane de \"askıya\" bırakırsınız; ihtiyacı olan biri gelip onu içer.</p>\r\n<h2>Kırmızı Fil'de nasıl işliyor?</h2>\r\n<ol>\r\n<li>Kasada <strong>askıda kahve</strong> için ödeme yaparsınız.</li>\r\n<li>Askıdaki kahve sayısı panoya işlenir.</li>\r\n<li>İhtiyacı olan herkes, soru sorulmadan kahvesini alabilir.</li>\r\n</ol>\r\n<blockquote>Bir fincan kahve küçük bir şey; ama paylaşıldığında bir mahalleyi ısıtabilir.</blockquote>\r\n<p>Kahvenin yanında <em>askıda kitap</em> ve <em>askıda yemek</em> uygulamalarımızı da yakında başlatıyoruz.</p>",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             IsPublished = true,
                             PublishedAt = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -126,7 +126,7 @@ namespace KirmiziFil.DataAccess.Migrations
                             Id = 4,
                             Author = "Kırmızı Fil",
                             Category = "Repair",
-                            Content = "Bu yazının içeriği yakında eklenecek.",
+                            Content = "<p>Ayşe Hanım, annesinden kalan masa lambasını bir kasım akşamı Repair Cafe'ye getirdi. Lamba yıllardır yanmıyordu ama atmaya da kıyamamıştı.</p>\r\n<h2>Ne bulduk?</h2>\r\n<p>Gönüllümüz Mehmet ile lambayı birlikte açtıklarında sorunun <strong>eskimiş bir kablo</strong> ve <strong>çatlamış bir duy</strong> olduğunu gördüler. Toplam parça maliyeti bir kahve parasından azdı.</p>\r\n<blockquote>\"Annemin masasında yanan ışığı yeniden görmek, sanki onu biraz geri getirdi.\"</blockquote>\r\n<h2>Birlikte onarmak</h2>\r\n<p>Ayşe Hanım kabloyu kendisi bağladı; artık bir sonraki arızada ne yapacağını biliyor. Repair Cafe'nin amacı da tam olarak bu: <em>onarımı birlikte öğrenmek.</em></p>\r\n<p style=\"text-align: right;\"><small>Fotoğraflar, Ayşe Hanım'ın izniyle yakında eklenecektir.</small></p>",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             IsPublished = true,
                             PublishedAt = new DateTime(2026, 10, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -208,7 +208,7 @@ namespace KirmiziFil.DataAccess.Migrations
 
                     b.HasIndex("StartDate");
 
-                    b.ToTable("Events", (string)null);
+                    b.ToTable("Events");
 
                     b.HasData(
                         new
@@ -412,7 +412,38 @@ namespace KirmiziFil.DataAccess.Migrations
                         .IsUnique()
                         .HasFilter("[Status] <> 'Cancelled'");
 
-                    b.ToTable("EventRegistrations", (string)null);
+                    b.ToTable("EventRegistrations");
+                });
+
+            modelBuilder.Entity("KirmiziFil.Entities.NewsletterSubscriber", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("ConsentGivenAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("Source")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("NewsletterSubscribers");
                 });
 
             modelBuilder.Entity("KirmiziFil.Entities.RepairRequest", b =>
@@ -474,7 +505,7 @@ namespace KirmiziFil.DataAccess.Migrations
 
                     b.HasIndex("Status");
 
-                    b.ToTable("RepairRequests", (string)null);
+                    b.ToTable("RepairRequests");
                 });
 
             modelBuilder.Entity("KirmiziFil.Entities.Workshop", b =>
@@ -534,7 +565,7 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.HasIndex("Slug")
                         .IsUnique();
 
-                    b.ToTable("Workshops", (string)null);
+                    b.ToTable("Workshops");
 
                     b.HasData(
                         new
@@ -665,7 +696,7 @@ namespace KirmiziFil.DataAccess.Migrations
                         .IsUnique()
                         .HasFilter("[Status] <> 'Cancelled'");
 
-                    b.ToTable("WorkshopRegistrations", (string)null);
+                    b.ToTable("WorkshopRegistrations");
                 });
 
             modelBuilder.Entity("KirmiziFil.Entities.WorkshopSession", b =>
@@ -691,7 +722,7 @@ namespace KirmiziFil.DataAccess.Migrations
 
                     b.HasIndex("WorkshopId");
 
-                    b.ToTable("WorkshopSessions", (string)null);
+                    b.ToTable("WorkshopSessions");
 
                     b.HasData(
                         new

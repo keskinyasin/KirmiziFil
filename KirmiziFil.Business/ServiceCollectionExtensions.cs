@@ -20,11 +20,13 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IBlogPostRepository, BlogPostRepository>();
         services.AddScoped<IRepairRequestRepository, RepairRequestRepository>();
         services.AddScoped<IWorkshopRepository, WorkshopRepository>();
+        services.AddScoped<INewsletterRepository, NewsletterRepository>();
 
         services.AddScoped<IEventService, EventService>();
         services.AddScoped<IBlogService, BlogService>();
         services.AddScoped<IRepairService, RepairService>();
         services.AddScoped<IWorkshopService, WorkshopService>();
+        services.AddScoped<INewsletterService, NewsletterService>();
 
         return services;
     }
