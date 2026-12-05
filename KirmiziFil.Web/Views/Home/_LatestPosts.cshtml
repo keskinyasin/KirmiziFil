@@ -1,5 +1,9 @@
 ﻿@model KirmiziFil.Web.ViewModels.LatestPostsViewModel
 
+@{
+    var texts = await SiteContent.GetTextsAsync();
+}
+
 @if (Model.Posts.Count > 0)
 {
     <section class="latest-posts" aria-labelledby="latest-posts-title">
@@ -8,7 +12,7 @@
 
             <div class="latest-posts__header">
 
-                <h2 id="latest-posts-title" class="latest-posts__title">Son Blog Yazıları</h2>
+                <h2 id="latest-posts-title" class="latest-posts__title">@texts["home.posts.title"]</h2>
 
                 <a href="@Model.AllPostsUrl" class="latest-posts__link">
                     Tüm Yazılar →

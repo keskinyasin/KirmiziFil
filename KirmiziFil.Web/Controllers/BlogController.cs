@@ -18,11 +18,13 @@ public class BlogController : Controller
 
     private readonly IBlogService _blogService;
     private readonly INewsletterService _newsletterService;
+    private readonly ISiteContentService _siteContent;
 
-    public BlogController(IBlogService blogService, INewsletterService newsletterService)
+    public BlogController(IBlogService blogService, INewsletterService newsletterService, ISiteContentService siteContent)
     {
         _blogService = blogService;
         _newsletterService = newsletterService;
+        _siteContent = siteContent;
     }
 
     [HttpGet("")]
@@ -43,14 +45,14 @@ public class BlogController : Controller
 
         var categories = await _blogService.GetCategoriesAsync();
         var archive = await _blogService.GetArchiveAsync();
+        var texts = await _siteContent.GetTextsAsync();
 
         var vm = new BlogIndexViewModel
         {
             Hero = new PageHeroViewModel
             {
-                Title = "Onarmanın ve paylaşmanın hikâyeleri.",
-                Description =
-                    "Repair Cafe'den ikinci ele, atölyelerden mahalleye; öğrendiklerimizi, deneyimlerimizi ve hikâyelerimizi paylaşıyoruz.",
+                Title = texts["blog.hero.title"],
+                Description = texts["blog.hero.description"],
                 Color = "blue"
             },
 

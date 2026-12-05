@@ -19,15 +19,18 @@ public class RepairController : Controller
     private readonly IEventService _eventService;
     private readonly IBlogService _blogService;
     private readonly IRepairService _repairService;
+    private readonly ISiteContentService _siteContent;
 
     public RepairController(
         IEventService eventService,
         IBlogService blogService,
-        IRepairService repairService)
+        IRepairService repairService,
+        ISiteContentService siteContent)
     {
         _eventService = eventService;
         _blogService = blogService;
         _repairService = repairService;
+        _siteContent = siteContent;
     }
 
     [HttpGet]
@@ -74,15 +77,15 @@ public class RepairController : Controller
     {
         var events = await _eventService.GetUpcomingEventsAsync(UpcomingEventCount, EventCategories.Repair);
         var stories = await _blogService.GetLatestPostsAsync(StoryCount, "Repair");
+        var texts = await _siteContent.GetTextsAsync();
 
         return new RepairPageViewModel
         {
             Hero = new PageHeroViewModel
             {
-                Eyebrow = "Repair Cafe",
-                Title = "Atma, birlikte onaralım.",
-                Description =
-                    "Bozulan eşyanı getir, gönüllü tamircilerimizle birlikte onaralım. Eşyan ikinci bir hayat bulsun, sen de tamir etmeyi öğren.",
+                Eyebrow = texts["repair.hero.eyebrow"],
+                Title = texts["repair.hero.title"],
+                Description = texts["repair.hero.description"],
                 Color = "red",
                 PrimaryButtonText = "Kayıt Ol",
                 PrimaryButtonUrl = "#" + FormFragment,

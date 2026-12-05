@@ -26,6 +26,8 @@ public class AppDbContext : DbContext
 
     public DbSet<NewsletterSubscriber> NewsletterSubscribers => Set<NewsletterSubscriber>();
 
+    public DbSet<SiteContent> SiteContents => Set<SiteContent>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

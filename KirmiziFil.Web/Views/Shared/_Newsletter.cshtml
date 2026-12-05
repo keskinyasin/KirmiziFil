@@ -1,14 +1,16 @@
 ﻿@model KirmiziFil.Web.ViewModels.NewsletterBoxViewModel
 
+@{
+    var texts = await SiteContent.GetTextsAsync();
+}
+
 <section class="newsletter" id="bulten" aria-labelledby="newsletter-title">
 
     <div class="container newsletter__container">
 
         <div class="newsletter__intro">
-            <h2 id="newsletter-title" class="newsletter__title">Bültene katıl</h2>
-            <p class="newsletter__text">
-                Yeni yazılardan, etkinliklerden ve atölyelerden ilk sen haberdar ol. Ayda en fazla iki e-posta, istediğin an ayrılabilirsin.
-            </p>
+            <h2 id="newsletter-title" class="newsletter__title">@texts["newsletter.title"]</h2>
+            <p class="newsletter__text">@SiteTextHtml.Format(texts["newsletter.text"])</p>
         </div>
 
         <div class="newsletter__panel">

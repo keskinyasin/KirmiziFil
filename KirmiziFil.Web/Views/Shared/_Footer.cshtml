@@ -1,4 +1,8 @@
-﻿<footer class="footer">
+﻿@{
+    var texts = await SiteContent.GetTextsAsync();
+}
+
+<footer class="footer">
 
     <div class="container">
 
@@ -11,19 +15,16 @@
                     <span class="footer__logo-text">Kırmızı Fil</span>
                 </a>
 
-                <p class="footer__description">
-                    Repair cafe, ikinci el market, atölye ve topluluk buluşma noktası.
-                    Onarıyoruz, dönüştürüyoruz, paylaşıyoruz.
-                </p>
+                <p class="footer__description">@texts["footer.description"]</p>
 
                 <div class="footer__social">
-                    <a href="#" class="footer__social-link" aria-label="Instagram">
+                    <a href="@texts["footer.instagram"]" class="footer__social-link" aria-label="Instagram" target="_blank" rel="noopener">
                         <svg class="icon"><use href="#icon-instagram" /></svg>
                     </a>
-                    <a href="#" class="footer__social-link" aria-label="Facebook">
+                    <a href="@texts["footer.facebook"]" class="footer__social-link" aria-label="Facebook" target="_blank" rel="noopener">
                         <svg class="icon"><use href="#icon-facebook" /></svg>
                     </a>
-                    <a href="#" class="footer__social-link" aria-label="X">
+                    <a href="@texts["footer.x"]" class="footer__social-link" aria-label="X" target="_blank" rel="noopener">
                         <svg class="icon"><use href="#icon-x" /></svg>
                     </a>
                 </div>
@@ -50,28 +51,26 @@
 
                 <div class="footer__contact-item">
                     <svg class="icon icon--sm"><use href="#icon-pin" /></svg>
-                    Ankara, Türkiye
+                    @texts["footer.address"]
                 </div>
 
                 <div class="footer__contact-item">
                     <svg class="icon icon--sm"><use href="#icon-mail" /></svg>
-                    merhaba@kirmizifil.com
+                    <a href="mailto:@texts["footer.email"]" class="footer__link">@texts["footer.email"]</a>
                 </div>
 
                 <div class="footer__contact-item">
                     <svg class="icon icon--sm"><use href="#icon-phone" /></svg>
-                    +90 (312) 000 00 00
+                    <a href="tel:@(new string(texts["footer.phone"].Where(c => char.IsDigit(c) || c == '+').ToArray()))" class="footer__link">@texts["footer.phone"]</a>
                 </div>
 
             </div>
 
             <div class="footer__col">
 
-                <h3 class="footer__col-title">Bültenimize Katıl</h3>
+                <h3 class="footer__col-title">@texts["footer.newsletter.title"]</h3>
 
-                <p class="footer__newsletter-text">
-                    Yeni atölyeler ve etkinliklerden ilk sen haberdar ol.
-                </p>
+                <p class="footer__newsletter-text">@texts["footer.newsletter.text"]</p>
 
                 <form class="footer__newsletter-form">
                     <input type="email"
@@ -91,7 +90,7 @@
         <div class="footer__bottom">
 
             <p class="footer__copyright">
-                © @DateTime.Now.Year Kırmızı Fil. Tüm hakları saklıdır.
+                © @DateTime.Now.Year @texts["footer.copyright"]
             </p>
 
             <ul class="footer__legal-links">

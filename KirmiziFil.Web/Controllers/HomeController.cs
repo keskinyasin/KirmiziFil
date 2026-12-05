@@ -13,12 +13,18 @@ public class HomeController : Controller
     private readonly IEventService _eventService;
     private readonly IWorkshopService _workshopService;
     private readonly IBlogService _blogService;
+    private readonly ISiteContentService _siteContent;
 
-    public HomeController(IEventService eventService, IWorkshopService workshopService, IBlogService blogService)
+    public HomeController(
+        IEventService eventService,
+        IWorkshopService workshopService,
+        IBlogService blogService,
+        ISiteContentService siteContent)
     {
         _eventService = eventService;
         _workshopService = workshopService;
         _blogService = blogService;
+        _siteContent = siteContent;
     }
 
     public async Task<IActionResult> Index()
@@ -26,34 +32,27 @@ public class HomeController : Controller
         var upcomingEvents = await _eventService.GetUpcomingEventsAsync(UpcomingEventCount);
         var upcomingWorkshops = await _workshopService.GetOpenWorkshopsAsync();
         var latestPosts = await _blogService.GetLatestPostsAsync(LatestPostCount);
+        var texts = await _siteContent.GetTextsAsync();
 
         var vm = new HomeViewModel
         {
             Hero = new HeroViewModel
             {
-
-                TitleLine1 = "ONAR.",
-
-                TitleLine2 = "DÖNÜŞTÜR.",
-
-                TitleHighlight = "PAYLAŞ.",
-
-                Description =
-                    "Eşyana, doğaya ve insanlara iyi bak. Birlikte onaralım, dönüştürelim ve paylaşalım. Daha güzel bir dünya mümkün.",
-
-                PrimaryButtonText = "Manifestoyu Oku",
-
+                TitleLine1 = texts["home.hero.line1"],
+                TitleLine2 = texts["home.hero.line2"],
+                TitleHighlight = texts["home.hero.highlight"],
+                Description = texts["home.hero.description"],
+                PrimaryButtonText = texts["home.hero.primaryButton"],
                 PrimaryButtonUrl = "/manifesto",
-
-                SecondaryButtonText = "Topluluğa Katıl",
-
+                SecondaryButtonText = texts["home.hero.secondaryButton"],
                 SecondaryButtonUrl = "/community",
-
                 Image = "/images/hero/elephant.png"
             },
 
             Events = new EventsViewModel
             {
+                Title = texts["home.events.title"],
+                EmptyMessage = texts["home.events.empty"],
                 AllEventsUrl = "/etkinlikler",
 
                 Events = upcomingEvents.Select(EventItem.FromDto).ToList()
@@ -61,8 +60,8 @@ public class HomeController : Controller
 
             Workshops = new EventsViewModel
             {
-                Title = "Yaklaşan Atölyeler",
-                EmptyMessage = "Şu an kaydı açık bir atölye yok. Yakında yenileri eklenecek!",
+                Title = texts["home.workshops.title"],
+                EmptyMessage = texts["home.workshops.empty"],
                 AllEventsUrl = "/workshop",
 
                 Events = upcomingWorkshops
@@ -80,17 +79,11 @@ public class HomeController : Controller
 
             CommunityCta = new CommunityCtaViewModel
             {
-                Title = "Topluluğa Katıl",
-
-                Description =
-                    "Onarım atölyelerinde gönüllü ol, bilgini paylaş ya da sadece bir kahve için uğra. Kırmızı Fil, birlikte büyüyen bir topluluk.",
-
-                PrimaryButtonText = "Gönüllü Ol",
-
+                Title = texts["home.community.title"],
+                Description = texts["home.community.description"],
+                PrimaryButtonText = texts["home.community.primaryButton"],
                 PrimaryButtonUrl = "/topluluk/gonullu-ol",
-
-                SecondaryButtonText = "Üye Ol",
-
+                SecondaryButtonText = texts["home.community.secondaryButton"],
                 SecondaryButtonUrl = "/topluluk/uyelik"
             }
         };

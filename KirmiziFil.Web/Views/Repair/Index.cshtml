@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Repair Cafe";
+    var texts = await SiteContent.GetTextsAsync();
 }
 
 <partial name="_PageHero" model="Model.Hero" />
@@ -16,33 +17,24 @@
 
         <div class="repair-intro__text">
 
-            <h2 id="repair-intro-title" class="repair-section-title">Repair Cafe nedir?</h2>
+            <h2 id="repair-intro-title" class="repair-section-title">@texts["repair.intro.title"]</h2>
 
-            <p>
-                Repair Cafe; bozulan eşyaların atılmak yerine birlikte onarıldığı, ücretsiz ve gönüllülüğe dayalı bir buluşmadır.
-                Elektrikçiler, terziler, marangozlar ve meraklı gönüllüler bilgilerini paylaşır; sen de eşyanın başında onarıma katılırsın.
-            </p>
-
-            <p>
-                Amacımız yalnızca eşyaları değil, onarım kültürünü de yeniden canlandırmak. Her onarılan eşya, daha az atık ve
-                biraz daha fazla dayanışma demek.
-            </p>
+            @foreach (var paragraph in texts.Paragraphs("repair.intro.text"))
+            {
+                <p>@SiteTextHtml.Format(paragraph)</p>
+            }
 
         </div>
 
         <div class="repair-intro__box">
 
-            <h3 class="repair-intro__box-title">Neler onarılır?</h3>
+            <h3 class="repair-intro__box-title">@texts["repair.items.title"]</h3>
 
             <ul class="repair-intro__tags">
-                <li>Elektronik</li>
-                <li>Küçük ev aletleri</li>
-                <li>Lamba ve aydınlatma</li>
-                <li>Giysi ve tekstil</li>
-                <li>Mobilya</li>
-                <li>Bisiklet</li>
-                <li>Oyuncak</li>
-                <li>Çanta ve ayakkabı</li>
+                @foreach (var item in texts.Lines("repair.items.list"))
+                {
+                    <li>@item</li>
+                }
             </ul>
 
         </div>
@@ -59,33 +51,18 @@
 
     <div class="container">
 
-        <h2 id="repair-steps-title" class="repair-section-title">Nasıl çalışır?</h2>
+        <h2 id="repair-steps-title" class="repair-section-title">@texts["repair.steps.title"]</h2>
 
         <ol class="repair-steps__list">
 
-            <li class="repair-step">
-                <span class="repair-step__number" aria-hidden="true">01</span>
-                <h3 class="repair-step__title">Kayıt ol</h3>
-                <p class="repair-step__text">Aşağıdaki formu doldur; eşyanı ve sorununu kısaca anlat.</p>
-            </li>
-
-            <li class="repair-step">
-                <span class="repair-step__number" aria-hidden="true">02</span>
-                <h3 class="repair-step__title">Eşyanı getir</h3>
-                <p class="repair-step__text">Seçtiğin Repair etkinliğine eşyanla gel. Varsa yedek parçasını da getir.</p>
-            </li>
-
-            <li class="repair-step">
-                <span class="repair-step__number" aria-hidden="true">03</span>
-                <h3 class="repair-step__title">Birlikte onar</h3>
-                <p class="repair-step__text">Gönüllü tamircimizle eşyanın başına geç; onarımı izle, sen de dahil ol.</p>
-            </li>
-
-            <li class="repair-step">
-                <span class="repair-step__number" aria-hidden="true">04</span>
-                <h3 class="repair-step__title">Öğren, paylaş</h3>
-                <p class="repair-step__text">Öğrendiklerini bir başkasına aktar. Onarım bilgisi paylaştıkça çoğalır.</p>
-            </li>
+            @for (var step = 1; step <= 4; step++)
+            {
+                <li class="repair-step">
+                    <span class="repair-step__number" aria-hidden="true">@step.ToString("00")</span>
+                    <h3 class="repair-step__title">@texts[$"repair.step{step}.title"]</h3>
+                    <p class="repair-step__text">@SiteTextHtml.Format(texts[$"repair.step{step}.text"])</p>
+                </li>
+            }
 
         </ol>
 
@@ -104,7 +81,7 @@
         <div class="container">
 
             <div class="latest-posts__header">
-                <h2 id="repair-stories-title" class="latest-posts__title">Repair Hikâyeleri</h2>
+                <h2 id="repair-stories-title" class="latest-posts__title">@texts["repair.stories.title"]</h2>
                 <a href="/blog" class="latest-posts__link">Tüm Yazılar →</a>
             </div>
 
@@ -136,12 +113,9 @@
 
         <div class="repair-form__intro">
 
-            <h2 id="repair-form-title" class="repair-section-title">Onarım kaydı</h2>
+            <h2 id="repair-form-title" class="repair-section-title">@texts["repair.form.title"]</h2>
 
-            <p>
-                Eşyanı ve sorununu kısaca anlat; gönüllülerimiz hazırlıklı gelsin. Kayıt ücretsizdir,
-                başvurunu aldıktan sonra seninle e-posta üzerinden iletişime geçeriz.
-            </p>
+            <p>@SiteTextHtml.Format(texts["repair.form.intro"])</p>
 
             <p class="repair-form__note">
                 <strong>*</strong> ile işaretli alanlar zorunludur.
@@ -258,44 +232,22 @@
 
     <div class="container repair-faq__container">
 
-        <h2 id="repair-faq-title" class="repair-section-title">Sıkça sorulan sorular</h2>
+        <h2 id="repair-faq-title" class="repair-section-title">@texts["repair.faq.title"]</h2>
 
         <div class="accordion">
 
-            <details class="accordion__item">
-                <summary class="accordion__question">Repair Cafe ücretli mi?</summary>
-                <div class="accordion__answer">
-                    <p>Hayır, onarım ücretsizdir. Yeni bir parça gerekirse parçanın ücretini sen karşılarsın. Dilersen bağış kutusuna katkıda bulunabilirsin.</p>
-                </div>
-            </details>
-
-            <details class="accordion__item">
-                <summary class="accordion__question">Her eşya onarılabilir mi?</summary>
-                <div class="accordion__answer">
-                    <p>Çoğu eşya onarılabilir ama her zaman değil. Gönüllülerimiz önce arızayı birlikte inceler; onarım mümkün değilse eşyanın parçalarını değerlendirmen için öneriler sunar.</p>
-                </div>
-            </details>
-
-            <details class="accordion__item">
-                <summary class="accordion__question">Onarımın garantisi var mı?</summary>
-                <div class="accordion__answer">
-                    <p>Gönüllülerimiz ellerinden gelenin en iyisini yapar, ancak Repair Cafe bir servis değildir ve onarımlar için garanti verilemez.</p>
-                </div>
-            </details>
-
-            <details class="accordion__item">
-                <summary class="accordion__question">Kayıt olmadan gelebilir miyim?</summary>
-                <div class="accordion__answer">
-                    <p>Gelebilirsin; ancak kayıtlı başvurular önceliklidir. Kayıt olursan gönüllülerimiz eşyana uygun hazırlık yapabilir.</p>
-                </div>
-            </details>
-
-            <details class="accordion__item">
-                <summary class="accordion__question">Gönüllü tamirci olabilir miyim?</summary>
-                <div class="accordion__answer">
-                    <p>Elbette! Bir alanda deneyimin varsa ya da öğrenmeye hevesliysen <a href="/topluluk/gonullu-ol">gönüllü başvurusu</a> yapabilirsin.</p>
-                </div>
-            </details>
+            @for (var faq = 1; faq <= 5; faq++)
+            {
+                <details class="accordion__item">
+                    <summary class="accordion__question">@texts[$"repair.faq{faq}.question"]</summary>
+                    <div class="accordion__answer">
+                        @foreach (var paragraph in texts.Paragraphs($"repair.faq{faq}.answer"))
+                        {
+                            <p>@SiteTextHtml.Format(paragraph)</p>
+                        }
+                    </div>
+                </details>
+            }
 
         </div>
 
