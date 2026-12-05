@@ -1,0 +1,88 @@
+﻿@model SiteContentPageViewModel
+
+@{
+    ViewData["Title"] = "Sayfa Metinleri";
+}
+
+<div class="admin-header">
+    <h1 class="admin-header__title">Sayfa Metinleri</h1>
+    <p class="admin-header__text">
+        Sitedeki slogan, başlık ve açıklamaları buradan değiştirebilirsin. Kaydettiğin anda sitede görünür.
+    </p>
+</div>
+
+<nav class="admin-tabs" aria-label="Metin grupları">
+    @foreach (var group in Model.Groups)
+    {
+        <a asp-action="Index" asp-route-grup="@group.Name"
+           class="admin-tabs__tab @(group.Name == Model.SelectedGroup ? "admin-tabs__tab--active" : "")">
+            @group.Name
+            @if (group.CustomizedCount > 0)
+            {
+                <span class="admin-badge" title="Değiştirilmiş metin sayısı">@group.CustomizedCount</span>
+            }
+        </a>
+    }
+</nav>
+
+<p class="admin-hint admin-hint--box">
+    Uzun metinlerde paragrafları <strong>boş bir satırla</strong> ayır.
+    Bağlantı eklemek için <code>[bağlantı metni](/adres)</code> yaz.
+    Bir alanı boş bırakırsan varsayılan metin kullanılır.
+</p>
+
+<form asp-action="Save" asp-route-grup="@Model.SelectedGroup" method="post" class="admin-card admin-fields">
+
+    @for (var i = 0; i < Model.Items.Count; i++)
+    {
+        var item = Model.Items[i];
+        var fieldId = "field-" + i;
+
+        <div class="admin-field @(item.IsCustomized ? "admin-field--customized" : "")">
+
+            <div class="admin-field__head">
+                <label for="@fieldId" class="form__label">@item.Label</label>
+
+                @if (item.IsCustomized)
+                {
+                    <span class="admin-badge admin-badge--accent">Değiştirildi</span>
+                    <button type="submit" form="reset-form" name="key" value="@item.Key"
+                            class="admin-field__reset"
+                            onclick="return confirm('Bu metin varsayılan haline dönsün mü?')">
+                        Varsayılana dön
+                    </button>
+                }
+            </div>
+
+            <input type="hidden" name="items[@i].Key" value="@item.Key" />
+
+            @if (item.Multiline)
+            {
+                var rows = Math.Clamp(item.Value.Length / 80 + item.Value.Count(c => c == '\n') + 2, 3, 14);
+                <textarea id="@fieldId" name="items[@i].Value" class="form__textarea" rows="@rows"
+                          maxlength="@SiteContentEditModel.MaxLength">@item.Value</textarea>
+            }
+            else
+            {
+                <input id="@fieldId" name="items[@i].Value" class="form__input" value="@item.Value"
+                       maxlength="@SiteContentEditModel.MaxLength" />
+            }
+
+            @if (item.IsCustomized)
+            {
+                <details class="admin-field__default">
+                    <summary>Varsayılan metni gör</summary>
+                    <p>@item.DefaultValue</p>
+                </details>
+            }
+
+        </div>
+    }
+
+    <div class="admin-fields__actions">
+        <button type="submit" class="btn btn--primary btn--md">Kaydet</button>
+    </div>
+
+</form>
+
+<form id="reset-form" asp-action="Reset" asp-route-grup="@Model.SelectedGroup" method="post" hidden></form>

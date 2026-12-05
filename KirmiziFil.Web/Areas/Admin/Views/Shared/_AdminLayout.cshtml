@@ -1,0 +1,81 @@
+﻿@{
+    var controller = ViewContext.RouteData.Values["controller"] as string;
+    var displayName = User.FindFirst(AppClaimTypes.DisplayName)?.Value ?? User.Identity?.Name;
+    var isAdmin = User.IsInRole(AppRoles.Admin);
+
+    string Active(string name) => controller == name ? "admin-nav__link--active" : "";
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <partial name="_AdminHead" />
+</head>
+
+<body class="admin">
+
+    <partial name="_Icons" />
+
+    <div class="admin-shell">
+
+        <aside class="admin-sidebar">
+
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="admin-sidebar__brand">
+                <svg class="admin-sidebar__logo" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-elephant" /></svg>
+                <span>Kırmızı Fil<small>Yönetim</small></span>
+            </a>
+
+            <nav class="admin-nav" aria-label="Yönetim menüsü">
+
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index"
+                   class="admin-nav__link @Active("Dashboard")">Özet</a>
+
+                <span class="admin-nav__title">İçerik</span>
+                <a asp-area="Admin" asp-controller="SiteContent" asp-action="Index"
+                   class="admin-nav__link @Active("SiteContent")">Sayfa Metinleri</a>
+                <span class="admin-nav__link admin-nav__link--soon">Blog <em>yakında</em></span>
+                <span class="admin-nav__link admin-nav__link--soon">Atölyeler <em>yakında</em></span>
+                <span class="admin-nav__link admin-nav__link--soon">Etkinlikler <em>yakında</em></span>
+
+                <span class="admin-nav__title">Topluluk</span>
+                <span class="admin-nav__link admin-nav__link--soon">Dilek ve Öneriler <em>yakında</em></span>
+                <span class="admin-nav__link admin-nav__link--soon">İstatistikler <em>yakında</em></span>
+
+                @if (isAdmin)
+                {
+                    <span class="admin-nav__title">Ayarlar</span>
+                    <a asp-area="Admin" asp-controller="Users" asp-action="Index"
+                       class="admin-nav__link @Active("Users")">Kullanıcılar</a>
+                }
+
+            </nav>
+
+            <div class="admin-user">
+                <span class="admin-user__name">@displayName</span>
+                <span class="admin-user__role">@(isAdmin ? "Yönetici" : "Editör")</span>
+
+                <div class="admin-user__actions">
+                    <a asp-area="Admin" asp-controller="Account" asp-action="ChangePassword">Şifre</a>
+                    <a href="/" target="_blank" rel="noopener">Siteyi gör</a>
+                    <form asp-area="Admin" asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit">Çıkış</button>
+                    </form>
+                </div>
+            </div>
+
+        </aside>
+
+        <main class="admin-main">
+
+            <partial name="_Flash" />
+
+            @RenderBody()
+
+        </main>
+
+    </div>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

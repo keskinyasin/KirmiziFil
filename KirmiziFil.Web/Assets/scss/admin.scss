@@ -1,0 +1,12 @@
+/* ==========================================
+   KIRMIZI FIL — YÖNETİM PANELİ
+   Çıktı: wwwroot/css/admin.css (sitenin style.css'inden ayrı)
+========================================== */
+
+@use "base/reset";
+@use "base/helpers";
+
+@use "components/button";
+@use "components/form";
+
+@use "admin/admin";

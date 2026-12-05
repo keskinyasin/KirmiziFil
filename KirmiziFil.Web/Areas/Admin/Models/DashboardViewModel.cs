@@ -1,0 +1,7 @@
+﻿namespace KirmiziFil.Web.Areas.Admin.Models;
+
+public class DashboardViewModel
+{
+    public int TextCount { get; set; }
+    public int CustomizedTextCount { get; set; }
+}

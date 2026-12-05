@@ -7,6 +7,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Identity (UserManager, SignInManager, kimlik çerezi) ASP.NET Core paylaşılan çatısında -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Blog içeriğindeki HTML'i temizler: yalnızca izin verilen biçimler kalır -->
     <PackageReference Include="HtmlSanitizer" Version="11.0.74" />
   </ItemGroup>

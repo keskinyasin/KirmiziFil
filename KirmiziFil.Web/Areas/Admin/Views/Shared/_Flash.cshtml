@@ -1,0 +1,11 @@
+﻿@{
+    var message = TempData[AdminControllerBase.FlashKey] as string;
+    var isError = TempData[AdminControllerBase.FlashErrorKey] as bool? ?? false;
+}
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <div class="form-alert @(isError ? "form-alert--error" : "form-alert--success") admin-flash" role="status">
+        @message
+    </div>
+}

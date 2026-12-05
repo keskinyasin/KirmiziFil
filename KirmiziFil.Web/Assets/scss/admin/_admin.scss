@@ -1,0 +1,612 @@
+/* ==========================================
+   ADMIN
+========================================== */
+
+@use "../abstracts/colors" as *;
+@use "../abstracts/spacing" as *;
+@use "../abstracts/typography" as *;
+@use "../abstracts/radius" as *;
+@use "../abstracts/shadows" as *;
+@use "../abstracts/transitions" as *;
+@use "../abstracts/mixins" as *;
+
+.admin {
+    min-height: 100vh;
+    background-color: $neutral-100;
+    color: $color-text;
+    font-family: $font-primary;
+    font-size: $text-md;
+    line-height: $leading-normal;
+    -webkit-font-smoothing: antialiased;
+
+    .form__input,
+    .form__select,
+    .form__textarea {
+        background-color: $color-surface;
+        border-color: $neutral-300;
+    }
+
+    code {
+        padding: 0 $space-4;
+        border-radius: $radius-xs;
+        background-color: $neutral-100;
+        font-size: 0.9em;
+    }
+}
+
+/* ---------- Kabuk ---------- */
+
+.admin-shell {
+    display: grid;
+    grid-template-columns: 1fr;
+    min-height: 100vh;
+
+    @include lg {
+        grid-template-columns: 260px 1fr;
+    }
+}
+
+.admin-main {
+    min-width: 0;
+    padding: $space-24 $space-16 $space-64;
+
+    @include md {
+        padding: $space-40 $space-40 $space-80;
+    }
+}
+
+.admin-flash {
+    max-width: 960px;
+}
+
+/* ---------- Kenar çubuğu ---------- */
+
+.admin-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: $space-16;
+    padding: $space-16;
+    background-color: $color-header-bg;
+    color: $color-header-text;
+
+    @include lg {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        padding: $space-24 $space-16;
+        overflow-y: auto;
+    }
+}
+
+.admin-sidebar__brand {
+    display: flex;
+    align-items: center;
+    gap: $space-12;
+    padding: 0 $space-8;
+    color: inherit;
+    text-decoration: none;
+    font-family: $font-heading;
+    font-size: $text-xl;
+    font-weight: $font-bold;
+    line-height: 1.1;
+
+    small {
+        display: block;
+        font-family: $font-primary;
+        font-size: $text-xs;
+        font-weight: $font-medium;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        opacity: 0.7;
+    }
+}
+
+.admin-sidebar__logo {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    fill: $red-400;
+}
+
+.admin-nav {
+    display: flex;
+    gap: $space-4;
+    overflow-x: auto;
+
+    @include lg {
+        flex-direction: column;
+        flex: 1;
+        overflow: visible;
+    }
+}
+
+.admin-nav__title {
+    display: none;
+
+    @include lg {
+        display: block;
+        margin: $space-16 $space-12 $space-4;
+        font-size: $text-xs;
+        font-weight: $font-semibold;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        opacity: 0.55;
+    }
+}
+
+.admin-nav__link {
+    flex-shrink: 0;
+    padding: $space-8 $space-12;
+    border-radius: $radius-sm;
+    color: inherit;
+    font-size: $text-sm;
+    font-weight: $font-medium;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color $transition-fast;
+
+    &:hover {
+        background-color: rgba(#fff, 0.08);
+    }
+
+    em {
+        margin-left: $space-4;
+        font-size: $text-xs;
+        font-style: normal;
+        opacity: 0.7;
+    }
+}
+
+.admin-nav__link--active {
+    background-color: $color-primary;
+    color: $color-text-light;
+
+    &:hover {
+        background-color: $color-primary;
+    }
+}
+
+.admin-nav__link--soon {
+    display: none;
+    opacity: 0.45;
+    cursor: default;
+
+    &:hover {
+        background-color: transparent;
+    }
+
+    @include lg {
+        display: block;
+    }
+}
+
+.admin-user {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: $space-4 $space-8;
+    padding: $space-12;
+    border-radius: $radius-sm;
+    background-color: rgba(#000, 0.15);
+    font-size: $text-sm;
+}
+
+.admin-user__name {
+    font-weight: $font-semibold;
+}
+
+.admin-user__role {
+    font-size: $text-xs;
+    opacity: 0.7;
+}
+
+.admin-user__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-12;
+    width: 100%;
+    margin-top: $space-4;
+
+    a,
+    button {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        font-size: $text-xs;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        cursor: pointer;
+        opacity: 0.85;
+
+        &:hover {
+            opacity: 1;
+        }
+    }
+}
+
+/* ---------- Sayfa başlığı ---------- */
+
+.admin-header {
+    max-width: 960px;
+    margin-bottom: $space-24;
+}
+
+.admin-header__title {
+    font-family: $font-heading;
+    font-size: $text-3xl;
+    font-weight: $font-bold;
+    line-height: $leading-tight;
+}
+
+.admin-header__text {
+    margin-top: $space-8;
+    color: $color-text-muted;
+}
+
+/* ---------- Kart ---------- */
+
+.admin-card {
+    max-width: 960px;
+    margin-bottom: $space-24;
+    padding: $space-24;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    background-color: $color-surface;
+    box-shadow: $shadow-xs;
+
+    > p + p {
+        margin-top: $space-16;
+    }
+}
+
+.admin-card--narrow {
+    max-width: 560px;
+}
+
+.admin-card--flush {
+    padding: 0;
+    overflow: hidden;
+}
+
+.admin-card__title {
+    margin-bottom: $space-16;
+    font-family: $font-heading;
+    font-size: $text-xl;
+    font-weight: $font-bold;
+}
+
+.admin-list {
+    display: flex;
+    flex-direction: column;
+    gap: $space-8;
+    padding-left: $space-24;
+    list-style: disc;
+    color: $color-text-muted;
+
+    strong {
+        color: $color-text;
+    }
+}
+
+/* ---------- Özet kutucukları ---------- */
+
+.admin-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: $space-16;
+    max-width: 960px;
+    margin-bottom: $space-24;
+}
+
+.admin-tile {
+    display: flex;
+    flex-direction: column;
+    gap: $space-4;
+    padding: $space-24;
+    border-radius: $radius-md;
+    color: $color-text-light;
+    text-decoration: none;
+    box-shadow: $shadow-sm;
+    transition: transform $transition-fast;
+
+    &:hover {
+        transform: translateY(-2px);
+    }
+}
+
+.admin-tile--red { background-color: $red-500; }
+.admin-tile--petrol { background-color: $petrol-500; }
+.admin-tile--green { background-color: $green-500; }
+.admin-tile--blue { background-color: $blue-500; }
+
+.admin-tile__title {
+    font-weight: $font-semibold;
+}
+
+.admin-tile__value {
+    font-family: $font-heading;
+    font-size: $text-4xl;
+    font-weight: $font-bold;
+    line-height: 1;
+}
+
+.admin-tile__text {
+    font-size: $text-sm;
+    opacity: 0.85;
+}
+
+/* ---------- Sekmeler ---------- */
+
+.admin-tabs {
+    display: flex;
+    gap: $space-8;
+    max-width: 960px;
+    margin-bottom: $space-16;
+    overflow-x: auto;
+    padding-bottom: $space-4;
+}
+
+.admin-tabs__tab {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-8;
+    flex-shrink: 0;
+    padding: $space-8 $space-16;
+    border: 1px solid $color-border-strong;
+    border-radius: $radius-pill;
+    background-color: $color-surface;
+    color: $color-text;
+    font-size: $text-sm;
+    font-weight: $font-medium;
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover {
+        border-color: $color-header-bg;
+    }
+}
+
+.admin-tabs__tab--active {
+    border-color: $color-header-bg;
+    background-color: $color-header-bg;
+    color: $color-header-text;
+}
+
+/* ---------- Rozet ---------- */
+
+.admin-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px $space-8;
+    border-radius: $radius-pill;
+    background-color: $neutral-200;
+    color: $neutral-800;
+    font-size: $text-xs;
+    font-weight: $font-semibold;
+    line-height: 1.6;
+    vertical-align: middle;
+}
+
+.admin-badge--accent { background-color: $mustard-200; color: $mustard-900; }
+.admin-badge--success { background-color: $green-100; color: $green-800; }
+.admin-badge--muted { background-color: $neutral-200; color: $neutral-600; }
+
+/* ---------- İpucu ---------- */
+
+.admin-hint {
+    font-size: $text-xs;
+    color: $color-text-muted;
+}
+
+.admin-hint--box {
+    max-width: 960px;
+    margin-bottom: $space-16;
+    padding: $space-12 $space-16;
+    border-radius: $radius-sm;
+    background-color: $petrol-50;
+    color: $petrol-800;
+    font-size: $text-sm;
+}
+
+/* ---------- Metin alanları ---------- */
+
+.admin-fields {
+    display: flex;
+    flex-direction: column;
+    gap: $space-24;
+}
+
+.admin-field {
+    display: flex;
+    flex-direction: column;
+    gap: $space-8;
+    padding-left: $space-12;
+    border-left: 3px solid transparent;
+}
+
+.admin-field--customized {
+    border-left-color: $mustard-400;
+}
+
+.admin-field__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-8;
+}
+
+.admin-field__reset {
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: $color-primary;
+    font: inherit;
+    font-size: $text-xs;
+    font-weight: $font-semibold;
+    cursor: pointer;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.admin-field__default {
+    font-size: $text-xs;
+    color: $color-text-muted;
+
+    summary {
+        cursor: pointer;
+    }
+
+    p {
+        margin-top: $space-4;
+        white-space: pre-line;
+    }
+}
+
+.admin-fields__actions {
+    position: sticky;
+    bottom: 0;
+    margin: 0 (-$space-24) (-$space-24);
+    padding: $space-16 $space-24;
+    border-top: 1px solid $color-border;
+    border-radius: 0 0 $radius-md $radius-md;
+    background-color: rgba($color-surface, 0.95);
+}
+
+/* ---------- Tablo ---------- */
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: $text-sm;
+
+    th,
+    td {
+        padding: $space-12 $space-16;
+        border-bottom: 1px solid $color-border;
+        text-align: left;
+        vertical-align: middle;
+    }
+
+    th {
+        background-color: $neutral-50;
+        font-size: $text-xs;
+        font-weight: $font-semibold;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: $color-text-muted;
+    }
+
+    tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    @media (max-width: 767px) {
+        thead {
+            display: none;
+        }
+
+        tr {
+            display: block;
+            padding: $space-12 $space-16;
+            border-bottom: 1px solid $color-border;
+        }
+
+        td {
+            display: flex;
+            justify-content: space-between;
+            gap: $space-16;
+            padding: $space-4 0;
+            border: 0;
+
+            &[data-label]::before {
+                content: attr(data-label);
+                font-weight: $font-semibold;
+                color: $color-text-muted;
+            }
+        }
+    }
+}
+
+.admin-table__row--muted td {
+    color: $color-text-muted;
+}
+
+.admin-table__actions {
+    text-align: right;
+}
+
+.admin-inline-form {
+    display: inline;
+}
+
+.admin .admin-select {
+    min-height: 36px;
+    padding-top: $space-4;
+    padding-bottom: $space-4;
+    font-size: $text-sm;
+}
+
+/* ---------- Giriş ekranı ---------- */
+
+.admin--auth {
+    background-color: $color-header-bg;
+}
+
+.admin-auth {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: $space-16;
+    min-height: 100vh;
+    padding: $space-24 $space-16;
+}
+
+.admin-auth__card {
+    width: 100%;
+    max-width: 400px;
+    padding: $space-32;
+    border-radius: $radius-lg;
+    background-color: $color-surface;
+    box-shadow: $shadow-lg;
+}
+
+.admin-auth__logo {
+    display: block;
+    width: 56px;
+    height: 56px;
+    margin-bottom: $space-16;
+    fill: $color-primary;
+}
+
+.admin-auth__title {
+    font-family: $font-heading;
+    font-size: $text-2xl;
+    font-weight: $font-bold;
+}
+
+.admin-auth__text {
+    margin: $space-4 0 $space-24;
+    color: $color-text-muted;
+    font-size: $text-sm;
+}
+
+.admin-auth__submit {
+    width: 100%;
+}
+
+.admin-auth__back {
+    color: $color-header-text;
+    font-size: $text-sm;
+    text-decoration: none;
+    opacity: 0.8;
+
+    &:hover {
+        opacity: 1;
+    }
+}
