@@ -25,6 +25,7 @@ public static class TrackedClicks
         ["workshop-register"] = "Atölye – Kayıt Ol",
         ["event-register"] = "Etkinlik – Kayıt / Katılım",
         ["repair-submit"] = "Repair – Başvuruyu Gönder",
+        ["suggestion-submit"] = "Dilek ve Öneri – Gönder",
         ["social-instagram"] = "Footer – Instagram",
         ["social-facebook"] = "Footer – Facebook",
         ["social-x"] = "Footer – X",

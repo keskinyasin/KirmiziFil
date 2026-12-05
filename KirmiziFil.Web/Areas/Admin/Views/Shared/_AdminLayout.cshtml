@@ -1,4 +1,8 @@
-﻿@{
+﻿@inject KirmiziFil.Business.Services.ISuggestionService SuggestionService
+
+@{
+    var suggestionCounts = await SuggestionService.CountByStatusAsync();
+    var newSuggestions = suggestionCounts.GetValueOrDefault(SuggestionStatus.New);
     var controller = ViewContext.RouteData.Values["controller"] as string;
     var displayName = User.FindFirst(AppClaimTypes.DisplayName)?.Value ?? User.Identity?.Name;
     var isAdmin = User.IsInRole(AppRoles.Admin);
@@ -40,7 +44,14 @@
                 <span class="admin-nav__link admin-nav__link--soon">Etkinlikler <em>yakında</em></span>
 
                 <span class="admin-nav__title">Topluluk</span>
-                <span class="admin-nav__link admin-nav__link--soon">Dilek ve Öneriler <em>yakında</em></span>
+                <a asp-area="Admin" asp-controller="Suggestions" asp-action="Index"
+                   class="admin-nav__link @Active("Suggestions")">
+                    Dilek ve Öneriler
+                    @if (newSuggestions > 0)
+                    {
+                        <span class="admin-nav__count" title="Yeni mesaj">@newSuggestions</span>
+                    }
+                </a>
 
                 @if (isAdmin)
                 {

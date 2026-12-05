@@ -34,6 +34,8 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<int>, int>
 
     public DbSet<ClickEvent> ClickEvents => Set<ClickEvent>();
 
+    public DbSet<Suggestion> Suggestions => Set<Suggestion>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

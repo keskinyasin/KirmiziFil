@@ -1,0 +1,59 @@
+/* ==========================================
+   DİLEK VE ÖNERİLER
+========================================== */
+
+@use "../abstracts/colors" as *;
+@use "../abstracts/spacing" as *;
+@use "../abstracts/typography" as *;
+@use "../abstracts/radius" as *;
+@use "../abstracts/mixins" as *;
+
+.suggestion {
+    padding-block: $space-64 $space-80;
+    scroll-margin-top: $space-24;
+}
+
+.suggestion__container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $space-32;
+
+    @include lg {
+        grid-template-columns: 1fr 1.6fr;
+        gap: $space-64;
+        align-items: start;
+    }
+}
+
+.suggestion__title {
+    margin: 0 0 $space-24;
+    font-family: $font-heading;
+    font-size: $text-3xl;
+    font-weight: 800;
+    line-height: $leading-tight;
+    color: $color-text;
+}
+
+.suggestion__intro p {
+    margin: 0 0 $space-16;
+    line-height: 1.8;
+    color: $color-text-muted;
+}
+
+.suggestion__note {
+    font-size: $text-sm;
+}
+
+.suggestion__panel {
+    padding: $space-24;
+    border-radius: $radius-xs;
+    background-color: $paper-base;
+    background-image: url("/images/hero/card-grain-texture.svg");
+    background-repeat: repeat;
+    background-size: 200px 200px;
+    box-shadow: 0 2px 4px rgba($neutral-900, .15);
+
+    @include md {
+        padding: $space-40;
+    }
+}

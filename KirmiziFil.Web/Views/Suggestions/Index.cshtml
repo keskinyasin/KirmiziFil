@@ -1,0 +1,100 @@
+﻿@model KirmiziFil.Web.ViewModels.SuggestionPageViewModel
+
+@{
+    ViewData["Title"] = "Dilek ve Öneriler";
+    var texts = await SiteContent.GetTextsAsync();
+}
+
+<partial name="_PageHero" model="Model.Hero" />
+
+<section class="suggestion" id="yaz" aria-labelledby="suggestion-title">
+
+    <div class="container suggestion__container">
+
+        <div class="suggestion__intro">
+
+            <h2 id="suggestion-title" class="suggestion__title">@texts["suggestions.form.title"]</h2>
+
+            @foreach (var paragraph in texts.Paragraphs("suggestions.form.intro"))
+            {
+                <p>@SiteTextHtml.Format(paragraph)</p>
+            }
+
+            <p class="suggestion__note"><strong>*</strong> ile işaretli alanlar zorunludur.</p>
+
+        </div>
+
+        <div class="suggestion__panel">
+
+            @if (Model.SubmitSucceeded)
+            {
+                <div class="form-alert form-alert--success" role="status">
+                    <strong>Teşekkürler!</strong>
+                    @texts["suggestions.success"]
+                </div>
+            }
+
+            <form asp-controller="Suggestions" asp-action="Index" asp-fragment="yaz" method="post" class="form">
+
+                <div class="form__row">
+
+                    <div class="form__group">
+                        <label asp-for="Form.Name" class="form__label">Adın</label>
+                        <input asp-for="Form.Name" class="form__input" autocomplete="name" placeholder="İstersen boş bırak" />
+                        <span asp-validation-for="Form.Name" class="form__error"></span>
+                    </div>
+
+                    <div class="form__group">
+                        <label asp-for="Form.Email" class="form__label">E-posta</label>
+                        <input asp-for="Form.Email" class="form__input" autocomplete="email" placeholder="Cevap istersen" />
+                        <span asp-validation-for="Form.Email" class="form__error"></span>
+                    </div>
+
+                </div>
+
+                <div class="form__group">
+                    <label asp-for="Form.Topic" class="form__label">Konu *</label>
+                    <select asp-for="Form.Topic" class="form__select" required>
+                        <option value="">Seç…</option>
+                        @foreach (var topic in SuggestionLabels.Topics)
+                        {
+                            <option value="@topic">@SuggestionLabels.Topic(topic)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Form.Topic" class="form__error"></span>
+                </div>
+
+                <div class="form__group">
+                    <label asp-for="Form.Message" class="form__label">Mesajın *</label>
+                    <textarea asp-for="Form.Message" class="form__textarea" rows="6" maxlength="2000"
+                              placeholder="Örn. Cumartesi sabahları çocuklar için bir onarım atölyesi olsa çok güzel olur." required></textarea>
+                    <span asp-validation-for="Form.Message" class="form__error"></span>
+                </div>
+
+                <div class="form__honeypot" aria-hidden="true">
+                    <label for="Form_Website">Web sitesi</label>
+                    <input id="Form_Website" name="Form.Website" type="text" tabindex="-1" autocomplete="off" />
+                </div>
+
+                <div class="form__group">
+                    <label class="form__check">
+                        <input asp-for="Form.ConsentAccepted" class="form__checkbox" required />
+                        <span>
+                            Mesajımın ve bıraktıysam iletişim bilgilerimin önerimin değerlendirilmesi amacıyla işlenmesine ilişkin
+                            <a href="/kvkk" target="_blank" rel="noopener">Aydınlatma Metni</a>'ni okudum ve onaylıyorum. *
+                        </span>
+                    </label>
+                    <span asp-validation-for="Form.ConsentAccepted" class="form__error"></span>
+                </div>
+
+                <button type="submit" class="btn btn--primary btn--lg form__submit" data-track="suggestion-submit">
+                    Gönder
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
