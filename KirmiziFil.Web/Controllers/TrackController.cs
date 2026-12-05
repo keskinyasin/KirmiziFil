@@ -1,4 +1,5 @@
-﻿using KirmiziFil.Business.Services;
+﻿using System.Text.Json;
+using KirmiziFil.Business.Services;
 using KirmiziFil.Dto;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,6 +13,10 @@ namespace KirmiziFil.Web.Controllers;
 [IgnoreAntiforgeryToken]
 public class TrackController : Controller
 {
+    private const int MaxBodyLength = 4096;
+
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+
     private readonly IAnalyticsService _analytics;
 
     public TrackController(IAnalyticsService analytics)
@@ -20,9 +25,11 @@ public class TrackController : Controller
     }
 
     [HttpPost("pv")]
-    public async Task<IActionResult> PageView([FromBody] PageViewRequest request)
+    public async Task<IActionResult> PageView()
     {
-        if (ShouldIgnore())
+        var request = await ReadBodyAsync<PageViewRequest>();
+
+        if (request is null || ShouldIgnore())
         {
             return NoContent();
         }
@@ -41,9 +48,11 @@ public class TrackController : Controller
     }
 
     [HttpPost("c")]
-    public async Task<IActionResult> Click([FromBody] ClickRequest request)
+    public async Task<IActionResult> Click()
     {
-        if (ShouldIgnore())
+        var request = await ReadBodyAsync<ClickRequest>();
+
+        if (request is null || ShouldIgnore())
         {
             return NoContent();
         }
@@ -57,6 +66,34 @@ public class TrackController : Controller
         });
 
         return NoContent();
+    }
+
+    /// <summary>
+    /// Gövdeyi içerik türünden bağımsız JSON olarak okur (sendBeacon text/plain gönderir).
+    /// </summary>
+    private async Task<T?> ReadBodyAsync<T>() where T : class
+    {
+        if (Request.ContentLength > MaxBodyLength)
+        {
+            return null;
+        }
+
+        using var reader = new StreamReader(Request.Body);
+        var body = await reader.ReadToEndAsync();
+
+        if (body.Length == 0 || body.Length > MaxBodyLength)
+        {
+            return null;
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<T>(body, JsonOptions);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
     }
 
     private bool ShouldIgnore()
