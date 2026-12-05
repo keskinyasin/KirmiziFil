@@ -16,7 +16,8 @@ public partial class AnalyticsService : IAnalyticsService
         ["/blog"] = "Blog",
         ["/workshop"] = "Atölyeler",
         ["/etkinlikler"] = "Etkinlikler",
-        ["/repair"] = "Repair Cafe"
+        ["/repair"] = "Repair Cafe",
+        ["/oneriler"] = "Dilek ve Öneriler"
     };
 
     private static readonly Dictionary<string, string> DeviceNames = new()

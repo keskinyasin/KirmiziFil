@@ -9,11 +9,13 @@ public class DashboardController : AdminControllerBase
 {
     private readonly ISiteContentService _siteContent;
     private readonly IAnalyticsService _analytics;
+    private readonly ISuggestionService _suggestions;
 
-    public DashboardController(ISiteContentService siteContent, IAnalyticsService analytics)
+    public DashboardController(ISiteContentService siteContent, IAnalyticsService analytics, ISuggestionService suggestions)
     {
         _siteContent = siteContent;
         _analytics = analytics;
+        _suggestions = suggestions;
     }
 
     [HttpGet("")]
@@ -21,6 +23,7 @@ public class DashboardController : AdminControllerBase
     {
         var items = await _siteContent.GetItemsAsync();
         var week = await _analytics.GetReportAsync(7);
+        var suggestionCounts = await _suggestions.CountByStatusAsync();
 
         return View(new DashboardViewModel
         {
@@ -28,7 +31,8 @@ public class DashboardController : AdminControllerBase
             CustomizedTextCount = items.Count(i => i.IsCustomized),
             VisitorsToday = week.Daily.LastOrDefault()?.Visitors ?? 0,
             VisitorsWeek = week.Visitors,
-            BlogReadsWeek = week.BlogReads
+            BlogReadsWeek = week.BlogReads,
+            NewSuggestions = suggestionCounts.GetValueOrDefault(KirmiziFil.Entities.SuggestionStatus.New)
         });
     }
 }

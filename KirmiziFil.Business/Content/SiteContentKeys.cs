@@ -144,6 +144,18 @@ public static class SiteContentKeys
         new("repair.faq5.answer", "Repair Sayfası", "SSS 5 – cevap",
             "Elbette! Bir alanda deneyimin varsa ya da öğrenmeye hevesliysen [gönüllü başvurusu](/topluluk/gonullu-ol) yapabilirsin.", Multiline: true),
 
+        // ---- Dilek ve Öneriler
+        new("suggestions.hero.title", "Dilek ve Öneriler", "Sayfa başlığı",
+            "Fikrin bizim için değerli."),
+        new("suggestions.hero.description", "Dilek ve Öneriler", "Sayfa açıklaması",
+            "Bir atölye fikrin, etkinlik önerin, bir dileğin ya da eleştirin mi var? Yaz, birlikte değerlendirelim.", Multiline: true),
+        new("suggestions.form.title", "Dilek ve Öneriler", "Form – başlık",
+            "Bize yaz"),
+        new("suggestions.form.intro", "Dilek ve Öneriler", "Form – açıklama",
+            "Adını ve e-postanı yazmak zorunda değilsin. Cevap almak istersen e-posta adresini bırak; mesajını yalnızca Kırmızı Fil ekibi okur.", Multiline: true),
+        new("suggestions.success", "Dilek ve Öneriler", "Gönderim sonrası teşekkür mesajı",
+            "Mesajın bize ulaştı, teşekkürler! Her öneriyi ekipçe okuyup değerlendiriyoruz.", Multiline: true),
+
         // ---- Bülten ve Davet
         new("newsletter.title", "Bülten ve Davet", "Bülten kutusu – başlık",
             "Bültene katıl"),

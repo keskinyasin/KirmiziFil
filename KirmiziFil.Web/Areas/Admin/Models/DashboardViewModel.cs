@@ -7,4 +7,5 @@ public class DashboardViewModel
     public int VisitorsToday { get; set; }
     public int VisitorsWeek { get; set; }
     public int BlogReadsWeek { get; set; }
+    public int NewSuggestions { get; set; }
 }

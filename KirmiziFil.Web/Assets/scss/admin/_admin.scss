@@ -785,3 +785,97 @@
         }
     }
 }
+
+/* ---------- Menü sayacı ---------- */
+
+.admin-nav__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    margin-left: $space-4;
+    padding: 0 6px;
+    border-radius: $radius-pill;
+    background-color: $mustard-400;
+    color: $neutral-900;
+    font-size: $text-xs;
+    font-weight: $font-bold;
+}
+
+/* ---------- Mesaj listesi (dilek ve öneriler) ---------- */
+
+.admin-messages {
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-message {
+    display: flex;
+    flex-direction: column;
+    gap: $space-8;
+    padding: $space-16 $space-24;
+    border-bottom: 1px solid $color-border;
+    color: $color-text;
+    text-decoration: none;
+    transition: background-color $transition-fast;
+
+    &:hover {
+        background-color: $neutral-50;
+    }
+}
+
+.admin-messages li:last-child .admin-message {
+    border-bottom: 0;
+}
+
+.admin-message--new {
+    border-left: 4px solid $mustard-400;
+    background-color: $mustard-50;
+
+    .admin-message__text {
+        font-weight: $font-semibold;
+    }
+}
+
+.admin-message__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-8;
+    font-size: $text-xs;
+    color: $color-text-muted;
+}
+
+.admin-message__text {
+    font-size: $text-sm;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.admin-quote {
+    margin-bottom: $space-24;
+    padding-left: $space-16;
+    border-left: 4px solid $petrol-200;
+    font-size: $text-lg;
+    line-height: 1.7;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.admin-back {
+    color: $color-text-muted;
+    font-size: $text-sm;
+    text-decoration: none;
+
+    &:hover {
+        color: $color-text;
+    }
+}
+
+.admin-pager {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-8;
+    max-width: 960px;
+}

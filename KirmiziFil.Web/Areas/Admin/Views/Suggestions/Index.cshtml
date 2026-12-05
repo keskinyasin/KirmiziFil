@@ -1,0 +1,72 @@
+﻿@model SuggestionListViewModel
+@using KirmiziFil.Web.Helpers
+
+@{
+    ViewData["Title"] = "Dilek ve Öneriler";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+}
+
+<div class="admin-header">
+    <h1 class="admin-header__title">Dilek ve Öneriler</h1>
+    <p class="admin-header__text">Ziyaretçilerin <a href="/oneriler" target="_blank" rel="noopener">/oneriler</a> sayfasından gönderdiği mesajlar. Yalnızca panelde görünür.</p>
+</div>
+
+<nav class="admin-tabs" aria-label="Durum">
+    <a asp-action="Index" class="admin-tabs__tab @(Model.Status is null ? "admin-tabs__tab--active" : "")">
+        Tümü <span class="admin-badge">@Model.ActiveCount</span>
+    </a>
+    @foreach (var status in SuggestionLabels.Statuses)
+    {
+        <a asp-action="Index" asp-route-durum="@status"
+           class="admin-tabs__tab @(Model.Status == status ? "admin-tabs__tab--active" : "")">
+            @SuggestionLabels.Status(status)
+            @if (Model.CountOf(status) > 0)
+            {
+                <span class="admin-badge @(status == SuggestionStatus.New ? "admin-badge--accent" : "")">@Model.CountOf(status)</span>
+            }
+        </a>
+    }
+</nav>
+
+@if (Model.Result.Items.Count == 0)
+{
+    <div class="admin-card">
+        <p class="admin-empty">Burada henüz mesaj yok.</p>
+    </div>
+}
+else
+{
+    <div class="admin-card admin-card--flush">
+        <ul class="admin-messages">
+            @foreach (var item in Model.Result.Items)
+            {
+                <li>
+                    <a asp-action="Detail" asp-route-id="@item.Id"
+                       class="admin-message @(item.Status == SuggestionStatus.New ? "admin-message--new" : "")">
+                        <span class="admin-message__meta">
+                            <span class="admin-badge">@SuggestionLabels.Topic(item.Topic)</span>
+                            @if (Model.Status is null)
+                            {
+                                <span class="admin-badge @(item.Status == SuggestionStatus.New ? "admin-badge--accent" : item.Status == SuggestionStatus.Answered ? "admin-badge--success" : "admin-badge--muted")">@SuggestionLabels.Status(item.Status)</span>
+                            }
+                            <span>@(item.Name ?? "Anonim")</span>
+                            <time datetime="@item.CreatedAt.ToString("s")">@item.CreatedAt.ToString("d MMM yyyy HH:mm", tr)</time>
+                        </span>
+                        <span class="admin-message__text">@(item.Message.Length > 180 ? item.Message[..180] + "…" : item.Message)</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </div>
+
+    @if (Model.Result.TotalPages > 1)
+    {
+        <nav class="admin-pager" aria-label="Sayfalar">
+            @for (var p = 1; p <= Model.Result.TotalPages; p++)
+            {
+                <a asp-action="Index" asp-route-durum="@Model.Status" asp-route-sayfa="@p"
+                   class="admin-tabs__tab @(p == Model.Result.Page ? "admin-tabs__tab--active" : "")">@p</a>
+            }
+        </nav>
+    }
+}

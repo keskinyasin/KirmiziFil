@@ -1181,3 +1181,92 @@ table {
   font-weight: 400;
   color: #605C54;
 }
+
+/* ---------- Menü sayacı ---------- */
+.admin-nav__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 0.25rem;
+  padding: 0 6px;
+  border-radius: 9999px;
+  background-color: #E4B03A;
+  color: #1C1B18;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* ---------- Mesaj listesi (dilek ve öneriler) ---------- */
+.admin-messages {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-message {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #E6E4DF;
+  color: #1C1B18;
+  text-decoration: none;
+  transition: background-color 150ms ease-in-out;
+}
+.admin-message:hover {
+  background-color: #FAFAF9;
+}
+
+.admin-messages li:last-child .admin-message {
+  border-bottom: 0;
+}
+
+.admin-message--new {
+  border-left: 4px solid #E4B03A;
+  background-color: #FFF9EC;
+}
+.admin-message--new .admin-message__text {
+  font-weight: 600;
+}
+
+.admin-message__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: #605C54;
+}
+
+.admin-message__text {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.admin-quote {
+  margin-bottom: 1.5rem;
+  padding-left: 1rem;
+  border-left: 4px solid #9FC7C1;
+  font-size: 1.125rem;
+  line-height: 1.7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.admin-back {
+  color: #605C54;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+.admin-back:hover {
+  color: #1C1B18;
+}
+
+.admin-pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  max-width: 960px;
+}
