@@ -1,0 +1,36 @@
+﻿@model LoginFormModel
+
+@{
+    ViewData["Title"] = "Giriş";
+    Layout = "_AuthLayout";
+}
+
+<h1 class="admin-auth__title">Yönetim Paneli</h1>
+<p class="admin-auth__text">Devam etmek için giriş yap.</p>
+
+<form asp-action="Login" method="post" class="form" novalidate>
+
+    <div asp-validation-summary="ModelOnly" class="form-alert form-alert--error"></div>
+
+    <input type="hidden" asp-for="ReturnUrl" />
+
+    <div class="form__group">
+        <label asp-for="Email" class="form__label"></label>
+        <input asp-for="Email" class="form__input" autocomplete="username" autofocus />
+        <span asp-validation-for="Email" class="form__error"></span>
+    </div>
+
+    <div class="form__group">
+        <label asp-for="Password" class="form__label"></label>
+        <input asp-for="Password" class="form__input" autocomplete="current-password" />
+        <span asp-validation-for="Password" class="form__error"></span>
+    </div>
+
+    <label class="form__check">
+        <input asp-for="RememberMe" class="form__checkbox" />
+        <span>Beni hatırla</span>
+    </label>
+
+    <button type="submit" class="btn btn--primary btn--md admin-auth__submit">Giriş Yap</button>
+
+</form>

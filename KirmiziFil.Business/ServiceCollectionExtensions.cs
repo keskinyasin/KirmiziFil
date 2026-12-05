@@ -1,6 +1,9 @@
+using KirmiziFil.Business.Identity;
 using KirmiziFil.Business.Services;
 using KirmiziFil.DataAccess;
 using KirmiziFil.DataAccess.Repositories;
+using KirmiziFil.Entities;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -18,6 +21,30 @@ public static class ServiceCollectionExtensions
 
         services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
 
+        // Admin paneli kullanıcıları (Yönetici / Editör)
+        services
+            .AddIdentity<AppUser, IdentityRole<int>>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+
+                options.Password.RequiredLength = 8;
+                options.Password.RequireDigit = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireUppercase = false;
+                options.Password.RequireNonAlphanumeric = false;
+
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+            })
+            .AddEntityFrameworkStores<AppDbContext>()
+            .AddDefaultTokenProviders()
+            .AddErrorDescriber<TurkishIdentityErrorDescriber>()
+            .AddClaimsPrincipalFactory<AppUserClaimsPrincipalFactory>();
+
+        // Rol değişikliği / devre dışı bırakma açık oturumlara en geç 1 dakikada yansısın.
+        services.Configure<SecurityStampValidatorOptions>(options =>
+            options.ValidationInterval = TimeSpan.FromMinutes(1));
+
         services.AddScoped<IEventRepository, EventRepository>();
         services.AddScoped<IBlogPostRepository, BlogPostRepository>();
         services.AddScoped<IRepairRequestRepository, RepairRequestRepository>();
@@ -31,6 +58,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IWorkshopService, WorkshopService>();
         services.AddScoped<INewsletterService, NewsletterService>();
         services.AddScoped<ISiteContentService, SiteContentService>();
+        services.AddScoped<IAccountService, AccountService>();
+        services.AddScoped<IUserAdminService, UserAdminService>();
 
         return services;
     }

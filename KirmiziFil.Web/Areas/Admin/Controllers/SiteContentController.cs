@@ -1,0 +1,76 @@
+﻿using KirmiziFil.Business.Services;
+using KirmiziFil.Web.Areas.Admin.Models;
+using Microsoft.AspNetCore.Mvc;
+
+namespace KirmiziFil.Web.Areas.Admin.Controllers;
+
+/// <summary>Sitedeki slogan, başlık ve açıklamaların düzenlenmesi.</summary>
+[Route("admin/metinler")]
+public class SiteContentController : AdminControllerBase
+{
+    private readonly ISiteContentService _siteContent;
+
+    public SiteContentController(ISiteContentService siteContent)
+    {
+        _siteContent = siteContent;
+    }
+
+    [HttpGet("")]
+    public async Task<IActionResult> Index(string? grup)
+    {
+        var items = await _siteContent.GetItemsAsync();
+        var groups = items.Select(i => i.Group).Distinct().ToList();
+        var selected = grup is not null && groups.Contains(grup) ? grup : groups.First();
+
+        return View(new SiteContentPageViewModel
+        {
+            Groups = groups
+                .Select(g => new SiteContentGroupTab(g, items.Count(i => i.Group == g && i.IsCustomized)))
+                .ToList(),
+            SelectedGroup = selected,
+            Items = items.Where(i => i.Group == selected).ToList()
+        });
+    }
+
+    [HttpPost("")]
+    public async Task<IActionResult> Save(string grup, List<SiteContentEditModel> items)
+    {
+        var current = (await _siteContent.GetItemsAsync()).ToDictionary(i => i.Key);
+        var changed = 0;
+
+        foreach (var item in items)
+        {
+            if (!current.TryGetValue(item.Key, out var existing))
+            {
+                continue;
+            }
+
+            var value = (item.Value ?? "").Replace("\r\n", "\n").Trim();
+
+            if (value.Length > SiteContentEditModel.MaxLength)
+            {
+                Flash($"\"{existing.Label}\" en fazla {SiteContentEditModel.MaxLength} karakter olabilir.", isError: true);
+                return RedirectToAction(nameof(Index), new { grup });
+            }
+
+            if (value == existing.Value)
+            {
+                continue;
+            }
+
+            await _siteContent.UpdateAsync(item.Key, value);
+            changed++;
+        }
+
+        Flash(changed == 0 ? "Değişiklik yok." : $"{changed} metin güncellendi.");
+        return RedirectToAction(nameof(Index), new { grup });
+    }
+
+    [HttpPost("sifirla")]
+    public async Task<IActionResult> Reset(string key, string grup)
+    {
+        await _siteContent.UpdateAsync(key, null);
+        Flash("Metin varsayılan haline döndü.");
+        return RedirectToAction(nameof(Index), new { grup });
+    }
+}

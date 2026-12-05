@@ -65,8 +65,21 @@ olarak geliştirmek.
    ```
 
    Bağlantı dizesi `appsettings.json` içindedir (varsayılan: `(localdb)\MSSQLLocalDB`, veritabanı `KirmiziFilDb`).
-3. Stiller için proje kökünde `npm install`, ardından `npm run build` (ya da geliştirirken `npm run watch`).
-4. F5 ile çalıştırın.
+3. Stiller için proje kökünde `npm install`, ardından `npm run build` (ya da geliştirirken `npm run watch`). Site `style.css`, yönetim paneli `admin.css` kullanır; ikisi de bu komutla derlenir.
+4. İlk yönetici hesabı için `KirmiziFil.Web` projesine sağ tık → **Manage User Secrets** ve şunu ekleyin (şifre depoya girmez):
+
+   ```json
+   {
+     "AdminSeed": {
+       "Email": "ornek@kirmizifil.com",
+       "Password": "enAz8karakter1",
+       "DisplayName": "Ad Soyad"
+     }
+   }
+   ```
+
+   Uygulama açılırken hiç kullanıcı yoksa bu hesap **Yönetici** rolüyle oluşturulur. Panel: `/admin`.
+5. F5 ile çalıştırın.
 
 ---
 

@@ -1,0 +1,127 @@
+﻿@model UsersPageViewModel
+
+@{
+    ViewData["Title"] = "Kullanıcılar";
+}
+
+<div class="admin-header">
+    <h1 class="admin-header__title">Kullanıcılar</h1>
+    <p class="admin-header__text">
+        <strong>Yönetici</strong> her şeyi yönetir ve kullanıcı ekler. <strong>Editör</strong> metinleri ve içerikleri düzenler.
+    </p>
+</div>
+
+<div class="admin-card admin-card--flush">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Ad</th>
+                <th>E-posta</th>
+                <th>Rol</th>
+                <th>Durum</th>
+                <th>Son giriş</th>
+                <th><span class="visually-hidden">İşlemler</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model.Users)
+            {
+                var isSelf = user.Id == Model.CurrentUserId;
+
+                <tr class="@(user.IsActive ? "" : "admin-table__row--muted")">
+                    <td data-label="Ad">
+                        @user.DisplayName
+                        @if (isSelf) { <span class="admin-badge">sen</span> }
+                    </td>
+                    <td data-label="E-posta">@user.Email</td>
+                    <td data-label="Rol">
+                        @if (isSelf)
+                        {
+                            @RoleNames.Display(user.Role)
+                        }
+                        else
+                        {
+                            <form asp-action="ChangeRole" asp-route-id="@user.Id" method="post" class="admin-inline-form">
+                                <select name="role" class="form__select admin-select" onchange="this.form.requestSubmit()" aria-label="Rol">
+                                    @foreach (var role in AppRoles.All)
+                                    {
+                                        <option value="@role" selected="@(role == user.Role)">@RoleNames.Display(role)</option>
+                                    }
+                                </select>
+                                <noscript><button type="submit" class="btn btn--outline btn--sm">Kaydet</button></noscript>
+                            </form>
+                        }
+                    </td>
+                    <td data-label="Durum">
+                        @if (user.IsActive)
+                        {
+                            <span class="admin-badge admin-badge--success">Aktif</span>
+                        }
+                        else
+                        {
+                            <span class="admin-badge admin-badge--muted">Devre dışı</span>
+                        }
+                    </td>
+                    <td data-label="Son giriş">@(user.LastLoginAt?.ToString("d MMM yyyy HH:mm", new System.Globalization.CultureInfo("tr-TR")) ?? "—")</td>
+                    <td class="admin-table__actions">
+                        @if (!isSelf)
+                        {
+                            <form asp-action="SetActive" asp-route-id="@user.Id" method="post" class="admin-inline-form">
+                                <input type="hidden" name="active" value="@(user.IsActive ? "false" : "true")" />
+                                <button type="submit" class="btn btn--text btn--sm"
+                                        onclick="return confirm('@(user.IsActive ? "Bu hesap devre dışı bırakılsın mı?" : "Bu hesap yeniden açılsın mı?")')">
+                                    @(user.IsActive ? "Devre dışı bırak" : "Yeniden aç")
+                                </button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="admin-card admin-card--narrow" id="yeni">
+
+    <h2 class="admin-card__title">Yeni kullanıcı</h2>
+
+    <form asp-action="Create" method="post" class="form" novalidate>
+
+        <div asp-validation-summary="ModelOnly" class="form-alert form-alert--error"></div>
+
+        <div class="form__group">
+            <label asp-for="NewUser.DisplayName" class="form__label"></label>
+            <input asp-for="NewUser.DisplayName" class="form__input" />
+            <span asp-validation-for="NewUser.DisplayName" class="form__error"></span>
+        </div>
+
+        <div class="form__group">
+            <label asp-for="NewUser.Email" class="form__label"></label>
+            <input asp-for="NewUser.Email" class="form__input" autocomplete="off" />
+            <span asp-validation-for="NewUser.Email" class="form__error"></span>
+        </div>
+
+        <div class="form__group">
+            <label asp-for="NewUser.Password" class="form__label"></label>
+            <input asp-for="NewUser.Password" class="form__input" autocomplete="new-password" />
+            <span class="admin-hint">En az 8 karakter; en az bir küçük harf ve bir rakam. Kişi girdikten sonra kendi şifresini belirleyebilir.</span>
+            <span asp-validation-for="NewUser.Password" class="form__error"></span>
+        </div>
+
+        <div class="form__group">
+            <label asp-for="NewUser.Role" class="form__label"></label>
+            <select asp-for="NewUser.Role" class="form__select">
+                @foreach (var role in AppRoles.All)
+                {
+                    <option value="@role">@RoleNames.Display(role) – @RoleNames.Description(role)</option>
+                }
+            </select>
+        </div>
+
+        <div>
+            <button type="submit" class="btn btn--primary btn--md">Kullanıcı Ekle</button>
+        </div>
+
+    </form>
+
+</div>

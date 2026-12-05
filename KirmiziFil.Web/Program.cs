@@ -13,7 +13,23 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 
 builder.Services.AddBusinessLayer(connectionString);
 
+// Admin paneli giriş çerezi
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Cookie.Name = "KirmiziFil.Admin";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.LoginPath = "/admin/giris";
+    options.LogoutPath = "/admin/cikis";
+    options.AccessDeniedPath = "/admin/yetkisiz";
+    options.ExpireTimeSpan = TimeSpan.FromHours(8);
+    options.SlidingExpiration = true;
+});
+
 var app = builder.Build();
+
+// Roller ve (User Secrets'ta tanımlıysa) ilk yönetici
+await app.Services.InitializeBusinessLayerAsync(app.Configuration);
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -26,6 +42,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
