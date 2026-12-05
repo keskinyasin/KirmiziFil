@@ -29,6 +29,8 @@
 
                 <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index"
                    class="admin-nav__link @Active("Dashboard")">Özet</a>
+                <a asp-area="Admin" asp-controller="Analytics" asp-action="Index"
+                   class="admin-nav__link @Active("Analytics")">İstatistikler</a>
 
                 <span class="admin-nav__title">İçerik</span>
                 <a asp-area="Admin" asp-controller="SiteContent" asp-action="Index"
@@ -39,7 +41,6 @@
 
                 <span class="admin-nav__title">Topluluk</span>
                 <span class="admin-nav__link admin-nav__link--soon">Dilek ve Öneriler <em>yakında</em></span>
-                <span class="admin-nav__link admin-nav__link--soon">İstatistikler <em>yakında</em></span>
 
                 @if (isAdmin)
                 {

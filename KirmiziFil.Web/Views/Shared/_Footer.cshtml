@@ -18,13 +18,13 @@
                 <p class="footer__description">@texts["footer.description"]</p>
 
                 <div class="footer__social">
-                    <a href="@texts["footer.instagram"]" class="footer__social-link" aria-label="Instagram" target="_blank" rel="noopener">
+                    <a href="@texts["footer.instagram"]" class="footer__social-link" aria-label="Instagram" target="_blank" rel="noopener" data-track="social-instagram">
                         <svg class="icon"><use href="#icon-instagram" /></svg>
                     </a>
-                    <a href="@texts["footer.facebook"]" class="footer__social-link" aria-label="Facebook" target="_blank" rel="noopener">
+                    <a href="@texts["footer.facebook"]" class="footer__social-link" aria-label="Facebook" target="_blank" rel="noopener" data-track="social-facebook">
                         <svg class="icon"><use href="#icon-facebook" /></svg>
                     </a>
-                    <a href="@texts["footer.x"]" class="footer__social-link" aria-label="X" target="_blank" rel="noopener">
+                    <a href="@texts["footer.x"]" class="footer__social-link" aria-label="X" target="_blank" rel="noopener" data-track="social-x">
                         <svg class="icon"><use href="#icon-x" /></svg>
                     </a>
                 </div>
@@ -56,12 +56,12 @@
 
                 <div class="footer__contact-item">
                     <svg class="icon icon--sm"><use href="#icon-mail" /></svg>
-                    <a href="mailto:@texts["footer.email"]" class="footer__link">@texts["footer.email"]</a>
+                    <a href="mailto:@texts["footer.email"]" class="footer__link" data-track="footer-email">@texts["footer.email"]</a>
                 </div>
 
                 <div class="footer__contact-item">
                     <svg class="icon icon--sm"><use href="#icon-phone" /></svg>
-                    <a href="tel:@(new string(texts["footer.phone"].Where(c => char.IsDigit(c) || c == '+').ToArray()))" class="footer__link">@texts["footer.phone"]</a>
+                    <a href="tel:@(new string(texts["footer.phone"].Where(c => char.IsDigit(c) || c == '+').ToArray()))" class="footer__link" data-track="footer-phone">@texts["footer.phone"]</a>
                 </div>
 
             </div>

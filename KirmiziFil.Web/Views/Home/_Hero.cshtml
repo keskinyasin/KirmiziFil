@@ -27,12 +27,12 @@
             <div class="hero__actions">
 
                 <a href="@Model.PrimaryButtonUrl"
-                   class="btn btn--primary btn--md">
+                   class="btn btn--primary btn--md" data-track="hero-primary">
                     @Model.PrimaryButtonText
                 </a>
 
                 <a href="@Model.SecondaryButtonUrl"
-                   class="btn btn--outline btn--md">
+                   class="btn btn--outline btn--md" data-track="hero-secondary">
                     @Model.SecondaryButtonText
                 </a>
 
@@ -62,7 +62,7 @@
 
                 <div class="hero-card__body">
                     <p>@texts["home.card.repair.text"]</p>
-                    <a asp-controller="Repair" asp-action="Index" class="hero-card__link">@texts["home.card.repair.link"] →</a>
+                    <a asp-controller="Repair" asp-action="Index" class="hero-card__link" data-track="home-card-repair">@texts["home.card.repair.link"] →</a>
                 </div>
 
             </article>
@@ -75,7 +75,7 @@
 
                 <div class="hero-card__body">
                     <p>@texts["home.card.secondhand.text"]</p>
-                    <a href="#" class="hero-card__link">@texts["home.card.secondhand.link"] →</a>
+                    <a href="#" class="hero-card__link" data-track="home-card-secondhand">@texts["home.card.secondhand.link"] →</a>
                 </div>
 
             </article>
@@ -88,7 +88,7 @@
 
                 <div class="hero-card__body">
                     <p>@texts["home.card.workshop.text"]</p>
-                    <a asp-controller="Workshop" asp-action="Index" class="hero-card__link">@texts["home.card.workshop.link"] →</a>
+                    <a asp-controller="Workshop" asp-action="Index" class="hero-card__link" data-track="home-card-workshop">@texts["home.card.workshop.link"] →</a>
                 </div>
 
             </article>
@@ -101,7 +101,7 @@
 
                 <div class="hero-card__body">
                     <p>@texts["home.card.cafe.text"]</p>
-                    <a href="#" class="hero-card__link">@texts["home.card.cafe.link"] →</a>
+                    <a href="#" class="hero-card__link" data-track="home-card-cafe">@texts["home.card.cafe.link"] →</a>
                 </div>
 
             </article>
