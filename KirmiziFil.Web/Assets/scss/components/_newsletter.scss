@@ -1,0 +1,59 @@
+/* ==========================================
+   NEWSLETTER (BÜLTEN)
+========================================== */
+
+@use "../abstracts/colors" as *;
+@use "../abstracts/spacing" as *;
+@use "../abstracts/typography" as *;
+@use "../abstracts/radius" as *;
+@use "../abstracts/transitions" as *;
+@use "../abstracts/mixins" as *;
+
+.newsletter {
+    padding-block: $space-64;
+    border-top: 1px solid rgba($neutral-900, .15);
+    background-color: rgba($paper-highlight, .6);
+    scroll-margin-top: $space-24;
+}
+
+.newsletter__container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $space-32;
+
+    @include lg {
+        grid-template-columns: 1fr 1.2fr;
+        align-items: center;
+        gap: $space-64;
+    }
+}
+
+.newsletter__title {
+    margin: 0 0 $space-8;
+    font-family: $font-heading;
+    font-size: $text-3xl;
+    font-weight: 800;
+    color: $color-text;
+}
+
+.newsletter__text {
+    margin: 0;
+    line-height: 1.7;
+    color: $color-text-muted;
+}
+
+.newsletter__form {
+    display: flex;
+    flex-direction: column;
+    gap: $space-16;
+}
+
+.newsletter__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-12;
+
+    .form__input {
+        flex: 1 1 240px;
+    }
+}

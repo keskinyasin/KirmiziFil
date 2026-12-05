@@ -1,0 +1,53 @@
+﻿@model KirmiziFil.Web.ViewModels.NewsletterBoxViewModel
+
+<section class="newsletter" id="bulten" aria-labelledby="newsletter-title">
+
+    <div class="container newsletter__container">
+
+        <div class="newsletter__intro">
+            <h2 id="newsletter-title" class="newsletter__title">Bültene katıl</h2>
+            <p class="newsletter__text">
+                Yeni yazılardan, etkinliklerden ve atölyelerden ilk sen haberdar ol. Ayda en fazla iki e-posta, istediğin an ayrılabilirsin.
+            </p>
+        </div>
+
+        <div class="newsletter__panel">
+
+            @if (!string.IsNullOrEmpty(Model.Message))
+            {
+                <div class="form-alert @(Model.IsError ? "form-alert--error" : "form-alert--success")" role="status">
+                    @Model.Message
+                </div>
+            }
+
+            <form asp-controller="Blog" asp-action="Subscribe" method="post" class="newsletter__form">
+
+                <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+
+                <div class="newsletter__row">
+                    <label for="Newsletter_Email" class="visually-hidden">E-posta</label>
+                    <input id="Newsletter_Email" name="Form.Email" type="email" class="form__input"
+                           placeholder="E-posta adresin" autocomplete="email" maxlength="150" required />
+                    <button type="submit" class="btn btn--primary btn--md">Kaydol</button>
+                </div>
+
+                <div class="form__honeypot" aria-hidden="true">
+                    <label for="Newsletter_Website">Web sitesi</label>
+                    <input id="Newsletter_Website" name="Form.Website" type="text" tabindex="-1" autocomplete="off" />
+                </div>
+
+                <label class="form__check newsletter__consent">
+                    <input type="checkbox" name="Form.ConsentAccepted" value="true" class="form__checkbox" required />
+                    <span>
+                        Bülten gönderimi için e-posta adresimin işlenmesine ilişkin
+                        <a href="/kvkk" target="_blank" rel="noopener">Aydınlatma Metni</a>'ni okudum ve onaylıyorum.
+                    </span>
+                </label>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>

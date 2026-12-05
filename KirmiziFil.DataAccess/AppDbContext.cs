@@ -24,6 +24,8 @@ public class AppDbContext : DbContext
 
     public DbSet<EventRegistration> EventRegistrations => Set<EventRegistration>();
 
+    public DbSet<NewsletterSubscriber> NewsletterSubscribers => Set<NewsletterSubscriber>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

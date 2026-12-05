@@ -1,0 +1,39 @@
+/* ==========================================
+   PAGINATION
+========================================== */
+
+@use "../abstracts/colors" as *;
+@use "../abstracts/spacing" as *;
+@use "../abstracts/typography" as *;
+@use "../abstracts/radius" as *;
+@use "../abstracts/transitions" as *;
+@use "../abstracts/mixins" as *;
+
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: $space-8;
+    margin-top: $space-48;
+}
+
+.pagination__link {
+    min-width: 44px;
+    padding: $space-8 $space-12;
+    border: 1px solid $neutral-900;
+    border-radius: $radius-xs;
+    font-size: $text-sm;
+    font-weight: $font-semibold;
+    text-align: center;
+    color: $color-text;
+    text-decoration: none;
+
+    &:hover {
+        background-color: $paper-highlight;
+    }
+
+    &.is-current {
+        background-color: $neutral-900;
+        color: $paper-highlight;
+    }
+}
