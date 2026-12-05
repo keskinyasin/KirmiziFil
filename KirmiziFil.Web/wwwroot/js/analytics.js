@@ -12,18 +12,24 @@
         return;
     }
 
+    // Gövde düz metin (text/plain) olarak gönderilir: bazı tarayıcılar sendBeacon'da
+    // application/json'a izin vermiyor. Sunucu gövdeyi JSON olarak kendisi okur.
     function send(url, data) {
         var body = JSON.stringify(data);
 
         try {
-            if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: "application/json" }))) {
+            if (navigator.sendBeacon && navigator.sendBeacon(url, body)) {
                 return;
             }
+        } catch (e) {
+            /* sendBeacon yoksa ya da reddettiyse fetch ile dene */
+        }
 
+        try {
             fetch(url, {
                 method: "POST",
                 body: body,
-                headers: { "Content-Type": "application/json" },
+                headers: { "Content-Type": "text/plain;charset=UTF-8" },
                 keepalive: true,
                 credentials: "same-origin"
             });
