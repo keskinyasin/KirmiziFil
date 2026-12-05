@@ -16,24 +16,26 @@ public class EventsController : Controller
     private static readonly CultureInfo Turkish = new("tr-TR");
 
     private readonly IEventService _eventService;
+    private readonly ISiteContentService _siteContent;
 
-    public EventsController(IEventService eventService)
+    public EventsController(IEventService eventService, ISiteContentService siteContent)
     {
         _eventService = eventService;
+        _siteContent = siteContent;
     }
 
     [HttpGet("")]
     public async Task<IActionResult> Index()
     {
         var events = await _eventService.GetUpcomingEventsAsync(MaxListedEvents);
+        var texts = await _siteContent.GetTextsAsync();
 
         var vm = new EventIndexViewModel
         {
             Hero = new PageHeroViewModel
             {
-                Title = "Birlikte buluşuyoruz.",
-                Description =
-                    "Film gösterimlerinden vegan brunch'lara, söyleşilerden takas günlerine; bir araya geliyor, paylaşıyor, tartışıyor ve birlikte vakit geçiriyoruz.",
+                Title = texts["events.hero.title"],
+                Description = texts["events.hero.description"],
                 Color = "green",
                 PrimaryButtonText = "Etkinlikleri Gör",
                 PrimaryButtonUrl = "#etkinlikler"

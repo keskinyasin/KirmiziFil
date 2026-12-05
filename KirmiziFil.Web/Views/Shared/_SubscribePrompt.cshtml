@@ -3,6 +3,10 @@
      Gösterim mantığı: wwwroot/js/subscribe-prompt.js
 ========================================== -->
 
+@{
+    var texts = await SiteContent.GetTextsAsync();
+}
+
 <div class="subscribe-prompt"
      id="subscribePrompt"
      role="dialog"
@@ -19,10 +23,10 @@
 
     <svg class="subscribe-prompt__icon" viewBox="0 0 80 80" aria-hidden="true"><use href="#icon-elephant" /></svg>
 
-    <h2 id="subscribePromptTitle" class="subscribe-prompt__title">Hiçbir şeyi kaçırma!</h2>
+    <h2 id="subscribePromptTitle" class="subscribe-prompt__title">@texts["prompt.title"]</h2>
 
     <p id="subscribePromptText" class="subscribe-prompt__text">
-        Etkinliklerimizden ve yeni blog yazılarımızdan haberdar olmak için üye olmak ister misin?
+        @texts["prompt.text"]
     </p>
 
     <div class="subscribe-prompt__actions">
@@ -30,13 +34,13 @@
         <a href="/blog#bulten"
            class="btn btn--primary btn--md"
            data-subscribe-accept>
-            Üye Ol
+            @texts["prompt.accept"]
         </a>
 
         <button type="button"
                 class="btn btn--text btn--md"
                 data-subscribe-dismiss>
-            Şimdi Değil
+            @texts["prompt.dismiss"]
         </button>
 
     </div>

@@ -1,5 +1,9 @@
 ﻿@model KirmiziFil.Web.ViewModels.HeroViewModel
 
+@{
+    var texts = await SiteContent.GetTextsAsync();
+}
+
 <section class="hero">
 
     <div class="container hero__container">
@@ -8,11 +12,11 @@
 
             <h1 class="hero__title">
 
-                <span>ONAR.</span>
+                <span>@Model.TitleLine1</span>
 
-                <span>DÖNÜŞTÜR.</span>
+                <span>@Model.TitleLine2</span>
 
-                <span class="hero__highlight">PAYLAŞ.</span>
+                <span class="hero__highlight">@Model.TitleHighlight</span>
 
             </h1>
 
@@ -53,14 +57,12 @@
             <article class="hero-card hero-card--red">
 
                 <div class="hero-card__header">
-                    <h3>Repair</h3>
+                    <h3>@texts["home.card.repair.title"]</h3>
                 </div>
 
                 <div class="hero-card__body">
-                    <p>
-                        Kırılan eşyalarını birlikte onarıyoruz.
-                    </p>
-                    <a asp-controller="Repair" asp-action="Index" class="hero-card__link">Detayları Gör →</a>
+                    <p>@texts["home.card.repair.text"]</p>
+                    <a asp-controller="Repair" asp-action="Index" class="hero-card__link">@texts["home.card.repair.link"] →</a>
                 </div>
 
             </article>
@@ -68,14 +70,12 @@
             <article class="hero-card hero-card--green">
 
                 <div class="hero-card__header">
-                    <h3>İkinci El</h3>
+                    <h3>@texts["home.card.secondhand.title"]</h3>
                 </div>
 
                 <div class="hero-card__body">
-                    <p>
-                        Kullanılabilir eşyaları yeniden dolaşıma kazandırıyoruz.
-                    </p>
-                    <a href="#" class="hero-card__link">Ürünlere Göz At →</a>
+                    <p>@texts["home.card.secondhand.text"]</p>
+                    <a href="#" class="hero-card__link">@texts["home.card.secondhand.link"] →</a>
                 </div>
 
             </article>
@@ -83,14 +83,12 @@
             <article class="hero-card hero-card--yellow">
 
                 <div class="hero-card__header">
-                    <h3>Workshop</h3>
+                    <h3>@texts["home.card.workshop.title"]</h3>
                 </div>
 
                 <div class="hero-card__body">
-                    <p>
-                        Üretmeyi ve öğrenmeyi birlikte deneyimliyoruz.
-                    </p>
-                    <a asp-controller="Workshop" asp-action="Index" class="hero-card__link">Atölyeleri İncele →</a>
+                    <p>@texts["home.card.workshop.text"]</p>
+                    <a asp-controller="Workshop" asp-action="Index" class="hero-card__link">@texts["home.card.workshop.link"] →</a>
                 </div>
 
             </article>
@@ -98,14 +96,12 @@
             <article class="hero-card hero-card--blue">
 
                 <div class="hero-card__header">
-                    <h3>Kafe</h3>
+                    <h3>@texts["home.card.cafe.title"]</h3>
                 </div>
 
                 <div class="hero-card__body">
-                    <p>
-                        Sohbet, dayanışma ve paylaşım için buluşuyoruz.
-                    </p>
-                    <a href="#" class="hero-card__link">Menüyü Gör →</a>
+                    <p>@texts["home.card.cafe.text"]</p>
+                    <a href="#" class="hero-card__link">@texts["home.card.cafe.link"] →</a>
                 </div>
 
             </article>

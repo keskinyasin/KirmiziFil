@@ -14,6 +14,8 @@ public static class ServiceCollectionExtensions
     /// </summary>
     public static IServiceCollection AddBusinessLayer(this IServiceCollection services, string connectionString)
     {
+        services.AddMemoryCache();
+
         services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
 
         services.AddScoped<IEventRepository, EventRepository>();
@@ -21,12 +23,14 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IRepairRequestRepository, RepairRequestRepository>();
         services.AddScoped<IWorkshopRepository, WorkshopRepository>();
         services.AddScoped<INewsletterRepository, NewsletterRepository>();
+        services.AddScoped<ISiteContentRepository, SiteContentRepository>();
 
         services.AddScoped<IEventService, EventService>();
         services.AddScoped<IBlogService, BlogService>();
         services.AddScoped<IRepairService, RepairService>();
         services.AddScoped<IWorkshopService, WorkshopService>();
         services.AddScoped<INewsletterService, NewsletterService>();
+        services.AddScoped<ISiteContentService, SiteContentService>();
 
         return services;
     }

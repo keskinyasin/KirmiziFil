@@ -11,24 +11,26 @@ public class WorkshopController : Controller
     private const string FormFragment = "kayit";
 
     private readonly IWorkshopService _workshopService;
+    private readonly ISiteContentService _siteContent;
 
-    public WorkshopController(IWorkshopService workshopService)
+    public WorkshopController(IWorkshopService workshopService, ISiteContentService siteContent)
     {
         _workshopService = workshopService;
+        _siteContent = siteContent;
     }
 
     [HttpGet]
     public async Task<IActionResult> Index()
     {
         var workshops = await _workshopService.GetOpenWorkshopsAsync();
+        var texts = await _siteContent.GetTextsAsync();
 
         var vm = new WorkshopIndexViewModel
         {
             Hero = new PageHeroViewModel
             {
-                Title = "Öğren, üret, paylaş.",
-                Description =
-                    "Seramikten fanzine, dikişten linol baskıya; mekânımızda birlikte öğreniyor, üretiyor ve deneyimliyoruz. Sana uygun atölyeyi seç, yerini ayırt.",
+                Title = texts["workshop.hero.title"],
+                Description = texts["workshop.hero.description"],
                 Color = "yellow",
                 PrimaryButtonText = "Atölyeleri Gör",
                 PrimaryButtonUrl = "#atolyeler"
