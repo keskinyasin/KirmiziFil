@@ -1,0 +1,241 @@
+﻿@model BlogEditViewModel
+
+@{
+    var isNew = Model.Id is null;
+    ViewData["Title"] = isNew ? "Yeni yazı" : "Yazıyı düzenle";
+    var safeContent = KirmiziFil.Business.Content.BlogContentSanitizer.Sanitize(Model.Form.Content);
+    var isPending = Model.State == BlogPostState.PendingReview;
+    var isLiveOrScheduled = Model.State is BlogPostState.Published or BlogPostState.Scheduled;
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var submittedShort = Model.SubmittedAt is null ? "" : $" ({Model.SubmittedAt.Value.ToString("d MMMM HH:mm", tr)})";
+    var submittedLong = Model.SubmittedAt is null ? "" : $", {Model.SubmittedAt.Value.ToString("d MMMM yyyy HH:mm", tr)}";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" />
+}
+
+<div class="admin-header admin-header--actions">
+    <div>
+        <p><a asp-action="Index" class="admin-back">← Tüm yazılar</a></p>
+        <h1 class="admin-header__title">@(isNew ? "Yeni yazı" : Model.Form.Title)</h1>
+    </div>
+    @if (Model.LiveUrl is not null)
+    {
+        <a href="@Model.LiveUrl" target="_blank" rel="noopener" class="btn btn--outline btn--sm">Sitede gör ↗</a>
+    }
+</div>
+
+<form id="blog-form" method="post"
+      asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@Model.Id"
+      class="admin-editor" novalidate
+      data-upload-url="@Url.Action("UploadImage")">
+
+    <div asp-validation-summary="ModelOnly" class="form-alert form-alert--error admin-editor__errors"></div>
+
+    @if (Model.State == BlogPostState.ChangesRequested && !string.IsNullOrEmpty(Model.ReviewNote))
+    {
+        <div class="form-alert form-alert--info admin-editor__errors" role="status">
+            <strong>Yönetici düzeltme istedi</strong>
+            <span class="admin-preline">@Model.ReviewNote</span>
+            @if (!Model.IsAdmin)
+            {
+                <br /><small>Düzeltmeleri yapınca “Onaya gönder”e bas.</small>
+            }
+        </div>
+    }
+
+    @if (isPending && !Model.IsAdmin)
+    {
+        <div class="form-alert form-alert--info admin-editor__errors" role="status">
+            <strong>Onay bekliyor</strong>
+            Yazın yöneticiye @($"Yazın yöneticiye iletildi{submittedShort}.")
+            Değişiklik yaparsan “Değişikliklerle tekrar gönder”e bas.
+        </div>
+    }
+
+    @if (isPending && Model.IsAdmin)
+    {
+        <section class="admin-card admin-review admin-editor__errors" aria-labelledby="review-title">
+            <h2 class="admin-card__title" id="review-title">Bu yazı onay bekliyor</h2>
+            <p class="admin-hint">
+                @($"{Model.Form.Author} gönderdi{submittedLong}.")
+                Gerekirse metinde küçük düzeltmeleri kendin yapıp onaylayabilirsin.
+            </p>
+
+            <div class="form__group">
+                <label for="reviewNote" class="form__label">Editöre not (düzeltme isteyeceksen zorunlu)</label>
+                <textarea id="reviewNote" name="reviewNote" class="form__textarea" rows="3" maxlength="1000"
+                          placeholder="Örn. Giriş paragrafını kısaltır mısın? Görselin kaynağını ekle.">@Model.NewReviewNote</textarea>
+            </div>
+
+            <div class="admin-review__buttons">
+                <button type="submit" name="saveAction" value="Publish" class="btn btn--primary btn--md">Onayla ve yayınla</button>
+                <button type="submit" name="saveAction" value="RequestChanges" class="btn btn--outline btn--md">Düzeltme iste</button>
+            </div>
+        </section>
+    }
+
+    <div class="admin-editor__main">
+
+        <div class="admin-card">
+
+            <div class="form__group">
+                <label asp-for="Form.Title" class="form__label"></label>
+                <input asp-for="Form.Title" class="form__input admin-editor__title" placeholder="Yazının başlığı" />
+                <span asp-validation-for="Form.Title" class="form__error"></span>
+            </div>
+
+            <div class="form__group">
+                <label asp-for="Form.Summary" class="form__label"></label>
+                <textarea asp-for="Form.Summary" class="form__textarea" rows="2" maxlength="500"
+                          placeholder="Bir iki cümle: listelerde, aramalarda ve paylaşımlarda görünür."></textarea>
+                <span asp-validation-for="Form.Summary" class="form__error"></span>
+            </div>
+
+            <div class="form__group">
+                <span class="form__label" id="content-label">İçerik</span>
+                <div class="admin-editor__box">
+                    <div id="editor" aria-labelledby="content-label">@Html.Raw(safeContent)</div>
+                </div>
+                <input type="hidden" asp-for="Form.Content" id="content-input" />
+                <span class="admin-hint">
+                    Yazı tipi ve punto sabittir; sitede her yazı aynı görünür. Ara başlık, kalın, italik, liste, alıntı,
+                    bağlantı, görsel ve dipnot kullanabilirsin. Word'den yapıştırınca fazlalıklar kendiliğinden temizlenir.
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+
+    <aside class="admin-editor__side">
+
+        <div class="admin-card">
+
+            <h2 class="admin-card__title">Yayın</h2>
+
+            <p class="admin-editor__state">
+                Durum: <span class="admin-badge @BlogStateLabels.BadgeClass(Model.State)">@BlogStateLabels.Name(Model.State)</span>
+            </p>
+
+            <div class="form__group">
+                <label asp-for="Form.PublishedAt" class="form__label">@(Model.IsAdmin ? "Yayın tarihi" : "Önerilen yayın tarihi")</label>
+                <input asp-for="Form.PublishedAt" type="datetime-local" class="form__input" step="60" />
+                <span class="admin-hint">
+                    @if (Model.IsAdmin)
+                    {
+                        <text>Boş bırakırsan yayınladığın an. İleri bir tarih seçersen yazı o gün kendiliğinden yayına girer.</text>
+                    }
+                    else
+                    {
+                        <text>İstersen bir tarih öner; son kararı yönetici verir.</text>
+                    }
+                </span>
+            </div>
+
+            <div class="admin-editor__buttons admin-editor__buttons--stack">
+                @if (Model.IsAdmin)
+                {
+                    if (isLiveOrScheduled)
+                    {
+                        <button type="submit" name="saveAction" value="Publish" class="btn btn--primary btn--md">Güncelle</button>
+                        <button type="submit" name="saveAction" value="SaveDraft" class="btn btn--text btn--sm"
+                                onclick="return confirm('Yazı yayından kaldırılıp taslağa alınsın mı?')">Yayından kaldır</button>
+                    }
+                    else if (!isPending)
+                    {
+                        <button type="submit" name="saveAction" value="Publish" class="btn btn--primary btn--md">Yayınla</button>
+                        <button type="submit" name="saveAction" value="SaveDraft" class="btn btn--outline btn--md">Taslak olarak kaydet</button>
+                    }
+                    else
+                    {
+                        <button type="submit" name="saveAction" value="SaveDraft" class="btn btn--outline btn--md">Değişiklikleri kaydet (taslağa al)</button>
+                    }
+                }
+                else
+                {
+                    <button type="submit" name="saveAction" value="SubmitForReview" class="btn btn--primary btn--md">
+                        @(isPending ? "Değişikliklerle tekrar gönder" : "Onaya gönder")
+                    </button>
+                    <button type="submit" name="saveAction" value="SaveDraft" class="btn btn--outline btn--md">
+                        @(isPending ? "Onaydan çek, taslak kaydet" : "Taslak kaydet")
+                    </button>
+                }
+            </div>
+
+        </div>
+
+        <div class="admin-card">
+
+            <div class="form__group">
+                <label asp-for="Form.Category" class="form__label"></label>
+                <input asp-for="Form.Category" class="form__input" list="category-list" autocomplete="off" />
+                <datalist id="category-list">
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category"></option>
+                    }
+                </datalist>
+                <span class="admin-hint">Listeden seç ya da yeni bir kategori yaz.</span>
+                <span asp-validation-for="Form.Category" class="form__error"></span>
+            </div>
+
+            <div class="form__group">
+                <label asp-for="Form.Author" class="form__label"></label>
+                <input asp-for="Form.Author" class="form__input" />
+                <span asp-validation-for="Form.Author" class="form__error"></span>
+            </div>
+
+            <div class="form__group">
+                <label asp-for="Form.Slug" class="form__label"></label>
+                <input asp-for="Form.Slug" class="form__input" placeholder="Boş bırakırsan başlıktan oluşur" />
+                <span class="admin-hint">
+                    Sitede: /blog/<strong>@(string.IsNullOrEmpty(Model.Form.Slug) ? "…" : Model.Form.Slug)</strong>.
+                    Yayındaki bir yazının adresini değiştirirsen eski bağlantılar çalışmaz.
+                </span>
+                <span asp-validation-for="Form.Slug" class="form__error"></span>
+            </div>
+
+        </div>
+
+        <div class="admin-card">
+
+            <h2 class="admin-card__title">Kapak görseli</h2>
+
+            <input type="hidden" asp-for="Form.ImageUrl" id="cover-input" />
+
+            <div class="admin-cover" id="cover">
+                <img id="cover-preview" src="@Model.Form.ImageUrl" alt="" hidden="@string.IsNullOrEmpty(Model.Form.ImageUrl)" />
+                <p class="admin-empty" id="cover-empty" hidden="@(!string.IsNullOrEmpty(Model.Form.ImageUrl))">Görsel yok</p>
+            </div>
+
+            <div class="admin-cover__actions">
+                <label class="btn btn--outline btn--sm admin-cover__pick">
+                    Görsel seç
+                    <input type="file" id="cover-file" accept="image/jpeg,image/png,image/webp" hidden />
+                </label>
+                <button type="button" class="btn btn--text btn--sm" id="cover-remove"
+                        hidden="@string.IsNullOrEmpty(Model.Form.ImageUrl)">Kaldır</button>
+            </div>
+            <span class="admin-hint">JPG, PNG veya WebP; en fazla 5 MB. Yatay (örn. 1600×900) görseller en iyi sonucu verir.</span>
+            <p class="admin-hint admin-cover__status" id="cover-status" role="status"></p>
+
+        </div>
+
+    </aside>
+
+</form>
+
+@if (!isNew)
+{
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="admin-danger"
+          onsubmit="return confirm('Bu yazı kalıcı olarak silinsin mi? Bu işlem geri alınamaz.')">
+        <button type="submit" class="btn btn--text btn--sm">Yazıyı sil</button>
+    </form>
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    <script src="~/js/admin/blog-editor.js" asp-append-version="true"></script>
+}

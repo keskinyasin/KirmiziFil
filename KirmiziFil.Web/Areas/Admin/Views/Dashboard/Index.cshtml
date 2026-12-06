@@ -12,6 +12,15 @@
 
 <div class="admin-tiles">
 
+    @if (User.IsInRole(AppRoles.Admin) && Model.PendingPosts > 0)
+    {
+        <a asp-controller="Blog" asp-action="Index" asp-route-durum="PendingReview" class="admin-tile admin-tile--yellow">
+            <span class="admin-tile__title">Onay bekleyen yazı</span>
+            <span class="admin-tile__value">@Model.PendingPosts</span>
+            <span class="admin-tile__text">incele, yayınla ya da düzeltme iste</span>
+        </a>
+    }
+
     <a asp-controller="Analytics" asp-action="Index" asp-route-gun="7" class="admin-tile admin-tile--green">
         <span class="admin-tile__title">Ziyaret</span>
         <span class="admin-tile__value">@Model.VisitorsToday</span>
@@ -49,6 +58,6 @@
 <div class="admin-card">
     <h2 class="admin-card__title">Yakında</h2>
     <ul class="admin-list">
-        <li><strong>Blog, Atölyeler, Etkinlikler:</strong> ekleme, düzenleme, kayıtlar ve bekleme listesi</li>
+        <li><strong>Atölyeler ve Etkinlikler:</strong> ekleme, düzenleme, kayıtlar ve bekleme listesi</li>
     </ul>
 </div>

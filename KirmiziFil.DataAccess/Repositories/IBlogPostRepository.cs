@@ -19,4 +19,24 @@ public interface IBlogPostRepository
 
     /// <summary>Yayınlanmış yazıların ay bazında sayısı (yeniden eskiye).</summary>
     Task<IReadOnlyList<(int Year, int Month, int Count)>> GetArchiveAsync();
+
+    // ---- Yönetim paneli (taslaklar dahil)
+
+    Task<List<BlogPost>> GetAllForAdminAsync();
+
+    /// <summary>Düzenlemek için (değişiklik takibi açık).</summary>
+    Task<BlogPost?> GetByIdAsync(int id);
+
+    Task<bool> SlugExistsAsync(string slug, int? excludeId);
+
+    /// <summary>Taslaklar dahil tüm kategoriler.</summary>
+    Task<List<string>> GetAllCategoriesAsync();
+
+    Task AddAsync(BlogPost post);
+
+    Task SaveAsync();
+
+    Task DeleteAsync(BlogPost post);
+
+    Task<int> CountPendingReviewAsync();
 }

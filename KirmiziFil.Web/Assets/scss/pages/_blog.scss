@@ -3,6 +3,7 @@
 ========================================== */
 
 @use "../abstracts/colors" as *;
+@use "../abstracts/prose" as *;
 @use "../abstracts/spacing" as *;
 @use "../abstracts/typography" as *;
 @use "../abstracts/radius" as *;
@@ -159,109 +160,5 @@ $blog-colors: (
 ========================================== */
 
 .prose {
-    font-size: $text-lg;
-    line-height: 1.8;
-    color: $color-text;
-    overflow-wrap: break-word;
-
-    > * {
-        margin-top: 0;
-        margin-bottom: $space-24;
-    }
-
-    h2 {
-        margin-top: $space-48;
-        margin-bottom: $space-16;
-        font-family: $font-heading;
-        font-size: $text-2xl;
-        font-weight: $font-bold;
-        line-height: $leading-tight;
-    }
-
-    h3 {
-        margin-top: $space-32;
-        margin-bottom: $space-12;
-        font-family: $font-heading;
-        font-size: $text-xl;
-        font-weight: $font-bold;
-        line-height: $leading-tight;
-    }
-
-    ul,
-    ol {
-        padding-left: $space-24;
-    }
-
-    // Genel sıfırlama stili liste işaretlerini kaldırıyor; yazıda geri getir
-    ul {
-        list-style: disc;
-    }
-
-    ol {
-        list-style: decimal;
-    }
-
-    li::marker {
-        color: $color-primary;
-    }
-
-    li + li {
-        margin-top: $space-8;
-    }
-
-    a {
-        color: $color-primary;
-        font-weight: $font-semibold;
-        text-decoration: underline;
-        text-underline-offset: 3px;
-    }
-
-    blockquote {
-        margin-left: 0;
-        margin-right: 0;
-        padding: $space-16 $space-24;
-        border-left: 6px solid $red-600;
-        background-color: rgba($paper-highlight, .7);
-        font-family: $font-serif;
-        font-size: $text-2xl;
-        font-style: italic;
-        line-height: 1.5;
-    }
-
-    img {
-        display: block;
-        max-width: 100%;
-        height: auto;
-        margin-inline: auto;
-        border-radius: $radius-xs;
-    }
-
-    figure {
-        margin-inline: 0;
-    }
-
-    figcaption {
-        margin-top: $space-8;
-        font-size: $text-sm;
-        text-align: center;
-        color: $color-text-muted;
-    }
-
-    hr {
-        border: 0;
-        border-top: 1px solid rgba($neutral-900, .25);
-        margin-block: $space-40;
-    }
-
-    /* Dipnot */
-    small {
-        display: inline-block;
-        font-size: $text-sm;
-        line-height: 1.6;
-        color: $color-text-muted;
-    }
-
-    > *:last-child {
-        margin-bottom: 0;
-    }
+    @include prose;
 }

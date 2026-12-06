@@ -1,0 +1,112 @@
+﻿@model BlogListViewModel
+
+@{
+    ViewData["Title"] = "Blog";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var isAdmin = User.IsInRole(AppRoles.Admin);
+    var tabs = new[] { BlogPostState.PendingReview, BlogPostState.ChangesRequested, BlogPostState.Draft, BlogPostState.Scheduled, BlogPostState.Published };
+}
+
+<div class="admin-header admin-header--actions">
+    <div>
+        <h1 class="admin-header__title">Blog</h1>
+        <p class="admin-header__text">
+            @if (isAdmin)
+            {
+                <text>Editörlerin gönderdiği yazılar “Onay bekliyor” sekmesinde; onaylayınca yayına girer.</text>
+            }
+            else
+            {
+                <text>Yazını bitirince “Onaya gönder”e bas; yönetici onaylayınca yayına girer.</text>
+            }
+        </p>
+    </div>
+    <a asp-action="Create" class="btn btn--primary btn--md">+ Yeni yazı</a>
+</div>
+
+<nav class="admin-tabs" aria-label="Durum">
+    <a asp-action="Index" class="admin-tabs__tab @(Model.Filter is null ? "admin-tabs__tab--active" : "")">
+        Tümü <span class="admin-badge">@Model.AllPosts.Count</span>
+    </a>
+    @foreach (var state in tabs)
+    {
+        var count = Model.CountOf(state);
+        <a asp-action="Index" asp-route-durum="@state"
+           class="admin-tabs__tab @(Model.Filter == state ? "admin-tabs__tab--active" : "")">
+            @BlogStateLabels.Name(state)
+            @if (count > 0)
+            {
+                <span class="admin-badge @(state == BlogPostState.PendingReview ? "admin-badge--accent" : "")">@count</span>
+            }
+        </a>
+    }
+</nav>
+
+@if (Model.Posts.Count == 0)
+{
+    <div class="admin-card">
+        <p class="admin-empty">Burada yazı yok.</p>
+    </div>
+}
+else
+{
+    <div class="admin-card admin-card--flush">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th><span class="visually-hidden">Görsel</span></th>
+                    <th>Başlık</th>
+                    <th>Kategori</th>
+                    <th>Durum</th>
+                    <th>Tarih</th>
+                    <th><span class="visually-hidden">İşlemler</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var post in Model.Posts)
+                {
+                    var date = post.State == BlogPostState.PendingReview && post.SubmittedAt is not null
+                        ? post.SubmittedAt.Value
+                        : post.PublishedAt ?? post.CreatedAt;
+
+                    <tr>
+                        <td class="admin-table__thumb">
+                            @if (!string.IsNullOrEmpty(post.ImageUrl))
+                            {
+                                <img src="@post.ImageUrl" alt="" loading="lazy" />
+                            }
+                        </td>
+                        <td data-label="Başlık">
+                            @if (post.CanEdit)
+                            {
+                                <a asp-action="Edit" asp-route-id="@post.Id" class="admin-table__title">@post.Title</a>
+                            }
+                            else
+                            {
+                                <span class="admin-table__title">@post.Title</span>
+                            }
+                            <small class="admin-table__sub">@post.Author</small>
+                        </td>
+                        <td data-label="Kategori">@post.Category</td>
+                        <td data-label="Durum">
+                            <span class="admin-badge @BlogStateLabels.BadgeClass(post.State)">@BlogStateLabels.Name(post.State)</span>
+                        </td>
+                        <td data-label="Tarih">@date.ToString("d MMM yyyy HH:mm", tr)</td>
+                        <td class="admin-table__actions">
+                            @if (post.CanEdit)
+                            {
+                                <a asp-action="Edit" asp-route-id="@post.Id" class="btn btn--text btn--sm">
+                                    @(isAdmin && post.State == BlogPostState.PendingReview ? "İncele" : "Düzenle")
+                                </a>
+                            }
+                            @if (post.IsLive)
+                            {
+                                <a href="/blog/@post.Slug" target="_blank" rel="noopener" class="btn btn--text btn--sm">Sitede gör</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

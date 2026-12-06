@@ -126,6 +126,9 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("CreatedByUserId")
+                        .HasColumnType("int");
+
                     b.Property<string>("ImageUrl")
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
@@ -136,10 +139,24 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.Property<DateTime?>("PublishedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("ReviewNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("ReviewStatus")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("Draft");
+
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasMaxLength(220)
                         .HasColumnType("nvarchar(220)");
+
+                    b.Property<DateTime?>("SubmittedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Summary")
                         .IsRequired()
@@ -170,6 +187,7 @@ namespace KirmiziFil.DataAccess.Migrations
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             IsPublished = true,
                             PublishedAt = new DateTime(2026, 11, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            ReviewStatus = "Draft",
                             Slug = "bozuk-tost-makinesi-neden-cope-gitmemeli",
                             Summary = "Küçük ev aletlerinin çoğu basit bir sigorta ya da kablo arızası yüzünden atılıyor. Repair Cafe'de neler öğrendik?",
                             Title = "Bozuk Tost Makinesi Neden Çöpe Gitmemeli?"
@@ -183,6 +201,7 @@ namespace KirmiziFil.DataAccess.Migrations
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             IsPublished = true,
                             PublishedAt = new DateTime(2026, 11, 27, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            ReviewStatus = "Draft",
                             Slug = "ikinci-el-alisveriste-dikkat-edilecek-5-sey",
                             Summary = "İkinci el bir eşya alırken nelere bakmalı, nasıl pazarlık etmeli ve eşyaya nasıl yeni bir hayat vermeli?",
                             Title = "İkinci El Alışverişte Dikkat Edilecek 5 Şey"
@@ -196,6 +215,7 @@ namespace KirmiziFil.DataAccess.Migrations
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             IsPublished = true,
                             PublishedAt = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            ReviewStatus = "Draft",
                             Slug = "askida-kahve-bir-fincanla-baslayan-dayanisma",
                             Summary = "Kafemizdeki askıda kahve uygulaması nasıl çalışıyor ve sen de nasıl katkı verebilirsin?",
                             Title = "Askıda Kahve: Bir Fincanla Başlayan Dayanışma"
@@ -209,6 +229,7 @@ namespace KirmiziFil.DataAccess.Migrations
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             IsPublished = true,
                             PublishedAt = new DateTime(2026, 10, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            ReviewStatus = "Draft",
                             Slug = "bir-masa-lambasinin-ikinci-hayati",
                             Summary = "Annesinden kalan lambayı Repair Cafe'ye getiren Ayşe Hanım'ın hikâyesi: yeni bir kablo, bir duy ve bolca sabır.",
                             Title = "Bir Masa Lambasının İkinci Hayatı"

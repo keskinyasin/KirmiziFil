@@ -19,4 +19,26 @@ public class BlogPost : BaseEntity
     public DateTime? PublishedAt { get; set; }
 
     public bool IsPublished { get; set; }
+
+    /// <summary>
+    /// Yayında olmayan yazının onay durumu. Editörler yazıyı onaya gönderir,
+    /// yönetici onaylayıp yayınlar ya da düzeltme ister. Yayındaki yazılarda kullanılmaz.
+    /// </summary>
+    public BlogReviewStatus ReviewStatus { get; set; } = BlogReviewStatus.Draft;
+
+    /// <summary>Yöneticinin "düzeltme iste" notu.</summary>
+    public string? ReviewNote { get; set; }
+
+    /// <summary>Yazıyı panelde oluşturan kullanıcı (eski/örnek yazılarda boş).</summary>
+    public int? CreatedByUserId { get; set; }
+
+    /// <summary>Son kez onaya gönderildiği zaman.</summary>
+    public DateTime? SubmittedAt { get; set; }
+}
+
+public enum BlogReviewStatus
+{
+    Draft,
+    PendingReview,
+    ChangesRequested
 }

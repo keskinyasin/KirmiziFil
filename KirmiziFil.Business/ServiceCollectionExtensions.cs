@@ -64,6 +64,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IUserAdminService, UserAdminService>();
         services.AddScoped<IAnalyticsService, AnalyticsService>();
         services.AddScoped<ISuggestionService, SuggestionService>();
+        services.AddScoped<IBlogAdminService, BlogAdminService>();
         services.AddSingleton<Analytics.VisitorHasher>();
 
         return services;
