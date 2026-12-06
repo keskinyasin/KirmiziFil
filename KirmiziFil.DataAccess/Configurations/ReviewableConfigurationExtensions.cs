@@ -18,6 +18,12 @@ public static class ReviewableConfigurationExtensions
         builder.Property(x => x.ReviewNote).HasMaxLength(1000);
     }
 
+    /// <summary>Asgari katılımcı ve iptal alanlarının ortak ayarları.</summary>
+    public static void ConfigureActivity<T>(this EntityTypeBuilder<T> builder) where T : class, IActivity
+    {
+        builder.Property(x => x.CancellationMessage).HasMaxLength(2000);
+    }
+
     /// <summary>Kapak görseli alanlarının ortak ayarları.</summary>
     public static void ConfigureCover<T>(this EntityTypeBuilder<T> builder) where T : class, IHasCoverImage
     {

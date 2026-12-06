@@ -139,4 +139,71 @@ public class WorkshopRepository : IWorkshopRepository
     {
         return _context.Workshops.CountAsync(w => !w.IsPublished && w.ReviewStatus == ContentReviewStatus.PendingReview);
     }
+
+    public Task<List<WorkshopRegistration>> GetRegistrationsAsync(int id)
+    {
+        return _context.WorkshopRegistrations
+            .AsNoTracking()
+            .Where(r => r.WorkshopId == id)
+            .OrderBy(r => r.CreatedAt)
+            .ThenBy(r => r.Id)
+            .ToListAsync();
+    }
+
+    public Task<WorkshopRegistration?> GetRegistrationAsync(int id, int registrationId)
+    {
+        return _context.WorkshopRegistrations.FirstOrDefaultAsync(r => r.WorkshopId == id && r.Id == registrationId);
+    }
+
+    public async Task AddRegistrationDirectAsync(WorkshopRegistration registration)
+    {
+        _context.WorkshopRegistrations.Add(registration);
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task<List<WorkshopRegistration>> PromoteWaitlistAsync(int id, int? capacity)
+    {
+        await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+
+        var confirmed = await _context.WorkshopRegistrations.CountAsync(r =>
+            r.WorkshopId == id && r.Status == RegistrationStatus.Confirmed);
+
+        var free = capacity is null ? int.MaxValue : capacity.Value - confirmed;
+
+        if (free <= 0)
+        {
+            await transaction.CommitAsync();
+            return new List<WorkshopRegistration>();
+        }
+
+        var waiting = await _context.WorkshopRegistrations
+            .Where(r => r.WorkshopId == id && r.Status == RegistrationStatus.Waitlisted)
+            .OrderBy(r => r.CreatedAt)
+            .ThenBy(r => r.Id)
+            .Take(free)
+            .ToListAsync();
+
+        foreach (var registration in waiting)
+        {
+            registration.Status = RegistrationStatus.Confirmed;
+            registration.StatusChangedAt = DateTime.Now;
+        }
+
+        await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        return waiting;
+    }
+
+    public Task<List<Workshop>> GetWithOpenMinimumRuleAsync()
+    {
+        return _context.Workshops
+            .AsNoTracking()
+            .Include(w => w.Sessions)
+            .Where(w => w.IsPublished
+                && w.MinParticipants != null
+                && w.CancelledAt == null
+                && w.GoAheadAt == null)
+            .ToListAsync();
+    }
 }

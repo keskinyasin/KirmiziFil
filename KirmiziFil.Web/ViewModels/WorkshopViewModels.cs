@@ -5,7 +5,26 @@ namespace KirmiziFil.Web.ViewModels;
 
 public class WorkshopIndexViewModel
 {
+    private static readonly CultureInfo Turkish = new("tr-TR");
+
     public PageHeroViewModel Hero { get; set; } = new();
+    public List<WorkshopInfo> Workshops { get; set; } = new();
+
+    /// <summary>Atölyeler ilk oturumlarının ayına göre gruplanmış ("Aralık 2026"…).</summary>
+    public List<WorkshopMonthGroup> Months => Workshops
+        .GroupBy(w => w.FirstStart is DateTime d ? new DateTime(d.Year, d.Month, 1) : DateTime.MaxValue.Date)
+        .OrderBy(g => g.Key)
+        .Select(g => new WorkshopMonthGroup
+        {
+            Title = g.Key == DateTime.MaxValue.Date ? "Tarihi yakında" : g.Key.ToString("MMMM yyyy", Turkish),
+            Workshops = g.ToList()
+        })
+        .ToList();
+}
+
+public class WorkshopMonthGroup
+{
+    public string Title { get; set; } = "";
     public List<WorkshopInfo> Workshops { get; set; } = new();
 }
 
@@ -37,9 +56,14 @@ public class WorkshopInfo
     public string PriceText { get; set; } = "";
     public bool IsFree { get; set; }
     public string DateText { get; set; } = "";
+
+    /// <summary>İlk oturumun başlangıcı (ay gruplaması için).</summary>
+    public DateTime? FirstStart { get; set; }
     public string? SessionCountText { get; set; }
     public List<string> Sessions { get; set; } = new();
     public CoverImageViewModel? Cover { get; set; }
+
+    public bool IsCancelled { get; set; }
 
     /// <summary>null = sınırsız</summary>
     public int? Capacity { get; set; }
@@ -49,7 +73,7 @@ public class WorkshopInfo
 
     public bool IsFull => SpotsLeft is <= 0;
 
-    public string SpotsText => SpotsLeft switch
+    public string SpotsText => IsCancelled ? "İptal edildi" : SpotsLeft switch
     {
         null => "Kontenjan sınırsız",
         <= 0 => "Dolu · bekleme listesi açık",
@@ -77,9 +101,11 @@ public class WorkshopInfo
             IsFree = entity.Price <= 0,
             PriceText = entity.Price <= 0 ? "Ücretsiz" : entity.Price.ToString("C0", Turkish),
             DateText = first is null ? "Tarih yakında" : FormatSession(first),
+            FirstStart = first?.StartDate,
             SessionCountText = sessions.Count > 1 ? $"{sessions.Count} oturum" : null,
             Sessions = sessions.Select(FormatSession).ToList(),
             Cover = CoverImageViewModel.From(entity.ImageUrl, entity.ImageContain, entity.ImageFocus, entity.Title),
+            IsCancelled = entity.IsCancelled,
             Capacity = entity.Capacity,
             SpotsLeft = entity.Capacity is null ? null : Math.Max(0, entity.Capacity.Value - confirmedCount)
         };

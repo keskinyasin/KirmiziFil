@@ -121,7 +121,7 @@ public class WorkshopsController : AdminControllerBase
             return View(BuildViewModel(editor, form, reviewNote));
         }
 
-        Flash(ReviewMessage(saveAction, Noun));
+        Flash(string.Join(" ", new[] { ReviewMessage(saveAction, Noun), result.Message }.Where(m => !string.IsNullOrEmpty(m))));
 
         return saveAction is ContentSaveAction.SubmitForReview or ContentSaveAction.RequestChanges
                || (saveAction == ContentSaveAction.Publish && editor.State == ContentState.PendingReview)

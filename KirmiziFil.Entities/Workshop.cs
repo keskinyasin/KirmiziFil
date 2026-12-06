@@ -1,6 +1,6 @@
 ﻿namespace KirmiziFil.Entities;
 
-public class Workshop : BaseEntity, IReviewable, IHasCoverImage
+public class Workshop : BaseEntity, IReviewable, IHasCoverImage, IActivity
 {
     public string Title { get; set; } = "";
 
@@ -29,6 +29,20 @@ public class Workshop : BaseEntity, IReviewable, IHasCoverImage
     public string? ImageFocus { get; set; }
 
     public bool IsPublished { get; set; }
+
+    // ---- Asgari katılımcı ve iptal (IActivity)
+
+    public int? MinParticipants { get; set; }
+
+    public int? DecisionHoursBefore { get; set; }
+
+    public DateTime? GoAheadAt { get; set; }
+
+    public DateTime? DecisionNotifiedAt { get; set; }
+
+    public DateTime? CancelledAt { get; set; }
+
+    public string? CancellationMessage { get; set; }
 
     // ---- Onay akışı (IReviewable)
 

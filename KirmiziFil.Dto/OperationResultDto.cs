@@ -10,6 +10,11 @@ public class OperationResultDto
     /// <summary>Yeni oluşturulan kaydın kimliği (varsa).</summary>
     public int? Id { get; init; }
 
+    /// <summary>Başarılı işlemde kullanıcıya gösterilecek ek bilgi (örn. "2 kişi bekleme listesinden alındı").</summary>
+    public string? Message { get; init; }
+
+    public static OperationResultDto Ok(string? message) => new() { Succeeded = true, Message = message };
+
     public static OperationResultDto Ok() => new() { Succeeded = true };
 
     public static OperationResultDto Ok(int id) => new() { Succeeded = true, Id = id };

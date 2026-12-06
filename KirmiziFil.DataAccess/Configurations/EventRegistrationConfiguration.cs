@@ -9,9 +9,10 @@ public class EventRegistrationConfiguration : IEntityTypeConfiguration<EventRegi
     public void Configure(EntityTypeBuilder<EventRegistration> builder)
     {
         builder.Property(r => r.FullName).HasMaxLength(100).IsRequired();
-        builder.Property(r => r.Email).HasMaxLength(150).IsRequired();
+        builder.Property(r => r.Email).HasMaxLength(150);
         builder.Property(r => r.Phone).HasMaxLength(20);
         builder.Property(r => r.Note).HasMaxLength(500);
+        builder.Property(r => r.Source).HasMaxLength(20).IsRequired().HasDefaultValue(RegistrationSources.Site);
 
         builder.Property(r => r.Status)
             .HasConversion<string>()
@@ -20,7 +21,7 @@ public class EventRegistrationConfiguration : IEntityTypeConfiguration<EventRegi
         // Aynı e-posta, iptal edilmemiş ikinci bir kayıt oluşturamaz
         builder.HasIndex(r => new { r.EventId, r.Email })
             .IsUnique()
-            .HasFilter("[Status] <> 'Cancelled'");
+            .HasFilter("[Status] <> 'Cancelled' AND [Email] IS NOT NULL");
 
         builder.HasIndex(r => r.Status);
     }

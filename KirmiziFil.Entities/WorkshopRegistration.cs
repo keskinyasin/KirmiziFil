@@ -1,6 +1,6 @@
 ﻿namespace KirmiziFil.Entities;
 
-public class WorkshopRegistration : BaseEntity
+public class WorkshopRegistration : BaseEntity, IRegistration
 {
     public int WorkshopId { get; set; }
 
@@ -8,7 +8,7 @@ public class WorkshopRegistration : BaseEntity
 
     public string FullName { get; set; } = "";
 
-    public string Email { get; set; } = "";
+    public string? Email { get; set; }
 
     public string? Phone { get; set; }
 
@@ -17,4 +17,12 @@ public class WorkshopRegistration : BaseEntity
     public RegistrationStatus Status { get; set; }
 
     public DateTime ConsentGivenAt { get; set; }
+
+    /// <summary>"Site" ya da "Panel" (elle eklenen).</summary>
+    public string Source { get; set; } = RegistrationSources.Site;
+
+    /// <summary>Yoklama: true geldi, false gelmedi, null işaretlenmedi.</summary>
+    public bool? Attended { get; set; }
+
+    public DateTime? StatusChangedAt { get; set; }
 }

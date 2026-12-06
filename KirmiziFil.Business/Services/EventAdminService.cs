@@ -1,4 +1,5 @@
 ﻿using KirmiziFil.Business.Content;
+using KirmiziFil.Business.Notifications;
 using KirmiziFil.DataAccess.Repositories;
 using KirmiziFil.Dto;
 using KirmiziFil.Entities;
@@ -8,10 +9,12 @@ namespace KirmiziFil.Business.Services;
 public class EventAdminService : IEventAdminService
 {
     private readonly IEventRepository _repository;
+    private readonly INotificationService _notifications;
 
-    public EventAdminService(IEventRepository repository)
+    public EventAdminService(IEventRepository repository, INotificationService notifications)
     {
         _repository = repository;
+        _notifications = notifications;
     }
 
     public async Task<IReadOnlyList<EventAdminListItemDto>> GetAllAsync(ContentActorDto actor)
@@ -36,7 +39,8 @@ public class EventAdminService : IEventAdminService
                 Capacity = e.Capacity,
                 Confirmed = c.Confirmed,
                 Waitlisted = c.Waitlisted,
-                CanEdit = ReviewWorkflow.CanEdit(e, actor)
+                CanEdit = ReviewWorkflow.CanEdit(e, actor),
+                IsCancelled = e.CancelledAt is not null
             };
         }).ToList();
     }
@@ -76,7 +80,9 @@ public class EventAdminService : IEventAdminService
                 Capacity = e.Capacity,
                 ImageUrl = e.ImageUrl,
                 ImageContain = e.ImageContain,
-                ImageFocus = e.ImageFocus
+                ImageFocus = e.ImageFocus,
+                MinParticipants = e.MinParticipants,
+                DecisionHoursBefore = e.DecisionHoursBefore
             }
         };
     }
@@ -134,10 +140,7 @@ public class EventAdminService : IEventAdminService
             return OperationResultDto.Fail("Kaydı olan bir etkinlikte \"Kayıt gerekmez\" seçeneğine geçilemez (ya da tersi).");
         }
 
-        if (counts.Waitlisted > 0 && dto.Participation == ParticipationType.Rsvp)
-        {
-            return OperationResultDto.Fail($"Bekleme listesinde {counts.Waitlisted} kişi var; sınırsıza geçmeden önce kayıt listesinden onları onaylamalısın.");
-        }
+
 
         var error = await ApplyAsync(item, dto, id, counts.Confirmed)
                     ?? ReviewWorkflow.Apply(item, action, reviewNote, actor);
@@ -148,7 +151,26 @@ public class EventAdminService : IEventAdminService
         }
 
         await _repository.SaveAsync();
-        return OperationResultDto.Ok(item.Id);
+
+        // Kontenjan arttıysa ya da sınırsız olduysa bekleme listesindekiler sırayla onaylanır.
+        string? message = null;
+
+        if (item.Participation != ParticipationType.None)
+        {
+            var capacity = item.Participation == ParticipationType.Registration ? item.Capacity : null;
+            var promoted = await _repository.PromoteWaitlistAsync(id, capacity);
+
+            if (promoted.Count > 0)
+            {
+                await _notifications.PromotedAsync(
+                    new ActivityInfo(RegistrationTarget.Event, item.Id, item.Title, "/etkinlikler/" + item.Slug, item.StartDate, item.Location),
+                    promoted);
+
+                message = $"Bekleme listesinden onaylandı: {string.Join(", ", promoted.Select(p => p.FullName))}.";
+            }
+        }
+
+        return new OperationResultDto { Succeeded = true, Id = item.Id, Message = message };
     }
 
     public async Task<OperationResultDto> DeleteAsync(int id, ContentActorDto actor)
@@ -220,6 +242,15 @@ public class EventAdminService : IEventAdminService
             return "Ücret negatif olamaz.";
         }
 
+        var ruleError = dto.Participation == ParticipationType.None
+            ? null
+            : ValidateMinimum(dto.MinParticipants, dto.DecisionHoursBefore, capacity);
+
+        if (ruleError is not null)
+        {
+            return ruleError;
+        }
+
         var (slug, slugError) = await ReviewWorkflow.ResolveSlugAsync(
             dto.Slug, dto.Title, candidate => _repository.SlugExistsAsync(candidate, id));
 
@@ -241,7 +272,56 @@ public class EventAdminService : IEventAdminService
         e.Capacity = capacity;
         CoverImage.Apply(e, dto.ImageUrl, dto.ImageContain, dto.ImageFocus);
 
+        if (dto.Participation == ParticipationType.None)
+        {
+            ApplyMinimum(e, null, null);
+        }
+        else
+        {
+            ApplyMinimum(e, dto.MinParticipants, dto.DecisionHoursBefore);
+        }
+
         return null;
+    }
+
+    private static string? ValidateMinimum(int? minimum, int? hours, int? capacity)
+    {
+        if (minimum is null)
+        {
+            return null;
+        }
+
+        if (minimum < 1)
+        {
+            return "En az katılımcı 1 ya da daha fazla olmalı (kural istemiyorsan boş bırak).";
+        }
+
+        if (capacity is not null && minimum > capacity)
+        {
+            return "En az katılımcı, kontenjandan büyük olamaz.";
+        }
+
+        if (hours is not null && (hours < 1 || hours > 720))
+        {
+            return "Karar zamanı 1 ile 720 saat (30 gün) arasında olmalı.";
+        }
+
+        return null;
+    }
+
+    /// <summary>Kural değişince "yine de yap" ve hatırlatma bilgisi sıfırlanır; karar yeniden verilir.</summary>
+    private static void ApplyMinimum(IActivity activity, int? minimum, int? hours)
+    {
+        var changed = activity.MinParticipants != minimum || activity.DecisionHoursBefore != hours;
+
+        activity.MinParticipants = minimum;
+        activity.DecisionHoursBefore = minimum is null ? null : hours ?? ActivityRules.DefaultDecisionHours;
+
+        if (changed)
+        {
+            activity.GoAheadAt = null;
+            activity.DecisionNotifiedAt = null;
+        }
     }
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();

@@ -85,8 +85,16 @@ else
                         </td>
                         <td data-label="Durum">
                             <span class="admin-badge @ContentStateLabels.BadgeClass(w.State)">@ContentStateLabels.Name(w.State)</span>
+                            @if (w.IsCancelled)
+                            {
+                                <span class="admin-badge admin-badge--danger">İptal edildi</span>
+                            }
                         </td>
                         <td class="admin-table__actions">
+                            @if (isAdmin)
+                            {
+                                <a href="/admin/atolyeler/@(w.Id)/kayitlar" class="btn btn--text btn--sm">Kayıtlar</a>
+                            }
                             @if (w.CanEdit)
                             {
                                 <a asp-action="Edit" asp-route-id="@w.Id" class="btn btn--text btn--sm">

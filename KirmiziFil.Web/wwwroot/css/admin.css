@@ -1869,3 +1869,161 @@ table {
     order: 0;
   }
 }
+
+/* ---------- Kayıt listesi ---------- */
+.admin-header__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.admin-card__title--padded {
+  padding: 1.5rem 1.5rem 0;
+}
+
+.admin-card__pad {
+  padding: 0 1.5rem 1.5rem;
+}
+
+.admin-attendance {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.admin-attendance__btn {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #D2CFC7;
+  border-radius: 0.25rem;
+  background-color: #FFFFFF;
+  color: #605C54;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.admin-attendance__btn.is-yes {
+  border-color: #4F8065;
+  background-color: #E3EEE8;
+  color: #294136;
+}
+.admin-attendance__btn.is-no {
+  border-color: #E89C8D;
+  background-color: #FDF4F2;
+  color: #742B20;
+}
+
+.admin-cancelled summary,
+.admin-manual summary {
+  margin-bottom: 0;
+  cursor: pointer;
+}
+.admin-cancelled[open] summary,
+.admin-manual[open] summary {
+  margin-bottom: 1rem;
+}
+
+.admin-cancelled__list {
+  display: flex;
+  flex-direction: column;
+}
+.admin-cancelled__list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #E6E4DF;
+  font-size: 0.875rem;
+}
+.admin-cancelled__list li:last-child {
+  border-bottom: 0;
+}
+
+.admin-manual .form-alert:empty,
+.admin-manual .validation-summary-valid {
+  display: none;
+}
+
+.admin-editor__registrations {
+  margin-top: 0.75rem;
+}
+
+.admin-table tr:target td {
+  background-color: #FFF9EC;
+}
+
+/* ---------- Asgari katılımcı ve iptal ---------- */
+.admin-nav__count--danger {
+  background-color: #DB705C;
+  color: #FFFFFF;
+}
+
+.admin-decision {
+  max-width: 960px;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.5rem;
+  border: 1px solid #E89C8D;
+  border-left: 6px solid #B54333;
+  border-radius: 0.25rem;
+  background-color: #FDF4F2;
+  color: #4D1B14;
+}
+.admin-decision p {
+  margin: 0.5rem 0 1rem;
+  font-size: 0.875rem;
+}
+
+.admin-decision__title {
+  font-family: "League Spartan", sans-serif;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.admin-decision__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.admin-decision__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.admin-decision__list a {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.25rem;
+  background-color: #FFFFFF;
+  color: inherit;
+  text-decoration: none;
+}
+.admin-decision__list a:hover {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+.admin-decision__list span {
+  font-size: 0.875rem;
+}
+
+.admin-quote-sm {
+  margin: 0.5rem 0;
+  padding-left: 0.75rem;
+  border-left: 3px solid #E89C8D;
+}
+
+.admin-minimum {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px dashed #D2CFC7;
+}
+.admin-minimum .form__row {
+  margin-top: 0;
+}
+
+.admin-cancel summary {
+  color: #953729;
+}

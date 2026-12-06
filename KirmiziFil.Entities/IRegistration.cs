@@ -1,0 +1,32 @@
+﻿namespace KirmiziFil.Entities;
+
+/// <summary>Atölye ve etkinlik kayıtlarının ortak alanları (panelde aynı ekranla yönetilir).</summary>
+public interface IRegistration
+{
+    int Id { get; set; }
+    DateTime CreatedAt { get; set; }
+    string FullName { get; set; }
+
+    /// <summary>Panelden elle eklenen kayıtlarda boş olabilir (telefonla gelenler).</summary>
+    string? Email { get; set; }
+
+    string? Phone { get; set; }
+    string? Note { get; set; }
+    RegistrationStatus Status { get; set; }
+    DateTime ConsentGivenAt { get; set; }
+
+    /// <summary>"Site" ya da "Panel".</summary>
+    string Source { get; set; }
+
+    /// <summary>Yoklama: true geldi, false gelmedi, null işaretlenmedi.</summary>
+    bool? Attended { get; set; }
+
+    /// <summary>Durumun son değiştiği an (iptal, sıradan alma…).</summary>
+    DateTime? StatusChangedAt { get; set; }
+}
+
+public static class RegistrationSources
+{
+    public const string Site = "Site";
+    public const string Panel = "Panel";
+}

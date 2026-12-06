@@ -11,4 +11,7 @@ public class DashboardViewModel
     public int PendingPosts { get; set; }
     public int PendingWorkshops { get; set; }
     public int PendingEvents { get; set; }
+
+    /// <summary>Asgari katılımcıya ulaşılmamış, karar bekleyenler.</summary>
+    public IReadOnlyList<KirmiziFil.Dto.ActivityDecisionDto> Decisions { get; set; } = Array.Empty<KirmiziFil.Dto.ActivityDecisionDto>();
 }

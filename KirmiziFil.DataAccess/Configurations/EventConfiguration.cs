@@ -19,6 +19,7 @@ public class EventConfiguration : IEntityTypeConfiguration<Event>
             .HasConversion<string>()
             .HasMaxLength(20);
         builder.ConfigureCover();
+        builder.ConfigureActivity();
         builder.ConfigureReview();
 
         builder.HasIndex(e => e.Slug).IsUnique();

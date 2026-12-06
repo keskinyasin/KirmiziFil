@@ -1,4 +1,5 @@
 using KirmiziFil.Business.Mapping;
+using KirmiziFil.Business.Notifications;
 using KirmiziFil.DataAccess.Repositories;
 using KirmiziFil.Dto;
 using KirmiziFil.Entities;
@@ -9,10 +10,12 @@ namespace KirmiziFil.Business.Services;
 public class WorkshopService : IWorkshopService
 {
     private readonly IWorkshopRepository _workshopRepository;
+    private readonly INotificationService _notifications;
 
-    public WorkshopService(IWorkshopRepository workshopRepository)
+    public WorkshopService(IWorkshopRepository workshopRepository, INotificationService notifications)
     {
         _workshopRepository = workshopRepository;
+        _notifications = notifications;
     }
 
     public async Task<IReadOnlyList<WorkshopDto>> GetOpenWorkshopsAsync()
@@ -69,6 +72,11 @@ public class WorkshopService : IWorkshopService
         {
             var status = await _workshopRepository.AddRegistrationAsync(registration, workshop.Capacity);
 
+            await _notifications.RegistrationCreatedAsync(
+                new ActivityInfo(RegistrationTarget.Workshop, workshop.Id, workshop.Title, "/workshop/" + workshop.Slug,
+                    workshop.Sessions.Min(s => s.StartDate), workshop.Location),
+                registration);
+
             return status == RegistrationStatus.Confirmed
                 ? RegistrationResult.Confirmed
                 : RegistrationResult.Waitlisted;
@@ -83,7 +91,8 @@ public class WorkshopService : IWorkshopService
     /// <summary>Kayıt, ilk oturum başlayana kadar açıktır.</summary>
     private static bool IsRegistrationOpen(Workshop workshop)
     {
-        return workshop.Sessions.Count > 0
+        return workshop.CancelledAt is null
+            && workshop.Sessions.Count > 0
             && workshop.Sessions.Min(s => s.StartDate) > DateTime.Now;
     }
 }

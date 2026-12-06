@@ -1423,3 +1423,174 @@
         order: 0;
     }
 }
+
+/* ---------- Kayıt listesi ---------- */
+
+.admin-header__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-8;
+}
+
+.admin-card__title--padded {
+    padding: $space-24 $space-24 0;
+}
+
+.admin-card__pad {
+    padding: 0 $space-24 $space-24;
+}
+
+.admin-attendance {
+    display: inline-flex;
+    gap: $space-4;
+}
+
+.admin-attendance__btn {
+    padding: $space-4 $space-8;
+    border: 1px solid $neutral-300;
+    border-radius: $radius-xs;
+    background-color: $color-surface;
+    color: $color-text-muted;
+    font: inherit;
+    font-size: $text-xs;
+    font-weight: $font-semibold;
+    cursor: pointer;
+
+    &.is-yes {
+        border-color: $green-500;
+        background-color: $green-100;
+        color: $green-800;
+    }
+
+    &.is-no {
+        border-color: $red-300;
+        background-color: $red-50;
+        color: $red-800;
+    }
+}
+
+.admin-cancelled,
+.admin-manual {
+    summary {
+        margin-bottom: 0;
+        cursor: pointer;
+    }
+
+    &[open] summary {
+        margin-bottom: $space-16;
+    }
+}
+
+.admin-cancelled__list {
+    display: flex;
+    flex-direction: column;
+
+    li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: $space-16;
+        padding: $space-8 0;
+        border-bottom: 1px solid $color-border;
+        font-size: $text-sm;
+    }
+
+    li:last-child {
+        border-bottom: 0;
+    }
+}
+
+.admin-manual .form-alert:empty,
+.admin-manual .validation-summary-valid {
+    display: none;
+}
+
+.admin-editor__registrations {
+    margin-top: $space-12;
+}
+
+.admin-table tr:target td {
+    background-color: $mustard-50;
+}
+
+/* ---------- Asgari katılımcı ve iptal ---------- */
+
+.admin-nav__count--danger {
+    background-color: $red-400;
+    color: $color-text-light;
+}
+
+.admin-decision {
+    max-width: 960px;
+    margin-bottom: $space-24;
+    padding: $space-16 $space-24;
+    border: 1px solid $red-300;
+    border-left: 6px solid $red-600;
+    border-radius: $radius-xs;
+    background-color: $red-50;
+    color: $red-900;
+
+    p {
+        margin: $space-8 0 $space-16;
+        font-size: $text-sm;
+    }
+}
+
+.admin-decision__title {
+    font-family: $font-heading;
+    font-size: $text-lg;
+    font-weight: $font-bold;
+}
+
+.admin-decision__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-8;
+}
+
+.admin-decision__list {
+    display: flex;
+    flex-direction: column;
+    gap: $space-8;
+    margin-top: $space-12;
+
+    a {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: $space-8;
+        padding: $space-8 $space-12;
+        border-radius: $radius-xs;
+        background-color: $color-surface;
+        color: inherit;
+        text-decoration: none;
+
+        &:hover {
+            box-shadow: $shadow-xs;
+        }
+    }
+
+    span {
+        font-size: $text-sm;
+    }
+}
+
+.admin-quote-sm {
+    margin: $space-8 0;
+    padding-left: $space-12;
+    border-left: 3px solid $red-300;
+}
+
+.admin-minimum {
+    margin-top: $space-24;
+    padding-top: $space-16;
+    border-top: 1px dashed $neutral-300;
+
+    .form__row {
+        margin-top: 0;
+    }
+}
+
+.admin-cancel summary {
+    color: $red-700;
+}

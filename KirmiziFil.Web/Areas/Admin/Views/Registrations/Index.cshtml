@@ -1,0 +1,330 @@
+﻿@model RegistrationsPageViewModel
+
+@{
+    var list = Model.List;
+    ViewData["Title"] = "Kayıtlar – " + list.Title;
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var confirmed = list.Items.Where(i => i.Status == RegistrationStatus.Confirmed).ToList();
+    var waitlisted = list.Items.Where(i => i.Status == RegistrationStatus.Waitlisted).ToList();
+    var cancelled = list.Items.Where(i => i.Status == RegistrationStatus.Cancelled).OrderByDescending(i => i.StatusChangedAt ?? i.CreatedAt).ToList();
+    var dateText = list.StartsAt?.ToString("d MMMM yyyy, dddd HH:mm", tr) ?? "Tarih yok";
+    var showForm = !ViewData.ModelState.IsValid;
+}
+
+<div class="admin-header admin-header--actions">
+    <div>
+        <p><a href="@Model.EditUrl" class="admin-back">← @(list.Target == RegistrationTarget.Workshop ? "Atölyeye" : "Etkinliğe") dön</a></p>
+        <h1 class="admin-header__title">@list.Title</h1>
+        <p class="admin-header__text">
+            @(dateText + (list.SessionCount > 1 ? $" · {list.SessionCount} oturum" : "") + (string.IsNullOrEmpty(list.Location) ? "" : " · " + list.Location))
+        </p>
+    </div>
+    <div class="admin-header__buttons">
+        <a href="@(Model.BaseUrl)/yazdir" target="_blank" rel="noopener" class="btn btn--outline btn--sm">Yazdır</a>
+        <a href="@(Model.BaseUrl)/disa-aktar" class="btn btn--outline btn--sm">Excel'e aktar</a>
+        <a href="@(Model.BaseUrl)/qr" class="btn btn--outline btn--sm">QR kod</a>
+        @if (list.IsPublished)
+        {
+            <a href="@(list.PublicPath)#kayit" target="_blank" rel="noopener" class="btn btn--text btn--sm">Sitede gör ↗</a>
+        }
+    </div>
+</div>
+
+@if (!list.AcceptsRegistrations)
+{
+    <div class="form-alert form-alert--info admin-flash">
+        Bu etkinlikte “Kayıt gerekmez” seçili; sitede kayıt formu yok. Kayıt almak için etkinliği düzenleyip “Kayıt alınsın”ı seç.
+    </div>
+}
+
+@if (list.IsCancelled)
+{
+    <div class="form-alert form-alert--error admin-flash" role="status">
+        <strong>Bu @Model.Noun iptal edildi (@(list.CancelledAt!.Value.ToString("d MMMM HH:mm", tr))).</strong>
+        Sitede “İptal edildi” olarak görünüyor ve kayıt kapalı. Gönderilen mesaj:
+        <span class="admin-preline admin-quote-sm">@list.CancellationMessage</span>
+        <form method="post" asp-antiforgery="true" action="@(Model.BaseUrl)/iptali-geri-al" class="admin-inline-form"
+              onsubmit="return confirm('İptal geri alınsın mı? Kayıt yeniden açılır; katılımcılara ayrıca haber vermen gerekir.')">
+            <button type="submit" class="btn btn--text btn--sm">İptali geri al</button>
+        </form>
+    </div>
+}
+else if (list.NeedsDecision)
+{
+    <section class="admin-decision" aria-labelledby="decision-title">
+        <h2 id="decision-title" class="admin-decision__title">Karar zamanı: asgari katılımcıya ulaşılmadı</h2>
+        <p>
+            @list.ConfirmedCount onaylı kayıt var, en az @list.MinParticipants gerekiyordu.
+            Karar zamanı: @(list.DecisionAt?.ToString("d MMMM HH:mm", tr)) · başlangıç: @(list.StartsAt?.ToString("d MMMM HH:mm", tr))
+        </p>
+        <div class="admin-decision__buttons">
+            <a href="#iptal" class="btn btn--primary btn--md" onclick="document.getElementById('iptal').open = true">İptal et ve bildir</a>
+            <form method="post" asp-antiforgery="true" action="@(Model.BaseUrl)/yine-de-yap" class="admin-inline-form">
+                <button type="submit" class="btn btn--outline btn--md">Yine de yap</button>
+            </form>
+        </div>
+    </section>
+}
+else if (list.MinParticipants is not null && list.GoAheadAt is null && !list.IsPast)
+{
+    <p class="admin-hint admin-hint--box">
+        Asgari katılımcı: @list.MinParticipants · karar zamanı: @(list.DecisionAt?.ToString("d MMMM yyyy HH:mm", tr)).
+        O zamana kadar @list.MinParticipants onaylı kayda ulaşılmazsa burada uyarı çıkar ve sana e-posta gelir.
+    </p>
+}
+else if (list.GoAheadAt is not null)
+{
+    <p class="admin-hint admin-hint--box">Asgari sayıya ulaşılmasa da “Yine de yap” dendi (@(list.GoAheadAt.Value.ToString("d MMMM HH:mm", tr))).</p>
+}
+
+<div class="admin-tiles">
+    <div class="admin-tile admin-tile--green">
+        <span class="admin-tile__title">Onaylı</span>
+        <span class="admin-tile__value">@(list.Capacity is null ? $"{list.ConfirmedCount}" : $"{list.ConfirmedCount} / {list.Capacity}")</span>
+        <span class="admin-tile__text">@(list.Capacity is null ? "kontenjan sınırsız" : list.HasFreeSpot ? $"{list.Capacity - list.ConfirmedCount} yer boş" : "kontenjan dolu")</span>
+    </div>
+    <div class="admin-tile admin-tile--yellow">
+        <span class="admin-tile__title">Bekleme listesi</span>
+        <span class="admin-tile__value">@list.WaitlistedCount</span>
+        <span class="admin-tile__text">yer açılınca sırayla onaylanır</span>
+    </div>
+    <div class="admin-tile admin-tile--petrol">
+        <span class="admin-tile__title">Yoklama</span>
+        <span class="admin-tile__value">@list.AttendedCount / @list.ConfirmedCount</span>
+        <span class="admin-tile__text">geldi olarak işaretlenen</span>
+    </div>
+</div>
+
+<section class="admin-card admin-card--flush" aria-labelledby="confirmed-title">
+    <h2 class="admin-card__title admin-card__title--padded" id="confirmed-title">Onaylı kayıtlar</h2>
+
+    @if (confirmed.Count == 0)
+    {
+        <p class="admin-empty admin-card__pad">Henüz onaylı kayıt yok.</p>
+    }
+    else
+    {
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Ad Soyad</th>
+                    <th>İletişim</th>
+                    <th>Kayıt</th>
+                    <th>Yoklama</th>
+                    <th><span class="visually-hidden">İşlemler</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (var i = 0; i < confirmed.Count; i++)
+                {
+                    var r = confirmed[i];
+                    <tr id="r@(r.Id)">
+                        <td data-label="#">@(i + 1)</td>
+                        <td data-label="Ad Soyad">
+                            <strong>@r.FullName</strong>
+                            @if (!string.IsNullOrEmpty(r.Note))
+                            {
+                                <small class="admin-table__sub">Not: @r.Note</small>
+                            }
+                        </td>
+                        <td data-label="İletişim">
+                            @if (!string.IsNullOrEmpty(r.Email))
+                            {
+                                <a href="mailto:@r.Email">@r.Email</a>
+                            }
+                            @if (!string.IsNullOrEmpty(r.Phone))
+                            {
+                                <small class="admin-table__sub"><a href="tel:@r.Phone">@r.Phone</a></small>
+                            }
+                        </td>
+                        <td data-label="Kayıt">
+                            @r.CreatedAt.ToString("d MMM HH:mm", tr)
+                            @if (r.Source == RegistrationSources.Panel)
+                            {
+                                <small class="admin-table__sub">elle eklendi</small>
+                            }
+                        </td>
+                        <td data-label="Yoklama">
+                            <form method="post" asp-antiforgery="true" action="@(Model.BaseUrl)/@(r.Id)/yoklama" class="admin-attendance">
+                                <button type="submit" name="attended" value="@(r.Attended == true ? "" : "true")"
+                                        class="admin-attendance__btn @(r.Attended == true ? "is-yes" : "")">Geldi</button>
+                                <button type="submit" name="attended" value="@(r.Attended == false ? "" : "false")"
+                                        class="admin-attendance__btn @(r.Attended == false ? "is-no" : "")">Gelmedi</button>
+                            </form>
+                        </td>
+                        <td class="admin-table__actions">
+                            <form method="post" asp-antiforgery="true" action="@(Model.BaseUrl)/@(r.Id)/iptal" class="admin-inline-form"
+                                  onsubmit="return confirm('Bu kayıt iptal edilsin mi? Bekleme listesinde biri varsa sıradaki onaylanır.')">
+                                <button type="submit" class="btn btn--text btn--sm">İptal et</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>
+
+<section class="admin-card admin-card--flush" aria-labelledby="waitlist-title">
+    <h2 class="admin-card__title admin-card__title--padded" id="waitlist-title">Bekleme listesi</h2>
+
+    @if (waitlisted.Count == 0)
+    {
+        <p class="admin-empty admin-card__pad">Bekleme listesinde kimse yok.</p>
+    }
+    else
+    {
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Sıra</th>
+                    <th>Ad Soyad</th>
+                    <th>İletişim</th>
+                    <th>Kayıt</th>
+                    <th><span class="visually-hidden">İşlemler</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in waitlisted)
+                {
+                    <tr id="r@(r.Id)">
+                        <td data-label="Sıra">@r.QueuePosition</td>
+                        <td data-label="Ad Soyad">
+                            <strong>@r.FullName</strong>
+                            @if (!string.IsNullOrEmpty(r.Note))
+                            {
+                                <small class="admin-table__sub">Not: @r.Note</small>
+                            }
+                        </td>
+                        <td data-label="İletişim">
+                            @if (!string.IsNullOrEmpty(r.Email))
+                            {
+                                <a href="mailto:@r.Email">@r.Email</a>
+                            }
+                            @if (!string.IsNullOrEmpty(r.Phone))
+                            {
+                                <small class="admin-table__sub"><a href="tel:@r.Phone">@r.Phone</a></small>
+                            }
+                        </td>
+                        <td data-label="Kayıt">@r.CreatedAt.ToString("d MMM HH:mm", tr)</td>
+                        <td class="admin-table__actions">
+                            <form method="post" asp-antiforgery="true" action="@(Model.BaseUrl)/@(r.Id)/onayla" class="admin-inline-form"
+                                  onsubmit="@(list.HasFreeSpot ? "" : "return confirm('Kontenjan dolu. Yine de onaylansın mı? Onaylı sayısı kontenjanı aşar.')")">
+                                <input type="hidden" name="overCapacity" value="@(list.HasFreeSpot ? "false" : "true")" />
+                                <button type="submit" class="btn btn--text btn--sm">@(list.HasFreeSpot ? "Onayla" : "Kontenjanı aşarak onayla")</button>
+                            </form>
+                            <form method="post" asp-antiforgery="true" action="@(Model.BaseUrl)/@(r.Id)/iptal" class="admin-inline-form"
+                                  onsubmit="return confirm('Bu kişi bekleme listesinden çıkarılsın mı?')">
+                                <button type="submit" class="btn btn--text btn--sm">Çıkar</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>
+
+@if (cancelled.Count > 0)
+{
+    <details class="admin-card admin-cancelled">
+        <summary class="admin-card__title">İptal edilenler (@cancelled.Count)</summary>
+        <ul class="admin-cancelled__list">
+            @foreach (var r in cancelled)
+            {
+                <li id="r@(r.Id)">
+                    <span>
+                        <strong>@r.FullName</strong>
+                        <small class="admin-table__sub">
+                            @(r.Email ?? r.Phone) · iptal: @((r.StatusChangedAt ?? r.CreatedAt).ToString("d MMM HH:mm", tr))
+                        </small>
+                    </span>
+                    <form method="post" asp-antiforgery="true" action="@(Model.BaseUrl)/@(r.Id)/geri-al" class="admin-inline-form">
+                        <button type="submit" class="btn btn--text btn--sm">Geri al</button>
+                    </form>
+                </li>
+            }
+        </ul>
+    </details>
+}
+
+@if (list.AcceptsRegistrations)
+{
+    <details class="admin-card admin-card--narrow admin-manual" id="elle-ekle" open="@showForm">
+        <summary class="admin-card__title">+ Elle kayıt ekle</summary>
+        <p class="admin-hint">Telefonla, mesajla ya da yüz yüze kayıt olmak isteyenler için. Kontenjan doluysa kişi bekleme listesine eklenir.</p>
+
+        <form method="post" asp-antiforgery="true" action="@(Model.BaseUrl)/ekle" class="form" novalidate>
+
+            <div asp-validation-summary="ModelOnly" class="form-alert form-alert--error"></div>
+
+            <div class="form__group">
+                <label asp-for="NewRegistration.FullName" class="form__label"></label>
+                <input asp-for="NewRegistration.FullName" class="form__input" />
+                <span asp-validation-for="NewRegistration.FullName" class="form__error"></span>
+            </div>
+
+            <div class="form__row">
+                <div class="form__group">
+                    <label asp-for="NewRegistration.Email" class="form__label"></label>
+                    <input asp-for="NewRegistration.Email" class="form__input" type="email" />
+                    <span asp-validation-for="NewRegistration.Email" class="form__error"></span>
+                </div>
+                <div class="form__group">
+                    <label asp-for="NewRegistration.Phone" class="form__label"></label>
+                    <input asp-for="NewRegistration.Phone" class="form__input" type="tel" placeholder="05xx xxx xx xx" />
+                    <span asp-validation-for="NewRegistration.Phone" class="form__error"></span>
+                </div>
+            </div>
+            <span class="admin-hint">E-posta ya da telefondan en az biri gerekli.</span>
+
+            <div class="form__group">
+                <label asp-for="NewRegistration.Note" class="form__label"></label>
+                <input asp-for="NewRegistration.Note" class="form__input" placeholder="Örn. Telefonla aradı, vegan menü istiyor" />
+            </div>
+
+            @if (!list.HasFreeSpot)
+            {
+                <label class="form__check">
+                    <input asp-for="NewRegistration.OverCapacity" class="form__checkbox" />
+                    <span>Kontenjan dolu; bekleme listesi yerine yine de onayla</span>
+                </label>
+            }
+
+            <label class="form__check">
+                <input asp-for="NewRegistration.ConsentConfirmed" class="form__checkbox" />
+                <span>Kişiye kayıt ve kişisel verilerin işlenmesi hakkında bilgi verdim, kabul etti.</span>
+            </label>
+            <span asp-validation-for="NewRegistration.ConsentConfirmed" class="form__error"></span>
+
+            <div>
+                <button type="submit" class="btn btn--primary btn--md">Kaydı ekle</button>
+            </div>
+
+        </form>
+    </details>
+}
+
+@if (!list.IsCancelled && !list.IsPast)
+{
+    <details class="admin-card admin-card--narrow admin-manual admin-cancel" id="iptal">
+        <summary class="admin-card__title">İptal et ve bildir</summary>
+        <p class="admin-hint">
+            @(list.Target == RegistrationTarget.Workshop ? "Atölye" : "Etkinlik") iptal edilir, sitede “İptal edildi” olarak görünür ve kayıt kapanır.
+            Onaylı ve bekleme listesindeki @(list.ConfirmedCount + list.WaitlistedCount) kişiye aşağıdaki mesaj e-postayla gider.
+            <code>{ad}</code> yazan yere kişinin adı gelir.
+        </p>
+
+        <form method="post" asp-antiforgery="true" action="@(Model.BaseUrl)/iptal-et" class="form"
+              onsubmit="return confirm('İptal edilip katılımcılara e-posta gönderilsin mi?')">
+            <div class="form__group">
+                <label for="cancel-message" class="form__label">Katılımcılara gidecek mesaj</label>
+                <textarea id="cancel-message" name="message" class="form__textarea" rows="9" maxlength="2000">@Model.CancellationMessage</textarea>
+            </div>
+            <div>
+                <button type="submit" class="btn btn--primary btn--md admin-cancel__submit">İptal et ve bildir</button>
+            </div>
+        </form>
+    </details>
+}
