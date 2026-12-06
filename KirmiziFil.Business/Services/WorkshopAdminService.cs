@@ -1,4 +1,5 @@
 ﻿using KirmiziFil.Business.Content;
+using KirmiziFil.Business.Notifications;
 using KirmiziFil.DataAccess.Repositories;
 using KirmiziFil.Dto;
 using KirmiziFil.Entities;
@@ -10,10 +11,12 @@ public class WorkshopAdminService : IWorkshopAdminService
     private const int MaxSessions = 30;
 
     private readonly IWorkshopRepository _repository;
+    private readonly INotificationService _notifications;
 
-    public WorkshopAdminService(IWorkshopRepository repository)
+    public WorkshopAdminService(IWorkshopRepository repository, INotificationService notifications)
     {
         _repository = repository;
+        _notifications = notifications;
     }
 
     public async Task<IReadOnlyList<WorkshopAdminListItemDto>> GetAllAsync(ContentActorDto actor)
@@ -38,7 +41,8 @@ public class WorkshopAdminService : IWorkshopAdminService
                 Capacity = w.Capacity,
                 Confirmed = c.Confirmed,
                 Waitlisted = c.Waitlisted,
-                CanEdit = ReviewWorkflow.CanEdit(w, actor)
+                CanEdit = ReviewWorkflow.CanEdit(w, actor),
+                IsCancelled = w.CancelledAt is not null
             };
         }).ToList();
     }
@@ -79,7 +83,9 @@ public class WorkshopAdminService : IWorkshopAdminService
                 Sessions = w.Sessions
                     .OrderBy(s => s.StartDate)
                     .Select(s => new WorkshopSessionDto { StartDate = s.StartDate, EndDate = s.EndDate })
-                    .ToList()
+                    .ToList(),
+                MinParticipants = w.MinParticipants,
+                DecisionHoursBefore = w.DecisionHoursBefore
             }
         };
     }
@@ -126,7 +132,26 @@ public class WorkshopAdminService : IWorkshopAdminService
         }
 
         await _repository.SaveAsync();
-        return OperationResultDto.Ok(workshop.Id);
+
+        // Kontenjan arttıysa ya da sınırsız olduysa bekleme listesindekiler sırayla onaylanır.
+        var promoted = await _repository.PromoteWaitlistAsync(id, workshop.Capacity);
+
+        if (promoted.Count > 0)
+        {
+            await _notifications.PromotedAsync(
+                new ActivityInfo(RegistrationTarget.Workshop, workshop.Id, workshop.Title, "/workshop/" + workshop.Slug,
+                    workshop.Sessions.Min(s => s.StartDate), workshop.Location),
+                promoted);
+        }
+
+        return new OperationResultDto
+        {
+            Succeeded = true,
+            Id = workshop.Id,
+            Message = promoted.Count > 0
+                ? $"Bekleme listesinden onaylandı: {string.Join(", ", promoted.Select(p => p.FullName))}."
+                : null
+        };
     }
 
     public async Task<OperationResultDto> DeleteAsync(int id, ContentActorDto actor)
@@ -181,14 +206,7 @@ public class WorkshopAdminService : IWorkshopAdminService
             return "Her oturumun bitiş saati başlangıçtan sonra olmalı.";
         }
 
-        if (dto.Capacity is null)
-        {
-            if (counts.Waitlisted > 0)
-            {
-                return $"Bekleme listesinde {counts.Waitlisted} kişi var; sınırsıza geçmeden önce kayıt listesinden onları onaylamalısın.";
-            }
-        }
-        else if (dto.Capacity < 1)
+        if (dto.Capacity is not null && dto.Capacity < 1)
         {
             return "Kontenjan en az 1 olmalı (sınırsızsa \"Sınırsız\"ı işaretle).";
         }
@@ -200,6 +218,13 @@ public class WorkshopAdminService : IWorkshopAdminService
         if (dto.Price < 0)
         {
             return "Ücret negatif olamaz.";
+        }
+
+        var ruleError = ValidateMinimum(dto.MinParticipants, dto.DecisionHoursBefore, dto.Capacity);
+
+        if (ruleError is not null)
+        {
+            return ruleError;
         }
 
         var (slug, slugError) = await ReviewWorkflow.ResolveSlugAsync(
@@ -219,6 +244,7 @@ public class WorkshopAdminService : IWorkshopAdminService
         w.Price = dto.Price;
         w.Capacity = dto.Capacity;
         CoverImage.Apply(w, dto.ImageUrl, dto.ImageContain, dto.ImageFocus);
+        ApplyMinimum(w, dto.MinParticipants, dto.DecisionHoursBefore);
 
         // Oturumlar baştan yazılır (kayıtlar atölyeye bağlı, oturuma değil).
         w.Sessions.Clear();
@@ -229,6 +255,46 @@ public class WorkshopAdminService : IWorkshopAdminService
         }
 
         return null;
+    }
+
+    private static string? ValidateMinimum(int? minimum, int? hours, int? capacity)
+    {
+        if (minimum is null)
+        {
+            return null;
+        }
+
+        if (minimum < 1)
+        {
+            return "En az katılımcı 1 ya da daha fazla olmalı (kural istemiyorsan boş bırak).";
+        }
+
+        if (capacity is not null && minimum > capacity)
+        {
+            return "En az katılımcı, kontenjandan büyük olamaz.";
+        }
+
+        if (hours is not null && (hours < 1 || hours > 720))
+        {
+            return "Karar zamanı 1 ile 720 saat (30 gün) arasında olmalı.";
+        }
+
+        return null;
+    }
+
+    /// <summary>Kural değişince "yine de yap" ve hatırlatma bilgisi sıfırlanır; karar yeniden verilir.</summary>
+    private static void ApplyMinimum(IActivity activity, int? minimum, int? hours)
+    {
+        var changed = activity.MinParticipants != minimum || activity.DecisionHoursBefore != hours;
+
+        activity.MinParticipants = minimum;
+        activity.DecisionHoursBefore = minimum is null ? null : hours ?? ActivityRules.DefaultDecisionHours;
+
+        if (changed)
+        {
+            activity.GoAheadAt = null;
+            activity.DecisionNotifiedAt = null;
+        }
     }
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();

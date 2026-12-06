@@ -84,6 +84,13 @@ public class EventFormModel
     [StringLength(20)]
     public string? ImageFocus { get; set; }
 
+    [Display(Name = "En az katılımcı")]
+    [Range(1, 1000, ErrorMessage = "En az katılımcı 1 ile 1000 arasında olmalı (kural istemiyorsan boş bırak).")]
+    public int? MinParticipants { get; set; }
+
+    [Display(Name = "Karar zamanı")]
+    public int? DecisionHoursBefore { get; set; } = 24;
+
     /// <summary>Formdaki iki seçenekten veritabanındaki katılım türü.</summary>
     public ParticipationType Participation => !RequiresRegistration
         ? ParticipationType.None
@@ -105,7 +112,9 @@ public class EventFormModel
         Capacity = dto.Capacity,
         ImageUrl = dto.ImageUrl,
         ImageContain = dto.ImageContain,
-        ImageFocus = dto.ImageFocus
+        ImageFocus = dto.ImageFocus,
+        MinParticipants = dto.MinParticipants,
+        DecisionHoursBefore = dto.DecisionHoursBefore ?? 24
     };
 
     public EventEditDto ToDto() => new()
@@ -123,6 +132,8 @@ public class EventFormModel
         Capacity = Participation == ParticipationType.Registration ? Capacity : null,
         ImageUrl = ImageUrl,
         ImageContain = ImageContain,
-        ImageFocus = ImageFocus
+        ImageFocus = ImageFocus,
+        MinParticipants = Participation == ParticipationType.None ? null : MinParticipants,
+        DecisionHoursBefore = Participation == ParticipationType.None || MinParticipants is null ? null : DecisionHoursBefore
     };
 }

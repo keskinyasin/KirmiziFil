@@ -427,3 +427,17 @@ $listing-colors: (
     }
 }
 
+/* ========= İPTAL ========= */
+
+.listing-card--cancelled {
+    opacity: .7;
+
+    .listing-card__title a {
+        text-decoration: line-through;
+    }
+}
+
+.listing-detail__cancelled {
+    max-width: 760px;
+}
+

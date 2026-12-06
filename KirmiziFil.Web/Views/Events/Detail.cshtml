@@ -14,6 +14,14 @@
 
         <a asp-action="Index" class="listing-detail__back">← Tüm etkinlikler</a>
 
+        @if (e.IsCancelled)
+        {
+            <div class="form-alert form-alert--error listing-detail__cancelled" role="status">
+                <strong>Bu etkinlik iptal edildi.</strong>
+                Kayıtlı katılımcılara e-postayla haber verildi. Yeni tarihler için sayfamızı takip edebilirsin.
+            </div>
+        }
+
         <div class="listing-detail__top @(e.Cover is not null ? "listing-detail__top--media" : "")">
 
             <header class="listing-detail__header">
@@ -114,7 +122,7 @@
 
                         if (!Model.IsRegistrationOpen)
                         {
-                            <p class="listing-register__closed">Bu etkinlik için kayıt kapandı.</p>
+                            <p class="listing-register__closed">@(e.IsCancelled ? "Bu etkinlik iptal edildi." : "Bu etkinlik için kayıt kapandı.")</p>
                         }
                         else
                         {

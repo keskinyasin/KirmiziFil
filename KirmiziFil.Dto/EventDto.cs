@@ -30,4 +30,7 @@ public class EventDto
 
     /// <summary>Etkinlik başlamadıysa ve katılım için form gerekiyorsa true</summary>
     public bool IsRegistrationOpen { get; set; }
+
+    /// <summary>İptal edildiyse sitede "İptal edildi" görünür, kayıt kapanır.</summary>
+    public bool IsCancelled { get; set; }
 }

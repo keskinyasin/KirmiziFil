@@ -42,4 +42,23 @@ public interface IEventRepository
     Task DeleteAsync(Event item);
 
     Task<int> CountPendingReviewAsync();
+
+    // ---- Kayıt yönetimi (panel)
+
+    Task<List<EventRegistration>> GetRegistrationsAsync(int id);
+
+    /// <summary>Düzenlemek için (değişiklik takibi açık).</summary>
+    Task<EventRegistration?> GetRegistrationAsync(int id, int registrationId);
+
+    /// <summary>Durumu önceden belirlenmiş kaydı ekler (panelden "kontenjanı aşarak onayla").</summary>
+    Task AddRegistrationDirectAsync(EventRegistration registration);
+
+    /// <summary>
+    /// Boş yer kadar bekleme listesindekini kayıt sırasıyla onaylar (kontenjan yoksa hepsini).
+    /// Sayım ve güncelleme aynı işlem içinde yapılır. Onaylananları döner.
+    /// </summary>
+    Task<List<EventRegistration>> PromoteWaitlistAsync(int id, int? capacity);
+
+    /// <summary>Asgari katılımcı kuralı olan, iptal edilmemiş, "yine de yap" denmemiş yayındaki kayıtlar.</summary>
+    Task<List<Event>> GetWithOpenMinimumRuleAsync();
 }

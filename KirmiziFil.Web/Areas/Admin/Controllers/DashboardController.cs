@@ -13,6 +13,7 @@ public class DashboardController : AdminControllerBase
     private readonly IBlogAdminService _blog;
     private readonly IWorkshopAdminService _workshops;
     private readonly IEventAdminService _events;
+    private readonly IActivityDecisionService _decisions;
 
     public DashboardController(
         ISiteContentService siteContent,
@@ -20,7 +21,8 @@ public class DashboardController : AdminControllerBase
         ISuggestionService suggestions,
         IBlogAdminService blog,
         IWorkshopAdminService workshops,
-        IEventAdminService events)
+        IEventAdminService events,
+        IActivityDecisionService decisions)
     {
         _siteContent = siteContent;
         _analytics = analytics;
@@ -28,6 +30,7 @@ public class DashboardController : AdminControllerBase
         _blog = blog;
         _workshops = workshops;
         _events = events;
+        _decisions = decisions;
     }
 
     [HttpGet("")]
@@ -47,7 +50,10 @@ public class DashboardController : AdminControllerBase
             NewSuggestions = suggestionCounts.GetValueOrDefault(KirmiziFil.Entities.SuggestionStatus.New),
             PendingPosts = await _blog.CountPendingReviewAsync(),
             PendingWorkshops = await _workshops.CountPendingReviewAsync(),
-            PendingEvents = await _events.CountPendingReviewAsync()
+            PendingEvents = await _events.CountPendingReviewAsync(),
+            Decisions = User.IsInRole(KirmiziFil.Entities.AppRoles.Admin)
+                ? await _decisions.GetDueAsync()
+                : Array.Empty<KirmiziFil.Dto.ActivityDecisionDto>()
         });
     }
 }

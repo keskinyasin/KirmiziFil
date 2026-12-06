@@ -103,7 +103,10 @@
                         <span> · <strong>@Model.Waitlisted</strong> bekleme listesinde</span>
                     }
                 </p>
-                <span class="admin-hint">Kayıt listesi, iptal ve bekleme listesinden sıradakini alma bir sonraki güncellemede gelecek.</span>
+                @if (User.IsInRole(AppRoles.Admin))
+                {
+                    <a href="/admin/etkinlikler/@(Model.Id)/kayitlar" class="btn btn--outline btn--sm admin-editor__registrations">Kayıt listesini aç →</a>
+                }
             </div>
         }
 
@@ -143,6 +146,8 @@
                 </span>
                 <span asp-validation-for="Form.Capacity" class="form__error"></span>
             </div>
+
+            <partial name="_MinimumRule" model="@(new MinimumRuleViewModel { MinParticipants = Model.Form.MinParticipants, DecisionHoursBefore = Model.Form.DecisionHoursBefore, Error = ViewData.ModelState["Form.MinParticipants"]?.Errors.FirstOrDefault()?.ErrorMessage })" />
 
             <div class="form__group">
                 <label asp-for="Form.Price" class="form__label"></label>

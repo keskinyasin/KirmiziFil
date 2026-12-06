@@ -20,6 +20,7 @@ public class WorkshopAdminListItemDto
     public int Confirmed { get; set; }
     public int Waitlisted { get; set; }
     public bool CanEdit { get; set; }
+    public bool IsCancelled { get; set; }
 
     /// <summary>Son oturumu geçmiş.</summary>
     public bool IsPast => LastSession is not null && LastSession < DateTime.Now;
@@ -46,6 +47,12 @@ public class WorkshopEditDto
     /// <summary>"Doldur"da odak noktası, örn. "50% 30%".</summary>
     public string? ImageFocus { get; set; }
     public List<WorkshopSessionDto> Sessions { get; set; } = new();
+
+    /// <summary>En az katılımcı; boşsa kural yok.</summary>
+    public int? MinParticipants { get; set; }
+
+    /// <summary>Başlangıçtan kaç saat önce karar verilecek.</summary>
+    public int? DecisionHoursBefore { get; set; }
 }
 
 public class WorkshopEditorDto
@@ -76,6 +83,7 @@ public class EventAdminListItemDto
     public int Confirmed { get; set; }
     public int Waitlisted { get; set; }
     public bool CanEdit { get; set; }
+    public bool IsCancelled { get; set; }
 
     public bool IsPast => StartDate < DateTime.Now;
 }
@@ -100,6 +108,12 @@ public class EventEditDto
 
     /// <summary>"Doldur"da odak noktası, örn. "50% 30%".</summary>
     public string? ImageFocus { get; set; }
+
+    /// <summary>En az katılımcı; boşsa kural yok.</summary>
+    public int? MinParticipants { get; set; }
+
+    /// <summary>Başlangıçtan kaç saat önce karar verilecek.</summary>
+    public int? DecisionHoursBefore { get; set; }
 }
 
 public class EventEditorDto

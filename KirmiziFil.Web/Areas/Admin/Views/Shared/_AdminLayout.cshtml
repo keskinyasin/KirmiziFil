@@ -2,6 +2,7 @@
 @inject KirmiziFil.Business.Services.IBlogAdminService BlogAdminService
 @inject KirmiziFil.Business.Services.IWorkshopAdminService WorkshopAdminService
 @inject KirmiziFil.Business.Services.IEventAdminService EventAdminService
+@inject KirmiziFil.Business.Services.IActivityDecisionService DecisionService
 
 @{
     var suggestionCounts = await SuggestionService.CountByStatusAsync();
@@ -10,6 +11,7 @@
     var pendingPosts = isAdminUser ? await BlogAdminService.CountPendingReviewAsync() : 0;
     var pendingWorkshops = isAdminUser ? await WorkshopAdminService.CountPendingReviewAsync() : 0;
     var pendingEvents = isAdminUser ? await EventAdminService.CountPendingReviewAsync() : 0;
+    var dueDecisions = isAdminUser ? (await DecisionService.GetDueAsync()).Count : 0;
     var controller = ViewContext.RouteData.Values["controller"] as string;
     var displayName = User.FindFirst(AppClaimTypes.DisplayName)?.Value ?? User.Identity?.Name;
     var isAdmin = User.IsInRole(AppRoles.Admin);
@@ -40,7 +42,13 @@
             <nav class="admin-nav" aria-label="Yönetim menüsü">
 
                 <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index"
-                   class="admin-nav__link @Active("Dashboard")">Özet</a>
+                   class="admin-nav__link @Active("Dashboard")">
+                    Özet
+                    @if (dueDecisions > 0)
+                    {
+                        <span class="admin-nav__count admin-nav__count--danger" title="Karar bekleyen atölye/etkinlik">@dueDecisions</span>
+                    }
+                </a>
                 <a asp-area="Admin" asp-controller="Analytics" asp-action="Index"
                    class="admin-nav__link @Active("Analytics")">İstatistikler</a>
 

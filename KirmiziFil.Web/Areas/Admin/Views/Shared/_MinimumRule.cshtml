@@ -1,0 +1,36 @@
+﻿@model KirmiziFil.Web.Areas.Admin.Models.MinimumRuleViewModel
+
+@* Asgari katılımcı kuralı: karar zamanında sayı tutmazsa panelde uyarı çıkar, yönetici karar verir. *@
+<div class="admin-minimum" data-registration-only>
+    <div class="form__row">
+        <div class="form__group">
+            <label for="Form_MinParticipants" class="form__label">En az katılımcı</label>
+            <input id="Form_MinParticipants" name="Form.MinParticipants" type="number" min="1" max="1000"
+                   class="form__input" value="@Model.MinParticipants" placeholder="İsteğe bağlı" />
+        </div>
+        <div class="form__group">
+            <label for="Form_DecisionHoursBefore" class="form__label">Karar zamanı</label>
+            <select id="Form_DecisionHoursBefore" name="Form.DecisionHoursBefore" class="form__select">
+                @foreach (var option in MinimumRuleViewModel.HourOptions)
+                {
+                    if (option.Hours == (Model.DecisionHoursBefore ?? 24))
+                    {
+                        <option value="@option.Hours" selected>@option.Label</option>
+                    }
+                    else
+                    {
+                        <option value="@option.Hours">@option.Label</option>
+                    }
+                }
+            </select>
+        </div>
+    </div>
+    <span class="admin-hint">
+        Doluysa: karar zamanında onaylı kayıt bu sayının altındaysa panelde uyarı çıkar ve sana e-posta gelir;
+        “İptal et ve bildir” ya da “Yine de yap” dersin.
+    </span>
+    @if (!string.IsNullOrEmpty(Model.Error))
+    {
+        <span class="form__error">@Model.Error</span>
+    }
+</div>

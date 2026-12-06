@@ -160,4 +160,71 @@ public class EventRepository : IEventRepository
     {
         return _context.Events.CountAsync(e => !e.IsPublished && e.ReviewStatus == ContentReviewStatus.PendingReview);
     }
+
+    public Task<List<EventRegistration>> GetRegistrationsAsync(int id)
+    {
+        return _context.EventRegistrations
+            .AsNoTracking()
+            .Where(r => r.EventId == id)
+            .OrderBy(r => r.CreatedAt)
+            .ThenBy(r => r.Id)
+            .ToListAsync();
+    }
+
+    public Task<EventRegistration?> GetRegistrationAsync(int id, int registrationId)
+    {
+        return _context.EventRegistrations.FirstOrDefaultAsync(r => r.EventId == id && r.Id == registrationId);
+    }
+
+    public async Task AddRegistrationDirectAsync(EventRegistration registration)
+    {
+        _context.EventRegistrations.Add(registration);
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task<List<EventRegistration>> PromoteWaitlistAsync(int id, int? capacity)
+    {
+        await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+
+        var confirmed = await _context.EventRegistrations.CountAsync(r =>
+            r.EventId == id && r.Status == RegistrationStatus.Confirmed);
+
+        var free = capacity is null ? int.MaxValue : capacity.Value - confirmed;
+
+        if (free <= 0)
+        {
+            await transaction.CommitAsync();
+            return new List<EventRegistration>();
+        }
+
+        var waiting = await _context.EventRegistrations
+            .Where(r => r.EventId == id && r.Status == RegistrationStatus.Waitlisted)
+            .OrderBy(r => r.CreatedAt)
+            .ThenBy(r => r.Id)
+            .Take(free)
+            .ToListAsync();
+
+        foreach (var registration in waiting)
+        {
+            registration.Status = RegistrationStatus.Confirmed;
+            registration.StatusChangedAt = DateTime.Now;
+        }
+
+        await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        return waiting;
+    }
+
+    public Task<List<Event>> GetWithOpenMinimumRuleAsync()
+    {
+        return _context.Events
+            .AsNoTracking()
+            .Where(e => e.IsPublished
+                && e.Participation != ParticipationType.None
+                && e.MinParticipants != null
+                && e.CancelledAt == null
+                && e.GoAheadAt == null)
+            .ToListAsync();
+    }
 }

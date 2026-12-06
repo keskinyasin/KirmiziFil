@@ -1,0 +1,100 @@
+﻿@model RegistrationsPageViewModel
+
+@{
+    Layout = null;
+    var list = Model.List;
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var confirmed = list.Items.Where(i => i.Status == RegistrationStatus.Confirmed).ToList();
+    var waitlisted = list.Items.Where(i => i.Status == RegistrationStatus.Waitlisted).ToList();
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Katılımcı listesi – @list.Title</title>
+    <style>
+        body { font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #111; margin: 24px; }
+        h1 { font-size: 20px; margin: 0 0 4px; }
+        .meta { color: #555; margin: 0 0 16px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+        th, td { border: 1px solid #999; padding: 6px 8px; text-align: left; vertical-align: top; }
+        th { background: #eee; }
+        td.num { width: 28px; text-align: center; }
+        td.check { width: 60px; }
+        td.sign { width: 140px; }
+        h2 { font-size: 14px; margin: 16px 0 8px; }
+        .toolbar { margin-bottom: 16px; }
+        .toolbar button { font-size: 14px; padding: 6px 14px; cursor: pointer; }
+        small { color: #555; }
+        @@media print { .toolbar { display: none; } body { margin: 0; } }
+    </style>
+</head>
+<body>
+
+    <div class="toolbar">
+        <button type="button" onclick="window.print()">Yazdır</button>
+    </div>
+
+    <h1>@list.Title</h1>
+    <p class="meta">
+        @((list.StartsAt?.ToString("d MMMM yyyy, dddd HH:mm", tr) ?? "") + (list.SessionCount > 1 ? $" · {list.SessionCount} oturum" : "") + (string.IsNullOrEmpty(list.Location) ? "" : " · " + list.Location))
+        · Onaylı: @(list.Capacity is null ? $"{list.ConfirmedCount}" : $"{list.ConfirmedCount} / {list.Capacity}")
+        · Yazdırma: @DateTime.Now.ToString("d MMMM yyyy HH:mm", tr)
+    </p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Ad Soyad</th>
+                <th>Telefon</th>
+                <th>E-posta</th>
+                <th>Not</th>
+                <th>Geldi</th>
+                <th>İmza</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (var i = 0; i < confirmed.Count; i++)
+            {
+                var r = confirmed[i];
+                <tr>
+                    <td class="num">@(i + 1)</td>
+                    <td>@r.FullName</td>
+                    <td>@r.Phone</td>
+                    <td>@r.Email</td>
+                    <td>@r.Note</td>
+                    <td class="check">@(r.Attended == true ? "✓" : r.Attended == false ? "✗" : "☐")</td>
+                    <td class="sign"></td>
+                </tr>
+            }
+            @* Son anda gelenler için boş satırlar *@
+            @for (var i = 0; i < 3; i++)
+            {
+                <tr><td class="num">@(confirmed.Count + i + 1)</td><td></td><td></td><td></td><td></td><td class="check">☐</td><td class="sign"></td></tr>
+            }
+        </tbody>
+    </table>
+
+    @if (waitlisted.Count > 0)
+    {
+        <h2>Bekleme listesi</h2>
+        <table>
+            <thead>
+                <tr><th>Sıra</th><th>Ad Soyad</th><th>Telefon</th><th>E-posta</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var r in waitlisted)
+                {
+                    <tr><td class="num">@r.QueuePosition</td><td>@r.FullName</td><td>@r.Phone</td><td>@r.Email</td></tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <p><small>Bu liste kişisel veri içerir; işin bitince imha et.</small></p>
+
+</body>
+</html>

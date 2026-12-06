@@ -26,7 +26,8 @@ public static class DtoMapper
             ImageContain = entity.ImageContain,
             ImageFocus = entity.ImageFocus,
             ConfirmedCount = confirmedCount,
-            IsRegistrationOpen = isRegistrationOpen
+            IsRegistrationOpen = isRegistrationOpen,
+            IsCancelled = entity.CancelledAt is not null
         };
     }
 
@@ -51,7 +52,8 @@ public static class DtoMapper
                 .Select(s => new WorkshopSessionDto { StartDate = s.StartDate, EndDate = s.EndDate })
                 .ToList(),
             ConfirmedCount = confirmedCount,
-            IsRegistrationOpen = isRegistrationOpen
+            IsRegistrationOpen = isRegistrationOpen,
+            IsCancelled = entity.CancelledAt is not null
         };
     }
 

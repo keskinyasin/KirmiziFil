@@ -10,6 +10,26 @@
     <p class="admin-header__text">Kırmızı Fil yönetim paneline hoş geldin.</p>
 </div>
 
+@if (Model.Decisions.Count > 0)
+{
+    var trDash = new System.Globalization.CultureInfo("tr-TR");
+
+    <section class="admin-decision" aria-labelledby="decisions-title">
+        <h2 id="decisions-title" class="admin-decision__title">Karar bekleyenler: asgari katılımcıya ulaşılmadı</h2>
+        <ul class="admin-decision__list">
+            @foreach (var d in Model.Decisions)
+            {
+                <li>
+                    <a href="/admin/@d.Kind/@(d.Id)/kayitlar">
+                        <strong>@d.Title</strong>
+                        <span>@($"{d.Confirmed}/{d.Minimum} kayıt · {d.StartsAt.ToString("d MMMM ddd HH:mm", trDash)}")</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
 <div class="admin-tiles">
 
     @if (User.IsInRole(AppRoles.Admin))

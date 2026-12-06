@@ -13,6 +13,16 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 
 builder.Services.AddBusinessLayer(connectionString);
 
+// E-posta: geliştirmede gönderilmez, App_Data/emails klasörüne .eml dosyası olarak yazılır.
+builder.Services.Configure<KirmiziFil.Business.Notifications.EmailOptions>(builder.Configuration.GetSection("Email"));
+builder.Services.PostConfigure<KirmiziFil.Business.Notifications.EmailOptions>(options =>
+{
+    if (string.IsNullOrWhiteSpace(options.PickupDirectory))
+    {
+        options.PickupDirectory = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "emails");
+    }
+});
+
 // Panelden yüklenen görseller (wwwroot/uploads)
 builder.Services.AddSingleton<KirmiziFil.Web.Services.ImageStorage>();
 

@@ -288,6 +288,13 @@ namespace KirmiziFil.DataAccess.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("CancellationMessage")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<int?>("Capacity")
                         .HasColumnType("int");
 
@@ -302,10 +309,19 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.Property<int?>("CreatedByUserId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("DecisionHoursBefore")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DecisionNotifiedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("GoAheadAt")
                         .HasColumnType("datetime2");
 
                     b.Property<bool>("ImageContain")
@@ -325,6 +341,9 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.Property<string>("Location")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
+
+                    b.Property<int?>("MinParticipants")
+                        .HasColumnType("int");
 
                     b.Property<string>("Participation")
                         .IsRequired()
@@ -560,6 +579,9 @@ namespace KirmiziFil.DataAccess.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool?>("Attended")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime>("ConsentGivenAt")
                         .HasColumnType("datetime2");
 
@@ -567,7 +589,6 @@ namespace KirmiziFil.DataAccess.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Email")
-                        .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
@@ -587,10 +608,20 @@ namespace KirmiziFil.DataAccess.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("Site");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime?>("StatusChangedAt")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
@@ -598,7 +629,7 @@ namespace KirmiziFil.DataAccess.Migrations
 
                     b.HasIndex("EventId", "Email")
                         .IsUnique()
-                        .HasFilter("[Status] <> 'Cancelled'");
+                        .HasFilter("[Status] <> 'Cancelled' AND [Email] IS NOT NULL");
 
                     b.ToTable("EventRegistrations");
                 });
@@ -827,6 +858,13 @@ namespace KirmiziFil.DataAccess.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("CancellationMessage")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<int?>("Capacity")
                         .HasColumnType("int");
 
@@ -836,9 +874,18 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.Property<int?>("CreatedByUserId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("DecisionHoursBefore")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DecisionNotifiedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("GoAheadAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<bool>("ImageContain")
                         .HasColumnType("bit");
@@ -861,6 +908,9 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.Property<string>("Location")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
+
+                    b.Property<int?>("MinParticipants")
+                        .HasColumnType("int");
 
                     b.Property<decimal>("Price")
                         .HasPrecision(10, 2)
@@ -1003,6 +1053,9 @@ namespace KirmiziFil.DataAccess.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool?>("Attended")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime>("ConsentGivenAt")
                         .HasColumnType("datetime2");
 
@@ -1010,7 +1063,6 @@ namespace KirmiziFil.DataAccess.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Email")
-                        .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
@@ -1027,10 +1079,20 @@ namespace KirmiziFil.DataAccess.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("Site");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime?>("StatusChangedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("WorkshopId")
                         .HasColumnType("int");
@@ -1041,7 +1103,7 @@ namespace KirmiziFil.DataAccess.Migrations
 
                     b.HasIndex("WorkshopId", "Email")
                         .IsUnique()
-                        .HasFilter("[Status] <> 'Cancelled'");
+                        .HasFilter("[Status] <> 'Cancelled' AND [Email] IS NOT NULL");
 
                     b.ToTable("WorkshopRegistrations");
                 });

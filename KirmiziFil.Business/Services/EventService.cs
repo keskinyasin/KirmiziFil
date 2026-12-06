@@ -1,4 +1,5 @@
 using KirmiziFil.Business.Mapping;
+using KirmiziFil.Business.Notifications;
 using KirmiziFil.DataAccess.Repositories;
 using KirmiziFil.Dto;
 using KirmiziFil.Entities;
@@ -9,10 +10,12 @@ namespace KirmiziFil.Business.Services;
 public class EventService : IEventService
 {
     private readonly IEventRepository _eventRepository;
+    private readonly INotificationService _notifications;
 
-    public EventService(IEventRepository eventRepository)
+    public EventService(IEventRepository eventRepository, INotificationService notifications)
     {
         _eventRepository = eventRepository;
+        _notifications = notifications;
     }
 
     public async Task<IReadOnlyList<EventDto>> GetUpcomingEventsAsync(int count, string? category = null)
@@ -71,6 +74,10 @@ public class EventService : IEventService
         {
             var status = await _eventRepository.AddRegistrationAsync(registration, capacity);
 
+            await _notifications.RegistrationCreatedAsync(
+                new ActivityInfo(RegistrationTarget.Event, ev.Id, ev.Title, "/etkinlikler/" + ev.Slug, ev.StartDate, ev.Location),
+                registration);
+
             return status == RegistrationStatus.Confirmed
                 ? RegistrationResult.Confirmed
                 : RegistrationResult.Waitlisted;
@@ -85,7 +92,8 @@ public class EventService : IEventService
     /// <summary>Etkinlik başlamadıysa ve katılım için form gerekiyorsa kayıt açıktır.</summary>
     private static bool IsRegistrationOpen(Event ev)
     {
-        return ev.Participation != ParticipationType.None
+        return ev.CancelledAt is null
+            && ev.Participation != ParticipationType.None
             && ev.StartDate > DateTime.Now;
     }
 }

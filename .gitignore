@@ -68,3 +68,6 @@ KirmiziFil.Web/wwwroot/css/style.css
 
 # Panelden yüklenen görseller (içerik, kod değil)
 KirmiziFil.Web/wwwroot/uploads/
+
+# Geliştirmede yazılan e-postalar (.eml)
+KirmiziFil.Web/App_Data/

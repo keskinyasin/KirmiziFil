@@ -48,9 +48,10 @@ public class EventInfo
     public int? SpotsLeft { get; set; }
     public bool IsFull => SpotsLeft is <= 0;
     public CoverImageViewModel? Cover { get; set; }
+    public bool IsCancelled { get; set; }
 
     /// <summary>Kartta ve detayda gösterilen katılım bilgisi.</summary>
-    public string ParticipationText => Participation switch
+    public string ParticipationText => IsCancelled ? "İptal edildi" : Participation switch
     {
         ParticipationType.None => "Kayıt gerekmez",
         ParticipationType.Rsvp => "Kontenjan sınırsız",
@@ -91,7 +92,8 @@ public class EventInfo
             Participation = entity.Participation,
             Capacity = hasCapacity ? entity.Capacity : null,
             SpotsLeft = hasCapacity ? Math.Max(0, entity.Capacity!.Value - confirmedCount) : null,
-            Cover = CoverImageViewModel.From(entity.ImageUrl, entity.ImageContain, entity.ImageFocus, entity.Title)
+            Cover = CoverImageViewModel.From(entity.ImageUrl, entity.ImageContain, entity.ImageFocus, entity.Title),
+            IsCancelled = entity.IsCancelled
         };
     }
 }

@@ -48,6 +48,24 @@ public class CategorySelectViewModel
     public string? Error { get; set; }
 }
 
+/// <summary>Asgari katılımcı alanları (atölye, etkinlik).</summary>
+public class MinimumRuleViewModel
+{
+    public int? MinParticipants { get; set; }
+    public int? DecisionHoursBefore { get; set; }
+    public string? Error { get; set; }
+
+    public static readonly (int Hours, string Label)[] HourOptions =
+    {
+        (6, "Başlamadan 6 saat önce"),
+        (12, "Başlamadan 12 saat önce"),
+        (24, "Başlamadan 1 gün önce"),
+        (48, "Başlamadan 2 gün önce"),
+        (72, "Başlamadan 3 gün önce"),
+        (168, "Başlamadan 1 hafta önce")
+    };
+}
+
 public static class ContentStateTabs
 {
     /// <summary>Atölye/etkinlik listelerindeki sekmeler (zamanlama yalnızca blogda).</summary>

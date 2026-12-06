@@ -39,4 +39,23 @@ public interface IWorkshopRepository
     Task DeleteAsync(Workshop workshop);
 
     Task<int> CountPendingReviewAsync();
+
+    // ---- Kayıt yönetimi (panel)
+
+    Task<List<WorkshopRegistration>> GetRegistrationsAsync(int id);
+
+    /// <summary>Düzenlemek için (değişiklik takibi açık).</summary>
+    Task<WorkshopRegistration?> GetRegistrationAsync(int id, int registrationId);
+
+    /// <summary>Durumu önceden belirlenmiş kaydı ekler (panelden "kontenjanı aşarak onayla").</summary>
+    Task AddRegistrationDirectAsync(WorkshopRegistration registration);
+
+    /// <summary>
+    /// Boş yer kadar bekleme listesindekini kayıt sırasıyla onaylar (kontenjan yoksa hepsini).
+    /// Sayım ve güncelleme aynı işlem içinde yapılır. Onaylananları döner.
+    /// </summary>
+    Task<List<WorkshopRegistration>> PromoteWaitlistAsync(int id, int? capacity);
+
+    /// <summary>Asgari katılımcı kuralı olan, iptal edilmemiş, "yine de yap" denmemiş yayındaki kayıtlar.</summary>
+    Task<List<Workshop>> GetWithOpenMinimumRuleAsync();
 }

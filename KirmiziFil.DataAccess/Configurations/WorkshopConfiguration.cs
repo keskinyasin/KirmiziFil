@@ -16,6 +16,7 @@ public class WorkshopConfiguration : IEntityTypeConfiguration<Workshop>
         builder.Property(w => w.Location).HasMaxLength(200);
         builder.Property(w => w.Price).HasPrecision(10, 2);
         builder.ConfigureCover();
+        builder.ConfigureActivity();
         builder.ConfigureReview();
 
         builder.HasIndex(w => w.Slug).IsUnique();

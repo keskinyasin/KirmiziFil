@@ -72,6 +72,13 @@ public class WorkshopFormModel
     [StringLength(20)]
     public string? ImageFocus { get; set; }
 
+    [Display(Name = "En az katılımcı")]
+    [Range(1, 1000, ErrorMessage = "En az katılımcı 1 ile 1000 arasında olmalı (kural istemiyorsan boş bırak).")]
+    public int? MinParticipants { get; set; }
+
+    [Display(Name = "Karar zamanı")]
+    public int? DecisionHoursBefore { get; set; } = 24;
+
     public List<SessionFormModel> Sessions { get; set; } = new();
 
     public static WorkshopFormModel FromDto(WorkshopEditDto dto) => new()
@@ -88,6 +95,8 @@ public class WorkshopFormModel
         ImageUrl = dto.ImageUrl,
         ImageContain = dto.ImageContain,
         ImageFocus = dto.ImageFocus,
+        MinParticipants = dto.MinParticipants,
+        DecisionHoursBefore = dto.DecisionHoursBefore ?? 24,
         Sessions = dto.Sessions.Select(s => new SessionFormModel { StartDate = s.StartDate, EndDate = s.EndDate }).ToList()
     };
 
@@ -104,6 +113,8 @@ public class WorkshopFormModel
         ImageUrl = ImageUrl,
         ImageContain = ImageContain,
         ImageFocus = ImageFocus,
+        MinParticipants = MinParticipants,
+        DecisionHoursBefore = MinParticipants is null ? null : DecisionHoursBefore,
         Sessions = Sessions
             .Where(s => s.StartDate is not null)
             .Select(s => new WorkshopSessionDto

@@ -1,4 +1,5 @@
 using KirmiziFil.Business.Identity;
+using KirmiziFil.Business.Notifications;
 using KirmiziFil.Business.Services;
 using KirmiziFil.DataAccess;
 using KirmiziFil.DataAccess.Repositories;
@@ -67,6 +68,13 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IBlogAdminService, BlogAdminService>();
         services.AddScoped<IWorkshopAdminService, WorkshopAdminService>();
         services.AddScoped<IEventAdminService, EventAdminService>();
+        services.AddScoped<IRegistrationAdminService, RegistrationAdminService>();
+        services.AddScoped<IActivityDecisionService, ActivityDecisionService>();
+
+        // Bildirimler (ayarlar: appsettings.json → "Email")
+        services.AddScoped<IEmailSender, SmtpEmailSender>();
+        services.AddScoped<INotificationService, NotificationService>();
+        services.AddHostedService<DecisionReminderService>();
         services.AddSingleton<Analytics.VisitorHasher>();
 
         return services;

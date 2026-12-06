@@ -12,6 +12,14 @@
 
         <a asp-action="Index" class="listing-detail__back">← Tüm atölyeler</a>
 
+        @if (w.IsCancelled)
+        {
+            <div class="form-alert form-alert--error listing-detail__cancelled" role="status">
+                <strong>Bu atölye iptal edildi.</strong>
+                Kayıtlı katılımcılara e-postayla haber verildi. Yeni tarihler için sayfamızı takip edebilirsin.
+            </div>
+        }
+
         <div class="listing-detail__top @(w.Cover is not null ? "listing-detail__top--media" : "")">
 
             <header class="listing-detail__header">
@@ -113,7 +121,7 @@
 
                     @if (!Model.IsRegistrationOpen)
                     {
-                        <p class="listing-register__closed">Bu atölyenin kaydı kapandı.</p>
+                        <p class="listing-register__closed">@(w.IsCancelled ? "Bu atölye iptal edildi." : "Bu atölyenin kaydı kapandı.")</p>
                     }
                     else
                     {
