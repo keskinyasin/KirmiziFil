@@ -1594,3 +1594,136 @@
 .admin-cancel summary {
     color: $red-700;
 }
+
+/* ---------- Paylaşıma hazırla ---------- */
+
+.share-kit {
+    max-width: 960px;
+}
+
+.share-kit__images {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: $space-24;
+    margin-top: $space-16;
+}
+
+.share-kit__figure {
+    margin: 0;
+
+    figcaption {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: $space-12;
+        margin-top: $space-8;
+        font-size: $text-sm;
+        color: $color-text-muted;
+    }
+}
+
+.share-kit__canvas {
+    display: block;
+    height: auto;
+    border: 1px solid $neutral-200;
+    border-radius: $radius-xs;
+    background-color: $neutral-100;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.share-kit__canvas--post {
+    width: 320px;
+}
+
+.share-kit__canvas--story {
+    width: 270px;
+}
+
+.share-kit__texts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: $space-24;
+    max-width: 960px;
+    margin-top: $space-24;
+
+    .admin-card {
+        margin: 0;
+    }
+}
+
+.share-kit__text {
+    font-size: $text-sm;
+    line-height: 1.5;
+}
+
+.share-kit__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: $space-8;
+    margin-top: $space-8;
+}
+
+.share-kit__subtitle {
+    margin: $space-24 0 $space-4;
+    font-size: $text-md;
+    font-weight: $font-semibold;
+}
+
+.share-kit__link {
+    display: flex;
+    gap: $space-8;
+
+    .form__input {
+        flex: 1;
+        min-width: 0;
+        font-size: $text-sm;
+    }
+}
+
+.share-kit__counter {
+    margin-right: auto;
+    font-size: $text-sm;
+    font-variant-numeric: tabular-nums;
+    color: $color-text-muted;
+
+    &.is-over {
+        font-weight: $font-semibold;
+        color: $red-600;
+    }
+}
+
+@media (max-width: 767px) {
+    .share-kit__canvas--post,
+    .share-kit__canvas--story {
+        width: 100%;
+        max-width: 360px;
+    }
+
+    .share-kit__texts {
+        grid-template-columns: 1fr;
+    }
+}
+
+.share-kit__fields {
+    margin-top: $space-24;
+    padding-top: $space-16;
+    border-top: 1px solid $neutral-200;
+
+    summary {
+        cursor: pointer;
+        font-weight: $font-semibold;
+    }
+
+    .admin-hint {
+        margin: $space-8 0 $space-16;
+    }
+}
+
+.share-kit__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 0 $space-16;
+}

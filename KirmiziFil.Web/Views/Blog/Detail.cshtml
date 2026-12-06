@@ -3,6 +3,9 @@
 @{
     var p = Model.Post;
     ViewData["Title"] = p.Title;
+    ViewData["Description"] = p.Summary;
+    ViewData["OgImage"] = p.ImageUrl;
+    ViewData["OgType"] = "article";
 }
 
 <article class="article article--@p.Color">
