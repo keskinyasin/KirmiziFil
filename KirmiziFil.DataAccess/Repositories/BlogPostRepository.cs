@@ -152,7 +152,7 @@ public class BlogPostRepository : IBlogPostRepository
 
     public Task<int> CountPendingReviewAsync()
     {
-        return _context.BlogPosts.CountAsync(b => !b.IsPublished && b.ReviewStatus == BlogReviewStatus.PendingReview);
+        return _context.BlogPosts.CountAsync(b => !b.IsPublished && b.ReviewStatus == ContentReviewStatus.PendingReview);
     }
 
     public async Task DeleteAsync(BlogPost post)

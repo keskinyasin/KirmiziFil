@@ -58,7 +58,7 @@ public class WorkshopRepository : IWorkshopRepository
             r.Status != RegistrationStatus.Cancelled);
     }
 
-    public async Task<RegistrationStatus> AddRegistrationAsync(WorkshopRegistration registration, int capacity)
+    public async Task<RegistrationStatus> AddRegistrationAsync(WorkshopRegistration registration, int? capacity)
     {
         await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
 
@@ -66,7 +66,8 @@ public class WorkshopRepository : IWorkshopRepository
             r.WorkshopId == registration.WorkshopId &&
             r.Status == RegistrationStatus.Confirmed);
 
-        registration.Status = confirmedCount < capacity
+        // Kontenjan yoksa (sınırsız) herkes onaylı.
+        registration.Status = capacity is null || confirmedCount < capacity
             ? RegistrationStatus.Confirmed
             : RegistrationStatus.Waitlisted;
 
@@ -75,5 +76,67 @@ public class WorkshopRepository : IWorkshopRepository
         await transaction.CommitAsync();
 
         return registration.Status;
+    }
+
+    public Task<List<Workshop>> GetAllForAdminAsync()
+    {
+        return _context.Workshops
+            .AsNoTracking()
+            .Include(w => w.Sessions.OrderBy(s => s.StartDate))
+            .OrderByDescending(w => w.Sessions.Max(s => (DateTime?)s.StartDate) ?? w.CreatedAt)
+            .ToListAsync();
+    }
+
+    public Task<Workshop?> GetByIdAsync(int id)
+    {
+        return _context.Workshops
+            .Include(w => w.Sessions)
+            .FirstOrDefaultAsync(w => w.Id == id);
+    }
+
+    public Task<bool> SlugExistsAsync(string slug, int? excludeId)
+    {
+        return _context.Workshops.AnyAsync(w => w.Slug == slug && (excludeId == null || w.Id != excludeId));
+    }
+
+    public async Task<Dictionary<int, RegistrationCounts>> GetRegistrationCountsAsync(IEnumerable<int> workshopIds)
+    {
+        var ids = workshopIds.ToList();
+
+        var rows = await _context.WorkshopRegistrations
+            .Where(r => ids.Contains(r.WorkshopId) && r.Status != RegistrationStatus.Cancelled)
+            .GroupBy(r => new { r.WorkshopId, r.Status })
+            .Select(g => new { g.Key.WorkshopId, g.Key.Status, Count = g.Count() })
+            .ToListAsync();
+
+        return rows
+            .GroupBy(r => r.WorkshopId)
+            .ToDictionary(
+                g => g.Key,
+                g => new RegistrationCounts(
+                    g.Where(r => r.Status == RegistrationStatus.Confirmed).Sum(r => r.Count),
+                    g.Where(r => r.Status == RegistrationStatus.Waitlisted).Sum(r => r.Count)));
+    }
+
+    public async Task AddAsync(Workshop workshop)
+    {
+        _context.Workshops.Add(workshop);
+        await _context.SaveChangesAsync();
+    }
+
+    public Task SaveAsync()
+    {
+        return _context.SaveChangesAsync();
+    }
+
+    public async Task DeleteAsync(Workshop workshop)
+    {
+        _context.Workshops.Remove(workshop);
+        await _context.SaveChangesAsync();
+    }
+
+    public Task<int> CountPendingReviewAsync()
+    {
+        return _context.Workshops.CountAsync(w => !w.IsPublished && w.ReviewStatus == ContentReviewStatus.PendingReview);
     }
 }

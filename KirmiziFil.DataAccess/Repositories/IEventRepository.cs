@@ -20,4 +20,26 @@ public interface IEventRepository
     /// kontenjan doluysa kayıt bekleme listesine alınır. Kontenjan yoksa kayıt onaylıdır.
     /// </summary>
     Task<RegistrationStatus> AddRegistrationAsync(EventRegistration registration, int? capacity);
+
+    // ---- Yönetim paneli (taslaklar dahil)
+
+    Task<List<Event>> GetAllForAdminAsync();
+
+    /// <summary>Düzenlemek için (değişiklik takibi açık).</summary>
+    Task<Event?> GetByIdAsync(int id);
+
+    Task<bool> SlugExistsAsync(string slug, int? excludeId);
+
+    /// <summary>Taslaklar dahil kullanılmış kategoriler.</summary>
+    Task<List<string>> GetAllCategoriesAsync();
+
+    Task<Dictionary<int, RegistrationCounts>> GetRegistrationCountsAsync(IEnumerable<int> eventIds);
+
+    Task AddAsync(Event item);
+
+    Task SaveAsync();
+
+    Task DeleteAsync(Event item);
+
+    Task<int> CountPendingReviewAsync();
 }

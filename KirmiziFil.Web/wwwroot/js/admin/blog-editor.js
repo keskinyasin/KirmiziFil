@@ -141,22 +141,10 @@
         smallButton.textContent = "Dipnot";
     }
 
-    // Metin kutularında Enter formu göndermesin (yanlışlıkla yayından kaldırma vb. olmasın).
-    form.addEventListener("keydown", function (event) {
-        if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
-            event.preventDefault();
-        }
-    });
-
-    // Kaydetmeden çıkma uyarısı
-    var dirty = false;
-    quill.on("text-change", function () { dirty = true; });
-    form.addEventListener("input", function () { dirty = true; });
-
-    window.addEventListener("beforeunload", function (event) {
-        if (dirty) {
-            event.preventDefault();
-            event.returnValue = "";
+    // Editördeki değişiklik "kaydedilmemiş değişiklik" sayılsın (uyarıyı content-form.js gösterir).
+    quill.on("text-change", function (delta, old, source) {
+        if (source === "user") {
+            form.dispatchEvent(new Event("input"));
         }
     });
 
@@ -166,55 +154,5 @@
     form.addEventListener("submit", function () {
         var isEmpty = quill.getText().trim().length === 0 && !quill.root.querySelector("img");
         contentInput.value = isEmpty ? "" : quill.getSemanticHTML().replace(/&nbsp;/g, " ");
-        dirty = false;
-    });
-
-    // ---------- Kapak görseli ----------
-
-    var coverInput = document.getElementById("cover-input");
-    var coverFile = document.getElementById("cover-file");
-    var coverPreview = document.getElementById("cover-preview");
-    var coverEmpty = document.getElementById("cover-empty");
-    var coverRemove = document.getElementById("cover-remove");
-    var coverStatus = document.getElementById("cover-status");
-
-    function setCover(url) {
-        coverInput.value = url || "";
-        coverPreview.hidden = !url;
-        coverEmpty.hidden = !!url;
-        coverRemove.hidden = !url;
-
-        if (url) {
-            coverPreview.src = url;
-        } else {
-            coverPreview.removeAttribute("src");
-        }
-
-        dirty = true;
-    }
-
-    coverFile.addEventListener("change", function () {
-        if (!coverFile.files || !coverFile.files.length) {
-            return;
-        }
-
-        coverStatus.textContent = "Yükleniyor…";
-
-        upload(coverFile.files[0])
-            .then(function (url) {
-                setCover(url);
-                coverStatus.textContent = "Görsel yüklendi. Kaydetmeyi unutma.";
-            })
-            .catch(function (error) {
-                coverStatus.textContent = error.message;
-            })
-            .finally(function () {
-                coverFile.value = "";
-            });
-    });
-
-    coverRemove.addEventListener("click", function () {
-        setCover(null);
-        coverStatus.textContent = "";
     });
 })();

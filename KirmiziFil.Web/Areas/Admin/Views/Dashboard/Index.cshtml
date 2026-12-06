@@ -12,13 +12,23 @@
 
 <div class="admin-tiles">
 
-    @if (User.IsInRole(AppRoles.Admin) && Model.PendingPosts > 0)
+    @if (User.IsInRole(AppRoles.Admin))
     {
-        <a asp-controller="Blog" asp-action="Index" asp-route-durum="PendingReview" class="admin-tile admin-tile--yellow">
-            <span class="admin-tile__title">Onay bekleyen yazı</span>
-            <span class="admin-tile__value">@Model.PendingPosts</span>
-            <span class="admin-tile__text">incele, yayınla ya da düzeltme iste</span>
-        </a>
+        var pending = new[]
+        {
+            (Count: Model.PendingPosts, Controller: "Blog", Title: "Onay bekleyen yazı"),
+            (Count: Model.PendingWorkshops, Controller: "Workshops", Title: "Onay bekleyen atölye"),
+            (Count: Model.PendingEvents, Controller: "Events", Title: "Onay bekleyen etkinlik")
+        };
+
+        foreach (var p in pending.Where(p => p.Count > 0))
+        {
+            <a asp-controller="@p.Controller" asp-action="Index" asp-route-durum="PendingReview" class="admin-tile admin-tile--yellow">
+                <span class="admin-tile__title">@p.Title</span>
+                <span class="admin-tile__value">@p.Count</span>
+                <span class="admin-tile__text">incele, yayınla ya da düzeltme iste</span>
+            </a>
+        }
     }
 
     <a asp-controller="Analytics" asp-action="Index" asp-route-gun="7" class="admin-tile admin-tile--green">
@@ -58,6 +68,7 @@
 <div class="admin-card">
     <h2 class="admin-card__title">Yakında</h2>
     <ul class="admin-list">
-        <li><strong>Atölyeler ve Etkinlikler:</strong> ekleme, düzenleme, kayıtlar ve bekleme listesi</li>
+        <li><strong>Kayıt listeleri:</strong> atölye ve etkinlik kayıtları, iptal ve bekleme listesinden sıradakini alma</li>
+        <li><strong>Paylaşıma hazırla:</strong> Instagram, Facebook ve X için hazır görsel ve metin</li>
     </ul>
 </div>

@@ -1,0 +1,186 @@
+﻿using KirmiziFil.Business.Services;
+using KirmiziFil.Dto;
+using KirmiziFil.Web.Areas.Admin.Models;
+using Microsoft.AspNetCore.Mvc;
+
+namespace KirmiziFil.Web.Areas.Admin.Controllers;
+
+/// <summary>Etkinlikler: liste, ekleme, düzenleme, onay akışı ve silme.</summary>
+[Route("admin/etkinlikler")]
+public class EventsController : AdminControllerBase
+{
+    private const string Noun = "Etkinlik";
+
+    private readonly IEventAdminService _events;
+
+    public EventsController(IEventAdminService events)
+    {
+        _events = events;
+    }
+
+    [HttpGet("")]
+    public async Task<IActionResult> Index(ContentState? durum)
+    {
+        var all = await _events.GetAllAsync(ContentActor);
+
+        // Yaklaşanlar önce (en yakın tarih), geçmişler en sonda (en yeni önce).
+        var upcoming = all.Where(e => !e.IsPast).OrderBy(e => e.StartDate);
+        var past = all.Where(e => e.IsPast).OrderByDescending(e => e.StartDate);
+        var ordered = upcoming.Concat(past).ToList();
+
+        return View(new EventListViewModel
+        {
+            AllItems = ordered,
+            Filter = durum,
+            Items = durum is null ? ordered : ordered.Where(e => e.State == durum).ToList()
+        });
+    }
+
+    [HttpGet("yeni")]
+    public async Task<IActionResult> Create()
+    {
+        var start = DateTime.Today.AddDays(7).AddHours(19);
+        var form = new EventFormModel { StartDate = start, EndDate = start.AddHours(2) };
+
+        return View("Edit", await BuildNewViewModelAsync(form));
+    }
+
+    [HttpPost("yeni")]
+    public async Task<IActionResult> Create([Bind(Prefix = "Form")] EventFormModel form, ContentSaveAction saveAction)
+    {
+        ValidateCapacity(form);
+
+        if (!ModelState.IsValid)
+        {
+            return View("Edit", await BuildNewViewModelAsync(form));
+        }
+
+        var result = await _events.CreateAsync(form.ToDto(), saveAction, ContentActor);
+
+        if (!result.Succeeded)
+        {
+            AddModelErrors(result.Errors);
+            return View("Edit", await BuildNewViewModelAsync(form));
+        }
+
+        Flash(ReviewMessage(saveAction, Noun));
+
+        return saveAction == ContentSaveAction.SubmitForReview
+            ? RedirectToAction(nameof(Index))
+            : RedirectToAction(nameof(Edit), new { id = result.Id });
+    }
+
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var editor = await _events.GetForEditAsync(id, ContentActor);
+
+        if (editor is null)
+        {
+            return NotFound();
+        }
+
+        if (!editor.CanEdit)
+        {
+            Flash("Bu etkinliği düzenleme yetkin yok. Editörler yalnızca kendi oluşturdukları ve henüz yayınlanmamış etkinlikleri düzenleyebilir.", isError: true);
+            return RedirectToAction(nameof(Index));
+        }
+
+        return View(await BuildViewModelAsync(editor, EventFormModel.FromDto(editor.Item), null));
+    }
+
+    [HttpPost("{id:int}")]
+    public async Task<IActionResult> Edit(
+        int id,
+        [Bind(Prefix = "Form")] EventFormModel form,
+        ContentSaveAction saveAction,
+        string? reviewNote)
+    {
+        var editor = await _events.GetForEditAsync(id, ContentActor);
+
+        if (editor is null)
+        {
+            return NotFound();
+        }
+
+        ValidateCapacity(form);
+
+        if (!ModelState.IsValid)
+        {
+            return View(await BuildViewModelAsync(editor, form, reviewNote));
+        }
+
+        var result = await _events.UpdateAsync(id, form.ToDto(), saveAction, reviewNote, ContentActor);
+
+        if (!result.Succeeded)
+        {
+            AddModelErrors(result.Errors);
+            return View(await BuildViewModelAsync(editor, form, reviewNote));
+        }
+
+        Flash(ReviewMessage(saveAction, Noun));
+
+        return saveAction is ContentSaveAction.SubmitForReview or ContentSaveAction.RequestChanges
+               || (saveAction == ContentSaveAction.Publish && editor.State == ContentState.PendingReview)
+            ? RedirectToAction(nameof(Index))
+            : RedirectToAction(nameof(Edit), new { id });
+    }
+
+    [HttpPost("{id:int}/sil")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var result = await _events.DeleteAsync(id, ContentActor);
+        Flash(result.Succeeded ? "Etkinlik silindi." : string.Join(" ", result.Errors), !result.Succeeded);
+
+        return result.Succeeded
+            ? RedirectToAction(nameof(Index))
+            : RedirectToAction(nameof(Edit), new { id });
+    }
+
+    private void ValidateCapacity(EventFormModel form)
+    {
+        var needsCapacity = form.RequiresRegistration && !form.UnlimitedCapacity;
+
+        if (needsCapacity && form.Capacity is null)
+        {
+            ModelState.AddModelError("Form.Capacity", "Kontenjanı yaz ya da \"Sınırsız\"ı işaretle.");
+        }
+
+        if (!needsCapacity)
+        {
+            ModelState.Remove("Form.Capacity");
+        }
+    }
+
+    private async Task<EventEditViewModel> BuildNewViewModelAsync(EventFormModel form)
+    {
+        return new EventEditViewModel
+        {
+            Form = form,
+            Categories = await _events.GetCategoriesAsync(),
+            Review = new ReviewPanelViewModel { IsAdmin = ContentActor.IsAdmin, IsNew = true, Noun = "etkinlik" }
+        };
+    }
+
+    private async Task<EventEditViewModel> BuildViewModelAsync(EventEditorDto editor, EventFormModel form, string? newReviewNote)
+    {
+        return new EventEditViewModel
+        {
+            Id = editor.Id,
+            Form = form,
+            Categories = await _events.GetCategoriesAsync(),
+            LiveUrl = editor.State == ContentState.Published ? "/etkinlikler/" + editor.Item.Slug : null,
+            Confirmed = editor.Confirmed,
+            Waitlisted = editor.Waitlisted,
+            Review = new ReviewPanelViewModel
+            {
+                State = editor.State,
+                IsAdmin = ContentActor.IsAdmin,
+                ReviewNote = editor.ReviewNote,
+                SubmittedAt = editor.SubmittedAt,
+                NewReviewNote = newReviewNote,
+                Noun = "etkinlik"
+            }
+        };
+    }
+}

@@ -29,6 +29,7 @@ public class BlogPostItem
     public string DateIso { get; set; } = "";
     public string Url { get; set; } = "#";
     public string? ImageUrl { get; set; }
+    public CoverImageViewModel? Cover { get; set; }
 
     public static BlogPostItem FromDto(BlogPostDto entity)
     {
@@ -43,7 +44,8 @@ public class BlogPostItem
             Date = publishedAt.ToString("d MMMM yyyy", Turkish),
             DateIso = publishedAt.ToString("yyyy-MM-dd"),
             Url = $"/blog/{entity.Slug}",
-            ImageUrl = entity.ImageUrl
+            ImageUrl = entity.ImageUrl,
+            Cover = CoverImageViewModel.From(entity.ImageUrl, entity.ImageContain, entity.ImageFocus)
         };
     }
 }

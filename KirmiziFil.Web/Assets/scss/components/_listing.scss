@@ -388,3 +388,42 @@ $listing-colors: (
         }
     }
 }
+
+/* ========= KAPAK GÖRSELİ ========= */
+
+.listing-card__media {
+    display: block;
+}
+
+.listing-detail__top--media {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $space-32;
+    align-items: center;
+    margin-bottom: $space-48;
+
+    @include md {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    }
+
+    .listing-detail__header {
+        margin-bottom: 0;
+    }
+}
+
+// Detayda görsel kendi oranında: kesilmez, boşluk kalmaz.
+.listing-detail__cover {
+    margin: 0;
+
+    img {
+        display: block;
+        width: auto;
+        max-width: 100%;
+        height: auto;
+        max-height: 480px;
+        margin-inline: auto;
+        border-radius: $radius-xs;
+        box-shadow: 0 2px 4px rgba($neutral-900, .15);
+    }
+}
+

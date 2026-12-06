@@ -10,7 +10,16 @@ public class WorkshopDto
     public string? Instructor { get; set; }
     public string? Location { get; set; }
     public decimal Price { get; set; }
-    public int Capacity { get; set; }
+    /// <summary>null = sınırsız</summary>
+    public int? Capacity { get; set; }
+
+    public string? ImageUrl { get; set; }
+
+    /// <summary>true: "Tam sığdır", false: "Doldur".</summary>
+    public bool ImageContain { get; set; }
+
+    /// <summary>"Doldur"da odak noktası, örn. "50% 30%".</summary>
+    public string? ImageFocus { get; set; }
 
     /// <summary>Tarihe göre sıralı oturumlar</summary>
     public List<WorkshopSessionDto> Sessions { get; set; } = new();

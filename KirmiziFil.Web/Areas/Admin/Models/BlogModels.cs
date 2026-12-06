@@ -15,7 +15,7 @@ public class BlogEditViewModel
     /// <summary>Yazı şu an sitede görünüyorsa adresi.</summary>
     public string? LiveUrl { get; set; }
 
-    public BlogPostState State { get; set; } = BlogPostState.Draft;
+    public ContentState State { get; set; } = ContentState.Draft;
 
     /// <summary>Yöneticinin düzeltme notu (editöre gösterilir).</summary>
     public string? ReviewNote { get; set; }
@@ -33,31 +33,31 @@ public class BlogListViewModel
     public IReadOnlyList<BlogPostAdminListItemDto> Posts { get; set; } = Array.Empty<BlogPostAdminListItemDto>();
 
     /// <summary>null: tümü.</summary>
-    public BlogPostState? Filter { get; set; }
+    public ContentState? Filter { get; set; }
 
     public IReadOnlyList<BlogPostAdminListItemDto> AllPosts { get; set; } = Array.Empty<BlogPostAdminListItemDto>();
 
-    public int CountOf(BlogPostState state) => AllPosts.Count(p => p.State == state);
+    public int CountOf(ContentState state) => AllPosts.Count(p => p.State == state);
 }
 
-public static class BlogStateLabels
+public static class ContentStateLabels
 {
-    public static string Name(BlogPostState state) => state switch
+    public static string Name(ContentState state) => state switch
     {
-        BlogPostState.Draft => "Taslak",
-        BlogPostState.PendingReview => "Onay bekliyor",
-        BlogPostState.ChangesRequested => "Düzeltme istendi",
-        BlogPostState.Scheduled => "Zamanlandı",
-        BlogPostState.Published => "Yayında",
+        ContentState.Draft => "Taslak",
+        ContentState.PendingReview => "Onay bekliyor",
+        ContentState.ChangesRequested => "Düzeltme istendi",
+        ContentState.Scheduled => "Zamanlandı",
+        ContentState.Published => "Yayında",
         _ => state.ToString()
     };
 
-    public static string BadgeClass(BlogPostState state) => state switch
+    public static string BadgeClass(ContentState state) => state switch
     {
-        BlogPostState.Published => "admin-badge--success",
-        BlogPostState.PendingReview => "admin-badge--accent",
-        BlogPostState.ChangesRequested => "admin-badge--danger",
-        BlogPostState.Scheduled => "admin-badge--info",
+        ContentState.Published => "admin-badge--success",
+        ContentState.PendingReview => "admin-badge--accent",
+        ContentState.ChangesRequested => "admin-badge--danger",
+        ContentState.Scheduled => "admin-badge--info",
         _ => "admin-badge--muted"
     };
 }
@@ -91,6 +91,12 @@ public class BlogPostFormModel
     [StringLength(300)]
     public string? ImageUrl { get; set; }
 
+    /// <summary>true: "Tam sığdır", false: "Doldur".</summary>
+    public bool ImageContain { get; set; }
+
+    [StringLength(20)]
+    public string? ImageFocus { get; set; }
+
     public string Content { get; set; } = "";
 
     [Display(Name = "Yayın tarihi")]
@@ -104,6 +110,8 @@ public class BlogPostFormModel
         Category = dto.Category,
         Author = dto.Author,
         ImageUrl = dto.ImageUrl,
+        ImageContain = dto.ImageContain,
+        ImageFocus = dto.ImageFocus,
         Content = dto.Content,
         PublishedAt = dto.PublishedAt
     };
@@ -116,6 +124,8 @@ public class BlogPostFormModel
         Category = Category,
         Author = Author,
         ImageUrl = ImageUrl,
+        ImageContain = ImageContain,
+        ImageFocus = ImageFocus,
         Content = Content,
         PublishedAt = PublishedAt
     };

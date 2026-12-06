@@ -129,6 +129,13 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.Property<int?>("CreatedByUserId")
                         .HasColumnType("int");
 
+                    b.Property<bool>("ImageContain")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ImageFocus")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<string>("ImageUrl")
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
@@ -185,6 +192,7 @@ namespace KirmiziFil.DataAccess.Migrations
                             Category = "Repair",
                             Content = "<p>Repair Cafe'ye en sık gelen eşyaların başında <strong>tost makineleri</strong> geliyor. Çoğu zaman sahipleri cihazın \"bittiğini\" düşünüyor; oysa arızaların büyük kısmı birkaç liralık bir parçayla çözülüyor.</p>\r\n<h2>En sık karşılaştığımız arızalar</h2>\r\n<ul>\r\n<li><strong>Kopmuş ya da ezilmiş kablo:</strong> Fişe yakın kısımda kırılan kablo, cihazın hiç çalışmamasına neden olur.</li>\r\n<li><strong>Termal sigorta:</strong> Aşırı ısınmada kendini koruyan küçük bir parça; değiştirmesi kolaydır.</li>\r\n<li><strong>Gevşemiş bağlantılar:</strong> Isınıp soğumayla zamanla gevşeyen vidalar.</li>\r\n</ul>\r\n<h2>Neden önemli?</h2>\r\n<p>Bir tost makinesini onarmak, yenisini almaya göre hem cebinizi hem de doğayı korur. Elektronik atık, <em>en hızlı büyüyen</em> atık türlerinden biri.</p>\r\n<blockquote>Her onarılan eşya, çöpe gitmeyen bir hikâyedir.</blockquote>\r\n<p style=\"text-align: center;\"><strong>Bir sonraki Repair Cafe'de görüşmek üzere!</strong></p>\r\n<p><small>Not: Elektrikli cihazları onarmadan önce mutlaka fişten çekin; gönüllülerimiz güvenlik kontrolünü birlikte yapar.</small></p>",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            ImageContain = false,
                             IsPublished = true,
                             PublishedAt = new DateTime(2026, 11, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             ReviewStatus = "Draft",
@@ -199,6 +207,7 @@ namespace KirmiziFil.DataAccess.Migrations
                             Category = "İkinci El",
                             Content = "<p>İkinci el alışveriş, hem bütçe hem de gezegen için akıllıca bir tercih. Ama birkaç noktaya dikkat etmek, pişmanlığı önler.</p>\r\n<h2>1. Önce çalıştığını görün</h2>\r\n<p>Elektronik bir eşya alıyorsanız mutlaka <strong>çalışır hâlde</strong> görmek isteyin.</p>\r\n<h2>2. Parçaları eksiksiz mi?</h2>\r\n<p>Şarj aleti, kapak, vida gibi küçük parçalar sonradan bulunması en zor olanlardır.</p>\r\n<h2>3. Onarım payını hesaba katın</h2>\r\n<p>Küçük bir kusur pazarlıkta avantajdır; Repair Cafe'de birlikte giderebiliriz.</p>\r\n<h2>4. Malzemeye bakın</h2>\r\n<p>Masif ahşap bir mobilya, sunta bir mobilyadan çok daha uzun ömürlüdür ve yenilenebilir.</p>\r\n<h2>5. Hikâyesini sorun</h2>\r\n<p><em>Eşyanın nereden geldiğini bilmek</em>, ona ikinci bir hayat verirken bağ kurmayı da kolaylaştırır.</p>",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            ImageContain = false,
                             IsPublished = true,
                             PublishedAt = new DateTime(2026, 11, 27, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             ReviewStatus = "Draft",
@@ -213,6 +222,7 @@ namespace KirmiziFil.DataAccess.Migrations
                             Category = "Kafe",
                             Content = "<p>Askıda kahve, Napoli'den dünyaya yayılmış bir dayanışma geleneği: Bir kahve içerken bir tane de \"askıya\" bırakırsınız; ihtiyacı olan biri gelip onu içer.</p>\r\n<h2>Kırmızı Fil'de nasıl işliyor?</h2>\r\n<ol>\r\n<li>Kasada <strong>askıda kahve</strong> için ödeme yaparsınız.</li>\r\n<li>Askıdaki kahve sayısı panoya işlenir.</li>\r\n<li>İhtiyacı olan herkes, soru sorulmadan kahvesini alabilir.</li>\r\n</ol>\r\n<blockquote>Bir fincan kahve küçük bir şey; ama paylaşıldığında bir mahalleyi ısıtabilir.</blockquote>\r\n<p>Kahvenin yanında <em>askıda kitap</em> ve <em>askıda yemek</em> uygulamalarımızı da yakında başlatıyoruz.</p>",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            ImageContain = false,
                             IsPublished = true,
                             PublishedAt = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             ReviewStatus = "Draft",
@@ -227,6 +237,7 @@ namespace KirmiziFil.DataAccess.Migrations
                             Category = "Repair",
                             Content = "<p>Ayşe Hanım, annesinden kalan masa lambasını bir kasım akşamı Repair Cafe'ye getirdi. Lamba yıllardır yanmıyordu ama atmaya da kıyamamıştı.</p>\r\n<h2>Ne bulduk?</h2>\r\n<p>Gönüllümüz Mehmet ile lambayı birlikte açtıklarında sorunun <strong>eskimiş bir kablo</strong> ve <strong>çatlamış bir duy</strong> olduğunu gördüler. Toplam parça maliyeti bir kahve parasından azdı.</p>\r\n<blockquote>\"Annemin masasında yanan ışığı yeniden görmek, sanki onu biraz geri getirdi.\"</blockquote>\r\n<h2>Birlikte onarmak</h2>\r\n<p>Ayşe Hanım kabloyu kendisi bağladı; artık bir sonraki arızada ne yapacağını biliyor. Repair Cafe'nin amacı da tam olarak bu: <em>onarımı birlikte öğrenmek.</em></p>\r\n<p style=\"text-align: right;\"><small>Fotoğraflar, Ayşe Hanım'ın izniyle yakında eklenecektir.</small></p>",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            ImageContain = false,
                             IsPublished = true,
                             PublishedAt = new DateTime(2026, 10, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             ReviewStatus = "Draft",
@@ -288,11 +299,21 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("CreatedByUserId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("EndDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool>("ImageContain")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ImageFocus")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("ImageUrl")
                         .HasMaxLength(300)
@@ -314,12 +335,26 @@ namespace KirmiziFil.DataAccess.Migrations
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
 
+                    b.Property<string>("ReviewNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("ReviewStatus")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("Draft");
+
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasMaxLength(180)
                         .HasColumnType("nvarchar(180)");
 
                     b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("SubmittedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Summary")
@@ -350,10 +385,12 @@ namespace KirmiziFil.DataAccess.Migrations
                             Category = "Repair",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             EndDate = new DateTime(2026, 12, 11, 17, 0, 0, 0, DateTimeKind.Unspecified),
+                            ImageContain = false,
                             IsPublished = true,
                             Location = "Kırmızı Fil Kafe",
                             Participation = "None",
                             Price = 0m,
+                            ReviewStatus = "Draft",
                             Slug = "repair-cafe-elektronik-onarim-gunu",
                             StartDate = new DateTime(2026, 12, 11, 14, 0, 0, 0, DateTimeKind.Unspecified),
                             Summary = "Bozulan elektronik eşyanı getir, gönüllü tamircilerimizle birlikte onaralım. Kayıt için Repair sayfasındaki formu kullanabilirsin.",
@@ -365,10 +402,12 @@ namespace KirmiziFil.DataAccess.Migrations
                             Category = "Repair",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             EndDate = new DateTime(2026, 12, 26, 17, 0, 0, 0, DateTimeKind.Unspecified),
+                            ImageContain = false,
                             IsPublished = true,
                             Location = "Kırmızı Fil Kafe",
                             Participation = "Rsvp",
                             Price = 0m,
+                            ReviewStatus = "Draft",
                             Slug = "dikis-ve-tamir-bulusmasi",
                             StartDate = new DateTime(2026, 12, 26, 14, 0, 0, 0, DateTimeKind.Unspecified),
                             Summary = "Söküğü olan, düğmesi kopmuş kıyafetlerini getir; birlikte onaralım, sohbet edelim, deneyimlerimizi paylaşalım.",
@@ -380,10 +419,12 @@ namespace KirmiziFil.DataAccess.Migrations
                             Category = "Repair",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             EndDate = new DateTime(2026, 12, 27, 17, 0, 0, 0, DateTimeKind.Unspecified),
+                            ImageContain = false,
                             IsPublished = true,
                             Location = "Kırmızı Fil Atölye",
                             Participation = "None",
                             Price = 0m,
+                            ReviewStatus = "Draft",
                             Slug = "repair-cafe-mobilya-yenileme-gunu",
                             StartDate = new DateTime(2026, 12, 27, 14, 0, 0, 0, DateTimeKind.Unspecified),
                             Summary = "Sallanan sandalyeni, çizilmiş sehpanı getir; gönüllülerimizle birlikte elden geçirelim.",
@@ -396,10 +437,12 @@ namespace KirmiziFil.DataAccess.Migrations
                             Category = "Kafe",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             EndDate = new DateTime(2027, 1, 3, 14, 0, 0, 0, DateTimeKind.Unspecified),
+                            ImageContain = false,
                             IsPublished = true,
                             Location = "Kırmızı Fil Kafe",
                             Participation = "Registration",
                             Price = 350m,
+                            ReviewStatus = "Draft",
                             Slug = "vegan-brunch",
                             StartDate = new DateTime(2027, 1, 3, 11, 0, 0, 0, DateTimeKind.Unspecified),
                             Summary = "Mevsim ürünleriyle hazırlanan vegan brunch sofrasında buluşuyoruz. Yer sınırlı, kayıt gerekli.",
@@ -411,10 +454,12 @@ namespace KirmiziFil.DataAccess.Migrations
                             Category = "Repair",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             EndDate = new DateTime(2027, 1, 16, 15, 0, 0, 0, DateTimeKind.Unspecified),
+                            ImageContain = false,
                             IsPublished = true,
                             Location = "Kırmızı Fil Bahçe",
                             Participation = "None",
                             Price = 0m,
+                            ReviewStatus = "Draft",
                             Slug = "repair-cafe-bisiklet-tamir-gunu",
                             StartDate = new DateTime(2027, 1, 16, 11, 0, 0, 0, DateTimeKind.Unspecified),
                             Summary = "Patlak lastik, gevşek fren, paslı zincir... Bisikletini getir, birlikte bakımını yapalım.",
@@ -426,10 +471,12 @@ namespace KirmiziFil.DataAccess.Migrations
                             Category = "Repair",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             EndDate = new DateTime(2027, 1, 23, 17, 0, 0, 0, DateTimeKind.Unspecified),
+                            ImageContain = false,
                             IsPublished = true,
                             Location = "Kırmızı Fil Kafe",
                             Participation = "None",
                             Price = 0m,
+                            ReviewStatus = "Draft",
                             Slug = "repair-cafe-kucuk-ev-aletleri",
                             StartDate = new DateTime(2027, 1, 23, 14, 0, 0, 0, DateTimeKind.Unspecified),
                             Summary = "Tost makinesi, saç kurutma makinesi, mikser... Çalışmayan küçük ev aletlerini birlikte onarıyoruz.",
@@ -441,10 +488,12 @@ namespace KirmiziFil.DataAccess.Migrations
                             Category = "Kitap Kulübü",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             EndDate = new DateTime(2026, 12, 17, 21, 0, 0, 0, DateTimeKind.Unspecified),
+                            ImageContain = false,
                             IsPublished = true,
                             Location = "Kırmızı Fil Kafe",
                             Participation = "Rsvp",
                             Price = 0m,
+                            ReviewStatus = "Draft",
                             Slug = "kitap-kulubu-aralik-bulusmasi",
                             StartDate = new DateTime(2026, 12, 17, 19, 0, 0, 0, DateTimeKind.Unspecified),
                             Summary = "Ayın kitabını kahve eşliğinde birlikte konuşuyoruz. Kitabı bitirmemiş olsan da gel.",
@@ -456,10 +505,12 @@ namespace KirmiziFil.DataAccess.Migrations
                             Category = "Film",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             EndDate = new DateTime(2026, 12, 20, 22, 0, 0, 0, DateTimeKind.Unspecified),
+                            ImageContain = false,
                             IsPublished = true,
                             Location = "Kırmızı Fil Kafe",
                             Participation = "None",
                             Price = 0m,
+                            ReviewStatus = "Draft",
                             Slug = "film-gosterimi-onarim-uzerine",
                             StartDate = new DateTime(2026, 12, 20, 19, 30, 0, 0, DateTimeKind.Unspecified),
                             Summary = "Tüketim ve onarım üzerine bir belgesel izliyor, ardından sohbet ediyoruz.",
@@ -471,10 +522,12 @@ namespace KirmiziFil.DataAccess.Migrations
                             Category = "Söyleşi",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             EndDate = new DateTime(2027, 1, 14, 21, 0, 0, 0, DateTimeKind.Unspecified),
+                            ImageContain = false,
                             IsPublished = true,
                             Location = "Kırmızı Fil Kafe",
                             Participation = "Rsvp",
                             Price = 0m,
+                            ReviewStatus = "Draft",
                             Slug = "soylesi-dongusel-ekonomi-ve-mahalle",
                             StartDate = new DateTime(2027, 1, 14, 19, 0, 0, 0, DateTimeKind.Unspecified),
                             Summary = "Mahallede onarım, paylaşım ve yeniden kullanım nasıl yaygınlaşır? Konuklarımızla birlikte tartışıyoruz.",
@@ -486,10 +539,12 @@ namespace KirmiziFil.DataAccess.Migrations
                             Category = "Takas",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             EndDate = new DateTime(2027, 1, 24, 17, 0, 0, 0, DateTimeKind.Unspecified),
+                            ImageContain = false,
                             IsPublished = true,
                             Location = "Kırmızı Fil Kafe",
                             Participation = "None",
                             Price = 0m,
+                            ReviewStatus = "Draft",
                             Slug = "takas-gunu",
                             StartDate = new DateTime(2027, 1, 24, 12, 0, 0, 0, DateTimeKind.Unspecified),
                             Summary = "Kullanmadığın kıyafet, kitap ve eşyaları getir, ihtiyacın olanı al. Para yok, paylaşım var.",
@@ -772,15 +827,25 @@ namespace KirmiziFil.DataAccess.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("Capacity")
+                    b.Property<int?>("Capacity")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("CreatedByUserId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("ImageContain")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ImageFocus")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("ImageUrl")
                         .HasMaxLength(300)
@@ -801,10 +866,24 @@ namespace KirmiziFil.DataAccess.Migrations
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
 
+                    b.Property<string>("ReviewNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("ReviewStatus")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("Draft");
+
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasMaxLength(180)
                         .HasColumnType("nvarchar(180)");
+
+                    b.Property<DateTime?>("SubmittedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Summary")
                         .IsRequired()
@@ -830,9 +909,11 @@ namespace KirmiziFil.DataAccess.Migrations
                             Capacity = 12,
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "Bu atölyenin detaylı açıklaması yakında eklenecek.",
+                            ImageContain = false,
                             IsPublished = true,
                             Location = "Kırmızı Fil Atölye",
                             Price = 100m,
+                            ReviewStatus = "Draft",
                             Slug = "fanzin-hazirlama-atolyesi",
                             Summary = "Kes, yapıştır, yaz, çoğalt! Kendi fanzinini baştan sona hazırlıyoruz; malzemeler bizden.",
                             Title = "Fanzin Hazırlama Atölyesi"
@@ -843,9 +924,11 @@ namespace KirmiziFil.DataAccess.Migrations
                             Capacity = 10,
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "Bu atölyenin detaylı açıklaması yakında eklenecek.",
+                            ImageContain = false,
                             IsPublished = true,
                             Location = "Kırmızı Fil Atölye",
                             Price = 150m,
+                            ReviewStatus = "Draft",
                             Slug = "sokuklere-son-temel-dikis",
                             Summary = "Düğme dikmekten paça kısaltmaya, günlük hayatta işine yarayacak temel dikiş teknikleri.",
                             Title = "Söküklere Son: Temel Dikiş"
@@ -856,9 +939,11 @@ namespace KirmiziFil.DataAccess.Migrations
                             Capacity = 10,
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "Bu atölyenin detaylı açıklaması yakında eklenecek.",
+                            ImageContain = false,
                             IsPublished = true,
                             Location = "Kırmızı Fil Kafe",
                             Price = 350m,
+                            ReviewStatus = "Draft",
                             Slug = "vegan-peynir-yapim-atolyesi",
                             Summary = "Kaju ve fermantasyonla evde vegan peynir yapmayı öğreniyoruz; yaptığın peyniri evine götürüyorsun.",
                             Title = "Vegan Peynir Yapım Atölyesi"
@@ -869,9 +954,11 @@ namespace KirmiziFil.DataAccess.Migrations
                             Capacity = 8,
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "Bu atölyenin detaylı açıklaması yakında eklenecek.",
+                            ImageContain = false,
                             IsPublished = true,
                             Location = "Kırmızı Fil Atölye",
                             Price = 1200m,
+                            ReviewStatus = "Draft",
                             Slug = "seramige-giris-4-hafta",
                             Summary = "Dört hafta boyunca elde şekillendirme, tornaya giriş ve sırlama. Kendi kupanı yapıp evine götür.",
                             Title = "Seramiğe Giriş (4 Hafta)"
@@ -882,9 +969,11 @@ namespace KirmiziFil.DataAccess.Migrations
                             Capacity = 6,
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "Bu atölyenin detaylı açıklaması yakında eklenecek.",
+                            ImageContain = false,
                             IsPublished = true,
                             Location = "Kırmızı Fil Atölye",
                             Price = 400m,
+                            ReviewStatus = "Draft",
                             Slug = "ahsap-kasik-oyma",
                             Summary = "Bir parça ahşaptan, el aletleriyle kendi kaşığını oy. Malzemeler dahildir.",
                             Title = "Ahşap Kaşık Oyma"
@@ -895,9 +984,11 @@ namespace KirmiziFil.DataAccess.Migrations
                             Capacity = 10,
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "Bu atölyenin detaylı açıklaması yakında eklenecek.",
+                            ImageContain = false,
                             IsPublished = true,
                             Location = "Kırmızı Fil Atölye",
                             Price = 300m,
+                            ReviewStatus = "Draft",
                             Slug = "linol-baski-atolyesi",
                             Summary = "Linol kalıbını oy, mürekkeple, kendi baskılarını çıkar. Başlangıç seviyesine uygundur.",
                             Title = "Linol Baskı Atölyesi"

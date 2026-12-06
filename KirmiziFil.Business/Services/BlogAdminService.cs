@@ -19,7 +19,7 @@ public partial class BlogAdminService : IBlogAdminService
         _repository = repository;
     }
 
-    public async Task<IReadOnlyList<BlogPostAdminListItemDto>> GetAllAsync(BlogActorDto actor)
+    public async Task<IReadOnlyList<BlogPostAdminListItemDto>> GetAllAsync(ContentActorDto actor)
     {
         var posts = await _repository.GetAllForAdminAsync();
 
@@ -39,7 +39,7 @@ public partial class BlogAdminService : IBlogAdminService
         }).ToList();
     }
 
-    public async Task<BlogPostEditorDto?> GetForEditAsync(int id, BlogActorDto actor)
+    public async Task<BlogPostEditorDto?> GetForEditAsync(int id, ContentActorDto actor)
     {
         var post = await _repository.GetByIdAsync(id);
 
@@ -63,6 +63,8 @@ public partial class BlogAdminService : IBlogAdminService
                 Category = post.Category,
                 Author = post.Author,
                 ImageUrl = post.ImageUrl,
+                ImageContain = post.ImageContain,
+                ImageFocus = post.ImageFocus,
                 Content = BlogContentSanitizer.Sanitize(post.Content),
                 PublishedAt = post.PublishedAt
             }
@@ -74,7 +76,7 @@ public partial class BlogAdminService : IBlogAdminService
         return await _repository.GetAllCategoriesAsync();
     }
 
-    public async Task<OperationResultDto> CreateAsync(BlogPostEditDto dto, BlogSaveAction action, BlogActorDto actor)
+    public async Task<OperationResultDto> CreateAsync(BlogPostEditDto dto, ContentSaveAction action, ContentActorDto actor)
     {
         var post = new BlogPost { CreatedByUserId = actor.UserId };
 
@@ -91,7 +93,7 @@ public partial class BlogAdminService : IBlogAdminService
     }
 
     public async Task<OperationResultDto> UpdateAsync(
-        int id, BlogPostEditDto dto, BlogSaveAction action, string? reviewNote, BlogActorDto actor)
+        int id, BlogPostEditDto dto, ContentSaveAction action, string? reviewNote, ContentActorDto actor)
     {
         var post = await _repository.GetByIdAsync(id);
 
@@ -117,7 +119,7 @@ public partial class BlogAdminService : IBlogAdminService
         return OperationResultDto.Ok(post.Id);
     }
 
-    public async Task<OperationResultDto> DeleteAsync(int id, BlogActorDto actor)
+    public async Task<OperationResultDto> DeleteAsync(int id, ContentActorDto actor)
     {
         var post = await _repository.GetByIdAsync(id);
 
@@ -140,92 +142,30 @@ public partial class BlogAdminService : IBlogAdminService
         return _repository.CountPendingReviewAsync();
     }
 
-    /// <summary>Yönetici her yazıyı; editör yalnızca kendi yazdığı ve yayında olmayan yazıları düzenler.</summary>
-    private static bool CanEdit(BlogPost post, BlogActorDto actor)
+    private static bool CanEdit(BlogPost post, ContentActorDto actor) => ReviewWorkflow.CanEdit(post, actor);
+
+    /// <summary>Ortak durum + blog'a özel "zamanlandı".</summary>
+    private static ContentState StateOf(BlogPost post)
     {
-        return actor.IsAdmin || (!post.IsPublished && post.CreatedByUserId == actor.UserId);
+        var state = ReviewWorkflow.StateOf(post);
+        return state == ContentState.Published && post.PublishedAt > DateTime.Now ? ContentState.Scheduled : state;
     }
 
-    private static BlogPostState StateOf(BlogPost post)
+    /// <summary>Onay akışı + blog'a özel yayın tarihi kuralı.</summary>
+    private static string? ApplyAction(BlogPost post, BlogPostEditDto dto, ContentSaveAction action, string? reviewNote, ContentActorDto actor)
     {
-        if (post.IsPublished)
+        var error = ReviewWorkflow.Apply(post, action, reviewNote, actor);
+
+        if (error is not null)
         {
-            return post.PublishedAt > DateTime.Now ? BlogPostState.Scheduled : BlogPostState.Published;
+            return error;
         }
 
-        return post.ReviewStatus switch
-        {
-            BlogReviewStatus.PendingReview => BlogPostState.PendingReview,
-            BlogReviewStatus.ChangesRequested => BlogPostState.ChangesRequested,
-            _ => BlogPostState.Draft
-        };
-    }
+        post.PublishedAt = action == ContentSaveAction.Publish
+            ? dto.PublishedAt ?? post.PublishedAt ?? DateTime.Now
+            : dto.PublishedAt;
 
-    /// <summary>Düğmeye göre yayın/onay durumunu ayarlar; hata varsa mesajını döner.</summary>
-    private static string? ApplyAction(BlogPost post, BlogPostEditDto dto, BlogSaveAction action, string? reviewNote, BlogActorDto actor)
-    {
-        switch (action)
-        {
-            case BlogSaveAction.SaveDraft:
-                // Düzeltme istenmiş yazıyı editör kaydederken not görünür kalsın.
-                if (!(post.ReviewStatus == BlogReviewStatus.ChangesRequested && !actor.IsAdmin && !post.IsPublished))
-                {
-                    post.ReviewStatus = BlogReviewStatus.Draft;
-                }
-
-                post.IsPublished = false;
-                post.PublishedAt = dto.PublishedAt;
-                return null;
-
-            case BlogSaveAction.SubmitForReview:
-                if (post.IsPublished)
-                {
-                    return "Yayındaki bir yazı onaya gönderilemez.";
-                }
-
-                post.ReviewStatus = BlogReviewStatus.PendingReview;
-                post.ReviewNote = null;
-                post.SubmittedAt = DateTime.Now;
-                post.PublishedAt = dto.PublishedAt;
-                return null;
-
-            case BlogSaveAction.Publish:
-                if (!actor.IsAdmin)
-                {
-                    return "Yazıları yalnızca yöneticiler yayınlayabilir; yazını onaya gönder.";
-                }
-
-                post.IsPublished = true;
-                post.PublishedAt = dto.PublishedAt ?? post.PublishedAt ?? DateTime.Now;
-                post.ReviewStatus = BlogReviewStatus.Draft;
-                post.ReviewNote = null;
-                return null;
-
-            case BlogSaveAction.RequestChanges:
-                if (!actor.IsAdmin)
-                {
-                    return "Bu işlemi yalnızca yöneticiler yapabilir.";
-                }
-
-                if (string.IsNullOrWhiteSpace(reviewNote))
-                {
-                    return "Düzeltme isterken editöre ne yapması gerektiğini bir notla yaz.";
-                }
-
-                if (reviewNote.Length > 1000)
-                {
-                    return "Not en fazla 1000 karakter olabilir.";
-                }
-
-                post.IsPublished = false;
-                post.ReviewStatus = BlogReviewStatus.ChangesRequested;
-                post.ReviewNote = reviewNote.Trim();
-                post.PublishedAt = dto.PublishedAt;
-                return null;
-
-            default:
-                return "Geçersiz işlem.";
-        }
+        return null;
     }
 
     /// <summary>Formdaki metin alanlarını yazıya uygular; hata varsa mesajını döner.</summary>
@@ -239,37 +179,20 @@ public partial class BlogAdminService : IBlogAdminService
             return "Yazının içeriği boş olamaz.";
         }
 
-        var slug = SlugGenerator.From(string.IsNullOrWhiteSpace(dto.Slug) ? dto.Title : dto.Slug);
+        var (slug, slugError) = await ReviewWorkflow.ResolveSlugAsync(
+            dto.Slug, dto.Title, candidate => _repository.SlugExistsAsync(candidate, id));
 
-        if (slug.Length == 0)
+        if (slugError is not null)
         {
-            return "Başlıktan bir adres üretilemedi; adres alanını elle doldur.";
-        }
-
-        // Adres boş bırakıldıysa ve başkası kullanıyorsa sonuna sayı eklenir; elle yazıldıysa uyarılır.
-        if (await _repository.SlugExistsAsync(slug, id))
-        {
-            if (!string.IsNullOrWhiteSpace(dto.Slug))
-            {
-                return $"\"{slug}\" adresi başka bir yazıda kullanılıyor.";
-            }
-
-            var baseSlug = slug.Length > SlugGenerator.MaxLength - 4 ? slug[..(SlugGenerator.MaxLength - 4)] : slug;
-            var n = 2;
-
-            do
-            {
-                slug = $"{baseSlug}-{n++}";
-            }
-            while (await _repository.SlugExistsAsync(slug, id));
+            return slugError;
         }
 
         post.Title = dto.Title.Trim();
-        post.Slug = slug;
+        post.Slug = slug!;
         post.Summary = dto.Summary.Trim();
         post.Category = dto.Category.Trim();
         post.Author = dto.Author.Trim();
-        post.ImageUrl = string.IsNullOrWhiteSpace(dto.ImageUrl) ? null : dto.ImageUrl.Trim();
+        CoverImage.Apply(post, dto.ImageUrl, dto.ImageContain, dto.ImageFocus);
         post.Content = content;
 
         return null;

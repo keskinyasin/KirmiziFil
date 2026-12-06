@@ -9,4 +9,6 @@ public class DashboardViewModel
     public int BlogReadsWeek { get; set; }
     public int NewSuggestions { get; set; }
     public int PendingPosts { get; set; }
+    public int PendingWorkshops { get; set; }
+    public int PendingEvents { get; set; }
 }

@@ -65,3 +65,6 @@ Local IDE / tool files
 .slnx
 
 KirmiziFil.Web/wwwroot/css/style.css
+
+# Panelden yüklenen görseller (içerik, kod değil)
+KirmiziFil.Web/wwwroot/uploads/

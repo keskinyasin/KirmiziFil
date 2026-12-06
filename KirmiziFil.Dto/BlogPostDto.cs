@@ -9,6 +9,12 @@ public class BlogPostDto
     public string Category { get; set; } = "";
     public string Author { get; set; } = "";
     public string? ImageUrl { get; set; }
+
+    /// <summary>true: "Tam sığdır", false: "Doldur".</summary>
+    public bool ImageContain { get; set; }
+
+    /// <summary>"Doldur"da odak noktası, örn. "50% 30%".</summary>
+    public string? ImageFocus { get; set; }
     public DateTime? PublishedAt { get; set; }
     public DateTime CreatedAt { get; set; }
 }

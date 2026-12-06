@@ -14,13 +14,8 @@ public class BlogPostConfiguration : IEntityTypeConfiguration<BlogPost>
         builder.Property(b => b.Content).IsRequired();
         builder.Property(b => b.Category).HasMaxLength(60).IsRequired();
         builder.Property(b => b.Author).HasMaxLength(100).IsRequired();
-        builder.Property(b => b.ImageUrl).HasMaxLength(300);
-        builder.Property(b => b.ReviewStatus)
-            .HasConversion<string>()
-            .HasMaxLength(20)
-            .HasDefaultValue(BlogReviewStatus.Draft)
-            .HasSentinel(BlogReviewStatus.Draft);
-        builder.Property(b => b.ReviewNote).HasMaxLength(1000);
+        builder.ConfigureCover();
+        builder.ConfigureReview();
 
         builder.HasIndex(b => b.Slug).IsUnique();
         builder.HasIndex(b => b.PublishedAt);

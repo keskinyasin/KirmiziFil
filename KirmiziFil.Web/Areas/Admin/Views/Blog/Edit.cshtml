@@ -4,11 +4,19 @@
     var isNew = Model.Id is null;
     ViewData["Title"] = isNew ? "Yeni yazı" : "Yazıyı düzenle";
     var safeContent = KirmiziFil.Business.Content.BlogContentSanitizer.Sanitize(Model.Form.Content);
-    var isPending = Model.State == BlogPostState.PendingReview;
-    var isLiveOrScheduled = Model.State is BlogPostState.Published or BlogPostState.Scheduled;
+    var isPending = Model.State == ContentState.PendingReview;
+    var isLiveOrScheduled = Model.State is ContentState.Published or ContentState.Scheduled;
     var tr = new System.Globalization.CultureInfo("tr-TR");
     var submittedShort = Model.SubmittedAt is null ? "" : $" ({Model.SubmittedAt.Value.ToString("d MMMM HH:mm", tr)})";
     var submittedLong = Model.SubmittedAt is null ? "" : $", {Model.SubmittedAt.Value.ToString("d MMMM yyyy HH:mm", tr)}";
+
+    var categorySelect = new CategorySelectViewModel
+    {
+        Options = Model.Categories,
+        Value = Model.Form.Category,
+        MaxLength = 60,
+        Error = ViewData.ModelState["Form.Category"]?.Errors.FirstOrDefault()?.ErrorMessage
+    };
 }
 
 @section Styles {
@@ -28,12 +36,12 @@
 
 <form id="blog-form" method="post"
       asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@Model.Id"
-      class="admin-editor" novalidate
+      class="admin-editor" novalidate data-content-form
       data-upload-url="@Url.Action("UploadImage")">
 
     <div asp-validation-summary="ModelOnly" class="form-alert form-alert--error admin-editor__errors"></div>
 
-    @if (Model.State == BlogPostState.ChangesRequested && !string.IsNullOrEmpty(Model.ReviewNote))
+    @if (Model.State == ContentState.ChangesRequested && !string.IsNullOrEmpty(Model.ReviewNote))
     {
         <div class="form-alert form-alert--info admin-editor__errors" role="status">
             <strong>Yönetici düzeltme istedi</strong>
@@ -111,12 +119,12 @@
 
     <aside class="admin-editor__side">
 
-        <div class="admin-card">
+        <div class="admin-card admin-editor__publish">
 
             <h2 class="admin-card__title">Yayın</h2>
 
             <p class="admin-editor__state">
-                Durum: <span class="admin-badge @BlogStateLabels.BadgeClass(Model.State)">@BlogStateLabels.Name(Model.State)</span>
+                Durum: <span class="admin-badge @ContentStateLabels.BadgeClass(Model.State)">@ContentStateLabels.Name(Model.State)</span>
             </p>
 
             <div class="form__group">
@@ -168,18 +176,7 @@
 
         <div class="admin-card">
 
-            <div class="form__group">
-                <label asp-for="Form.Category" class="form__label"></label>
-                <input asp-for="Form.Category" class="form__input" list="category-list" autocomplete="off" />
-                <datalist id="category-list">
-                    @foreach (var category in Model.Categories)
-                    {
-                        <option value="@category"></option>
-                    }
-                </datalist>
-                <span class="admin-hint">Listeden seç ya da yeni bir kategori yaz.</span>
-                <span asp-validation-for="Form.Category" class="form__error"></span>
-            </div>
+            <partial name="_CategorySelect" model="categorySelect" />
 
             <div class="form__group">
                 <label asp-for="Form.Author" class="form__label"></label>
@@ -199,29 +196,7 @@
 
         </div>
 
-        <div class="admin-card">
-
-            <h2 class="admin-card__title">Kapak görseli</h2>
-
-            <input type="hidden" asp-for="Form.ImageUrl" id="cover-input" />
-
-            <div class="admin-cover" id="cover">
-                <img id="cover-preview" src="@Model.Form.ImageUrl" alt="" hidden="@string.IsNullOrEmpty(Model.Form.ImageUrl)" />
-                <p class="admin-empty" id="cover-empty" hidden="@(!string.IsNullOrEmpty(Model.Form.ImageUrl))">Görsel yok</p>
-            </div>
-
-            <div class="admin-cover__actions">
-                <label class="btn btn--outline btn--sm admin-cover__pick">
-                    Görsel seç
-                    <input type="file" id="cover-file" accept="image/jpeg,image/png,image/webp" hidden />
-                </label>
-                <button type="button" class="btn btn--text btn--sm" id="cover-remove"
-                        hidden="@string.IsNullOrEmpty(Model.Form.ImageUrl)">Kaldır</button>
-            </div>
-            <span class="admin-hint">JPG, PNG veya WebP; en fazla 5 MB. Yatay (örn. 1600×900) görseller en iyi sonucu verir.</span>
-            <p class="admin-hint admin-cover__status" id="cover-status" role="status"></p>
-
-        </div>
+        <partial name="_CoverPicker" model="@(new CoverPickerViewModel { Value = Model.Form.ImageUrl, Contain = Model.Form.ImageContain, Focus = Model.Form.ImageFocus, Folder = "blog" })" />
 
     </aside>
 
@@ -237,5 +212,6 @@
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    <script src="~/js/admin/content-form.js" asp-append-version="true"></script>
     <script src="~/js/admin/blog-editor.js" asp-append-version="true"></script>
 }

@@ -1,0 +1,106 @@
+﻿@model WorkshopListViewModel
+
+@{
+    ViewData["Title"] = "Atölyeler";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var isAdmin = User.IsInRole(AppRoles.Admin);
+}
+
+<div class="admin-header admin-header--actions">
+    <div>
+        <h1 class="admin-header__title">Atölyeler</h1>
+        <p class="admin-header__text">
+            @(isAdmin
+                ? "Editörlerin gönderdiği atölyeler “Onay bekliyor” sekmesinde; onaylayınca sitede görünür."
+                : "Atölyeyi hazırlayınca “Onaya gönder”e bas; yönetici onaylayınca sitede görünür.")
+        </p>
+    </div>
+    <a asp-action="Create" class="btn btn--primary btn--md">+ Yeni atölye</a>
+</div>
+
+<nav class="admin-tabs" aria-label="Durum">
+    <a asp-action="Index" class="admin-tabs__tab @(Model.Filter is null ? "admin-tabs__tab--active" : "")">
+        Tümü <span class="admin-badge">@Model.AllItems.Count</span>
+    </a>
+    @foreach (var state in ContentStateTabs.Basic)
+    {
+        var count = Model.CountOf(state);
+        <a asp-action="Index" asp-route-durum="@state"
+           class="admin-tabs__tab @(Model.Filter == state ? "admin-tabs__tab--active" : "")">
+            @ContentStateLabels.Name(state)
+            @if (count > 0)
+            {
+                <span class="admin-badge @(state == ContentState.PendingReview ? "admin-badge--accent" : "")">@count</span>
+            }
+        </a>
+    }
+</nav>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="admin-card"><p class="admin-empty">Burada atölye yok.</p></div>
+}
+else
+{
+    <div class="admin-card admin-card--flush">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th><span class="visually-hidden">Görsel</span></th>
+                    <th>Atölye</th>
+                    <th>Tarih</th>
+                    <th>Kayıt</th>
+                    <th>Durum</th>
+                    <th><span class="visually-hidden">İşlemler</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var w in Model.Items)
+                {
+                    <tr class="@(w.IsPast ? "admin-table__row--muted" : "")">
+                        <td class="admin-table__thumb">
+                            @if (!string.IsNullOrEmpty(w.ImageUrl))
+                            {
+                                <img src="@w.ImageUrl" alt="" loading="lazy" />
+                            }
+                        </td>
+                        <td data-label="Atölye">
+                            @if (w.CanEdit)
+                            {
+                                <a asp-action="Edit" asp-route-id="@w.Id" class="admin-table__title">@w.Title</a>
+                            }
+                            else
+                            {
+                                <span class="admin-table__title">@w.Title</span>
+                            }
+                            <small class="admin-table__sub">@(w.SessionCount > 1 ? $"{w.SessionCount} oturum" : "Tek oturum")@(w.IsPast ? " · geçti" : "")</small>
+                        </td>
+                        <td data-label="Tarih">@(w.FirstSession?.ToString("d MMM yyyy, ddd HH:mm", tr) ?? "—")</td>
+                        <td data-label="Kayıt">
+                            @(w.Capacity is null ? $"{w.Confirmed} · sınırsız" : $"{w.Confirmed} / {w.Capacity}")
+                            @if (w.Waitlisted > 0)
+                            {
+                                <small class="admin-table__sub">+@w.Waitlisted bekleme listesinde</small>
+                            }
+                        </td>
+                        <td data-label="Durum">
+                            <span class="admin-badge @ContentStateLabels.BadgeClass(w.State)">@ContentStateLabels.Name(w.State)</span>
+                        </td>
+                        <td class="admin-table__actions">
+                            @if (w.CanEdit)
+                            {
+                                <a asp-action="Edit" asp-route-id="@w.Id" class="btn btn--text btn--sm">
+                                    @(isAdmin && w.State == ContentState.PendingReview ? "İncele" : "Düzenle")
+                                </a>
+                            }
+                            @if (w.State == ContentState.Published)
+                            {
+                                <a href="/workshop/@w.Slug" target="_blank" rel="noopener" class="btn btn--text btn--sm">Sitede gör</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

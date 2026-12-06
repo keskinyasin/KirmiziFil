@@ -47,12 +47,13 @@ public class EventInfo
     public int? Capacity { get; set; }
     public int? SpotsLeft { get; set; }
     public bool IsFull => SpotsLeft is <= 0;
+    public CoverImageViewModel? Cover { get; set; }
 
     /// <summary>Kartta ve detayda gösterilen katılım bilgisi.</summary>
     public string ParticipationText => Participation switch
     {
         ParticipationType.None => "Kayıt gerekmez",
-        ParticipationType.Rsvp => "Katılacağını bildir",
+        ParticipationType.Rsvp => "Kontenjan sınırsız",
         _ => SpotsLeft switch
         {
             <= 0 => "Dolu · bekleme listesi açık",
@@ -89,7 +90,8 @@ public class EventInfo
             PriceText = entity.Price <= 0 ? "Ücretsiz" : entity.Price.ToString("C0", Turkish),
             Participation = entity.Participation,
             Capacity = hasCapacity ? entity.Capacity : null,
-            SpotsLeft = hasCapacity ? Math.Max(0, entity.Capacity!.Value - confirmedCount) : null
+            SpotsLeft = hasCapacity ? Math.Max(0, entity.Capacity!.Value - confirmedCount) : null,
+            Cover = CoverImageViewModel.From(entity.ImageUrl, entity.ImageContain, entity.ImageFocus, entity.Title)
         };
     }
 }

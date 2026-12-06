@@ -1,0 +1,392 @@
+/* ==========================================
+   ATÖLYE / ETKİNLİK FORMU
+   Kapak görseli yükleme, oturum ekleme/kaldırma, katılım türüne göre kontenjan alanı,
+   Enter ile yanlışlıkla gönderimi engelleme ve kaydetmeden çıkma uyarısı.
+========================================== */
+
+(function () {
+    "use strict";
+
+    var form = document.querySelector("form[data-content-form]");
+
+    if (!form) {
+        return;
+    }
+
+    var tokenInput = form.querySelector('input[name="__RequestVerificationToken"]');
+    var token = tokenInput ? tokenInput.value : "";
+    var dirty = false;
+
+    // ---------- Tarih yardımcıları (datetime-local: "yyyy-MM-ddTHH:mm") ----------
+
+    function parseLocal(value) {
+        if (!value) {
+            return null;
+        }
+
+        var date = new Date(value);
+        return isNaN(date.getTime()) ? null : date;
+    }
+
+    function formatLocal(date) {
+        function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+        return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate()) +
+            "T" + pad(date.getHours()) + ":" + pad(date.getMinutes());
+    }
+
+    function addHours(date, hours) {
+        return new Date(date.getTime() + hours * 3600 * 1000);
+    }
+
+    // Başlangıç değişince bitiş boşsa ya da önceyse, aynı süreyi (yoksa 2 saat) koruyarak kaydır.
+    function linkStartEnd(container) {
+        var start = container.querySelector("[data-session-start]");
+        var end = container.querySelector("[data-session-end]");
+
+        if (!start || !end) {
+            return;
+        }
+
+        var previousStart = parseLocal(start.value);
+
+        start.addEventListener("change", function () {
+            var newStart = parseLocal(start.value);
+            var currentEnd = parseLocal(end.value);
+
+            if (!newStart) {
+                return;
+            }
+
+            var duration = previousStart && currentEnd && currentEnd > previousStart
+                ? (currentEnd - previousStart) / 3600000
+                : 2;
+
+            if (!currentEnd || currentEnd <= newStart || previousStart) {
+                end.value = formatLocal(addHours(newStart, duration));
+            }
+
+            previousStart = newStart;
+        });
+    }
+
+    // ---------- Oturumlar ----------
+
+    var sessions = form.querySelector("[data-sessions]");
+    var template = form.querySelector("template[data-session-template]");
+    var addButton = form.querySelector("[data-session-add]");
+
+    function renumber() {
+        if (!sessions) {
+            return;
+        }
+
+        var rows = sessions.querySelectorAll("[data-session-row]");
+
+        rows.forEach(function (row, i) {
+            row.querySelector("[data-session-number]").textContent = i + 1;
+            row.querySelector("[data-session-start]").name = "Form.Sessions[" + i + "].StartDate";
+            row.querySelector("[data-session-end]").name = "Form.Sessions[" + i + "].EndDate";
+
+            // Tek oturum kaldıysa silinemesin
+            row.querySelector("[data-session-remove]").hidden = rows.length === 1;
+        });
+    }
+
+    if (sessions && template && addButton) {
+        sessions.querySelectorAll("[data-session-row]").forEach(linkStartEnd);
+
+        addButton.addEventListener("click", function () {
+            var rows = sessions.querySelectorAll("[data-session-row]");
+            var last = rows[rows.length - 1];
+            var row = template.content.firstElementChild.cloneNode(true);
+
+            // Bir önceki oturumun bir hafta sonrası
+            if (last) {
+                var lastStart = parseLocal(last.querySelector("[data-session-start]").value);
+                var lastEnd = parseLocal(last.querySelector("[data-session-end]").value);
+
+                if (lastStart) {
+                    row.querySelector("[data-session-start]").value = formatLocal(addHours(lastStart, 24 * 7));
+                }
+
+                if (lastEnd) {
+                    row.querySelector("[data-session-end]").value = formatLocal(addHours(lastEnd, 24 * 7));
+                }
+            }
+
+            sessions.appendChild(row);
+            linkStartEnd(row);
+            renumber();
+            dirty = true;
+            row.querySelector("[data-session-start]").focus();
+        });
+
+        sessions.addEventListener("click", function (event) {
+            var button = event.target.closest("[data-session-remove]");
+
+            if (!button) {
+                return;
+            }
+
+            button.closest("[data-session-row]").remove();
+            renumber();
+            dirty = true;
+        });
+
+        renumber();
+    } else {
+        // Etkinlik: tek başlangıç/bitiş
+        linkStartEnd(form);
+    }
+
+    // ---------- Kayıt alınsın mı? (etkinlik) ----------
+
+    var registrationOnly = form.querySelectorAll("[data-registration-only]");
+    var registrationToggles = form.querySelectorAll("[data-registration-toggle]");
+
+    function toggleRegistration() {
+        var checked = form.querySelector("[data-registration-toggle]:checked");
+        var requires = checked ? checked.value === "true" : true;
+
+        registrationOnly.forEach(function (el) { el.classList.toggle("is-hidden", !requires); });
+    }
+
+    if (registrationToggles.length) {
+        registrationToggles.forEach(function (r) { r.addEventListener("change", toggleRegistration); });
+        toggleRegistration();
+    }
+
+    // ---------- Kontenjan: sınırsız ----------
+
+    form.querySelectorAll("[data-capacity]").forEach(function (box) {
+        var input = box.querySelector("[data-capacity-input]");
+        var unlimited = box.querySelector("[data-capacity-unlimited]");
+        var hint = box.querySelector("[data-capacity-hint]");
+
+        function update() {
+            input.disabled = unlimited.checked;
+
+            if (!unlimited.checked && !input.value) {
+                input.value = "12";
+            }
+
+            if (hint) {
+                hint.textContent = unlimited.checked ? hint.getAttribute("data-unlimited") : hint.getAttribute("data-limited");
+            }
+        }
+
+        unlimited.addEventListener("change", update);
+        update();
+    });
+
+    // ---------- Kategori: listeden seç ya da "Diğer…" ----------
+
+    form.querySelectorAll("[data-category]").forEach(function (box) {
+        var select = box.querySelector("[data-category-select]");
+        var otherBox = box.querySelector("[data-category-other]");
+        var input = box.querySelector("[data-category-input]");
+
+        function update(focus) {
+            var isOther = select.value === "__other";
+
+            otherBox.classList.toggle("is-hidden", !isOther);
+            input.required = isOther;
+
+            if (isOther) {
+                if (focus) {
+                    input.value = "";
+                    input.focus();
+                }
+            } else {
+                input.value = select.value;
+            }
+        }
+
+        select.addEventListener("change", function () { update(true); });
+        update(false);
+    });
+
+    // ---------- Kapak görseli: yükleme, doldur / tam sığdır, odak noktası ----------
+
+    form.querySelectorAll("[data-cover]").forEach(function (box) {
+        var urlInput = box.querySelector("[data-cover-input]");
+        var containInput = box.querySelector("[data-cover-contain]");
+        var focusInput = box.querySelector("[data-cover-focus]");
+        var frame = box.querySelector("[data-cover-frame]");
+        var preview = box.querySelector("[data-cover-preview]");
+        var bg = box.querySelector("[data-cover-bg]");
+        var file = box.querySelector("[data-cover-file]");
+        var status = box.querySelector("[data-cover-status]");
+        var hint = box.querySelector("[data-cover-fit-hint]");
+        var fitButtons = box.querySelectorAll("[data-cover-fit]");
+
+        var focus = parseFocus(focusInput.value);
+
+        function parseFocus(value) {
+            var match = /^\s*(\d+(?:\.\d+)?)%\s+(\d+(?:\.\d+)?)%\s*$/.exec(value || "");
+            return match ? { x: +match[1], y: +match[2] } : { x: 50, y: 50 };
+        }
+
+        function applyFocus() {
+            var x = Math.round(focus.x), y = Math.round(focus.y);
+            preview.style.objectPosition = x + "% " + y + "%";
+            focusInput.value = x === 50 && y === 50 ? "" : x + "% " + y + "%";
+        }
+
+        function isContain() {
+            return containInput.value === "true";
+        }
+
+        function setFit(contain) {
+            containInput.value = contain ? "true" : "false";
+            box.classList.toggle("is-contain", contain);
+
+            fitButtons.forEach(function (b) {
+                b.classList.toggle("is-active", (b.getAttribute("data-cover-fit") === "contain") === contain);
+            });
+
+            hint.textContent = contain
+                ? "Görselin tamamı görünür; boşluk görselin bulanık hâliyle dolar."
+                : "Görseli sürükleyerek kartlarda görünecek bölümü seç.";
+        }
+
+        function setImage(url) {
+            urlInput.value = url || "";
+            box.classList.toggle("is-empty", !url);
+
+            if (url) {
+                preview.src = url;
+                bg.src = url;
+            } else {
+                preview.removeAttribute("src");
+                bg.removeAttribute("src");
+            }
+
+            focus = { x: 50, y: 50 };
+            applyFocus();
+            dirty = true;
+        }
+
+        fitButtons.forEach(function (b) {
+            b.addEventListener("click", function () {
+                setFit(b.getAttribute("data-cover-fit") === "contain");
+                dirty = true;
+            });
+        });
+
+        box.querySelector("[data-cover-center]").addEventListener("click", function () {
+            focus = { x: 50, y: 50 };
+            applyFocus();
+            dirty = true;
+        });
+
+        // Sürükleme: görsel parmağı/fareyi takip eder (sola çekince sağ taraf görünür).
+        var drag = null;
+
+        frame.addEventListener("pointerdown", function (event) {
+            if (isContain() || !urlInput.value) {
+                return;
+            }
+
+            drag = { x: event.clientX, y: event.clientY, fx: focus.x, fy: focus.y };
+            frame.setPointerCapture(event.pointerId);
+            frame.classList.add("is-dragging");
+        });
+
+        frame.addEventListener("pointermove", function (event) {
+            if (!drag) {
+                return;
+            }
+
+            var dx = (event.clientX - drag.x) / frame.clientWidth * 100;
+            var dy = (event.clientY - drag.y) / frame.clientHeight * 100;
+
+            focus = {
+                x: Math.max(0, Math.min(100, drag.fx - dx * 1.5)),
+                y: Math.max(0, Math.min(100, drag.fy - dy * 1.5))
+            };
+
+            applyFocus();
+        });
+
+        function endDrag() {
+            if (drag) {
+                drag = null;
+                frame.classList.remove("is-dragging");
+                dirty = true;
+            }
+        }
+
+        frame.addEventListener("pointerup", endDrag);
+        frame.addEventListener("pointercancel", endDrag);
+
+        file.addEventListener("change", function () {
+            if (!file.files || !file.files.length) {
+                return;
+            }
+
+            var data = new FormData();
+            data.append("file", file.files[0]);
+            data.append("klasor", box.getAttribute("data-folder"));
+            status.textContent = "Yükleniyor…";
+
+            fetch(box.getAttribute("data-upload-url"), {
+                method: "POST",
+                body: data,
+                headers: { "RequestVerificationToken": token },
+                credentials: "same-origin"
+            })
+                .then(function (response) {
+                    return response.json().catch(function () { return {}; }).then(function (json) {
+                        if (!response.ok || !json.url) {
+                            throw new Error(json.error || "Görsel yüklenemedi.");
+                        }
+
+                        return json.url;
+                    });
+                })
+                .then(function (url) {
+                    setImage(url);
+                    status.textContent = "Görsel yüklendi. Kaydetmeyi unutma.";
+                })
+                .catch(function (error) {
+                    status.textContent = error.message;
+                })
+                .finally(function () {
+                    file.value = "";
+                });
+        });
+
+        box.querySelector("[data-cover-remove]").addEventListener("click", function () {
+            setImage(null);
+            setFit(false);
+            status.textContent = "";
+        });
+
+        applyFocus();
+    });
+
+    // ---------- Gönderim ----------
+
+    // Metin kutularında Enter formu göndermesin (yanlışlıkla yayından kaldırma vb. olmasın).
+    form.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
+            event.preventDefault();
+        }
+    });
+
+    form.addEventListener("input", function () { dirty = true; });
+
+    form.addEventListener("submit", function () {
+        renumber();
+        dirty = false;
+    });
+
+    window.addEventListener("beforeunload", function (event) {
+        if (dirty) {
+            event.preventDefault();
+            event.returnValue = "";
+        }
+    });
+})();

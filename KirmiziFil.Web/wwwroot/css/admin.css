@@ -1589,20 +1589,106 @@ table {
 
 /* Kapak görseli */
 .admin-cover {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
   aspect-ratio: 16/9;
   margin-bottom: 0.75rem;
   overflow: hidden;
   border: 1px dashed #D2CFC7;
   border-radius: 0.5rem;
-  background-color: #FAFAF9;
+  background-color: #F3F2EF;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
 }
-.admin-cover img {
+.admin-cover.is-dragging {
+  cursor: grabbing;
+}
+
+.admin-cover__img,
+.admin-cover__bg {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+  max-width: none;
+  pointer-events: none;
+}
+
+.admin-cover__img {
   object-fit: cover;
+}
+
+.admin-cover__bg {
+  display: none;
+  object-fit: cover;
+  filter: blur(14px) saturate(1.1);
+  transform: scale(1.15);
+}
+
+.admin-cover__empty {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-size: 0.875rem;
+  color: #605C54;
+}
+
+.admin-cover-picker.is-contain .admin-cover {
+  cursor: default;
+}
+.admin-cover-picker.is-contain .admin-cover__img {
+  object-fit: contain;
+  object-position: 50% 50% !important;
+}
+.admin-cover-picker.is-contain .admin-cover__bg {
+  display: block;
+}
+.admin-cover-picker.is-empty .admin-cover {
+  cursor: default;
+}
+.admin-cover-picker.is-empty .admin-cover__img,
+.admin-cover-picker.is-empty .admin-cover__bg,
+.admin-cover-picker.is-empty .admin-cover__fit,
+.admin-cover-picker.is-empty .admin-cover__fit-hint,
+.admin-cover-picker.is-empty .admin-cover__when-image {
+  display: none;
+}
+.admin-cover-picker.is-empty .admin-cover__empty {
+  display: flex;
+}
+
+.admin-cover__fit {
+  display: flex;
+  gap: 0.25rem;
+  padding: 3px;
+  border-radius: 0.5rem;
+  background-color: #F3F2EF;
+}
+
+.admin-cover__fit-btn {
+  flex: 1;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 0.25rem;
+  background: none;
+  color: #605C54;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.admin-cover__fit-btn.is-active {
+  background-color: #FFFFFF;
+  color: #1C1B18;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.admin-cover__fit-hint {
+  display: block;
+  margin: 0.5rem 0 0.75rem;
 }
 
 .admin-cover__actions {
@@ -1659,4 +1745,127 @@ table {
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 1rem;
+}
+
+/* ---------- Atölye oturumları ---------- */
+.admin-sessions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.admin-session {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 0.5rem 0.75rem;
+  align-items: end;
+  padding: 0.75rem;
+  border: 1px solid #E6E4DF;
+  border-radius: 0.5rem;
+  background-color: #FAFAF9;
+}
+@media (min-width: 768px) {
+  .admin-session {
+    grid-template-columns: 28px 1fr 1fr auto;
+  }
+}
+.admin-session .btn {
+  justify-self: start;
+}
+
+.admin-session__number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  align-self: center;
+  border-radius: 50%;
+  background-color: #2C6660;
+  color: #FFFFFF;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.admin-session__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #605C54;
+}
+@media (max-width: 767px) {
+  .admin-session__field {
+    grid-column: 2;
+  }
+}
+
+.admin-sessions__hint {
+  display: block;
+  margin-top: 0.5rem;
+}
+
+.admin-editor .form__row {
+  margin-top: 1.5rem;
+}
+
+.admin-editor .form__row .form__group + .form__group {
+  margin-top: 0;
+}
+
+/* ---------- Kontenjan, kategori, katılım ---------- */
+.is-hidden {
+  display: none !important;
+}
+
+.admin-capacity {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.admin-capacity .form__input {
+  max-width: 140px;
+}
+.admin-capacity .form__input:disabled {
+  opacity: 0.45;
+}
+
+.admin-capacity__unlimited {
+  align-items: center;
+  color: #1C1B18;
+  font-weight: 600;
+}
+
+.admin-category-other {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.admin-fieldset {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  border: 0;
+}
+.admin-fieldset .admin-choice__item + .admin-choice__item {
+  margin-top: 0;
+}
+
+/* Dar ekranda yan sütun formun altına iner: Yayın kutusu en sonda olsun. */
+.admin-editor__side {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-editor__publish {
+  order: 99;
+}
+@media (min-width: 1200px) {
+  .admin-editor__publish {
+    order: 0;
+  }
 }

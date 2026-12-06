@@ -24,10 +24,10 @@ public class BlogController : AdminControllerBase
         _images = images;
     }
 
-    private BlogActorDto Actor => new() { UserId = CurrentUserId, IsAdmin = User.IsInRole(AppRoles.Admin) };
+    private ContentActorDto Actor => new() { UserId = CurrentUserId, IsAdmin = User.IsInRole(AppRoles.Admin) };
 
     [HttpGet("")]
-    public async Task<IActionResult> Index(BlogPostState? durum)
+    public async Task<IActionResult> Index(ContentState? durum)
     {
         var all = await _blog.GetAllAsync(Actor);
 
@@ -51,7 +51,7 @@ public class BlogController : AdminControllerBase
     }
 
     [HttpPost("yeni")]
-    public async Task<IActionResult> Create([Bind(Prefix = "Form")] BlogPostFormModel form, BlogSaveAction saveAction)
+    public async Task<IActionResult> Create([Bind(Prefix = "Form")] BlogPostFormModel form, ContentSaveAction saveAction)
     {
         if (!ModelState.IsValid)
         {
@@ -68,7 +68,7 @@ public class BlogController : AdminControllerBase
 
         Flash(MessageFor(saveAction, form.PublishedAt));
 
-        return saveAction == BlogSaveAction.SubmitForReview
+        return saveAction == ContentSaveAction.SubmitForReview
             ? RedirectToAction(nameof(Index))
             : RedirectToAction(nameof(Edit), new { id = result.Id });
     }
@@ -96,7 +96,7 @@ public class BlogController : AdminControllerBase
     public async Task<IActionResult> Edit(
         int id,
         [Bind(Prefix = "Form")] BlogPostFormModel form,
-        BlogSaveAction saveAction,
+        ContentSaveAction saveAction,
         string? reviewNote)
     {
         var editor = await _blog.GetForEditAsync(id, Actor);
@@ -122,8 +122,8 @@ public class BlogController : AdminControllerBase
         Flash(MessageFor(saveAction, form.PublishedAt));
 
         // Onay/ret kararından ya da onaya gönderdikten sonra listeye dön.
-        return saveAction is BlogSaveAction.SubmitForReview or BlogSaveAction.RequestChanges
-               || (saveAction == BlogSaveAction.Publish && editor.State == BlogPostState.PendingReview)
+        return saveAction is ContentSaveAction.SubmitForReview or ContentSaveAction.RequestChanges
+               || (saveAction == ContentSaveAction.Publish && editor.State == ContentState.PendingReview)
             ? RedirectToAction(nameof(Index))
             : RedirectToAction(nameof(Edit), new { id });
     }
@@ -148,12 +148,12 @@ public class BlogController : AdminControllerBase
             : BadRequest(new { error });
     }
 
-    private static string MessageFor(BlogSaveAction action, DateTime? publishAt) => action switch
+    private static string MessageFor(ContentSaveAction action, DateTime? publishAt) => action switch
     {
-        BlogSaveAction.SubmitForReview => "Yazı onaya gönderildi. Yönetici onaylayınca yayına girecek.",
-        BlogSaveAction.Publish when publishAt > DateTime.Now => "Yazı zamanlandı; tarihi gelince yayına girecek.",
-        BlogSaveAction.Publish => "Yazı yayında.",
-        BlogSaveAction.RequestChanges => "Düzeltme isteği editöre iletildi.",
+        ContentSaveAction.SubmitForReview => "Yazı onaya gönderildi. Yönetici onaylayınca yayına girecek.",
+        ContentSaveAction.Publish when publishAt > DateTime.Now => "Yazı zamanlandı; tarihi gelince yayına girecek.",
+        ContentSaveAction.Publish => "Yazı yayında.",
+        ContentSaveAction.RequestChanges => "Düzeltme isteği editöre iletildi.",
         _ => "Taslak kaydedildi."
     };
 
@@ -174,7 +174,7 @@ public class BlogController : AdminControllerBase
             Id = editor.Id,
             Form = form,
             Categories = await _blog.GetCategoriesAsync(),
-            LiveUrl = editor.State == BlogPostState.Published ? "/blog/" + editor.Post.Slug : null,
+            LiveUrl = editor.State == ContentState.Published ? "/blog/" + editor.Post.Slug : null,
             State = editor.State,
             ReviewNote = editor.ReviewNote,
             SubmittedAt = editor.SubmittedAt,

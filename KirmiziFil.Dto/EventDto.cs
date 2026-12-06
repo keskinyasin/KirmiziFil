@@ -17,6 +17,14 @@ public class EventDto
     public ParticipationType Participation { get; set; }
     public int? Capacity { get; set; }
 
+    public string? ImageUrl { get; set; }
+
+    /// <summary>true: "Tam sığdır", false: "Doldur".</summary>
+    public bool ImageContain { get; set; }
+
+    /// <summary>"Doldur"da odak noktası, örn. "50% 30%".</summary>
+    public string? ImageFocus { get; set; }
+
     /// <summary>Onaylı kayıt sayısı</summary>
     public int ConfirmedCount { get; set; }
 

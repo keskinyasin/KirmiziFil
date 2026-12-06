@@ -1,0 +1,37 @@
+﻿@model ReviewPanelViewModel
+
+<h2 class="admin-card__title">Yayın</h2>
+
+<p class="admin-editor__state">
+    Durum: <span class="admin-badge @ContentStateLabels.BadgeClass(Model.State)">@ContentStateLabels.Name(Model.State)</span>
+</p>
+
+<div class="admin-editor__buttons admin-editor__buttons--stack">
+    @if (Model.IsAdmin)
+    {
+        if (Model.IsLive)
+        {
+            <button type="submit" name="saveAction" value="Publish" class="btn btn--primary btn--md">Güncelle</button>
+            <button type="submit" name="saveAction" value="SaveDraft" class="btn btn--text btn--sm"
+                    onclick="return confirm('Yayından kaldırılıp taslağa alınsın mı? Sitede görünmez, kayıtlar korunur.')">Yayından kaldır</button>
+        }
+        else if (!Model.IsPending)
+        {
+            <button type="submit" name="saveAction" value="Publish" class="btn btn--primary btn--md">Yayınla</button>
+            <button type="submit" name="saveAction" value="SaveDraft" class="btn btn--outline btn--md">Taslak olarak kaydet</button>
+        }
+        else
+        {
+            <button type="submit" name="saveAction" value="SaveDraft" class="btn btn--outline btn--md">Değişiklikleri kaydet (taslağa al)</button>
+        }
+    }
+    else
+    {
+        <button type="submit" name="saveAction" value="SubmitForReview" class="btn btn--primary btn--md">
+            @(Model.IsPending ? "Değişikliklerle tekrar gönder" : "Onaya gönder")
+        </button>
+        <button type="submit" name="saveAction" value="SaveDraft" class="btn btn--outline btn--md">
+            @(Model.IsPending ? "Onaydan çek, taslak kaydet" : "Taslak kaydet")
+        </button>
+    }
+</div>

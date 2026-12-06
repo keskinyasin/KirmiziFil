@@ -18,7 +18,8 @@ public class EventConfiguration : IEntityTypeConfiguration<Event>
         builder.Property(e => e.Participation)
             .HasConversion<string>()
             .HasMaxLength(20);
-        builder.Property(e => e.ImageUrl).HasMaxLength(300);
+        builder.ConfigureCover();
+        builder.ConfigureReview();
 
         builder.HasIndex(e => e.Slug).IsUnique();
         builder.HasIndex(e => e.StartDate);
