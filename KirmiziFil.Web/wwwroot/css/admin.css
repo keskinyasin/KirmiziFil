@@ -2027,3 +2027,127 @@ table {
 .admin-cancel summary {
   color: #953729;
 }
+
+/* ---------- Paylaşıma hazırla ---------- */
+.share-kit {
+  max-width: 960px;
+}
+
+.share-kit__images {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.share-kit__figure {
+  margin: 0;
+}
+.share-kit__figure figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: #605C54;
+}
+
+.share-kit__canvas {
+  display: block;
+  height: auto;
+  border: 1px solid #E6E4DF;
+  border-radius: 0.25rem;
+  background-color: #F3F2EF;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.share-kit__canvas--post {
+  width: 320px;
+}
+
+.share-kit__canvas--story {
+  width: 270px;
+}
+
+.share-kit__texts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 1.5rem;
+  max-width: 960px;
+  margin-top: 1.5rem;
+}
+.share-kit__texts .admin-card {
+  margin: 0;
+}
+
+.share-kit__text {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.share-kit__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.share-kit__subtitle {
+  margin: 1.5rem 0 0.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.share-kit__link {
+  display: flex;
+  gap: 0.5rem;
+}
+.share-kit__link .form__input {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+.share-kit__counter {
+  margin-right: auto;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: #605C54;
+}
+.share-kit__counter.is-over {
+  font-weight: 600;
+  color: #B54333;
+}
+
+@media (max-width: 767px) {
+  .share-kit__canvas--post,
+  .share-kit__canvas--story {
+    width: 100%;
+    max-width: 360px;
+  }
+  .share-kit__texts {
+    grid-template-columns: 1fr;
+  }
+}
+.share-kit__fields {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #E6E4DF;
+}
+.share-kit__fields summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.share-kit__fields .admin-hint {
+  margin: 0.5rem 0 1rem;
+}
+
+.share-kit__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0 1rem;
+}

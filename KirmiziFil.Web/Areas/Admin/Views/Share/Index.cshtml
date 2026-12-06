@@ -1,0 +1,179 @@
+﻿@model ShareKitPageViewModel
+
+@{
+    var k = Model.Kit;
+    ViewData["Title"] = "Paylaşıma hazırla – " + k.Title;
+    var kindNoun = k.Target switch
+    {
+        ShareTarget.Workshop => "atölye",
+        ShareTarget.Event => "etkinlik",
+        _ => "yazı"
+    };
+    var imageData = new
+    {
+        title = k.Title,
+        summary = k.Summary,
+        label = k.Label,
+        dateLine = k.DateLine,
+        location = k.Location,
+        price = k.PriceText,
+        spots = k.SpotsText,
+        image = k.ImageUrl,
+        contain = k.ImageContain,
+        focus = k.ImageFocus,
+        color = k.Color,
+        cancelled = k.IsCancelled,
+        domain = Model.Domain,
+        logo = Url.Content("~/images/hero/elephant.png"),
+        fileName = k.Target.ToString().ToLowerInvariant() + "-" + k.Id
+    };
+}
+
+<div class="admin-header admin-header--actions">
+    <div>
+        <p><a href="@Model.EditUrl" class="admin-back">← Düzenlemeye dön</a></p>
+        <h1 class="admin-header__title">Paylaşıma hazırla</h1>
+        <p class="admin-header__text">@k.Title</p>
+    </div>
+    @if (k.IsLive)
+    {
+        <div class="admin-header__buttons">
+            <a href="@k.Url" target="_blank" rel="noopener" class="btn btn--outline btn--sm">Sitede gör ↗</a>
+        </div>
+    }
+</div>
+
+@if (k.IsCancelled)
+{
+    <div class="form-alert form-alert--error admin-flash" role="status">
+        Bu @kindNoun iptal edildi. Görsellerde "İptal edildi" şeridi var; yine de paylaşmadan önce emin ol.
+    </div>
+}
+else if (!k.IsLive)
+{
+    <div class="form-alert form-alert--info admin-flash" role="status">
+        Bu @kindNoun henüz sitede görünmüyor. Görselleri hazırlayabilirsin ama bağlantılar yayına girene kadar açılmaz.
+    </div>
+}
+
+<section class="admin-card share-kit" aria-labelledby="share-images-title">
+    <h2 class="admin-card__title" id="share-images-title">Instagram görselleri</h2>
+    <p class="admin-hint">
+        Kapak görseli düzenleme sayfasındaki "Doldur / Tam sığdır" ve odak ayarıyla yerleşir.
+        Beğenmezsen orada değiştirip bu sayfayı yenile.
+    </p>
+
+    <div class="share-kit__images">
+        <figure class="share-kit__figure">
+            <canvas class="share-kit__canvas share-kit__canvas--post" width="1080" height="1350" data-share-canvas="post"
+                    aria-label="Instagram gönderi görseli önizlemesi"></canvas>
+            <figcaption>
+                <strong>Gönderi</strong> · 4:5 · 1080×1350
+                <button type="button" class="btn btn--primary btn--sm" data-share-download="post">İndir</button>
+            </figcaption>
+        </figure>
+        <figure class="share-kit__figure">
+            <canvas class="share-kit__canvas share-kit__canvas--story" width="1080" height="1920" data-share-canvas="story"
+                    aria-label="Instagram hikâye görseli önizlemesi"></canvas>
+            <figcaption>
+                <strong>Hikâye</strong> · 9:16 · 1080×1920
+                <button type="button" class="btn btn--primary btn--sm" data-share-download="story">İndir</button>
+            </figcaption>
+        </figure>
+    </div>
+
+    <p class="form-alert form-alert--error" data-share-error hidden></p>
+
+    <details class="share-kit__fields">
+        <summary>Görseldeki yazıları düzenle</summary>
+        <p class="admin-hint">
+            Buradaki değişiklikler yalnızca görsellere yansır; @kindNoun kaydı değişmez.
+            Tarih ya da saat gerçekten değiştiyse düzenleme sayfasında değiştirip kaydet, metinler de güncellensin.
+        </p>
+        <div class="share-kit__grid">
+            <div class="form__group">
+                <label class="form__label" for="sf-label">Üst satır</label>
+                <input class="form__input" id="sf-label" data-share-field="label" />
+            </div>
+            <div class="form__group">
+                <label class="form__label" for="sf-title">Başlık</label>
+                <input class="form__input" id="sf-title" data-share-field="title" />
+            </div>
+            <div class="form__group">
+                <label class="form__label" for="sf-date">Tarih ve saat</label>
+                <input class="form__input" id="sf-date" data-share-field="dateLine" />
+            </div>
+            <div class="form__group">
+                <label class="form__label" for="sf-location">Yer</label>
+                <input class="form__input" id="sf-location" data-share-field="location" />
+            </div>
+            <div class="form__group">
+                <label class="form__label" for="sf-extras">Ücret / kontenjan</label>
+                <input class="form__input" id="sf-extras" data-share-field="extras" />
+            </div>
+            <div class="form__group">
+                <label class="form__label" for="sf-summary">Özet (yer kalırsa görünür)</label>
+                <textarea class="form__textarea" id="sf-summary" rows="2" data-share-field="summary"></textarea>
+            </div>
+        </div>
+        <button type="button" class="btn btn--text btn--sm" data-share-reset>Kayıttaki hâline döndür</button>
+    </details>
+</section>
+
+<div class="share-kit__texts">
+
+    <section class="admin-card" aria-labelledby="share-ig-title">
+        <h2 class="admin-card__title" id="share-ig-title">Instagram</h2>
+        <p class="admin-hint">Gönderi açıklaması. Instagram açıklamadaki bağlantıları tıklanabilir yapmaz; bu yüzden "profildeki bağlantı" deniyor.</p>
+        <textarea class="form__textarea share-kit__text" rows="12" id="share-ig">@k.InstagramCaption</textarea>
+        <div class="share-kit__actions">
+            <button type="button" class="btn btn--outline btn--sm" data-copy="#share-ig">Metni kopyala</button>
+        </div>
+
+        <h3 class="share-kit__subtitle">Hikâye bağlantısı</h3>
+        <p class="admin-hint">Hikâyede "Bağlantı" çıkartmasına yapıştır.</p>
+        <div class="share-kit__link">
+            <input class="form__input" id="share-story-url" value="@k.InstagramStoryUrl" readonly />
+            <button type="button" class="btn btn--outline btn--sm" data-copy="#share-story-url">Kopyala</button>
+        </div>
+    </section>
+
+    <section class="admin-card" aria-labelledby="share-fb-title">
+        <h2 class="admin-card__title" id="share-fb-title">Facebook</h2>
+        <p class="admin-hint">Bağlantı eklenince Facebook kapak görseli ve başlıkla bir kart gösterir.</p>
+        <textarea class="form__textarea share-kit__text" rows="12" id="share-fb">@k.FacebookText</textarea>
+        <div class="share-kit__actions">
+            <button type="button" class="btn btn--outline btn--sm" data-copy="#share-fb">Metni kopyala</button>
+            <a class="btn btn--text btn--sm" target="_blank" rel="noopener"
+               href="https://www.facebook.com/sharer/sharer.php?u=@Uri.EscapeDataString(k.FacebookUrl)">Facebook'ta paylaş ↗</a>
+        </div>
+    </section>
+
+    <section class="admin-card" aria-labelledby="share-x-title">
+        <h2 class="admin-card__title" id="share-x-title">X (Twitter)</h2>
+        <p class="admin-hint">En fazla 280 karakter; bağlantı uzunluğu ne olursa olsun 23 sayılır.</p>
+        <textarea class="form__textarea share-kit__text" rows="6" id="share-x" data-x-text>@k.XText</textarea>
+        <div class="share-kit__actions">
+            <span class="share-kit__counter" data-x-counter aria-live="polite"></span>
+            <button type="button" class="btn btn--outline btn--sm" data-copy="#share-x">Metni kopyala</button>
+            <a class="btn btn--text btn--sm" target="_blank" rel="noopener" href="https://x.com/intent/post" data-x-intent>X'te paylaş ↗</a>
+        </div>
+    </section>
+
+    <section class="admin-card" aria-labelledby="share-wa-title">
+        <h2 class="admin-card__title" id="share-wa-title">WhatsApp</h2>
+        <p class="admin-hint">Gruplara ve kişilere göndermek için.</p>
+        <textarea class="form__textarea share-kit__text" rows="5" id="share-wa" data-wa-text>@k.WhatsAppText</textarea>
+        <div class="share-kit__actions">
+            <button type="button" class="btn btn--outline btn--sm" data-copy="#share-wa">Metni kopyala</button>
+            <a class="btn btn--text btn--sm" target="_blank" rel="noopener" href="https://wa.me/" data-wa-intent>WhatsApp'ta gönder ↗</a>
+        </div>
+    </section>
+
+</div>
+
+<script type="application/json" id="share-kit-data">@Html.Raw(Json.Serialize(imageData))</script>
+
+@section Scripts {
+    <script src="~/js/admin/share-kit.js" asp-append-version="true"></script>
+}

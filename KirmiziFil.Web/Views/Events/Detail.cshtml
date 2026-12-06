@@ -4,6 +4,8 @@
 @{
     var e = Model.Event;
     ViewData["Title"] = e.Title;
+    ViewData["Description"] = e.Summary;
+    ViewData["OgImage"] = e.Cover?.Url;
     var paragraphs = (e.Description ?? "").Split(new[] { "\r\n\r\n", "\n\n" }, StringSplitOptions.RemoveEmptyEntries);
     var isRsvp = e.Participation == ParticipationType.Rsvp;
 }

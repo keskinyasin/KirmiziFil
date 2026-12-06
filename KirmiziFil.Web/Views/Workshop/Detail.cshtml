@@ -3,6 +3,8 @@
 @{
     var w = Model.Workshop;
     ViewData["Title"] = w.Title;
+    ViewData["Description"] = w.Summary;
+    ViewData["OgImage"] = w.Cover?.Url;
     var paragraphs = w.Description.Split(new[] { "\r\n\r\n", "\n\n" }, StringSplitOptions.RemoveEmptyEntries);
 }
 

@@ -28,9 +28,15 @@
         <p><a asp-action="Index" class="admin-back">← Tüm yazılar</a></p>
         <h1 class="admin-header__title">@(isNew ? "Yeni yazı" : Model.Form.Title)</h1>
     </div>
-    @if (Model.LiveUrl is not null)
+    @if (!isNew)
     {
-        <a href="@Model.LiveUrl" target="_blank" rel="noopener" class="btn btn--outline btn--sm">Sitede gör ↗</a>
+        <div class="admin-header__buttons">
+            <a href="/admin/paylas/blog/@(Model.Id)" class="btn btn--primary btn--sm">Paylaşıma hazırla</a>
+            @if (Model.LiveUrl is not null)
+            {
+                <a href="@Model.LiveUrl" target="_blank" rel="noopener" class="btn btn--outline btn--sm">Sitede gör ↗</a>
+            }
+        </div>
     }
 </div>
 
@@ -195,6 +201,15 @@
             </div>
 
         </div>
+
+        @if (!isNew)
+        {
+            <div class="admin-card">
+                <h2 class="admin-card__title">Sosyal medya</h2>
+                <p class="admin-hint">Instagram görselleri ve Instagram, Facebook, X, WhatsApp için hazır metinler. Önce değişikliklerini kaydet.</p>
+                <a href="/admin/paylas/blog/@(Model.Id)" class="btn btn--outline btn--sm admin-editor__registrations">Paylaşıma hazırla →</a>
+            </div>
+        }
 
         <partial name="_CoverPicker" model="@(new CoverPickerViewModel { Value = Model.Form.ImageUrl, Contain = Model.Form.ImageContain, Focus = Model.Form.ImageFocus, Folder = "blog" })" />
 

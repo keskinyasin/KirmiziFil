@@ -70,6 +70,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IEventAdminService, EventAdminService>();
         services.AddScoped<IRegistrationAdminService, RegistrationAdminService>();
         services.AddScoped<IActivityDecisionService, ActivityDecisionService>();
+        services.AddScoped<IShareKitService, ShareKitService>();
 
         // Bildirimler (ayarlar: appsettings.json → "Email")
         services.AddScoped<IEmailSender, SmtpEmailSender>();

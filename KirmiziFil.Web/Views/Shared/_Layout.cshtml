@@ -1,32 +1,56 @@
 ﻿<!DOCTYPE html>
 <html lang="tr">
 <head>
+    @{
+        // Sosyal medya kartları (Facebook, X, WhatsApp, LinkedIn) için mutlak adresler
+        var siteRoot = $"{Context.Request.Scheme}://{Context.Request.Host}";
+        var pageTitle = ViewData["Title"] as string;
+        var fullTitle = string.IsNullOrWhiteSpace(pageTitle) ? "Kırmızı Fil" : $"{pageTitle} | Kırmızı Fil";
+        var metaDescription = ViewData["Description"] as string;
+        if (string.IsNullOrWhiteSpace(metaDescription))
+        {
+            metaDescription = "Kırmızı Fil - Repair Cafe, Döngüsel Ekonomi, İkinci El ve Topluluk Platformu";
+        }
+        var canonicalUrl = siteRoot + Context.Request.PathBase + Context.Request.Path;
+        var ogImage = ViewData["OgImage"] as string;
+        if (string.IsNullOrWhiteSpace(ogImage))
+        {
+            ogImage = "/images/hero/elephant.png";
+        }
+        if (!ogImage.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+        {
+            ogImage = siteRoot + (ogImage.StartsWith('/') ? "" : "/") + ogImage;
+        }
+        var ogType = ViewData["OgType"] as string ?? "website";
+    }
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     
     <!-- Primary Meta Tags (SEO) -->
-    <title>@ViewData["Title"] | Kırmızı Fil</title>
-    <meta name="title" content="@ViewData["Title"] | Kırmızı Fil" />
-    <meta name="description" content="Kırmızı Fil - Repair Cafe, Döngüsel Ekonomi, İkinci El ve Topluluk Platformu" />
+    <title>@fullTitle</title>
+    <meta name="title" content="@fullTitle" />
+    <meta name="description" content="@metaDescription" />
+    <link rel="canonical" href="@canonicalUrl" />
     <meta name="keywords" content="repair cafe, döngüsel ekonomi, ikinci el, topluluk, kırmızı fil" />
     <meta name="author" content="Kırmızı Fil" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#C0503D" />
     
     <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://example.com/" />
-    <meta property="og:title" content="@ViewData["Title"] | Kırmızı Fil" />
-    <meta property="og:description" content="Kırmızı Fil - Repair Cafe, Döngüsel Ekonomi, İkinci El ve Topluluk Platformu" />
-    <meta property="og:image" content="https://example.com/images/og-image.png" />
+    <meta property="og:type" content="@ogType" />
+    <meta property="og:url" content="@canonicalUrl" />
+    <meta property="og:title" content="@fullTitle" />
+    <meta property="og:description" content="@metaDescription" />
+    <meta property="og:image" content="@ogImage" />
     <meta property="og:site_name" content="Kırmızı Fil" />
+    <meta property="og:locale" content="tr_TR" />
     
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://example.com/" />
-    <meta property="twitter:title" content="@ViewData["Title"] | Kırmızı Fil" />
-    <meta property="twitter:description" content="Kırmızı Fil - Repair Cafe, Döngüsel Ekonomi, İkinci El ve Topluluk Platformu" />
-    <meta property="twitter:image" content="https://example.com/images/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="@canonicalUrl" />
+    <meta name="twitter:title" content="@fullTitle" />
+    <meta name="twitter:description" content="@metaDescription" />
+    <meta name="twitter:image" content="@ogImage" />
     
     <!-- PWA Meta Tags -->
     <meta name="application-name" content="Kırmızı Fil" />
