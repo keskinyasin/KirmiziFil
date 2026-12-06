@@ -13,6 +13,9 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 
 builder.Services.AddBusinessLayer(connectionString);
 
+// Panelden yüklenen görseller (wwwroot/uploads)
+builder.Services.AddSingleton<KirmiziFil.Web.Services.ImageStorage>();
+
 // Admin paneli giriş çerezi
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -40,6 +43,9 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Derleme sırasında bilinen dosyalar MapStaticAssets ile, sonradan yüklenen görseller (uploads) bununla sunulur.
+app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthentication();

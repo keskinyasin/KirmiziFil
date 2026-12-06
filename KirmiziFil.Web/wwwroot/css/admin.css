@@ -410,6 +410,18 @@ table {
 /* ==========================================
    ADMIN
 ========================================== */
+/* ==========================================
+   BUTTON
+========================================== */
+/* ==========================================
+   PROSE — blog yazısı tipografisi
+   Sitede .prose (pages/_blog) ve panelde editör (admin/_admin) aynı kuralları kullanır;
+   böylece editörde görülen yazı sitede de aynı boyutlarda görünür.
+========================================== */
+[hidden] {
+  display: none !important;
+}
+
 .admin {
   min-height: 100vh;
   background-color: #F3F2EF;
@@ -722,6 +734,10 @@ table {
   background-color: #3D6BA3;
 }
 
+.admin-tile--yellow {
+  background-color: #C9971F;
+}
+
 .admin-tile__title {
   font-weight: 600;
 }
@@ -800,6 +816,16 @@ table {
 .admin-badge--muted {
   background-color: #E6E4DF;
   color: #605C54;
+}
+
+.admin-badge--danger {
+  background-color: #F9E2DD;
+  color: #742B20;
+}
+
+.admin-badge--info {
+  background-color: #D9E6F2;
+  color: #1C324D;
 }
 
 /* ---------- İpucu ---------- */
@@ -1269,4 +1295,368 @@ table {
   flex-wrap: wrap;
   gap: 0.5rem;
   max-width: 960px;
+}
+
+/* ---------- Başlık + eylem ---------- */
+.admin-header--actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.admin-header--actions > div > p:first-child {
+  margin-bottom: 0.5rem;
+}
+
+/* ---------- Tablo ekleri ---------- */
+.admin-table__thumb {
+  width: 72px;
+}
+.admin-table__thumb img {
+  display: block;
+  width: 64px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 0.25rem;
+}
+@media (max-width: 767px) {
+  .admin-table__thumb {
+    display: none !important;
+  }
+}
+
+.admin-table__title {
+  color: #1C1B18;
+  font-weight: 600;
+  text-decoration: none;
+}
+.admin-table__title:hover {
+  color: #C94F3D;
+}
+
+.admin-table__sub {
+  display: block;
+  font-size: 0.75rem;
+  color: #605C54;
+}
+
+/* ---------- Blog editörü ---------- */
+.admin-editor {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 1.5rem;
+  max-width: 1280px;
+}
+@media (min-width: 1200px) {
+  .admin-editor {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+  }
+}
+.admin-editor .admin-card {
+  max-width: none;
+}
+.admin-editor .form__group + .form__group {
+  margin-top: 1.5rem;
+}
+
+.admin-editor__errors {
+  grid-column: 1/-1;
+}
+
+@media (min-width: 1200px) {
+  .admin-editor__side {
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+
+.admin .admin-editor__title {
+  font-family: "League Spartan", sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.admin-editor__box {
+  border: 1px solid #D2CFC7;
+  border-radius: 0.25rem;
+  background-color: #FFFFFF;
+}
+.admin-editor__box .ql-toolbar.ql-snow {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border: 0;
+  border-bottom: 1px solid #E6E4DF;
+  border-radius: 0.25rem 0.25rem 0 0;
+  background-color: #FAFAF9;
+  font-family: "Inter", sans-serif;
+}
+.admin-editor__box .ql-container.ql-snow {
+  border: 0;
+  font-family: "Inter", sans-serif;
+}
+.admin-editor__box .ql-editor {
+  font-size: 1.125rem;
+  line-height: 1.8;
+  color: #1C1B18;
+  overflow-wrap: break-word;
+}
+.admin-editor__box .ql-editor > * {
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+}
+.admin-editor__box .ql-editor h2 {
+  margin-top: 3rem;
+  margin-bottom: 1rem;
+  font-family: "League Spartan", sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.admin-editor__box .ql-editor h3 {
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  font-family: "League Spartan", sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.admin-editor__box .ql-editor ul,
+.admin-editor__box .ql-editor ol {
+  padding-left: 1.5rem;
+}
+.admin-editor__box .ql-editor ul {
+  list-style: disc;
+}
+.admin-editor__box .ql-editor ol {
+  list-style: decimal;
+}
+.admin-editor__box .ql-editor li::marker {
+  color: #C94F3D;
+}
+.admin-editor__box .ql-editor li + li {
+  margin-top: 0.5rem;
+}
+.admin-editor__box .ql-editor a {
+  color: #C94F3D;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.admin-editor__box .ql-editor blockquote {
+  margin-left: 0;
+  margin-right: 0;
+  padding: 1rem 1.5rem;
+  border-left: 6px solid #B54333;
+  background-color: rgba(238, 224, 186, 0.7);
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.5rem;
+  font-style: italic;
+  line-height: 1.5;
+}
+.admin-editor__box .ql-editor img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  border-radius: 0.25rem;
+}
+.admin-editor__box .ql-editor figure {
+  margin-inline: 0;
+}
+.admin-editor__box .ql-editor figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  text-align: center;
+  color: #605C54;
+}
+.admin-editor__box .ql-editor hr {
+  border: 0;
+  border-top: 1px solid rgba(28, 27, 24, 0.25);
+  margin-block: 2.5rem;
+}
+.admin-editor__box .ql-editor {
+  /* Dipnot */
+}
+.admin-editor__box .ql-editor small {
+  display: inline-block;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #605C54;
+}
+.admin-editor__box .ql-editor > *:last-child {
+  margin-bottom: 0;
+}
+.admin-editor__box .ql-editor {
+  min-height: 420px;
+  padding: 1.5rem;
+}
+.admin-editor__box .ql-editor > * {
+  margin-bottom: 1.5rem;
+}
+.admin-editor__box .ql-editor.ql-blank::before {
+  left: 1.5rem;
+  font-style: normal;
+  color: #A9A59B;
+}
+.admin-editor__box .ql-editor li[data-list] {
+  padding-left: 0;
+}
+.admin-editor__box .ql-snow.ql-toolbar button.ql-small {
+  width: auto;
+  padding: 3px 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.admin-editor__box .ql-snow.ql-toolbar button.ql-small.ql-active {
+  color: #06c;
+}
+.admin-editor__box .ql-snow .ql-picker.ql-header {
+  width: 120px;
+}
+.admin-editor__box .ql-snow .ql-picker.ql-header .ql-picker-label::before,
+.admin-editor__box .ql-snow .ql-picker.ql-header .ql-picker-item::before {
+  content: "Paragraf";
+}
+.admin-editor__box .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="2"]::before,
+.admin-editor__box .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="2"]::before {
+  content: "Ara başlık";
+}
+.admin-editor__box .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="3"]::before,
+.admin-editor__box .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="3"]::before {
+  content: "Alt başlık";
+}
+.admin-editor__box .ql-snow .ql-tooltip::before {
+  content: "Bağlantı:";
+}
+.admin-editor__box .ql-snow .ql-tooltip[data-mode=link]::before {
+  content: "Adres:";
+}
+.admin-editor__box .ql-snow .ql-tooltip a.ql-action::after {
+  content: "Düzenle";
+}
+.admin-editor__box .ql-snow .ql-tooltip a.ql-remove::before {
+  content: "Kaldır";
+}
+.admin-editor__box .ql-snow .ql-tooltip.ql-editing a.ql-action::after {
+  content: "Kaydet";
+}
+
+/* Yayın seçimi */
+.admin-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.admin-choice__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid #E6E4DF;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+.admin-choice__item input {
+  margin-top: 4px;
+  accent-color: #C94F3D;
+}
+.admin-choice__item strong,
+.admin-choice__item small {
+  display: block;
+}
+.admin-choice__item small {
+  font-size: 0.75rem;
+  color: #605C54;
+}
+.admin-choice__item:has(input:checked) {
+  border-color: #C94F3D;
+  background-color: #FDF4F2;
+}
+
+.admin-editor__buttons {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+.admin-editor__buttons .btn {
+  flex: 1;
+}
+
+/* Kapak görseli */
+.admin-cover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16/9;
+  margin-bottom: 0.75rem;
+  overflow: hidden;
+  border: 1px dashed #D2CFC7;
+  border-radius: 0.5rem;
+  background-color: #FAFAF9;
+}
+.admin-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-cover__actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.admin-cover__pick {
+  cursor: pointer;
+}
+
+.admin-cover__status:empty {
+  display: none;
+}
+
+.admin-danger {
+  max-width: 1280px;
+  margin-top: 0.5rem;
+}
+.admin-danger .btn {
+  color: #953729;
+}
+
+/* ---------- Blog onay akışı ---------- */
+.admin-preline {
+  display: block;
+  white-space: pre-line;
+}
+
+.admin-editor__state {
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}
+
+.admin-editor__buttons--stack {
+  flex-direction: column;
+}
+.admin-editor__buttons--stack .btn {
+  flex: none;
+  width: 100%;
+}
+
+.admin-review {
+  border-color: #F2C85C;
+  background-color: #FFF9EC;
+}
+.admin-review .form__group {
+  margin-top: 1rem;
+}
+
+.admin-review__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
 }

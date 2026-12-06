@@ -111,4 +111,53 @@ public class BlogPostRepository : IBlogPostRepository
             .Select(r => (r.Year, r.Month, r.Count))
             .ToList();
     }
+
+    public Task<List<BlogPost>> GetAllForAdminAsync()
+    {
+        return _context.BlogPosts
+            .AsNoTracking()
+            .OrderByDescending(b => b.PublishedAt ?? b.CreatedAt)
+            .ToListAsync();
+    }
+
+    public Task<BlogPost?> GetByIdAsync(int id)
+    {
+        return _context.BlogPosts.FirstOrDefaultAsync(b => b.Id == id);
+    }
+
+    public Task<bool> SlugExistsAsync(string slug, int? excludeId)
+    {
+        return _context.BlogPosts.AnyAsync(b => b.Slug == slug && (excludeId == null || b.Id != excludeId));
+    }
+
+    public Task<List<string>> GetAllCategoriesAsync()
+    {
+        return _context.BlogPosts
+            .Select(b => b.Category)
+            .Distinct()
+            .OrderBy(c => c)
+            .ToListAsync();
+    }
+
+    public async Task AddAsync(BlogPost post)
+    {
+        _context.BlogPosts.Add(post);
+        await _context.SaveChangesAsync();
+    }
+
+    public Task SaveAsync()
+    {
+        return _context.SaveChangesAsync();
+    }
+
+    public Task<int> CountPendingReviewAsync()
+    {
+        return _context.BlogPosts.CountAsync(b => !b.IsPublished && b.ReviewStatus == BlogReviewStatus.PendingReview);
+    }
+
+    public async Task DeleteAsync(BlogPost post)
+    {
+        _context.BlogPosts.Remove(post);
+        await _context.SaveChangesAsync();
+    }
 }

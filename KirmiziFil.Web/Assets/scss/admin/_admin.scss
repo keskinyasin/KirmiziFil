@@ -9,6 +9,11 @@
 @use "../abstracts/shadows" as *;
 @use "../abstracts/transitions" as *;
 @use "../abstracts/mixins" as *;
+@use "../abstracts/prose" as *;
+
+[hidden] {
+    display: none !important;
+}
 
 .admin {
     min-height: 100vh;
@@ -320,6 +325,7 @@
 .admin-tile--petrol { background-color: $petrol-500; }
 .admin-tile--green { background-color: $green-500; }
 .admin-tile--blue { background-color: $blue-500; }
+.admin-tile--yellow { background-color: $mustard-500; }
 
 .admin-tile__title {
     font-weight: $font-semibold;
@@ -392,6 +398,8 @@
 .admin-badge--accent { background-color: $mustard-200; color: $mustard-900; }
 .admin-badge--success { background-color: $green-100; color: $green-800; }
 .admin-badge--muted { background-color: $neutral-200; color: $neutral-600; }
+.admin-badge--danger { background-color: $red-100; color: $red-800; }
+.admin-badge--info { background-color: $blue-100; color: $blue-800; }
 
 /* ---------- İpucu ---------- */
 
@@ -878,4 +886,316 @@
     flex-wrap: wrap;
     gap: $space-8;
     max-width: 960px;
+}
+
+/* ---------- Başlık + eylem ---------- */
+
+.admin-header--actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: $space-16;
+
+    > div > p:first-child {
+        margin-bottom: $space-8;
+    }
+}
+
+/* ---------- Tablo ekleri ---------- */
+
+.admin-table__thumb {
+    width: 72px;
+
+    img {
+        display: block;
+        width: 64px;
+        height: 44px;
+        object-fit: cover;
+        border-radius: $radius-xs;
+    }
+
+    @media (max-width: 767px) {
+        display: none !important;
+    }
+}
+
+.admin-table__title {
+    color: $color-text;
+    font-weight: $font-semibold;
+    text-decoration: none;
+
+    &:hover {
+        color: $color-primary;
+    }
+}
+
+.admin-table__sub {
+    display: block;
+    font-size: $text-xs;
+    color: $color-text-muted;
+}
+
+/* ---------- Blog editörü ---------- */
+
+.admin-editor {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0 $space-24;
+    max-width: 1280px;
+
+    @include xl {
+        grid-template-columns: minmax(0, 1fr) 320px;
+        align-items: start;
+    }
+
+    .admin-card {
+        max-width: none;
+    }
+
+    .form__group + .form__group {
+        margin-top: $space-24;
+    }
+}
+
+.admin-editor__errors {
+    grid-column: 1 / -1;
+}
+
+.admin-editor__side {
+    @include xl {
+        position: sticky;
+        top: $space-24;
+    }
+}
+
+.admin .admin-editor__title {
+    font-family: $font-heading;
+    font-size: $text-2xl;
+    font-weight: $font-bold;
+}
+
+.admin-editor__box {
+    border: 1px solid $neutral-300;
+    border-radius: $radius-xs;
+    background-color: $color-surface;
+
+    .ql-toolbar.ql-snow {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        border: 0;
+        border-bottom: 1px solid $neutral-200;
+        border-radius: $radius-xs $radius-xs 0 0;
+        background-color: $neutral-50;
+        font-family: $font-primary;
+    }
+
+    .ql-container.ql-snow {
+        border: 0;
+        font-family: $font-primary;
+    }
+
+    // Sitedeki yazıyla birebir aynı tipografi
+    .ql-editor {
+        @include prose;
+        min-height: 420px;
+        padding: $space-24;
+
+        > * {
+            margin-bottom: $space-24;
+        }
+
+        &.ql-blank::before {
+            left: $space-24;
+            font-style: normal;
+            color: $neutral-400;
+        }
+
+        li[data-list] {
+            padding-left: 0;
+        }
+    }
+
+    // "Dipnot" düğmesi metinli
+    .ql-snow.ql-toolbar button.ql-small {
+        width: auto;
+        padding: 3px 6px;
+        font-size: $text-xs;
+        font-weight: $font-semibold;
+    }
+
+    .ql-snow.ql-toolbar button.ql-small.ql-active {
+        color: #06c;
+    }
+
+    // Başlık seçici Türkçe
+    .ql-snow .ql-picker.ql-header {
+        width: 120px;
+    }
+
+    .ql-snow .ql-picker.ql-header .ql-picker-label::before,
+    .ql-snow .ql-picker.ql-header .ql-picker-item::before {
+        content: "Paragraf";
+    }
+
+    .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="2"]::before,
+    .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="2"]::before {
+        content: "Ara başlık";
+    }
+
+    .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="3"]::before,
+    .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="3"]::before {
+        content: "Alt başlık";
+    }
+
+    // Bağlantı penceresi Türkçe
+    .ql-snow .ql-tooltip::before {
+        content: "Bağlantı:";
+    }
+
+    .ql-snow .ql-tooltip[data-mode="link"]::before {
+        content: "Adres:";
+    }
+
+    .ql-snow .ql-tooltip a.ql-action::after {
+        content: "Düzenle";
+    }
+
+    .ql-snow .ql-tooltip a.ql-remove::before {
+        content: "Kaldır";
+    }
+
+    .ql-snow .ql-tooltip.ql-editing a.ql-action::after {
+        content: "Kaydet";
+    }
+}
+
+/* Yayın seçimi */
+
+.admin-choice {
+    display: flex;
+    flex-direction: column;
+    gap: $space-8;
+    margin-bottom: $space-24;
+}
+
+.admin-choice__item {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-12;
+    padding: $space-12;
+    border: 1px solid $neutral-200;
+    border-radius: $radius-sm;
+    cursor: pointer;
+
+    input {
+        margin-top: 4px;
+        accent-color: $color-primary;
+    }
+
+    strong,
+    small {
+        display: block;
+    }
+
+    small {
+        font-size: $text-xs;
+        color: $color-text-muted;
+    }
+
+    &:has(input:checked) {
+        border-color: $color-primary;
+        background-color: $red-50;
+    }
+}
+
+.admin-editor__buttons {
+    display: flex;
+    gap: $space-8;
+    margin-top: $space-24;
+
+    .btn {
+        flex: 1;
+    }
+}
+
+/* Kapak görseli */
+
+.admin-cover {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 16 / 9;
+    margin-bottom: $space-12;
+    overflow: hidden;
+    border: 1px dashed $neutral-300;
+    border-radius: $radius-sm;
+    background-color: $neutral-50;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.admin-cover__actions {
+    display: flex;
+    gap: $space-8;
+    margin-bottom: $space-8;
+}
+
+.admin-cover__pick {
+    cursor: pointer;
+}
+
+.admin-cover__status:empty {
+    display: none;
+}
+
+.admin-danger {
+    max-width: 1280px;
+    margin-top: $space-8;
+
+    .btn {
+        color: $red-700;
+    }
+}
+
+/* ---------- Blog onay akışı ---------- */
+
+.admin-preline {
+    display: block;
+    white-space: pre-line;
+}
+
+.admin-editor__state {
+    margin-bottom: $space-16;
+    font-size: $text-sm;
+}
+
+.admin-editor__buttons--stack {
+    flex-direction: column;
+
+    .btn {
+        flex: none;
+        width: 100%;
+    }
+}
+
+.admin-review {
+    border-color: $mustard-300;
+    background-color: $mustard-50;
+
+    .form__group {
+        margin-top: $space-16;
+    }
+}
+
+.admin-review__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-8;
+    margin-top: $space-16;
 }
