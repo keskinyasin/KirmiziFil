@@ -45,7 +45,14 @@
                                 <select name="role" class="form__select admin-select" onchange="this.form.requestSubmit()" aria-label="Rol">
                                     @foreach (var role in AppRoles.All)
                                     {
-                                        <option value="@role" selected="@(role == user.Role)">@RoleNames.Display(role)</option>
+                                        if (role == user.Role)
+                                        {
+                                            <option value="@role" selected>@RoleNames.Display(role)</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@role">@RoleNames.Display(role)</option>
+                                        }
                                     }
                                 </select>
                                 <noscript><button type="submit" class="btn btn--outline btn--sm">Kaydet</button></noscript>

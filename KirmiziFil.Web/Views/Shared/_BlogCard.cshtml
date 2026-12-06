@@ -7,10 +7,10 @@
         <time class="blog-card__date" datetime="@Model.DateIso">@Model.Date</time>
     </div>
 
-    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+    @if (Model.Cover is not null)
     {
         <a href="@Model.Url" class="blog-card__media" tabindex="-1" aria-hidden="true">
-            <img src="@Model.ImageUrl" alt="" class="blog-card__image" loading="lazy" />
+            <partial name="_CoverFrame" model="Model.Cover" />
         </a>
     }
 

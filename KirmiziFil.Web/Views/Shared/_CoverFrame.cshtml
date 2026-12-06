@@ -1,0 +1,11 @@
+﻿@model KirmiziFil.Web.ViewModels.CoverImageViewModel
+
+@* Kartlardaki sabit oranlı görsel. "Tam sığdır"da kalan boşluk görselin bulanık kopyasıyla dolar. *@
+<span class="cover-frame @(Model.Contain ? "cover-frame--contain" : "")">
+    @if (Model.Contain)
+    {
+        <img src="@Model.Url" alt="" class="cover-frame__bg" loading="lazy" aria-hidden="true" />
+    }
+    <img src="@Model.Url" alt="@Model.Alt" class="cover-frame__img" loading="lazy"
+         style="object-position: @Model.Position" />
+</span>

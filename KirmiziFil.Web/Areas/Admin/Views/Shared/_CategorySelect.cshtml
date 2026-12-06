@@ -1,0 +1,46 @@
+﻿@model CategorySelectViewModel
+
+@{
+    var current = Model.Value?.Trim() ?? "";
+    var known = Model.Options.Any(o => string.Equals(o, current, StringComparison.OrdinalIgnoreCase));
+    var isOther = current.Length > 0 && !known;
+}
+
+<div class="form__group" data-category>
+    <label for="category-select" class="form__label">Kategori</label>
+    <select id="category-select" class="form__select" data-category-select>
+        <option value="">Seç…</option>
+        @* option etiketleri tag helper'a girdiği için "selected" koşullu öznitelikle değil, if/else ile yazılır. *@
+        @foreach (var option in Model.Options)
+        {
+            if (string.Equals(option, current, StringComparison.OrdinalIgnoreCase))
+            {
+                <option value="@option" selected>@option</option>
+            }
+            else
+            {
+                <option value="@option">@option</option>
+            }
+        }
+        @if (isOther)
+        {
+            <option value="__other" selected>Diğer…</option>
+        }
+        else
+        {
+            <option value="__other">Diğer…</option>
+        }
+    </select>
+
+    <div class="admin-category-other @(isOther ? "" : "is-hidden")" data-category-other>
+        <label for="@Model.FieldId" class="form__label">Yeni kategori adı</label>
+        <input id="@Model.FieldId" name="@Model.FieldName" value="@current" class="form__input"
+               maxlength="@Model.MaxLength" autocomplete="off" data-category-input placeholder="Örn. Müzik dinletisi" />
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.Hint))
+    {
+        <span class="admin-hint">@Model.Hint</span>
+    }
+    <span class="form__error" data-valmsg-for="@Model.FieldName">@Model.Error</span>
+</div>

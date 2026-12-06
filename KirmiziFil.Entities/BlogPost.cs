@@ -1,6 +1,6 @@
 ﻿namespace KirmiziFil.Entities;
 
-public class BlogPost : BaseEntity
+public class BlogPost : BaseEntity, IReviewable, IHasCoverImage
 {
     public string Title { get; set; } = "";
 
@@ -16,6 +16,12 @@ public class BlogPost : BaseEntity
 
     public string? ImageUrl { get; set; }
 
+    /// <summary>true: "Tam sığdır", false: "Doldur" (bkz. IHasCoverImage).</summary>
+    public bool ImageContain { get; set; }
+
+    /// <summary>"Doldur"da odak noktası, örn. "50% 30%".</summary>
+    public string? ImageFocus { get; set; }
+
     public DateTime? PublishedAt { get; set; }
 
     public bool IsPublished { get; set; }
@@ -24,7 +30,7 @@ public class BlogPost : BaseEntity
     /// Yayında olmayan yazının onay durumu. Editörler yazıyı onaya gönderir,
     /// yönetici onaylayıp yayınlar ya da düzeltme ister. Yayındaki yazılarda kullanılmaz.
     /// </summary>
-    public BlogReviewStatus ReviewStatus { get; set; } = BlogReviewStatus.Draft;
+    public ContentReviewStatus ReviewStatus { get; set; } = ContentReviewStatus.Draft;
 
     /// <summary>Yöneticinin "düzeltme iste" notu.</summary>
     public string? ReviewNote { get; set; }
@@ -36,9 +42,3 @@ public class BlogPost : BaseEntity
     public DateTime? SubmittedAt { get; set; }
 }
 
-public enum BlogReviewStatus
-{
-    Draft,
-    PendingReview,
-    ChangesRequested
-}

@@ -1,0 +1,186 @@
+﻿@model WorkshopEditViewModel
+
+@{
+    var isNew = Model.Id is null;
+    ViewData["Title"] = isNew ? "Yeni atölye" : "Atölyeyi düzenle";
+    string Local(DateTime? value) => value?.ToString("yyyy-MM-ddTHH:mm") ?? "";
+}
+
+<div class="admin-header admin-header--actions">
+    <div>
+        <p><a asp-action="Index" class="admin-back">← Tüm atölyeler</a></p>
+        <h1 class="admin-header__title">@(isNew ? "Yeni atölye" : Model.Form.Title)</h1>
+    </div>
+    @if (Model.LiveUrl is not null)
+    {
+        <a href="@Model.LiveUrl" target="_blank" rel="noopener" class="btn btn--outline btn--sm">Sitede gör ↗</a>
+    }
+</div>
+
+<form method="post" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@Model.Id"
+      class="admin-editor" novalidate data-content-form>
+
+    <div asp-validation-summary="ModelOnly" class="form-alert form-alert--error admin-editor__errors"></div>
+
+    <partial name="_ReviewNotices" model="Model.Review" />
+
+    <div class="admin-editor__main">
+
+        <div class="admin-card">
+
+            <div class="form__group">
+                <label asp-for="Form.Title" class="form__label"></label>
+                <input asp-for="Form.Title" class="form__input admin-editor__title" placeholder="Örn. Linol Baskı Atölyesi" />
+                <span asp-validation-for="Form.Title" class="form__error"></span>
+            </div>
+
+            <div class="form__group">
+                <label asp-for="Form.Summary" class="form__label"></label>
+                <textarea asp-for="Form.Summary" class="form__textarea" rows="2" maxlength="300"
+                          placeholder="Bir iki cümle: kartlarda ve paylaşımlarda görünür."></textarea>
+                <span asp-validation-for="Form.Summary" class="form__error"></span>
+            </div>
+
+            <div class="form__group">
+                <label asp-for="Form.Description" class="form__label"></label>
+                <textarea asp-for="Form.Description" class="form__textarea" rows="10" maxlength="6000"
+                          placeholder="Ne yapacağız, kimler için uygun, malzemeler dahil mi, yanında ne getirmeli…"></textarea>
+                <span class="admin-hint">Paragrafları boş bir satırla ayır.</span>
+                <span asp-validation-for="Form.Description" class="form__error"></span>
+            </div>
+
+        </div>
+
+        <div class="admin-card">
+
+            <h2 class="admin-card__title">Oturumlar</h2>
+            <p class="admin-hint">Tek seferlik atölyede bir oturum yeter. Birkaç haftaya yayılan bir dizi için her buluşmayı ayrı ekle; katılımcılar tümüne birlikte kayıt olur.</p>
+
+            <div class="admin-sessions" data-sessions>
+                @for (var i = 0; i < Model.Form.Sessions.Count; i++)
+                {
+                    var s = Model.Form.Sessions[i];
+                    <div class="admin-session" data-session-row>
+                        <span class="admin-session__number" data-session-number>@(i + 1)</span>
+                        <label class="admin-session__field">
+                            <span>Başlangıç</span>
+                            <input type="datetime-local" class="form__input" step="60" data-session-start
+                                   name="Form.Sessions[@i].StartDate" value="@Local(s.StartDate)" />
+                        </label>
+                        <label class="admin-session__field">
+                            <span>Bitiş</span>
+                            <input type="datetime-local" class="form__input" step="60" data-session-end
+                                   name="Form.Sessions[@i].EndDate" value="@Local(s.EndDate)" />
+                        </label>
+                        <button type="button" class="btn btn--text btn--sm" data-session-remove aria-label="Oturumu kaldır">Kaldır</button>
+                    </div>
+                }
+            </div>
+
+            <template data-session-template>
+                <div class="admin-session" data-session-row>
+                    <span class="admin-session__number" data-session-number></span>
+                    <label class="admin-session__field">
+                        <span>Başlangıç</span>
+                        <input type="datetime-local" class="form__input" step="60" data-session-start />
+                    </label>
+                    <label class="admin-session__field">
+                        <span>Bitiş</span>
+                        <input type="datetime-local" class="form__input" step="60" data-session-end />
+                    </label>
+                    <button type="button" class="btn btn--text btn--sm" data-session-remove aria-label="Oturumu kaldır">Kaldır</button>
+                </div>
+            </template>
+
+            <button type="button" class="btn btn--outline btn--sm" data-session-add>+ Oturum ekle</button>
+            <span class="admin-hint admin-sessions__hint">Yeni oturum bir öncekinin bir hafta sonrasına eklenir; tarihi değiştirebilirsin.</span>
+
+        </div>
+
+    </div>
+
+    <aside class="admin-editor__side">
+
+        <div class="admin-card admin-editor__publish">
+            <partial name="_PublishButtons" model="Model.Review" />
+        </div>
+
+        @if (!isNew)
+        {
+            <div class="admin-card">
+                <h2 class="admin-card__title">Kayıtlar</h2>
+                <p class="admin-editor__state">
+                    <strong>@Model.Confirmed</strong> @(Model.Form.UnlimitedCapacity || Model.Form.Capacity is null ? "onaylı · kontenjan sınırsız" : $"onaylı / {Model.Form.Capacity} kontenjan")
+                    @if (Model.Waitlisted > 0)
+                    {
+                        <span> · <strong>@Model.Waitlisted</strong> bekleme listesinde</span>
+                    }
+                </p>
+                <span class="admin-hint">Kayıt listesi, iptal ve bekleme listesinden sıradakini alma bir sonraki güncellemede gelecek.</span>
+            </div>
+        }
+
+        <div class="admin-card">
+
+            <div class="form__group">
+                <label asp-for="Form.Instructor" class="form__label"></label>
+                <input asp-for="Form.Instructor" class="form__input" placeholder="Atölyeyi yürütecek kişi" />
+                <span asp-validation-for="Form.Instructor" class="form__error"></span>
+            </div>
+
+            <div class="form__group">
+                <label asp-for="Form.Location" class="form__label"></label>
+                <input asp-for="Form.Location" class="form__input" placeholder="Örn. Kırmızı Fil – üst kat" />
+                <span asp-validation-for="Form.Location" class="form__error"></span>
+            </div>
+
+            <div class="form__group" data-capacity>
+                <label asp-for="Form.Capacity" class="form__label"></label>
+                <div class="admin-capacity">
+                    <input asp-for="Form.Capacity" class="form__input" type="number" min="1" max="1000" data-capacity-input />
+                    <label class="form__check admin-capacity__unlimited">
+                        <input asp-for="Form.UnlimitedCapacity" class="form__checkbox" data-capacity-unlimited />
+                        <span>Sınırsız</span>
+                    </label>
+                </div>
+                <span class="admin-hint" data-capacity-hint
+                      data-limited="Dolunca yeni kayıtlar bekleme listesine alınır."
+                      data-unlimited="Herkesin kaydı onaylanır, bekleme listesi olmaz.">
+                    @(Model.Form.UnlimitedCapacity ? "Herkesin kaydı onaylanır, bekleme listesi olmaz." : "Dolunca yeni kayıtlar bekleme listesine alınır.")
+                </span>
+                <span asp-validation-for="Form.Capacity" class="form__error"></span>
+            </div>
+
+            <div class="form__group">
+                <label asp-for="Form.Price" class="form__label"></label>
+                <input asp-for="Form.Price" class="form__input" type="number" min="0" step="0.01" />
+                <span class="admin-hint">Ücretsizse 0 yaz.</span>
+                <span asp-validation-for="Form.Price" class="form__error"></span>
+            </div>
+
+            <div class="form__group">
+                <label asp-for="Form.Slug" class="form__label"></label>
+                <input asp-for="Form.Slug" class="form__input" placeholder="Boş bırakırsan addan oluşur" />
+                <span class="admin-hint">Sitede: /workshop/<strong>@(string.IsNullOrEmpty(Model.Form.Slug) ? "…" : Model.Form.Slug)</strong></span>
+                <span asp-validation-for="Form.Slug" class="form__error"></span>
+            </div>
+
+        </div>
+
+        <partial name="_CoverPicker" model="@(new CoverPickerViewModel { Value = Model.Form.ImageUrl, Contain = Model.Form.ImageContain, Focus = Model.Form.ImageFocus, Folder = "atolye" })" />
+
+    </aside>
+
+</form>
+
+@if (!isNew)
+{
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="admin-danger"
+          onsubmit="return confirm('Bu atölye kalıcı olarak silinsin mi? Bu işlem geri alınamaz.')">
+        <button type="submit" class="btn btn--text btn--sm">Atölyeyi sil</button>
+    </form>
+}
+
+@section Scripts {
+    <script src="~/js/admin/content-form.js" asp-append-version="true"></script>
+}

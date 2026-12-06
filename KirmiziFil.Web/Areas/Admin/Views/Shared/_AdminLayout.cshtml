@@ -1,10 +1,15 @@
 ﻿@inject KirmiziFil.Business.Services.ISuggestionService SuggestionService
 @inject KirmiziFil.Business.Services.IBlogAdminService BlogAdminService
+@inject KirmiziFil.Business.Services.IWorkshopAdminService WorkshopAdminService
+@inject KirmiziFil.Business.Services.IEventAdminService EventAdminService
 
 @{
     var suggestionCounts = await SuggestionService.CountByStatusAsync();
     var newSuggestions = suggestionCounts.GetValueOrDefault(SuggestionStatus.New);
-    var pendingPosts = User.IsInRole(AppRoles.Admin) ? await BlogAdminService.CountPendingReviewAsync() : 0;
+    var isAdminUser = User.IsInRole(AppRoles.Admin);
+    var pendingPosts = isAdminUser ? await BlogAdminService.CountPendingReviewAsync() : 0;
+    var pendingWorkshops = isAdminUser ? await WorkshopAdminService.CountPendingReviewAsync() : 0;
+    var pendingEvents = isAdminUser ? await EventAdminService.CountPendingReviewAsync() : 0;
     var controller = ViewContext.RouteData.Values["controller"] as string;
     var displayName = User.FindFirst(AppClaimTypes.DisplayName)?.Value ?? User.Identity?.Name;
     var isAdmin = User.IsInRole(AppRoles.Admin);
@@ -50,8 +55,22 @@
                         <span class="admin-nav__count" title="Onay bekleyen yazı">@pendingPosts</span>
                     }
                 </a>
-                <span class="admin-nav__link admin-nav__link--soon">Atölyeler <em>yakında</em></span>
-                <span class="admin-nav__link admin-nav__link--soon">Etkinlikler <em>yakında</em></span>
+                <a asp-area="Admin" asp-controller="Workshops" asp-action="Index"
+                   class="admin-nav__link @Active("Workshops")">
+                    Atölyeler
+                    @if (pendingWorkshops > 0)
+                    {
+                        <span class="admin-nav__count" title="Onay bekleyen atölye">@pendingWorkshops</span>
+                    }
+                </a>
+                <a asp-area="Admin" asp-controller="Events" asp-action="Index"
+                   class="admin-nav__link @Active("Events")">
+                    Etkinlikler
+                    @if (pendingEvents > 0)
+                    {
+                        <span class="admin-nav__count" title="Onay bekleyen etkinlik">@pendingEvents</span>
+                    }
+                </a>
 
                 <span class="admin-nav__title">Topluluk</span>
                 <a asp-area="Admin" asp-controller="Suggestions" asp-action="Index"

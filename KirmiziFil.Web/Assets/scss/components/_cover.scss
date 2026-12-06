@@ -1,0 +1,38 @@
+/* ==========================================
+   KAPAK GÖRSELİ
+   Kartlarda sabit oranlı çerçeve. "Doldur": alanı kaplar (odak noktası ayarlanabilir).
+   "Tam sığdır": görselin tamamı görünür, boşluk görselin bulanık kopyasıyla dolar.
+========================================== */
+
+@use "../abstracts/colors" as *;
+
+.cover-frame {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background-color: $neutral-200;
+}
+
+.cover-frame__img,
+.cover-frame__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+}
+
+.cover-frame__img {
+    object-fit: cover;
+}
+
+.cover-frame--contain .cover-frame__img {
+    object-fit: contain;
+}
+
+.cover-frame__bg {
+    object-fit: cover;
+    filter: blur(18px) saturate(1.1);
+    transform: scale(1.15);
+}

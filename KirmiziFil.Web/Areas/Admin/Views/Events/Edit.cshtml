@@ -1,0 +1,179 @@
+﻿@model EventEditViewModel
+
+@{
+    var isNew = Model.Id is null;
+    ViewData["Title"] = isNew ? "Yeni etkinlik" : "Etkinliği düzenle";
+
+    var categorySelect = new CategorySelectViewModel
+    {
+        Options = Model.Categories,
+        Value = Model.Form.Category,
+        MaxLength = 40,
+        Hint = "“Repair” kategorisindekiler Repair sayfasında da listelenir.",
+        Error = ViewData.ModelState["Form.Category"]?.Errors.FirstOrDefault()?.ErrorMessage
+    };
+}
+
+<div class="admin-header admin-header--actions">
+    <div>
+        <p><a asp-action="Index" class="admin-back">← Tüm etkinlikler</a></p>
+        <h1 class="admin-header__title">@(isNew ? "Yeni etkinlik" : Model.Form.Title)</h1>
+    </div>
+    @if (Model.LiveUrl is not null)
+    {
+        <a href="@Model.LiveUrl" target="_blank" rel="noopener" class="btn btn--outline btn--sm">Sitede gör ↗</a>
+    }
+</div>
+
+<form method="post" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@Model.Id"
+      class="admin-editor" novalidate data-content-form>
+
+    <div asp-validation-summary="ModelOnly" class="form-alert form-alert--error admin-editor__errors"></div>
+
+    <partial name="_ReviewNotices" model="Model.Review" />
+
+    <div class="admin-editor__main">
+
+        <div class="admin-card">
+
+            <div class="form__group">
+                <label asp-for="Form.Title" class="form__label"></label>
+                <input asp-for="Form.Title" class="form__input admin-editor__title" placeholder="Örn. Vegan Brunch" />
+                <span asp-validation-for="Form.Title" class="form__error"></span>
+            </div>
+
+            <div class="form__group">
+                <label asp-for="Form.Summary" class="form__label"></label>
+                <textarea asp-for="Form.Summary" class="form__textarea" rows="2" maxlength="300"
+                          placeholder="Bir iki cümle: kartlarda ve paylaşımlarda görünür."></textarea>
+                <span asp-validation-for="Form.Summary" class="form__error"></span>
+            </div>
+
+            <div class="form__group">
+                <label asp-for="Form.Description" class="form__label"></label>
+                <textarea asp-for="Form.Description" class="form__textarea" rows="10" maxlength="6000"
+                          placeholder="Program, konuklar, yanında getirmen gerekenler…"></textarea>
+                <span class="admin-hint">Paragrafları boş bir satırla ayır.</span>
+                <span asp-validation-for="Form.Description" class="form__error"></span>
+            </div>
+
+        </div>
+
+        <div class="admin-card">
+
+            <h2 class="admin-card__title">Tarih ve yer</h2>
+
+            <div class="form__row">
+                <div class="form__group">
+                    <label asp-for="Form.StartDate" class="form__label"></label>
+                    <input asp-for="Form.StartDate" type="datetime-local" class="form__input" step="60" data-session-start />
+                    <span asp-validation-for="Form.StartDate" class="form__error"></span>
+                </div>
+                <div class="form__group">
+                    <label asp-for="Form.EndDate" class="form__label"></label>
+                    <input asp-for="Form.EndDate" type="datetime-local" class="form__input" step="60" data-session-end />
+                    <span class="admin-hint">İsteğe bağlı.</span>
+                </div>
+            </div>
+
+            <div class="form__group">
+                <label asp-for="Form.Location" class="form__label"></label>
+                <input asp-for="Form.Location" class="form__input" placeholder="Örn. Kırmızı Fil – bahçe" />
+                <span asp-validation-for="Form.Location" class="form__error"></span>
+            </div>
+
+        </div>
+
+    </div>
+
+    <aside class="admin-editor__side">
+
+        <div class="admin-card admin-editor__publish">
+            <partial name="_PublishButtons" model="Model.Review" />
+        </div>
+
+        @if (!isNew)
+        {
+            <div class="admin-card">
+                <h2 class="admin-card__title">Kayıtlar</h2>
+                <p class="admin-editor__state">
+                    <strong>@Model.Confirmed</strong> @(Model.Form.Participation == ParticipationType.Registration && Model.Form.Capacity is not null ? $"onaylı / {Model.Form.Capacity} kontenjan" : "onaylı")
+                    @if (Model.Waitlisted > 0)
+                    {
+                        <span> · <strong>@Model.Waitlisted</strong> bekleme listesinde</span>
+                    }
+                </p>
+                <span class="admin-hint">Kayıt listesi, iptal ve bekleme listesinden sıradakini alma bir sonraki güncellemede gelecek.</span>
+            </div>
+        }
+
+        <div class="admin-card">
+
+            <partial name="_CategorySelect" model="categorySelect" />
+
+            <fieldset class="form__group admin-fieldset">
+                <legend class="form__label">Katılım</legend>
+                <label class="admin-choice__item">
+                    <input type="radio" name="Form.RequiresRegistration" value="false" checked="@(!Model.Form.RequiresRegistration)" data-registration-toggle />
+                    <span><strong>Kayıt gerekmez</strong><small>İsteyen gelir</small></span>
+                </label>
+                <label class="admin-choice__item">
+                    <input type="radio" name="Form.RequiresRegistration" value="true" checked="@Model.Form.RequiresRegistration" data-registration-toggle />
+                    <span><strong>Kayıt alınsın</strong><small>Ziyaretçiler sitede kaydolur</small></span>
+                </label>
+                @if (Model.Confirmed + Model.Waitlisted > 0)
+                {
+                    <span class="admin-hint">Kaydı olan etkinlikte “Kayıt gerekmez”e geçilemez.</span>
+                }
+            </fieldset>
+
+            <div class="form__group" data-capacity data-registration-only>
+                <label asp-for="Form.Capacity" class="form__label"></label>
+                <div class="admin-capacity">
+                    <input asp-for="Form.Capacity" class="form__input" type="number" min="1" max="5000" data-capacity-input />
+                    <label class="form__check admin-capacity__unlimited">
+                        <input asp-for="Form.UnlimitedCapacity" class="form__checkbox" data-capacity-unlimited />
+                        <span>Sınırsız</span>
+                    </label>
+                </div>
+                <span class="admin-hint" data-capacity-hint
+                      data-limited="Dolunca yeni kayıtlar bekleme listesine alınır."
+                      data-unlimited="Herkesin kaydı onaylanır; sitede “Katılacağımı bildir” düğmesi çıkar.">
+                    @(Model.Form.UnlimitedCapacity ? "Herkesin kaydı onaylanır; sitede “Katılacağımı bildir” düğmesi çıkar." : "Dolunca yeni kayıtlar bekleme listesine alınır.")
+                </span>
+                <span asp-validation-for="Form.Capacity" class="form__error"></span>
+            </div>
+
+            <div class="form__group">
+                <label asp-for="Form.Price" class="form__label"></label>
+                <input asp-for="Form.Price" class="form__input" type="number" min="0" step="0.01" />
+                <span class="admin-hint">Ücretsizse 0 yaz.</span>
+                <span asp-validation-for="Form.Price" class="form__error"></span>
+            </div>
+
+            <div class="form__group">
+                <label asp-for="Form.Slug" class="form__label"></label>
+                <input asp-for="Form.Slug" class="form__input" placeholder="Boş bırakırsan addan oluşur" />
+                <span class="admin-hint">Sitede: /etkinlikler/<strong>@(string.IsNullOrEmpty(Model.Form.Slug) ? "…" : Model.Form.Slug)</strong></span>
+                <span asp-validation-for="Form.Slug" class="form__error"></span>
+            </div>
+
+        </div>
+
+        <partial name="_CoverPicker" model="@(new CoverPickerViewModel { Value = Model.Form.ImageUrl, Contain = Model.Form.ImageContain, Focus = Model.Form.ImageFocus, Folder = "etkinlik" })" />
+
+    </aside>
+
+</form>
+
+@if (!isNew)
+{
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="admin-danger"
+          onsubmit="return confirm('Bu etkinlik kalıcı olarak silinsin mi? Bu işlem geri alınamaz.')">
+        <button type="submit" class="btn btn--text btn--sm">Etkinliği sil</button>
+    </form>
+}
+
+@section Scripts {
+    <script src="~/js/admin/content-form.js" asp-append-version="true"></script>
+}

@@ -110,6 +110,10 @@
     object-fit: cover;
 }
 
+.blog-card__media .cover-frame {
+    aspect-ratio: 2 / 1;
+}
+
 .blog-card__body {
     display: flex;
     flex-direction: column;

@@ -1,0 +1,45 @@
+﻿@model CoverPickerViewModel
+
+@{
+    var hasImage = !string.IsNullOrEmpty(Model.Value);
+    var position = string.IsNullOrEmpty(Model.Focus) ? "50% 50%" : Model.Focus;
+}
+
+@* Görünürlük sınıfla yönetilir (img etiketinde koşullu "hidden" tag helper yüzünden güvenilir değil). *@
+<div class="admin-card admin-cover-picker @(hasImage ? "" : "is-empty") @(Model.Contain ? "is-contain" : "")"
+     data-cover data-upload-url="@Model.UploadUrl" data-folder="@Model.Folder">
+
+    <h2 class="admin-card__title">Kapak görseli</h2>
+
+    <input type="hidden" name="@(Model.Prefix).ImageUrl" value="@Model.Value" data-cover-input />
+    <input type="hidden" name="@(Model.Prefix).ImageContain" value="@(Model.Contain ? "true" : "false")" data-cover-contain />
+    <input type="hidden" name="@(Model.Prefix).ImageFocus" value="@Model.Focus" data-cover-focus />
+
+    <div class="admin-cover" data-cover-frame title="Doldur modunda görseli sürükleyerek görünecek bölümü seç">
+        <img class="admin-cover__bg" src="@Model.Value" alt="" aria-hidden="true" data-cover-bg />
+        <img class="admin-cover__img" src="@Model.Value" alt="" style="object-position: @position" data-cover-preview />
+        <p class="admin-cover__empty">Görsel yok</p>
+    </div>
+
+    <div class="admin-cover__fit" role="group" aria-label="Görsel yerleşimi">
+        <button type="button" class="admin-cover__fit-btn @(Model.Contain ? "" : "is-active")" data-cover-fit="cover">Doldur (kırp)</button>
+        <button type="button" class="admin-cover__fit-btn @(Model.Contain ? "is-active" : "")" data-cover-fit="contain">Tam sığdır</button>
+    </div>
+    <span class="admin-hint admin-cover__fit-hint" data-cover-fit-hint>
+        @(Model.Contain
+            ? "Görselin tamamı görünür; boşluk görselin bulanık hâliyle dolar."
+            : "Görseli sürükleyerek kartlarda görünecek bölümü seç.")
+    </span>
+
+    <div class="admin-cover__actions">
+        <label class="btn btn--outline btn--sm admin-cover__pick">
+            Görsel seç
+            <input type="file" accept="image/jpeg,image/png,image/webp" hidden data-cover-file />
+        </label>
+        <button type="button" class="btn btn--text btn--sm admin-cover__when-image" data-cover-center>Ortala</button>
+        <button type="button" class="btn btn--text btn--sm admin-cover__when-image" data-cover-remove>Kaldır</button>
+    </div>
+    <span class="admin-hint">JPG, PNG veya WebP; en fazla 5 MB. Detay sayfasında görsel kendi oranında, kesilmeden görünür.</span>
+    <p class="admin-hint admin-cover__status" role="status" data-cover-status></p>
+
+</div>

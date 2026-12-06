@@ -11,17 +11,23 @@ public class DashboardController : AdminControllerBase
     private readonly IAnalyticsService _analytics;
     private readonly ISuggestionService _suggestions;
     private readonly IBlogAdminService _blog;
+    private readonly IWorkshopAdminService _workshops;
+    private readonly IEventAdminService _events;
 
     public DashboardController(
         ISiteContentService siteContent,
         IAnalyticsService analytics,
         ISuggestionService suggestions,
-        IBlogAdminService blog)
+        IBlogAdminService blog,
+        IWorkshopAdminService workshops,
+        IEventAdminService events)
     {
         _siteContent = siteContent;
         _analytics = analytics;
         _suggestions = suggestions;
         _blog = blog;
+        _workshops = workshops;
+        _events = events;
     }
 
     [HttpGet("")]
@@ -39,7 +45,9 @@ public class DashboardController : AdminControllerBase
             VisitorsWeek = week.Visitors,
             BlogReadsWeek = week.BlogReads,
             NewSuggestions = suggestionCounts.GetValueOrDefault(KirmiziFil.Entities.SuggestionStatus.New),
-            PendingPosts = await _blog.CountPendingReviewAsync()
+            PendingPosts = await _blog.CountPendingReviewAsync(),
+            PendingWorkshops = await _workshops.CountPendingReviewAsync(),
+            PendingEvents = await _events.CountPendingReviewAsync()
         });
     }
 }

@@ -14,10 +14,21 @@
 
         <a asp-action="Index" class="listing-detail__back">← Tüm etkinlikler</a>
 
-        <header class="listing-detail__header">
-            <h1 class="listing-detail__title">@e.Title</h1>
-            <p class="listing-detail__summary">@e.Summary</p>
-        </header>
+        <div class="listing-detail__top @(e.Cover is not null ? "listing-detail__top--media" : "")">
+
+            <header class="listing-detail__header">
+                <h1 class="listing-detail__title">@e.Title</h1>
+                <p class="listing-detail__summary">@e.Summary</p>
+            </header>
+
+            @if (e.Cover is not null)
+            {
+                <figure class="listing-detail__cover">
+                    <img src="@e.Cover.Url" alt="@e.Cover.Alt" />
+                </figure>
+            }
+
+        </div>
 
         <div class="listing-detail__grid">
 

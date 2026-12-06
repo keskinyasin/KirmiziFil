@@ -39,12 +39,19 @@ public class WorkshopInfo
     public string DateText { get; set; } = "";
     public string? SessionCountText { get; set; }
     public List<string> Sessions { get; set; } = new();
-    public int Capacity { get; set; }
-    public int SpotsLeft { get; set; }
-    public bool IsFull => SpotsLeft <= 0;
+    public CoverImageViewModel? Cover { get; set; }
+
+    /// <summary>null = sınırsız</summary>
+    public int? Capacity { get; set; }
+
+    /// <summary>null = sınırsız</summary>
+    public int? SpotsLeft { get; set; }
+
+    public bool IsFull => SpotsLeft is <= 0;
 
     public string SpotsText => SpotsLeft switch
     {
+        null => "Kontenjan sınırsız",
         <= 0 => "Dolu · bekleme listesi açık",
         <= 3 => $"Son {SpotsLeft} yer",
         _ => $"{SpotsLeft} yer var"
@@ -72,8 +79,9 @@ public class WorkshopInfo
             DateText = first is null ? "Tarih yakında" : FormatSession(first),
             SessionCountText = sessions.Count > 1 ? $"{sessions.Count} oturum" : null,
             Sessions = sessions.Select(FormatSession).ToList(),
+            Cover = CoverImageViewModel.From(entity.ImageUrl, entity.ImageContain, entity.ImageFocus, entity.Title),
             Capacity = entity.Capacity,
-            SpotsLeft = Math.Max(0, entity.Capacity - confirmedCount)
+            SpotsLeft = entity.Capacity is null ? null : Math.Max(0, entity.Capacity.Value - confirmedCount)
         };
     }
 

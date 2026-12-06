@@ -22,6 +22,9 @@ public static class DtoMapper
             Price = entity.Price,
             Participation = entity.Participation,
             Capacity = entity.Capacity,
+            ImageUrl = entity.ImageUrl,
+            ImageContain = entity.ImageContain,
+            ImageFocus = entity.ImageFocus,
             ConfirmedCount = confirmedCount,
             IsRegistrationOpen = isRegistrationOpen
         };
@@ -40,6 +43,9 @@ public static class DtoMapper
             Location = entity.Location,
             Price = entity.Price,
             Capacity = entity.Capacity,
+            ImageUrl = entity.ImageUrl,
+            ImageContain = entity.ImageContain,
+            ImageFocus = entity.ImageFocus,
             Sessions = entity.Sessions
                 .OrderBy(s => s.StartDate)
                 .Select(s => new WorkshopSessionDto { StartDate = s.StartDate, EndDate = s.EndDate })
@@ -71,6 +77,8 @@ public static class DtoMapper
         dto.Category = entity.Category;
         dto.Author = entity.Author;
         dto.ImageUrl = entity.ImageUrl;
+        dto.ImageContain = entity.ImageContain;
+        dto.ImageFocus = entity.ImageFocus;
         dto.PublishedAt = entity.PublishedAt;
         dto.CreatedAt = entity.CreatedAt;
         return dto;

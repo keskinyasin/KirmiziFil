@@ -1,0 +1,47 @@
+﻿@model ReviewPanelViewModel
+
+@{
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var submitted = Model.SubmittedAt is null ? "" : Model.SubmittedAt.Value.ToString("d MMMM yyyy HH:mm", tr);
+}
+
+@if (Model.State == ContentState.ChangesRequested && !string.IsNullOrEmpty(Model.ReviewNote))
+{
+    <div class="form-alert form-alert--info admin-editor__errors" role="status">
+        <strong>Yönetici düzeltme istedi</strong>
+        <span class="admin-preline">@Model.ReviewNote</span>
+        @if (!Model.IsAdmin)
+        {
+            <br /><small>Düzeltmeleri yapınca “Onaya gönder”e bas.</small>
+        }
+    </div>
+}
+
+@if (Model.IsPending && !Model.IsAdmin)
+{
+    <div class="form-alert form-alert--info admin-editor__errors" role="status">
+        <strong>Onay bekliyor</strong>
+        @($"Yöneticiye iletildi{(submitted.Length > 0 ? " (" + submitted + ")" : "")}.") Değişiklik yaparsan “Değişikliklerle tekrar gönder”e bas.
+    </div>
+}
+
+@if (Model.IsPending && Model.IsAdmin)
+{
+    <section class="admin-card admin-review admin-editor__errors" aria-labelledby="review-title">
+        <h2 class="admin-card__title" id="review-title">Bu @Model.Noun onay bekliyor</h2>
+        <p class="admin-hint">
+            @(submitted.Length > 0 ? $"Gönderilme: {submitted}. " : "")Gerekirse küçük düzeltmeleri kendin yapıp onaylayabilirsin.
+        </p>
+
+        <div class="form__group">
+            <label for="reviewNote" class="form__label">Editöre not (düzeltme isteyeceksen zorunlu)</label>
+            <textarea id="reviewNote" name="reviewNote" class="form__textarea" rows="3" maxlength="1000"
+                      placeholder="Örn. Saatleri kontrol eder misin? Açıklamaya malzeme listesini ekle.">@Model.NewReviewNote</textarea>
+        </div>
+
+        <div class="admin-review__buttons">
+            <button type="submit" name="saveAction" value="Publish" class="btn btn--primary btn--md">Onayla ve yayınla</button>
+            <button type="submit" name="saveAction" value="RequestChanges" class="btn btn--outline btn--md">Düzeltme iste</button>
+        </div>
+    </section>
+}

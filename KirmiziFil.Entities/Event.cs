@@ -1,6 +1,6 @@
 ﻿namespace KirmiziFil.Entities;
 
-public class Event : BaseEntity
+public class Event : BaseEntity, IReviewable, IHasCoverImage
 {
     public string Title { get; set; } = "";
 
@@ -29,7 +29,23 @@ public class Event : BaseEntity
 
     public string? ImageUrl { get; set; }
 
+    /// <summary>true: "Tam sığdır", false: "Doldur" (bkz. IHasCoverImage).</summary>
+    public bool ImageContain { get; set; }
+
+    /// <summary>"Doldur"da odak noktası, örn. "50% 30%".</summary>
+    public string? ImageFocus { get; set; }
+
     public bool IsPublished { get; set; }
+
+    // ---- Onay akışı (IReviewable)
+
+    public ContentReviewStatus ReviewStatus { get; set; } = ContentReviewStatus.Draft;
+
+    public string? ReviewNote { get; set; }
+
+    public int? CreatedByUserId { get; set; }
+
+    public DateTime? SubmittedAt { get; set; }
 
     public List<EventRegistration> Registrations { get; set; } = new();
 }

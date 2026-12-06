@@ -1,0 +1,235 @@
+﻿using KirmiziFil.Business.Content;
+using KirmiziFil.DataAccess.Repositories;
+using KirmiziFil.Dto;
+using KirmiziFil.Entities;
+
+namespace KirmiziFil.Business.Services;
+
+public class WorkshopAdminService : IWorkshopAdminService
+{
+    private const int MaxSessions = 30;
+
+    private readonly IWorkshopRepository _repository;
+
+    public WorkshopAdminService(IWorkshopRepository repository)
+    {
+        _repository = repository;
+    }
+
+    public async Task<IReadOnlyList<WorkshopAdminListItemDto>> GetAllAsync(ContentActorDto actor)
+    {
+        var workshops = await _repository.GetAllForAdminAsync();
+        var counts = await _repository.GetRegistrationCountsAsync(workshops.Select(w => w.Id));
+
+        return workshops.Select(w =>
+        {
+            var c = counts.GetValueOrDefault(w.Id);
+
+            return new WorkshopAdminListItemDto
+            {
+                Id = w.Id,
+                Title = w.Title,
+                Slug = w.Slug,
+                ImageUrl = w.ImageUrl,
+                State = ReviewWorkflow.StateOf(w),
+                FirstSession = w.Sessions.Count > 0 ? w.Sessions.Min(s => s.StartDate) : null,
+                LastSession = w.Sessions.Count > 0 ? w.Sessions.Max(s => s.EndDate) : null,
+                SessionCount = w.Sessions.Count,
+                Capacity = w.Capacity,
+                Confirmed = c.Confirmed,
+                Waitlisted = c.Waitlisted,
+                CanEdit = ReviewWorkflow.CanEdit(w, actor)
+            };
+        }).ToList();
+    }
+
+    public async Task<WorkshopEditorDto?> GetForEditAsync(int id, ContentActorDto actor)
+    {
+        var w = await _repository.GetByIdAsync(id);
+
+        if (w is null)
+        {
+            return null;
+        }
+
+        var c = (await _repository.GetRegistrationCountsAsync(new[] { id })).GetValueOrDefault(id);
+
+        return new WorkshopEditorDto
+        {
+            Id = w.Id,
+            State = ReviewWorkflow.StateOf(w),
+            ReviewNote = w.ReviewNote,
+            SubmittedAt = w.SubmittedAt,
+            CanEdit = ReviewWorkflow.CanEdit(w, actor),
+            Confirmed = c.Confirmed,
+            Waitlisted = c.Waitlisted,
+            Item = new WorkshopEditDto
+            {
+                Title = w.Title,
+                Slug = w.Slug,
+                Summary = w.Summary,
+                Description = w.Description,
+                Instructor = w.Instructor,
+                Location = w.Location,
+                Price = w.Price,
+                Capacity = w.Capacity,
+                ImageUrl = w.ImageUrl,
+                ImageContain = w.ImageContain,
+                ImageFocus = w.ImageFocus,
+                Sessions = w.Sessions
+                    .OrderBy(s => s.StartDate)
+                    .Select(s => new WorkshopSessionDto { StartDate = s.StartDate, EndDate = s.EndDate })
+                    .ToList()
+            }
+        };
+    }
+
+    public async Task<OperationResultDto> CreateAsync(WorkshopEditDto dto, ContentSaveAction action, ContentActorDto actor)
+    {
+        var workshop = new Workshop { CreatedByUserId = actor.UserId };
+
+        var error = await ApplyAsync(workshop, dto, null, default)
+                    ?? ReviewWorkflow.Apply(workshop, action, null, actor);
+
+        if (error is not null)
+        {
+            return OperationResultDto.Fail(error);
+        }
+
+        await _repository.AddAsync(workshop);
+        return OperationResultDto.Ok(workshop.Id);
+    }
+
+    public async Task<OperationResultDto> UpdateAsync(
+        int id, WorkshopEditDto dto, ContentSaveAction action, string? reviewNote, ContentActorDto actor)
+    {
+        var workshop = await _repository.GetByIdAsync(id);
+
+        if (workshop is null)
+        {
+            return OperationResultDto.Fail("Atölye bulunamadı.");
+        }
+
+        if (!ReviewWorkflow.CanEdit(workshop, actor))
+        {
+            return OperationResultDto.Fail("Bu atölyeyi düzenleme yetkin yok. Yayındaki atölyeleri yalnızca yöneticiler düzenleyebilir.");
+        }
+
+        var counts = (await _repository.GetRegistrationCountsAsync(new[] { id })).GetValueOrDefault(id);
+
+        var error = await ApplyAsync(workshop, dto, id, counts)
+                    ?? ReviewWorkflow.Apply(workshop, action, reviewNote, actor);
+
+        if (error is not null)
+        {
+            return OperationResultDto.Fail(error);
+        }
+
+        await _repository.SaveAsync();
+        return OperationResultDto.Ok(workshop.Id);
+    }
+
+    public async Task<OperationResultDto> DeleteAsync(int id, ContentActorDto actor)
+    {
+        var workshop = await _repository.GetByIdAsync(id);
+
+        if (workshop is null)
+        {
+            return OperationResultDto.Fail("Atölye bulunamadı.");
+        }
+
+        if (!ReviewWorkflow.CanEdit(workshop, actor))
+        {
+            return OperationResultDto.Fail("Bu atölyeyi silme yetkin yok.");
+        }
+
+        var counts = (await _repository.GetRegistrationCountsAsync(new[] { id })).GetValueOrDefault(id);
+
+        if (counts.Confirmed + counts.Waitlisted > 0)
+        {
+            return OperationResultDto.Fail("Kaydı olan bir atölye silinemez. Kayıtları korumak için yayından kaldırabilirsin.");
+        }
+
+        await _repository.DeleteAsync(workshop);
+        return OperationResultDto.Ok();
+    }
+
+    public Task<int> CountPendingReviewAsync()
+    {
+        return _repository.CountPendingReviewAsync();
+    }
+
+    private async Task<string?> ApplyAsync(Workshop w, WorkshopEditDto dto, int? id, RegistrationCounts counts)
+    {
+        var sessions = dto.Sessions
+            .Where(s => s.StartDate != default)
+            .OrderBy(s => s.StartDate)
+            .ToList();
+
+        if (sessions.Count == 0)
+        {
+            return "En az bir oturum (tarih ve saat) ekle.";
+        }
+
+        if (sessions.Count > MaxSessions)
+        {
+            return $"En fazla {MaxSessions} oturum eklenebilir.";
+        }
+
+        if (sessions.Any(s => s.EndDate <= s.StartDate))
+        {
+            return "Her oturumun bitiş saati başlangıçtan sonra olmalı.";
+        }
+
+        if (dto.Capacity is null)
+        {
+            if (counts.Waitlisted > 0)
+            {
+                return $"Bekleme listesinde {counts.Waitlisted} kişi var; sınırsıza geçmeden önce kayıt listesinden onları onaylamalısın.";
+            }
+        }
+        else if (dto.Capacity < 1)
+        {
+            return "Kontenjan en az 1 olmalı (sınırsızsa \"Sınırsız\"ı işaretle).";
+        }
+        else if (dto.Capacity < counts.Confirmed)
+        {
+            return $"Bu atölyede {counts.Confirmed} onaylı kayıt var; kontenjan bunun altına düşürülemez.";
+        }
+
+        if (dto.Price < 0)
+        {
+            return "Ücret negatif olamaz.";
+        }
+
+        var (slug, slugError) = await ReviewWorkflow.ResolveSlugAsync(
+            dto.Slug, dto.Title, candidate => _repository.SlugExistsAsync(candidate, id));
+
+        if (slugError is not null)
+        {
+            return slugError;
+        }
+
+        w.Title = dto.Title.Trim();
+        w.Slug = slug!;
+        w.Summary = dto.Summary.Trim();
+        w.Description = dto.Description.Trim();
+        w.Instructor = Clean(dto.Instructor);
+        w.Location = Clean(dto.Location);
+        w.Price = dto.Price;
+        w.Capacity = dto.Capacity;
+        CoverImage.Apply(w, dto.ImageUrl, dto.ImageContain, dto.ImageFocus);
+
+        // Oturumlar baştan yazılır (kayıtlar atölyeye bağlı, oturuma değil).
+        w.Sessions.Clear();
+
+        foreach (var s in sessions)
+        {
+            w.Sessions.Add(new WorkshopSession { StartDate = s.StartDate, EndDate = s.EndDate });
+        }
+
+        return null;
+    }
+
+    private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+}

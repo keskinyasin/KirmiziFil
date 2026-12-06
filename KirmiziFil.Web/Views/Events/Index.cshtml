@@ -28,6 +28,13 @@
                 {
                     <article class="listing-card listing-card--@item.Color">
 
+                        @if (item.Cover is not null)
+                        {
+                            <a href="@item.Url" class="listing-card__media" tabindex="-1" aria-hidden="true">
+                                <partial name="_CoverFrame" model="item.Cover" />
+                            </a>
+                        }
+
                         <div class="listing-card__header">
                             <h4 class="listing-card__title">
                                 <a href="@item.Url">@item.Title</a>

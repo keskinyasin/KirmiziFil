@@ -92,4 +92,72 @@ public class EventRepository : IEventRepository
 
         return registration.Status;
     }
+
+    public Task<List<Event>> GetAllForAdminAsync()
+    {
+        return _context.Events
+            .AsNoTracking()
+            .OrderByDescending(e => e.StartDate)
+            .ToListAsync();
+    }
+
+    public Task<Event?> GetByIdAsync(int id)
+    {
+        return _context.Events.FirstOrDefaultAsync(e => e.Id == id);
+    }
+
+    public Task<bool> SlugExistsAsync(string slug, int? excludeId)
+    {
+        return _context.Events.AnyAsync(e => e.Slug == slug && (excludeId == null || e.Id != excludeId));
+    }
+
+    public Task<List<string>> GetAllCategoriesAsync()
+    {
+        return _context.Events
+            .Select(e => e.Category)
+            .Distinct()
+            .OrderBy(c => c)
+            .ToListAsync();
+    }
+
+    public async Task<Dictionary<int, RegistrationCounts>> GetRegistrationCountsAsync(IEnumerable<int> eventIds)
+    {
+        var ids = eventIds.ToList();
+
+        var rows = await _context.EventRegistrations
+            .Where(r => ids.Contains(r.EventId) && r.Status != RegistrationStatus.Cancelled)
+            .GroupBy(r => new { r.EventId, r.Status })
+            .Select(g => new { g.Key.EventId, g.Key.Status, Count = g.Count() })
+            .ToListAsync();
+
+        return rows
+            .GroupBy(r => r.EventId)
+            .ToDictionary(
+                g => g.Key,
+                g => new RegistrationCounts(
+                    g.Where(r => r.Status == RegistrationStatus.Confirmed).Sum(r => r.Count),
+                    g.Where(r => r.Status == RegistrationStatus.Waitlisted).Sum(r => r.Count)));
+    }
+
+    public async Task AddAsync(Event item)
+    {
+        _context.Events.Add(item);
+        await _context.SaveChangesAsync();
+    }
+
+    public Task SaveAsync()
+    {
+        return _context.SaveChangesAsync();
+    }
+
+    public async Task DeleteAsync(Event item)
+    {
+        _context.Events.Remove(item);
+        await _context.SaveChangesAsync();
+    }
+
+    public Task<int> CountPendingReviewAsync()
+    {
+        return _context.Events.CountAsync(e => !e.IsPublished && e.ReviewStatus == ContentReviewStatus.PendingReview);
+    }
 }
