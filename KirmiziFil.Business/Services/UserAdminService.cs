@@ -34,7 +34,8 @@ public class UserAdminService : IUserAdminService
                 Role = roles.Contains(AppRoles.Admin) ? AppRoles.Admin : roles.FirstOrDefault() ?? "",
                 IsActive = !IsDeactivated(user),
                 CreatedAt = user.CreatedAt,
-                LastLoginAt = user.LastLoginAt
+                LastLoginAt = user.LastLoginAt,
+                Permissions = user.Permissions
             });
         }
 
@@ -56,7 +57,8 @@ public class UserAdminService : IUserAdminService
             Email = email,
             EmailConfirmed = true,
             DisplayName = dto.DisplayName.Trim(),
-            CreatedAt = DateTime.Now
+            CreatedAt = DateTime.Now,
+            Permissions = dto.Permissions & EditorPermissionSets.All
         };
 
         var result = await _userManager.CreateAsync(user, dto.Password);
@@ -102,6 +104,23 @@ public class UserAdminService : IUserAdminService
         // Rol çerezde tutulur; güvenlik damgası yenilenince eski oturum geçersizleşir.
         await _userManager.UpdateSecurityStampAsync(user);
         return OperationResultDto.Ok();
+    }
+
+    public async Task<OperationResultDto> SetPermissionsAsync(int userId, EditorPermissions permissions)
+    {
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+
+        if (user is null)
+        {
+            return OperationResultDto.Fail("Kullanıcı bulunamadı.");
+        }
+
+        user.Permissions = permissions & EditorPermissionSets.All;
+        var result = await _userManager.UpdateAsync(user);
+
+        return result.Succeeded
+            ? OperationResultDto.Ok()
+            : OperationResultDto.Fail(result.Errors.Select(e => e.Description));
     }
 
     public async Task<OperationResultDto> SetActiveAsync(int userId, bool active, int actingUserId)

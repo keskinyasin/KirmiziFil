@@ -1,10 +1,12 @@
-﻿using KirmiziFil.Business.Services;
+﻿using KirmiziFil.Entities;
+using KirmiziFil.Business.Services;
 using KirmiziFil.Web.Areas.Admin.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace KirmiziFil.Web.Areas.Admin.Controllers;
 
 /// <summary>Sitedeki slogan, başlık ve açıklamaların düzenlenmesi.</summary>
+[RequirePermission(EditorPermissions.SiteContent)]
 [Route("admin/metinler")]
 public class SiteContentController : AdminControllerBase
 {

@@ -34,12 +34,20 @@ public class UserCreateFormModel
     [Required(ErrorMessage = "Bir rol seç.")]
     public string Role { get; set; } = AppRoles.Editor;
 
+    /// <summary>Editör izinleri (kutucuklar).</summary>
+    public List<EditorPermissions> Permissions { get; set; } =
+        KirmiziFil.Business.Identity.EditorPermissionCatalog.Items
+            .Where(i => (EditorPermissionSets.Default & i.Value) == i.Value)
+            .Select(i => i.Value)
+            .ToList();
+
     public UserCreateDto ToDto() => new()
     {
         DisplayName = DisplayName,
         Email = Email,
         Password = Password,
-        Role = Role
+        Role = Role,
+        Permissions = KirmiziFil.Business.Identity.EditorPermissionCatalog.Combine(Permissions)
     };
 }
 

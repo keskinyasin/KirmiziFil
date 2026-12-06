@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace KirmiziFil.Web.Areas.Admin.Controllers;
 
 /// <summary>Ziyaretçilerden gelen dilek ve öneriler.</summary>
+[RequirePermission(EditorPermissions.Suggestions)]
 [Route("admin/oneriler")]
 public class SuggestionsController : AdminControllerBase
 {

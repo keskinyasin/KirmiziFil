@@ -2,6 +2,7 @@
 
 @{
     var isNew = Model.Id is null;
+    var canShare = User.CanAny(EditorPermissions.ShareEdit | EditorPermissions.SharePublish);
     ViewData["Title"] = isNew ? "Yeni atölye" : "Atölyeyi düzenle";
     string Local(DateTime? value) => value?.ToString("yyyy-MM-ddTHH:mm") ?? "";
 }
@@ -14,7 +15,10 @@
     @if (!isNew)
     {
         <div class="admin-header__buttons">
-            <a href="/admin/paylas/atolyeler/@(Model.Id)" class="btn btn--primary btn--sm">Paylaşıma hazırla</a>
+            @if (canShare)
+            {
+                <a href="/admin/paylas/atolyeler/@(Model.Id)" class="btn btn--primary btn--sm">Paylaşıma hazırla</a>
+            }
             @if (Model.LiveUrl is not null)
             {
                 <a href="@Model.LiveUrl" target="_blank" rel="noopener" class="btn btn--outline btn--sm">Sitede gör ↗</a>
@@ -111,7 +115,7 @@
             <partial name="_PublishButtons" model="Model.Review" />
         </div>
 
-        @if (!isNew)
+        @if (!isNew && canShare)
         {
             <div class="admin-card">
                 <h2 class="admin-card__title">Sosyal medya</h2>

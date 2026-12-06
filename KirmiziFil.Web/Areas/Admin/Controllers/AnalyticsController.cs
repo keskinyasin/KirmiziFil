@@ -1,8 +1,10 @@
-﻿using KirmiziFil.Business.Services;
+﻿using KirmiziFil.Entities;
+using KirmiziFil.Business.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace KirmiziFil.Web.Areas.Admin.Controllers;
 
+[RequirePermission(EditorPermissions.Analytics)]
 [Route("admin/istatistikler")]
 public class AnalyticsController : AdminControllerBase
 {

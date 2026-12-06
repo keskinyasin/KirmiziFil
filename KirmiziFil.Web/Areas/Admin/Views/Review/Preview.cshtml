@@ -1,0 +1,127 @@
+﻿@model ReviewPreviewDto
+
+@{
+    ViewData["Title"] = "Önizleme – " + Model.Title;
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var kind = ShareController.KindOf(Model.Target);
+    var editUrl = $"/admin/{kind}/{Model.Id}";
+    var actionBase = $"/admin/onay/{kind}/{Model.Id}";
+    var focus = string.IsNullOrEmpty(Model.ImageFocus) ? "50% 50%" : Model.ImageFocus;
+    var (stateText, stateClass) = Model.State switch
+    {
+        ContentState.PendingReview => ("Onay bekliyor", "accent"),
+        ContentState.ChangesRequested => ("Düzeltme istendi", "danger"),
+        ContentState.Published => ("Yayında", "success"),
+        ContentState.Scheduled => ("Zamanlandı", "info"),
+        _ => ("Taslak", "muted")
+    };
+    var canDecide = Model.State is ContentState.PendingReview or ContentState.Draft or ContentState.ChangesRequested;
+}
+
+<div class="review-preview">
+
+    <p><a href="/admin/onay" class="admin-back">← Onay bekleyenler</a></p>
+
+    <article class="admin-card review-preview__card">
+
+        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+        {
+            <div class="review-preview__cover @(Model.ImageContain ? "is-contain" : "")">
+                @if (Model.ImageContain)
+                {
+                    <img src="@Model.ImageUrl" alt="" class="review-preview__blur" aria-hidden="true" />
+                }
+                <img src="@Model.ImageUrl" alt="" class="review-preview__img" style="object-position: @focus" />
+            </div>
+        }
+
+        <div class="review-preview__head">
+            <span class="review-preview__label">@Model.Label</span>
+            <span class="admin-badge admin-badge--@stateClass">@stateText</span>
+        </div>
+
+        <h1 class="review-preview__title">@Model.Title</h1>
+
+        <p class="review-preview__by">
+            @(Model.CreatedBy ?? "Bilinmiyor")
+            @if (Model.SubmittedAt is not null)
+            {
+                <text> · onaya gönderdi: @Model.SubmittedAt.Value.ToString("d MMMM HH:mm", tr)</text>
+            }
+        </p>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Summary))
+        {
+            <p class="review-preview__summary">@Model.Summary</p>
+        }
+
+        @if (Model.Facts.Count > 0)
+        {
+            <dl class="review-preview__facts">
+                @foreach (var fact in Model.Facts)
+                {
+                    <div>
+                        <dt>@fact.Label</dt>
+                        <dd>@fact.Value</dd>
+                    </div>
+                }
+            </dl>
+        }
+
+        <div class="review-preview__body">
+            @if (Model.BodyHtml is not null)
+            {
+                @Html.Raw(Model.BodyHtml)
+            }
+            else
+            {
+                foreach (var paragraph in Model.BodyParagraphs)
+                {
+                    <p>@paragraph</p>
+                }
+            }
+        </div>
+
+        @if (Model.SharePending)
+        {
+            <p class="form-alert form-alert--info">
+                Bu içeriğin paylaşım paketi de onay bekliyor.
+                <a href="/admin/paylas/@kind/@(Model.Id)">Paylaşımı incele →</a>
+            </p>
+        }
+
+        @if (Model.State == ContentState.ChangesRequested && !string.IsNullOrEmpty(Model.ReviewNote))
+        {
+            <p class="share-kit__note"><strong>Önceki notun:</strong> @Model.ReviewNote</p>
+        }
+
+    </article>
+
+    <div class="review-actions">
+
+        @if (canDecide)
+        {
+            <form method="post" action="@(actionBase)/onayla" asp-antiforgery="true" class="review-actions__form">
+                <button type="submit" class="btn btn--primary review-actions__btn">✓ Onayla ve yayınla</button>
+            </form>
+
+            <details class="review-actions__changes">
+                <summary class="btn btn--outline review-actions__btn">✎ Düzeltme iste</summary>
+                <form method="post" action="@(actionBase)/duzeltme" asp-antiforgery="true" class="review-actions__note">
+                    <label class="form__label" for="review-note">Editöre ne yapması gerektiğini yaz</label>
+                    <textarea class="form__textarea" id="review-note" name="reviewNote" rows="3" maxlength="1000" required></textarea>
+                    <button type="submit" class="btn btn--primary btn--sm">Gönder</button>
+                </form>
+            </details>
+        }
+
+        <a href="@editUrl" class="btn btn--outline review-actions__btn">Düzenle</a>
+
+        <form method="post" action="@(actionBase)/sil" asp-antiforgery="true" class="review-actions__form"
+              onsubmit="return confirm('Bu içerik kalıcı olarak silinsin mi? Bu işlem geri alınamaz.')">
+            <button type="submit" class="btn btn--text review-actions__btn review-actions__btn--danger">Sil</button>
+        </form>
+
+    </div>
+
+</div>

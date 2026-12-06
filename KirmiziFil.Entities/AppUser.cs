@@ -11,4 +11,7 @@ public class AppUser : IdentityUser<int>
     public DateTime CreatedAt { get; set; }
 
     public DateTime? LastLoginAt { get; set; }
+
+    /// <summary>Editörün izinleri (yöneticide dikkate alınmaz).</summary>
+    public EditorPermissions Permissions { get; set; } = EditorPermissionSets.Default;
 }

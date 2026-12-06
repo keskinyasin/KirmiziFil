@@ -13,7 +13,6 @@
     }
 
     var data = JSON.parse(dataEl.textContent);
-    data.extras = [data.price, data.spots].filter(Boolean).join(" · ");
     var errorEl = document.querySelector("[data-share-error]");
 
     var PALETTE = {
@@ -361,9 +360,10 @@
     // ---------------- Görseldeki yazılar (yalnız görseli değiştirir, kayda dokunmaz) ----------------
 
     var frame = 0;
+    var dirty = false;
     document.querySelectorAll("[data-share-field]").forEach(function (field) {
         var key = field.getAttribute("data-share-field");
-        field.value = data[key] || "";
+        data[key] = field.value;
         field.addEventListener("input", function () {
             data[key] = field.value;
             cancelAnimationFrame(frame);
@@ -412,6 +412,20 @@
             }
         });
     });
+
+    // ---------------- Kaydetmeden çıkma uyarısı ----------------
+
+    var form = document.querySelector("[data-share-form]");
+    if (form) {
+        form.addEventListener("input", function () { dirty = true; });
+        form.addEventListener("submit", function () { dirty = false; });
+        window.addEventListener("beforeunload", function (e) {
+            if (dirty) {
+                e.preventDefault();
+                e.returnValue = "";
+            }
+        });
+    }
 
     // ---------------- Kopyalama ----------------
 
@@ -463,7 +477,9 @@
         var n = xLength(xText.value);
         xCounter.textContent = n + " / 280";
         xCounter.classList.toggle("is-over", n > 280);
-        xIntent.href = "https://x.com/intent/post?text=" + encodeURIComponent(xText.value);
+        if (xIntent) {
+            xIntent.href = "https://x.com/intent/post?text=" + encodeURIComponent(xText.value);
+        }
     }
 
     if (xText) {
@@ -478,7 +494,7 @@
         waIntent.href = "https://wa.me/?text=" + encodeURIComponent(waText.value);
     }
 
-    if (waText) {
+    if (waText && waIntent) {
         waText.addEventListener("input", updateWa);
         updateWa();
     }

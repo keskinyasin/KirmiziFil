@@ -32,48 +32,47 @@
 
 <div class="admin-tiles">
 
-    @if (User.IsInRole(AppRoles.Admin))
+    @if (User.IsInRole(AppRoles.Admin) && Model.PendingReviews > 0)
     {
-        var pending = new[]
-        {
-            (Count: Model.PendingPosts, Controller: "Blog", Title: "Onay bekleyen yazı"),
-            (Count: Model.PendingWorkshops, Controller: "Workshops", Title: "Onay bekleyen atölye"),
-            (Count: Model.PendingEvents, Controller: "Events", Title: "Onay bekleyen etkinlik")
-        };
-
-        foreach (var p in pending.Where(p => p.Count > 0))
-        {
-            <a asp-controller="@p.Controller" asp-action="Index" asp-route-durum="PendingReview" class="admin-tile admin-tile--yellow">
-                <span class="admin-tile__title">@p.Title</span>
-                <span class="admin-tile__value">@p.Count</span>
-                <span class="admin-tile__text">incele, yayınla ya da düzeltme iste</span>
-            </a>
-        }
+        <a href="/admin/onay" class="admin-tile admin-tile--yellow">
+            <span class="admin-tile__title">Onay bekleyenler</span>
+            <span class="admin-tile__value">@Model.PendingReviews</span>
+            <span class="admin-tile__text">önizle, onayla ya da düzeltme iste</span>
+        </a>
     }
 
-    <a asp-controller="Analytics" asp-action="Index" asp-route-gun="7" class="admin-tile admin-tile--green">
-        <span class="admin-tile__title">Ziyaret</span>
-        <span class="admin-tile__value">@Model.VisitorsToday</span>
-        <span class="admin-tile__text">bugün · son 7 günde @Model.VisitorsWeek</span>
-    </a>
+    @if (User.Can(EditorPermissions.Analytics))
+    {
+        <a asp-controller="Analytics" asp-action="Index" asp-route-gun="7" class="admin-tile admin-tile--green">
+            <span class="admin-tile__title">Ziyaret</span>
+            <span class="admin-tile__value">@Model.VisitorsToday</span>
+            <span class="admin-tile__text">bugün · son 7 günde @Model.VisitorsWeek</span>
+        </a>
 
-    <a asp-controller="Analytics" asp-action="Index" asp-route-gun="7" class="admin-tile admin-tile--blue">
-        <span class="admin-tile__title">Blog okuma</span>
-        <span class="admin-tile__value">@Model.BlogReadsWeek</span>
-        <span class="admin-tile__text">son 7 gün</span>
-    </a>
+        <a asp-controller="Analytics" asp-action="Index" asp-route-gun="7" class="admin-tile admin-tile--blue">
+            <span class="admin-tile__title">Blog okuma</span>
+            <span class="admin-tile__value">@Model.BlogReadsWeek</span>
+            <span class="admin-tile__text">son 7 gün</span>
+        </a>
+    }
 
-    <a asp-controller="Suggestions" asp-action="Index" asp-route-durum="New" class="admin-tile admin-tile--petrol">
-        <span class="admin-tile__title">Dilek ve Öneriler</span>
-        <span class="admin-tile__value">@Model.NewSuggestions</span>
-        <span class="admin-tile__text">yeni mesaj</span>
-    </a>
+    @if (User.Can(EditorPermissions.Suggestions))
+    {
+        <a asp-controller="Suggestions" asp-action="Index" asp-route-durum="New" class="admin-tile admin-tile--petrol">
+            <span class="admin-tile__title">Dilek ve Öneriler</span>
+            <span class="admin-tile__value">@Model.NewSuggestions</span>
+            <span class="admin-tile__text">yeni mesaj</span>
+        </a>
+    }
 
-    <a asp-controller="SiteContent" asp-action="Index" class="admin-tile admin-tile--red">
-        <span class="admin-tile__title">Sayfa Metinleri</span>
-        <span class="admin-tile__value">@Model.CustomizedTextCount / @Model.TextCount</span>
-        <span class="admin-tile__text">metin varsayılandan farklı</span>
-    </a>
+    @if (User.Can(EditorPermissions.SiteContent))
+    {
+        <a asp-controller="SiteContent" asp-action="Index" class="admin-tile admin-tile--red">
+            <span class="admin-tile__title">Sayfa Metinleri</span>
+            <span class="admin-tile__value">@Model.CustomizedTextCount / @Model.TextCount</span>
+            <span class="admin-tile__text">metin varsayılandan farklı</span>
+        </a>
+    }
 
     @if (User.IsInRole(AppRoles.Admin))
     {
@@ -88,7 +87,7 @@
 <div class="admin-card">
     <h2 class="admin-card__title">Yakında</h2>
     <ul class="admin-list">
-        <li><strong>Kayıt listeleri:</strong> atölye ve etkinlik kayıtları, iptal ve bekleme listesinden sıradakini alma</li>
-        <li><strong>Paylaşıma hazırla:</strong> Instagram, Facebook ve X için hazır görsel ve metin</li>
+        <li><strong>Bildirimler:</strong> onaya bir şey düşünce telefona ve bilgisayara anlık bildirim</li>
+        <li><strong>Program sayfası:</strong> aylık takvim ve "Takvime ekle"</li>
     </ul>
 </div>

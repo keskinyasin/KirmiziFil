@@ -1,4 +1,5 @@
-﻿using KirmiziFil.Business.Services;
+﻿using KirmiziFil.Entities;
+using KirmiziFil.Business.Services;
 using KirmiziFil.Dto;
 using KirmiziFil.Web.Areas.Admin.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -6,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace KirmiziFil.Web.Areas.Admin.Controllers;
 
 /// <summary>Etkinlikler: liste, ekleme, düzenleme, onay akışı ve silme.</summary>
+[RequirePermission(EditorPermissions.Events)]
 [Route("admin/etkinlikler")]
 public class EventsController : AdminControllerBase
 {

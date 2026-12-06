@@ -1,11 +1,6 @@
-﻿namespace KirmiziFil.Dto;
+﻿using KirmiziFil.Entities;
 
-public enum ShareTarget
-{
-    Blog,
-    Workshop,
-    Event
-}
+namespace KirmiziFil.Dto;
 
 /// <summary>"Paylaşıma hazırla" ekranı: görsel için bilgiler ve platformlara hazır metinler.</summary>
 public class ShareKitDto
@@ -52,4 +47,49 @@ public class ShareKitDto
     public string FacebookUrl { get; set; } = "";
     public string XText { get; set; } = "";
     public string WhatsAppText { get; set; } = "";
+
+    // ---- Görseldeki yazılar (otomatik ya da kaydedilmiş taslaktan) ----
+
+    public string ImageLabel { get; set; } = "";
+    public string ImageTitle { get; set; } = "";
+    public string? ImageDateLine { get; set; }
+    public string? ImageLocation { get; set; }
+    public string? ImageExtras { get; set; }
+    public string? ImageSummary { get; set; }
+
+    // ---- Kaydedilmiş paylaşım taslağı (yoksa her şey otomatik) ----
+
+    public bool HasDraft { get; set; }
+    public ShareDraftStatus? DraftStatus { get; set; }
+    public string? ReviewNote { get; set; }
+    public string? DraftUpdatedBy { get; set; }
+    public DateTime? DraftUpdatedAt { get; set; }
+    public DateTime? SubmittedAt { get; set; }
+}
+
+/// <summary>Paylaşım sayfasındaki düzenlenebilir alanlar.</summary>
+public class ShareKitEditDto
+{
+    public string? ImageLabel { get; set; }
+    public string? ImageTitle { get; set; }
+    public string? ImageDateLine { get; set; }
+    public string? ImageLocation { get; set; }
+    public string? ImageExtras { get; set; }
+    public string? ImageSummary { get; set; }
+    public string? InstagramCaption { get; set; }
+    public string? FacebookText { get; set; }
+    public string? XText { get; set; }
+    public string? WhatsAppText { get; set; }
+}
+
+public enum ShareSaveAction
+{
+    /// <summary>Editör: taslak olarak kaydet. Yönetici: kaydet ve onayla.</summary>
+    Save,
+    SubmitForReview,
+    Approve,
+    RequestChanges,
+
+    /// <summary>Taslağı sil, otomatik yazılara dön.</summary>
+    Reset
 }

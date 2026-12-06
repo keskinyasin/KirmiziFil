@@ -7,7 +7,8 @@
 <div class="admin-header">
     <h1 class="admin-header__title">Kullanıcılar</h1>
     <p class="admin-header__text">
-        <strong>Yönetici</strong> her şeyi yönetir ve kullanıcı ekler. <strong>Editör</strong> metinleri ve içerikleri düzenler.
+        <strong>Yönetici</strong> her şeyi yönetir ve kullanıcı ekler. <strong>Editör</strong> yalnızca izin verdiğin bölümlerde çalışır;
+        yazdıkları senin onayınla yayına girer.
     </p>
 </div>
 
@@ -18,6 +19,7 @@
                 <th>Ad</th>
                 <th>E-posta</th>
                 <th>Rol</th>
+                <th>İzinler</th>
                 <th>Durum</th>
                 <th>Son giriş</th>
                 <th><span class="visually-hidden">İşlemler</span></th>
@@ -57,6 +59,29 @@
                                 </select>
                                 <noscript><button type="submit" class="btn btn--outline btn--sm">Kaydet</button></noscript>
                             </form>
+                        }
+                    </td>
+                    <td data-label="İzinler">
+                        @if (user.Role == AppRoles.Admin)
+                        {
+                            <span class="admin-hint">Tümü</span>
+                        }
+                        else
+                        {
+                            <details class="admin-perms">
+                                <summary>@EditorPermissionCatalog.Count(user.Permissions) / @EditorPermissionCatalog.Items.Count izin</summary>
+                                <form asp-action="SetPermissions" asp-route-id="@user.Id" method="post" class="admin-perms__form">
+                                    @foreach (var item in EditorPermissionCatalog.Items)
+                                    {
+                                        var on = (user.Permissions & item.Value) == item.Value;
+                                        <label class="admin-perms__item">
+                                            <input type="checkbox" name="permissions" value="@item.Value" checked="@on" />
+                                            <span><strong>@item.Name</strong><small>@item.Description</small></span>
+                                        </label>
+                                    }
+                                    <button type="submit" class="btn btn--primary btn--sm">İzinleri kaydet</button>
+                                </form>
+                            </details>
                         }
                     </td>
                     <td data-label="Durum">
@@ -124,6 +149,21 @@
                 }
             </select>
         </div>
+
+        <fieldset class="form__group admin-perms__fieldset">
+            <legend class="form__label">Editör izinleri</legend>
+            <span class="admin-hint">Yönetici seçersen dikkate alınmaz; yöneticiler her şeyi yapabilir.</span>
+            @* Hiçbiri seçilmezse de form "izin yok" göndersin, varsayılanlara dönmesin *@
+            <input type="hidden" name="NewUser.Permissions" value="None" />
+            @foreach (var item in EditorPermissionCatalog.Items)
+            {
+                var on = Model.NewUser.Permissions.Contains(item.Value);
+                <label class="admin-perms__item">
+                    <input type="checkbox" name="NewUser.Permissions" value="@item.Value" checked="@on" />
+                    <span><strong>@item.Name</strong><small>@item.Description</small></span>
+                </label>
+            }
+        </fieldset>
 
         <div>
             <button type="submit" class="btn btn--primary btn--md">Kullanıcı Ekle</button>

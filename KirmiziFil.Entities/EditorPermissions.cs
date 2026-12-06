@@ -1,0 +1,32 @@
+﻿namespace KirmiziFil.Entities;
+
+/// <summary>
+/// Editörün panelde neleri yapabileceği. Yöneticiler her şeyi yapar; bu ayar yalnızca editörler içindir.
+/// </summary>
+[Flags]
+public enum EditorPermissions
+{
+    None = 0,
+    Blog = 1,
+    Workshops = 2,
+    Events = 4,
+    SiteContent = 8,
+    Suggestions = 16,
+    Analytics = 32,
+
+    /// <summary>Paylaşım görsellerindeki yazıları ve sosyal medya metinlerini düzenleyip onaya gönderir.</summary>
+    ShareEdit = 64,
+
+    /// <summary>Onaylanmış paylaşım görsellerini indirir, metinleri kopyalar, paylaşım butonlarını kullanır.</summary>
+    SharePublish = 128
+}
+
+public static class EditorPermissionSets
+{
+    /// <summary>Yeni editörlerin ve bu özellikten önce eklenmiş editörlerin izinleri (önceki davranış).</summary>
+    public const EditorPermissions Default =
+        EditorPermissions.Blog | EditorPermissions.Workshops | EditorPermissions.Events |
+        EditorPermissions.SiteContent | EditorPermissions.Suggestions | EditorPermissions.Analytics;
+
+    public const EditorPermissions All = Default | EditorPermissions.ShareEdit | EditorPermissions.SharePublish;
+}
