@@ -1727,3 +1727,407 @@
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     gap: 0 $space-16;
 }
+
+/* ---------- Paylaşım: durum ve işlem çubuğu ---------- */
+
+.share-kit__status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-8 $space-12;
+    max-width: 960px;
+
+    .admin-hint {
+        margin: 0;
+    }
+}
+
+.share-kit__note,
+.share-kit__locked {
+    flex-basis: 100%;
+    margin: $space-4 0 0;
+    padding: $space-8 $space-12;
+    border-radius: $radius-xs;
+    font-size: $text-sm;
+}
+
+.share-kit__note {
+    background-color: $red-50;
+    color: $red-700;
+}
+
+.share-kit__locked {
+    background-color: $neutral-100;
+    color: $neutral-700;
+}
+
+.share-kit__fields input[readonly],
+.share-kit__fields textarea[readonly],
+.share-kit__text[readonly] {
+    background-color: $neutral-50;
+    color: $neutral-700;
+}
+
+.share-kit__bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: $space-8;
+    max-width: 960px;
+    margin-top: $space-24;
+    padding: $space-12 $space-16;
+    border: 1px solid $neutral-200;
+    border-radius: $radius-sm;
+    background-color: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+}
+
+.share-kit__changes {
+    summary {
+        list-style: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+    }
+
+    &[open] {
+        flex-basis: 100%;
+    }
+}
+
+.share-kit__changes-box {
+    display: grid;
+    gap: $space-8;
+    margin-top: $space-8;
+
+    .btn {
+        justify-self: start;
+    }
+}
+
+/* ---------- Kullanıcı izinleri ---------- */
+
+.admin-perms summary {
+    cursor: pointer;
+    font-size: $text-sm;
+    white-space: nowrap;
+}
+
+.admin-perms__form {
+    display: grid;
+    gap: $space-8;
+    min-width: 260px;
+    margin-top: $space-8;
+
+    .btn {
+        justify-self: start;
+        margin-top: $space-4;
+    }
+}
+
+.admin-perms__item {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-8;
+    font-size: $text-sm;
+    cursor: pointer;
+
+    input {
+        margin-top: 3px;
+    }
+
+    span {
+        display: grid;
+    }
+
+    small {
+        color: $color-text-muted;
+        font-size: $text-xs;
+    }
+}
+
+.admin-perms__fieldset {
+    display: grid;
+    gap: $space-8;
+    margin: 0 0 $space-16;
+    padding: 0;
+    border: 0;
+}
+
+/* ---------- Onay bekleyenler ---------- */
+
+.review-list {
+    display: grid;
+    gap: $space-8;
+    max-width: 760px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.review-list__item {
+    display: flex;
+    align-items: center;
+    gap: $space-12;
+    padding: $space-12;
+    border: 1px solid $neutral-200;
+    border-radius: $radius-sm;
+    background-color: $color-surface;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+    &:hover,
+    &:focus-visible {
+        border-color: $neutral-400;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+}
+
+.review-list__thumb {
+    flex: 0 0 64px;
+    width: 64px;
+    height: 64px;
+    border-radius: $radius-xs;
+    object-fit: cover;
+    background-color: $neutral-100;
+}
+
+.review-list__body {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    gap: 2px;
+}
+
+.review-list__kind {
+    display: flex;
+    align-items: center;
+    gap: $space-8;
+    font-size: $text-xs;
+    font-weight: $font-semibold;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: $color-text-muted;
+}
+
+.review-list__title {
+    overflow: hidden;
+    font-size: $text-md;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.review-list__meta {
+    font-size: $text-sm;
+    color: $color-text-muted;
+}
+
+.review-list__arrow {
+    font-size: 1.75rem;
+    line-height: 1;
+    color: $neutral-400;
+}
+
+.review-preview {
+    max-width: 760px;
+}
+
+.review-preview__card {
+    overflow: hidden;
+    padding-top: 0;
+}
+
+.review-preview__cover {
+    position: relative;
+    overflow: hidden;
+    margin: 0 (-$space-24) $space-16;
+    aspect-ratio: 16 / 9;
+    background-color: $neutral-100;
+}
+
+.review-preview__img,
+.review-preview__blur {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.review-preview__cover.is-contain .review-preview__img {
+    object-fit: contain;
+}
+
+.review-preview__blur {
+    filter: blur(24px) brightness(0.85);
+    transform: scale(1.15);
+}
+
+.review-preview__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-8;
+    margin-top: $space-16;
+}
+
+.review-preview__label {
+    font-size: $text-xs;
+    font-weight: $font-semibold;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: $color-text-muted;
+}
+
+.review-preview__title {
+    margin: $space-8 0 $space-4;
+    font-family: $font-heading;
+    font-size: $text-3xl;
+    line-height: 1.1;
+}
+
+.review-preview__by {
+    margin: 0 0 $space-16;
+    font-size: $text-sm;
+    color: $color-text-muted;
+}
+
+.review-preview__summary {
+    margin: 0 0 $space-16;
+    font-size: $text-lg;
+    color: $neutral-700;
+}
+
+.review-preview__facts {
+    display: grid;
+    gap: $space-8;
+    margin: 0 0 $space-16;
+    padding: $space-12 $space-16;
+    border-radius: $radius-xs;
+    background-color: $neutral-50;
+
+    div {
+        display: grid;
+        grid-template-columns: 140px 1fr;
+        gap: $space-12;
+    }
+
+    dt {
+        font-size: $text-sm;
+        color: $color-text-muted;
+    }
+
+    dd {
+        margin: 0;
+        font-size: $text-sm;
+        font-weight: $font-medium;
+    }
+}
+
+.review-preview__body {
+    @include prose;
+    margin-bottom: $space-16;
+}
+
+.review-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: $space-8;
+    max-width: 760px;
+    margin-top: $space-16;
+    padding: $space-12;
+    border: 1px solid $neutral-200;
+    border-radius: $radius-sm;
+    background-color: rgba(255, 255, 255, 0.97);
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.review-actions__form {
+    margin: 0;
+}
+
+.review-actions__btn {
+    min-height: 44px;
+}
+
+.review-actions__btn--danger {
+    color: $red-600;
+}
+
+.review-actions__changes {
+    summary {
+        list-style: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+    }
+
+    &[open] {
+        flex-basis: 100%;
+        order: 10;
+    }
+}
+
+.review-actions__note {
+    display: grid;
+    gap: $space-8;
+    margin-top: $space-8;
+
+    .btn {
+        justify-self: start;
+    }
+}
+
+@media (max-width: 767px) {
+    .review-preview__title {
+        font-size: $text-2xl;
+    }
+
+    .review-preview__cover {
+        margin-right: -$space-16;
+        margin-left: -$space-16;
+    }
+
+    .review-preview__facts div {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .review-actions {
+        margin-right: -$space-8;
+        margin-left: -$space-8;
+        border-radius: $radius-sm $radius-sm 0 0;
+    }
+
+    .review-actions__form,
+    .review-actions > .btn {
+        flex: 1 1 calc(50% - #{$space-8});
+    }
+
+    .review-actions__form .btn,
+    .review-actions > .btn {
+        width: 100%;
+    }
+
+    .review-actions__changes {
+        flex: 1 1 calc(50% - #{$space-8});
+
+        summary {
+            width: 100%;
+        }
+    }
+
+    .share-kit__bar .btn {
+        flex: 1 1 auto;
+    }
+}

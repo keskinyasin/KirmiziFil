@@ -1,0 +1,65 @@
+﻿@model IReadOnlyList<ReviewQueueItemDto>
+
+@{
+    ViewData["Title"] = "Onay bekleyenler";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    string KindName(ShareTarget t) => t switch
+    {
+        ShareTarget.Workshop => "Atölye",
+        ShareTarget.Event => "Etkinlik",
+        _ => "Blog"
+    };
+}
+
+<div class="admin-header">
+    <h1 class="admin-header__title">Onay bekleyenler</h1>
+    <p class="admin-header__text">Editörlerin onaya gönderdiği içerikler ve paylaşımlar. Birine dokun, önizle, onayla.</p>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="admin-card">
+        <p class="admin-empty">Onay bekleyen bir şey yok. 🎉</p>
+    </div>
+}
+else
+{
+    <ul class="review-list">
+        @foreach (var item in Model)
+        {
+            var kind = ShareController.KindOf(item.Target);
+            var href = item.IsShare ? $"/admin/paylas/{kind}/{item.Id}" : $"/admin/onay/{kind}/{item.Id}";
+
+            <li>
+                <a href="@href" class="review-list__item">
+                    @if (!string.IsNullOrEmpty(item.ImageUrl))
+                    {
+                        <img src="@item.ImageUrl" alt="" class="review-list__thumb" loading="lazy" />
+                    }
+                    else
+                    {
+                        <span class="review-list__thumb review-list__thumb--empty" aria-hidden="true"></span>
+                    }
+                    <span class="review-list__body">
+                        <span class="review-list__kind">
+                            @KindName(item.Target)
+                            @if (item.IsShare)
+                            {
+                                <span class="admin-badge admin-badge--info">Paylaşım</span>
+                            }
+                        </span>
+                        <strong class="review-list__title">@item.Title</strong>
+                        <span class="review-list__meta">
+                            @(item.SubmittedBy ?? "—")
+                            @if (item.SubmittedAt is not null)
+                            {
+                                <text> · @item.SubmittedAt.Value.ToString("d MMMM HH:mm", tr)</text>
+                            }
+                        </span>
+                    </span>
+                    <span class="review-list__arrow" aria-hidden="true">›</span>
+                </a>
+            </li>
+        }
+    </ul>
+}

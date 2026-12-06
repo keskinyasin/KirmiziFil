@@ -1,9 +1,11 @@
-﻿using KirmiziFil.Web.Services;
+﻿using KirmiziFil.Entities;
+using KirmiziFil.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace KirmiziFil.Web.Areas.Admin.Controllers;
 
 /// <summary>Atölye ve etkinlik kapak görselleri için yükleme. JSON döner: { url } ya da { error }.</summary>
+[RequirePermission(EditorPermissions.Blog | EditorPermissions.Workshops | EditorPermissions.Events)]
 [Route("admin/gorsel")]
 public class MediaController : AdminControllerBase
 {

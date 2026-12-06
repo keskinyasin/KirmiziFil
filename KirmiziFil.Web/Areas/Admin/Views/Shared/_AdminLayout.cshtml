@@ -3,6 +3,7 @@
 @inject KirmiziFil.Business.Services.IWorkshopAdminService WorkshopAdminService
 @inject KirmiziFil.Business.Services.IEventAdminService EventAdminService
 @inject KirmiziFil.Business.Services.IActivityDecisionService DecisionService
+@inject KirmiziFil.Business.Services.IReviewQueueService ReviewQueue
 
 @{
     var suggestionCounts = await SuggestionService.CountByStatusAsync();
@@ -12,9 +13,12 @@
     var pendingWorkshops = isAdminUser ? await WorkshopAdminService.CountPendingReviewAsync() : 0;
     var pendingEvents = isAdminUser ? await EventAdminService.CountPendingReviewAsync() : 0;
     var dueDecisions = isAdminUser ? (await DecisionService.GetDueAsync()).Count : 0;
+    var pendingReviews = isAdminUser ? await ReviewQueue.CountPendingAsync() : 0;
     var controller = ViewContext.RouteData.Values["controller"] as string;
     var displayName = User.FindFirst(AppClaimTypes.DisplayName)?.Value ?? User.Identity?.Name;
     var isAdmin = User.IsInRole(AppRoles.Admin);
+
+    bool Allowed(EditorPermissions p) => User.Can(p);
 
     string Active(string name) => controller == name ? "admin-nav__link--active" : "";
 }
@@ -49,12 +53,30 @@
                         <span class="admin-nav__count admin-nav__count--danger" title="Karar bekleyen atölye/etkinlik">@dueDecisions</span>
                     }
                 </a>
-                <a asp-area="Admin" asp-controller="Analytics" asp-action="Index"
-                   class="admin-nav__link @Active("Analytics")">İstatistikler</a>
+                @if (isAdmin)
+                {
+                    <a href="/admin/onay" class="admin-nav__link @Active("Review")">
+                        Onay bekleyenler
+                        @if (pendingReviews > 0)
+                        {
+                            <span class="admin-nav__count admin-nav__count--danger" title="Onay bekleyen">@pendingReviews</span>
+                        }
+                    </a>
+                }
+                @if (Allowed(EditorPermissions.Analytics))
+                {
+                    <a asp-area="Admin" asp-controller="Analytics" asp-action="Index"
+                       class="admin-nav__link @Active("Analytics")">İstatistikler</a>
+                }
 
                 <span class="admin-nav__title">İçerik</span>
-                <a asp-area="Admin" asp-controller="SiteContent" asp-action="Index"
-                   class="admin-nav__link @Active("SiteContent")">Sayfa Metinleri</a>
+                @if (Allowed(EditorPermissions.SiteContent))
+                {
+                    <a asp-area="Admin" asp-controller="SiteContent" asp-action="Index"
+                       class="admin-nav__link @Active("SiteContent")">Sayfa Metinleri</a>
+                }
+                @if (Allowed(EditorPermissions.Blog))
+                {
                 <a asp-area="Admin" asp-controller="Blog" asp-action="Index"
                    class="admin-nav__link @Active("Blog")">
                     Blog
@@ -63,6 +85,9 @@
                         <span class="admin-nav__count" title="Onay bekleyen yazı">@pendingPosts</span>
                     }
                 </a>
+                }
+                @if (Allowed(EditorPermissions.Workshops))
+                {
                 <a asp-area="Admin" asp-controller="Workshops" asp-action="Index"
                    class="admin-nav__link @Active("Workshops")">
                     Atölyeler
@@ -71,6 +96,9 @@
                         <span class="admin-nav__count" title="Onay bekleyen atölye">@pendingWorkshops</span>
                     }
                 </a>
+                }
+                @if (Allowed(EditorPermissions.Events))
+                {
                 <a asp-area="Admin" asp-controller="Events" asp-action="Index"
                    class="admin-nav__link @Active("Events")">
                     Etkinlikler
@@ -79,16 +107,20 @@
                         <span class="admin-nav__count" title="Onay bekleyen etkinlik">@pendingEvents</span>
                     }
                 </a>
+                }
 
-                <span class="admin-nav__title">Topluluk</span>
-                <a asp-area="Admin" asp-controller="Suggestions" asp-action="Index"
-                   class="admin-nav__link @Active("Suggestions")">
-                    Dilek ve Öneriler
-                    @if (newSuggestions > 0)
-                    {
-                        <span class="admin-nav__count" title="Yeni mesaj">@newSuggestions</span>
-                    }
-                </a>
+                @if (Allowed(EditorPermissions.Suggestions))
+                {
+                    <span class="admin-nav__title">Topluluk</span>
+                    <a asp-area="Admin" asp-controller="Suggestions" asp-action="Index"
+                       class="admin-nav__link @Active("Suggestions")">
+                        Dilek ve Öneriler
+                        @if (newSuggestions > 0)
+                        {
+                            <span class="admin-nav__count" title="Yeni mesaj">@newSuggestions</span>
+                        }
+                    </a>
+                }
 
                 @if (isAdmin)
                 {

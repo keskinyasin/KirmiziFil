@@ -1,4 +1,5 @@
-﻿using KirmiziFil.Business.Services;
+﻿using KirmiziFil.Business.Identity;
+using KirmiziFil.Business.Services;
 using KirmiziFil.Entities;
 using KirmiziFil.Web.Areas.Admin.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -52,6 +53,17 @@ public class UsersController : AdminControllerBase
     {
         var result = await _userAdmin.ChangeRoleAsync(id, role, CurrentUserId);
         Flash(result.Succeeded ? "Rol güncellendi." : string.Join(" ", result.Errors), !result.Succeeded);
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost("{id:int}/izinler")]
+    public async Task<IActionResult> SetPermissions(int id, List<EditorPermissions>? permissions)
+    {
+        var result = await _userAdmin.SetPermissionsAsync(id, EditorPermissionCatalog.Combine(permissions));
+        Flash(result.Succeeded
+                ? "İzinler güncellendi. Kişi açık bir oturumdaysa en geç bir dakika içinde geçerli olur."
+                : string.Join(" ", result.Errors),
+            !result.Succeeded);
         return RedirectToAction(nameof(Index));
     }
 

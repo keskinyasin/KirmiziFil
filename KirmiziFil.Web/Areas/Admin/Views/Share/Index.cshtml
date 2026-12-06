@@ -3,21 +3,22 @@
 @{
     var k = Model.Kit;
     ViewData["Title"] = "Paylaşıma hazırla – " + k.Title;
+    var tr = new System.Globalization.CultureInfo("tr-TR");
     var kindNoun = k.Target switch
     {
         ShareTarget.Workshop => "atölye",
         ShareTarget.Event => "etkinlik",
         _ => "yazı"
     };
+    var readOnly = !Model.CanEdit;
     var imageData = new
     {
-        title = k.Title,
-        summary = k.Summary,
-        label = k.Label,
-        dateLine = k.DateLine,
-        location = k.Location,
-        price = k.PriceText,
-        spots = k.SpotsText,
+        title = k.ImageTitle,
+        summary = k.ImageSummary,
+        label = k.ImageLabel,
+        dateLine = k.ImageDateLine,
+        location = k.ImageLocation,
+        extras = k.ImageExtras,
         image = k.ImageUrl,
         contain = k.ImageContain,
         focus = k.ImageFocus,
@@ -25,7 +26,16 @@
         cancelled = k.IsCancelled,
         domain = Model.Domain,
         logo = Url.Content("~/images/hero/elephant.png"),
-        fileName = k.Target.ToString().ToLowerInvariant() + "-" + k.Id
+        fileName = k.Target.ToString().ToLowerInvariant() + "-" + k.Id,
+        canPublish = Model.CanPublish
+    };
+    var (statusText, statusClass) = k.DraftStatus switch
+    {
+        null => ("Otomatik yazılar", "muted"),
+        ShareDraftStatus.Draft => ("Taslak · onaya gönderilmedi", "muted"),
+        ShareDraftStatus.PendingReview => ("Onay bekliyor", "accent"),
+        ShareDraftStatus.ChangesRequested => ("Düzeltme istendi", "danger"),
+        _ => ("Onaylandı", "success")
     };
 }
 
@@ -52,9 +62,37 @@
 else if (!k.IsLive)
 {
     <div class="form-alert form-alert--info admin-flash" role="status">
-        Bu @kindNoun henüz sitede görünmüyor. Görselleri hazırlayabilirsin ama bağlantılar yayına girene kadar açılmaz.
+        Bu @kindNoun henüz sitede görünmüyor. Paylaşımı hazırlayabilirsin ama bağlantılar yayına girene kadar açılmaz.
     </div>
 }
+
+<div class="admin-card share-kit__status">
+    <span class="admin-badge admin-badge--@statusClass">@statusText</span>
+    @if (k.HasDraft)
+    {
+        <span class="admin-hint">
+            Son değişiklik: @(k.DraftUpdatedBy ?? "—"), @k.DraftUpdatedAt?.ToString("d MMMM HH:mm", tr)
+            @if (k.DraftStatus == ShareDraftStatus.PendingReview && k.SubmittedAt is not null)
+            {
+                <text> · onaya gönderildi: @k.SubmittedAt.Value.ToString("d MMMM HH:mm", tr)</text>
+            }
+        </span>
+    }
+    else
+    {
+        <span class="admin-hint">Görsel ve metinler içerikten otomatik üretiliyor. Değiştirirsen kaydedilir@(Model.IsAdmin ? "." : " ve onayına gönderebilirsin.")</span>
+    }
+    @if (k.DraftStatus == ShareDraftStatus.ChangesRequested && !string.IsNullOrEmpty(k.ReviewNote))
+    {
+        <p class="share-kit__note"><strong>Yöneticinin notu:</strong> @k.ReviewNote</p>
+    }
+    @if (Model.PublishBlockedReason is not null)
+    {
+        <p class="share-kit__locked">🔒 @Model.PublishBlockedReason</p>
+    }
+</div>
+
+<form method="post" action="/admin/paylas/@(ShareController.KindOf(k.Target))/@(k.Id)" asp-antiforgery="true" data-share-form>
 
 <section class="admin-card share-kit" aria-labelledby="share-images-title">
     <h2 class="admin-card__title" id="share-images-title">Instagram görselleri</h2>
@@ -69,7 +107,10 @@ else if (!k.IsLive)
                     aria-label="Instagram gönderi görseli önizlemesi"></canvas>
             <figcaption>
                 <strong>Gönderi</strong> · 4:5 · 1080×1350
-                <button type="button" class="btn btn--primary btn--sm" data-share-download="post">İndir</button>
+                @if (Model.CanPublish)
+                {
+                    <button type="button" class="btn btn--primary btn--sm" data-share-download="post">İndir</button>
+                }
             </figcaption>
         </figure>
         <figure class="share-kit__figure">
@@ -77,46 +118,52 @@ else if (!k.IsLive)
                     aria-label="Instagram hikâye görseli önizlemesi"></canvas>
             <figcaption>
                 <strong>Hikâye</strong> · 9:16 · 1080×1920
-                <button type="button" class="btn btn--primary btn--sm" data-share-download="story">İndir</button>
+                @if (Model.CanPublish)
+                {
+                    <button type="button" class="btn btn--primary btn--sm" data-share-download="story">İndir</button>
+                }
             </figcaption>
         </figure>
     </div>
 
     <p class="form-alert form-alert--error" data-share-error hidden></p>
 
-    <details class="share-kit__fields">
-        <summary>Görseldeki yazıları düzenle</summary>
+    <details class="share-kit__fields" open="@(Model.CanEdit && k.HasDraft)">
+        <summary>Görseldeki yazılar</summary>
         <p class="admin-hint">
-            Buradaki değişiklikler yalnızca görsellere yansır; @kindNoun kaydı değişmez.
-            Tarih ya da saat gerçekten değiştiyse düzenleme sayfasında değiştirip kaydet, metinler de güncellensin.
+            Buradaki değişiklikler yalnızca paylaşım görsellerine yansır; @kindNoun kaydı değişmez.
+            Tarih ya da saat gerçekten değiştiyse düzenleme sayfasında değiştir; dokunmadığın alanlar otomatik güncellenir.
         </p>
         <div class="share-kit__grid">
             <div class="form__group">
                 <label class="form__label" for="sf-label">Üst satır</label>
-                <input class="form__input" id="sf-label" data-share-field="label" />
+                <input class="form__input" id="sf-label" name="ImageLabel" value="@k.ImageLabel" maxlength="100" readonly="@readOnly" data-share-field="label" />
             </div>
             <div class="form__group">
                 <label class="form__label" for="sf-title">Başlık</label>
-                <input class="form__input" id="sf-title" data-share-field="title" />
+                <input class="form__input" id="sf-title" name="ImageTitle" value="@k.ImageTitle" maxlength="200" readonly="@readOnly" data-share-field="title" />
             </div>
             <div class="form__group">
                 <label class="form__label" for="sf-date">Tarih ve saat</label>
-                <input class="form__input" id="sf-date" data-share-field="dateLine" />
+                <input class="form__input" id="sf-date" name="ImageDateLine" value="@k.ImageDateLine" maxlength="150" readonly="@readOnly" data-share-field="dateLine" />
             </div>
             <div class="form__group">
                 <label class="form__label" for="sf-location">Yer</label>
-                <input class="form__input" id="sf-location" data-share-field="location" />
+                <input class="form__input" id="sf-location" name="ImageLocation" value="@k.ImageLocation" maxlength="150" readonly="@readOnly" data-share-field="location" />
             </div>
             <div class="form__group">
                 <label class="form__label" for="sf-extras">Ücret / kontenjan</label>
-                <input class="form__input" id="sf-extras" data-share-field="extras" />
+                <input class="form__input" id="sf-extras" name="ImageExtras" value="@k.ImageExtras" maxlength="150" readonly="@readOnly" data-share-field="extras" />
             </div>
             <div class="form__group">
                 <label class="form__label" for="sf-summary">Özet (yer kalırsa görünür)</label>
-                <textarea class="form__textarea" id="sf-summary" rows="2" data-share-field="summary"></textarea>
+                <textarea class="form__textarea" id="sf-summary" name="ImageSummary" rows="2" maxlength="500" readonly="@readOnly" data-share-field="summary">@k.ImageSummary</textarea>
             </div>
         </div>
-        <button type="button" class="btn btn--text btn--sm" data-share-reset>Kayıttaki hâline döndür</button>
+        @if (Model.CanEdit)
+        {
+            <button type="button" class="btn btn--text btn--sm" data-share-reset>Değişiklikleri geri al</button>
+        }
     </details>
 </section>
 
@@ -125,52 +172,100 @@ else if (!k.IsLive)
     <section class="admin-card" aria-labelledby="share-ig-title">
         <h2 class="admin-card__title" id="share-ig-title">Instagram</h2>
         <p class="admin-hint">Gönderi açıklaması. Instagram açıklamadaki bağlantıları tıklanabilir yapmaz; bu yüzden "profildeki bağlantı" deniyor.</p>
-        <textarea class="form__textarea share-kit__text" rows="12" id="share-ig">@k.InstagramCaption</textarea>
-        <div class="share-kit__actions">
-            <button type="button" class="btn btn--outline btn--sm" data-copy="#share-ig">Metni kopyala</button>
-        </div>
+        <textarea class="form__textarea share-kit__text" rows="12" id="share-ig" name="InstagramCaption" maxlength="2200" readonly="@readOnly">@k.InstagramCaption</textarea>
+        @if (Model.CanPublish)
+        {
+            <div class="share-kit__actions">
+                <button type="button" class="btn btn--outline btn--sm" data-copy="#share-ig">Metni kopyala</button>
+            </div>
 
-        <h3 class="share-kit__subtitle">Hikâye bağlantısı</h3>
-        <p class="admin-hint">Hikâyede "Bağlantı" çıkartmasına yapıştır.</p>
-        <div class="share-kit__link">
-            <input class="form__input" id="share-story-url" value="@k.InstagramStoryUrl" readonly />
-            <button type="button" class="btn btn--outline btn--sm" data-copy="#share-story-url">Kopyala</button>
-        </div>
+            <h3 class="share-kit__subtitle">Hikâye bağlantısı</h3>
+            <p class="admin-hint">Hikâyede "Bağlantı" çıkartmasına yapıştır.</p>
+            <div class="share-kit__link">
+                <input class="form__input" id="share-story-url" value="@k.InstagramStoryUrl" readonly />
+                <button type="button" class="btn btn--outline btn--sm" data-copy="#share-story-url">Kopyala</button>
+            </div>
+        }
     </section>
 
     <section class="admin-card" aria-labelledby="share-fb-title">
         <h2 class="admin-card__title" id="share-fb-title">Facebook</h2>
         <p class="admin-hint">Bağlantı eklenince Facebook kapak görseli ve başlıkla bir kart gösterir.</p>
-        <textarea class="form__textarea share-kit__text" rows="12" id="share-fb">@k.FacebookText</textarea>
-        <div class="share-kit__actions">
-            <button type="button" class="btn btn--outline btn--sm" data-copy="#share-fb">Metni kopyala</button>
-            <a class="btn btn--text btn--sm" target="_blank" rel="noopener"
-               href="https://www.facebook.com/sharer/sharer.php?u=@Uri.EscapeDataString(k.FacebookUrl)">Facebook'ta paylaş ↗</a>
-        </div>
+        <textarea class="form__textarea share-kit__text" rows="12" id="share-fb" name="FacebookText" maxlength="3000" readonly="@readOnly">@k.FacebookText</textarea>
+        @if (Model.CanPublish)
+        {
+            <div class="share-kit__actions">
+                <button type="button" class="btn btn--outline btn--sm" data-copy="#share-fb">Metni kopyala</button>
+                <a class="btn btn--text btn--sm" target="_blank" rel="noopener"
+                   href="https://www.facebook.com/sharer/sharer.php?u=@Uri.EscapeDataString(k.FacebookUrl)">Facebook'ta paylaş ↗</a>
+            </div>
+        }
     </section>
 
     <section class="admin-card" aria-labelledby="share-x-title">
         <h2 class="admin-card__title" id="share-x-title">X (Twitter)</h2>
         <p class="admin-hint">En fazla 280 karakter; bağlantı uzunluğu ne olursa olsun 23 sayılır.</p>
-        <textarea class="form__textarea share-kit__text" rows="6" id="share-x" data-x-text>@k.XText</textarea>
+        <textarea class="form__textarea share-kit__text" rows="6" id="share-x" name="XText" maxlength="500" readonly="@readOnly" data-x-text>@k.XText</textarea>
         <div class="share-kit__actions">
             <span class="share-kit__counter" data-x-counter aria-live="polite"></span>
-            <button type="button" class="btn btn--outline btn--sm" data-copy="#share-x">Metni kopyala</button>
-            <a class="btn btn--text btn--sm" target="_blank" rel="noopener" href="https://x.com/intent/post" data-x-intent>X'te paylaş ↗</a>
+            @if (Model.CanPublish)
+            {
+                <button type="button" class="btn btn--outline btn--sm" data-copy="#share-x">Metni kopyala</button>
+                <a class="btn btn--text btn--sm" target="_blank" rel="noopener" href="https://x.com/intent/post" data-x-intent>X'te paylaş ↗</a>
+            }
         </div>
     </section>
 
     <section class="admin-card" aria-labelledby="share-wa-title">
         <h2 class="admin-card__title" id="share-wa-title">WhatsApp</h2>
         <p class="admin-hint">Gruplara ve kişilere göndermek için.</p>
-        <textarea class="form__textarea share-kit__text" rows="5" id="share-wa" data-wa-text>@k.WhatsAppText</textarea>
-        <div class="share-kit__actions">
-            <button type="button" class="btn btn--outline btn--sm" data-copy="#share-wa">Metni kopyala</button>
-            <a class="btn btn--text btn--sm" target="_blank" rel="noopener" href="https://wa.me/" data-wa-intent>WhatsApp'ta gönder ↗</a>
-        </div>
+        <textarea class="form__textarea share-kit__text" rows="5" id="share-wa" name="WhatsAppText" maxlength="1000" readonly="@readOnly" data-wa-text>@k.WhatsAppText</textarea>
+        @if (Model.CanPublish)
+        {
+            <div class="share-kit__actions">
+                <button type="button" class="btn btn--outline btn--sm" data-copy="#share-wa">Metni kopyala</button>
+                <a class="btn btn--text btn--sm" target="_blank" rel="noopener" href="https://wa.me/" data-wa-intent>WhatsApp'ta gönder ↗</a>
+            </div>
+        }
     </section>
 
 </div>
+
+@if (Model.CanEdit || Model.IsAdmin)
+{
+    <div class="share-kit__bar">
+        @if (Model.IsAdmin)
+        {
+            <button type="submit" name="saveAction" value="Approve" class="btn btn--primary btn--sm">
+                @(k.DraftStatus == ShareDraftStatus.PendingReview ? "Onayla" : "Kaydet ve onayla")
+            </button>
+            @if (k.HasDraft && k.DraftStatus != ShareDraftStatus.Approved)
+            {
+                <details class="share-kit__changes">
+                    <summary class="btn btn--outline btn--sm">Düzeltme iste</summary>
+                    <div class="share-kit__changes-box">
+                        <label class="form__label" for="share-note">Editöre not</label>
+                        <textarea class="form__textarea" id="share-note" name="reviewNote" rows="3" maxlength="1000"
+                                  placeholder="Örn. başlık çok uzun, tarih satırına saati de ekle."></textarea>
+                        <button type="submit" name="saveAction" value="RequestChanges" class="btn btn--primary btn--sm">Gönder</button>
+                    </div>
+                </details>
+            }
+        }
+        else
+        {
+            <button type="submit" name="saveAction" value="SubmitForReview" class="btn btn--primary btn--sm">Onaya gönder</button>
+            <button type="submit" name="saveAction" value="Save" class="btn btn--outline btn--sm">Taslak kaydet</button>
+        }
+        @if (k.HasDraft)
+        {
+            <button type="submit" name="saveAction" value="Reset" class="btn btn--text btn--sm"
+                    onclick="return confirm('Elle yapılan tüm değişiklikler silinsin ve otomatik yazılara dönülsün mü?')">Otomatik yazılara dön</button>
+        }
+    </div>
+}
+
+</form>
 
 <script type="application/json" id="share-kit-data">@Html.Raw(Json.Serialize(imageData))</script>
 

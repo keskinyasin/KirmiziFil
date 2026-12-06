@@ -36,6 +36,8 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<int>, int>
 
     public DbSet<Suggestion> Suggestions => Set<Suggestion>();
 
+    public DbSet<ShareDraft> ShareDrafts => Set<ShareDraft>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

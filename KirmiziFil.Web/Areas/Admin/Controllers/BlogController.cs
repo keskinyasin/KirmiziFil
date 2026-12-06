@@ -12,6 +12,7 @@ namespace KirmiziFil.Web.Areas.Admin.Controllers;
 /// Blog yazıları: liste, ekleme, düzenleme, onay akışı, silme ve görsel yükleme.
 /// Editör yazar ve onaya gönderir; yönetici onaylayıp yayınlar ya da düzeltme ister.
 /// </summary>
+[RequirePermission(EditorPermissions.Blog)]
 [Route("admin/blog")]
 public class BlogController : AdminControllerBase
 {

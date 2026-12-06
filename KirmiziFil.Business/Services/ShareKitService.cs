@@ -3,6 +3,7 @@ using System.Text;
 using KirmiziFil.DataAccess.Repositories;
 using KirmiziFil.Dto;
 using KirmiziFil.Entities;
+using Microsoft.AspNetCore.Identity;
 
 namespace KirmiziFil.Business.Services;
 
@@ -26,15 +27,255 @@ public class ShareKitService : IShareKitService
     private readonly IBlogPostRepository _posts;
     private readonly IWorkshopRepository _workshops;
     private readonly IEventRepository _events;
+    private readonly IShareDraftRepository _drafts;
+    private readonly UserManager<AppUser> _users;
 
-    public ShareKitService(IBlogPostRepository posts, IWorkshopRepository workshops, IEventRepository events)
+    public ShareKitService(
+        IBlogPostRepository posts,
+        IWorkshopRepository workshops,
+        IEventRepository events,
+        IShareDraftRepository drafts,
+        UserManager<AppUser> users)
     {
         _posts = posts;
         _workshops = workshops;
         _events = events;
+        _drafts = drafts;
+        _users = users;
     }
 
     public async Task<ShareKitDto?> GetAsync(ShareTarget target, int id, string baseUrl)
+    {
+        var kit = await BuildAutoAsync(target, id, baseUrl);
+
+        if (kit is null)
+        {
+            return null;
+        }
+
+        var draft = await _drafts.GetAsync(target, id);
+
+        if (draft is not null)
+        {
+            ApplyDraft(kit, draft);
+
+            if (draft.UpdatedByUserId is int userId)
+            {
+                kit.DraftUpdatedBy = (await _users.FindByIdAsync(userId.ToString()))?.DisplayName;
+            }
+        }
+
+        return kit;
+    }
+
+    public async Task<OperationResultDto> SaveAsync(
+        ShareTarget target, int id, ShareKitEditDto dto, ShareSaveAction action, string? reviewNote,
+        string baseUrl, ContentActorDto actor)
+    {
+        var auto = await BuildAutoAsync(target, id, baseUrl);
+
+        if (auto is null)
+        {
+            return OperationResultDto.Fail("İçerik bulunamadı.");
+        }
+
+        var draft = await _drafts.GetAsync(target, id);
+
+        // Yönetici için "kaydet", "onaya gönder" ve "onayla" aynıdır: kaydeder ve onaylar.
+        if (actor.IsAdmin && action is ShareSaveAction.Save or ShareSaveAction.SubmitForReview)
+        {
+            action = ShareSaveAction.Approve;
+        }
+
+        switch (action)
+        {
+            case ShareSaveAction.Reset:
+                if (draft is not null)
+                {
+                    await _drafts.DeleteAsync(draft);
+                }
+
+                return OperationResultDto.Ok("Otomatik yazılara dönüldü.");
+
+            case ShareSaveAction.RequestChanges:
+                if (!actor.IsAdmin)
+                {
+                    return OperationResultDto.Fail("Bu işlemi yalnızca yöneticiler yapabilir.");
+                }
+
+                if (draft is null)
+                {
+                    return OperationResultDto.Fail("Düzeltme istenecek bir paylaşım taslağı yok.");
+                }
+
+                if (string.IsNullOrWhiteSpace(reviewNote))
+                {
+                    return OperationResultDto.Fail("Düzeltme isterken editöre ne yapması gerektiğini bir notla yaz.");
+                }
+
+                if (reviewNote.Length > 1000)
+                {
+                    return OperationResultDto.Fail("Not en fazla 1000 karakter olabilir.");
+                }
+
+                draft.Status = ShareDraftStatus.ChangesRequested;
+                draft.ReviewNote = reviewNote.Trim();
+                await _drafts.SaveAsync();
+                return OperationResultDto.Ok("Düzeltme isteği kaydedildi.");
+
+            case ShareSaveAction.Approve when !actor.IsAdmin:
+                return OperationResultDto.Fail("Yalnızca yöneticiler onaylayabilir; onaya gönder.");
+        }
+
+        var error = Validate(dto);
+
+        if (error is not null)
+        {
+            return OperationResultDto.Fail(error);
+        }
+
+        var isNew = draft is null;
+        draft ??= new ShareDraft { Target = target, ItemId = id };
+        var hasChanges = ApplyEdits(draft, dto, auto);
+
+        if (!hasChanges)
+        {
+            // Her şey otomatikle aynı: taslağa gerek yok, onay da gerekmez.
+            if (!isNew)
+            {
+                await _drafts.DeleteAsync(draft);
+            }
+
+            return OperationResultDto.Ok("Değişiklik yok; otomatik yazılar kullanılıyor, onay gerekmez.");
+        }
+
+        draft.UpdatedByUserId = actor.UserId;
+        draft.UpdatedAt = DateTime.Now;
+        string message;
+
+        if (action == ShareSaveAction.Approve)
+        {
+            draft.Status = ShareDraftStatus.Approved;
+            draft.ReviewNote = null;
+            draft.ApprovedByUserId = actor.UserId;
+            draft.ApprovedAt = DateTime.Now;
+            message = "Paylaşım kaydedildi ve onaylandı.";
+        }
+        else if (action == ShareSaveAction.SubmitForReview)
+        {
+            draft.Status = ShareDraftStatus.PendingReview;
+            draft.ReviewNote = null;
+            draft.SubmittedByUserId = actor.UserId;
+            draft.SubmittedAt = DateTime.Now;
+            message = "Paylaşım onaya gönderildi. Yönetici onaylayınca indirme ve paylaşım açılır.";
+        }
+        else
+        {
+            // Düzeltme istenmişse not görünür kalsın; onaylıysa değişiklik yeniden onay ister.
+            if (draft.Status != ShareDraftStatus.ChangesRequested)
+            {
+                draft.Status = ShareDraftStatus.Draft;
+            }
+
+            message = "Taslak kaydedildi. Hazır olunca onaya gönder.";
+        }
+
+        if (isNew)
+        {
+            await _drafts.AddAsync(draft);
+        }
+        else
+        {
+            await _drafts.SaveAsync();
+        }
+
+        return OperationResultDto.Ok(message);
+    }
+
+    // ---------------- Taslak ----------------
+
+    private static void ApplyDraft(ShareKitDto kit, ShareDraft draft)
+    {
+        kit.ImageLabel = draft.ImageLabel ?? kit.ImageLabel;
+        kit.ImageTitle = draft.ImageTitle ?? kit.ImageTitle;
+        kit.ImageDateLine = draft.ImageDateLine ?? kit.ImageDateLine;
+        kit.ImageLocation = draft.ImageLocation ?? kit.ImageLocation;
+        kit.ImageExtras = draft.ImageExtras ?? kit.ImageExtras;
+        kit.ImageSummary = draft.ImageSummary ?? kit.ImageSummary;
+        kit.InstagramCaption = draft.InstagramCaption ?? kit.InstagramCaption;
+        kit.FacebookText = draft.FacebookText ?? kit.FacebookText;
+        kit.XText = draft.XText ?? kit.XText;
+        kit.WhatsAppText = draft.WhatsAppText ?? kit.WhatsAppText;
+
+        kit.HasDraft = true;
+        kit.DraftStatus = draft.Status;
+        kit.ReviewNote = draft.ReviewNote;
+        kit.DraftUpdatedAt = draft.UpdatedAt;
+        kit.SubmittedAt = draft.SubmittedAt;
+    }
+
+    /// <summary>
+    /// Yalnızca otomatikten farklı alanları saklar (boş bırakılan da bir değişikliktir: o satır görünmez).
+    /// Böylece içerikte sonradan yapılan değişiklikler dokunulmamış alanlara yansımaya devam eder.
+    /// </summary>
+    private static bool ApplyEdits(ShareDraft draft, ShareKitEditDto dto, ShareKitDto auto)
+    {
+        draft.ImageLabel = Diff(dto.ImageLabel, auto.ImageLabel);
+        draft.ImageTitle = Diff(dto.ImageTitle, auto.ImageTitle);
+        draft.ImageDateLine = Diff(dto.ImageDateLine, auto.ImageDateLine);
+        draft.ImageLocation = Diff(dto.ImageLocation, auto.ImageLocation);
+        draft.ImageExtras = Diff(dto.ImageExtras, auto.ImageExtras);
+        draft.ImageSummary = Diff(dto.ImageSummary, auto.ImageSummary);
+        draft.InstagramCaption = Diff(dto.InstagramCaption, auto.InstagramCaption);
+        draft.FacebookText = Diff(dto.FacebookText, auto.FacebookText);
+        draft.XText = Diff(dto.XText, auto.XText);
+        draft.WhatsAppText = Diff(dto.WhatsAppText, auto.WhatsAppText);
+
+        return new[]
+        {
+            draft.ImageLabel, draft.ImageTitle, draft.ImageDateLine, draft.ImageLocation, draft.ImageExtras,
+            draft.ImageSummary, draft.InstagramCaption, draft.FacebookText, draft.XText, draft.WhatsAppText
+        }.Any(v => v is not null);
+    }
+
+    private static string? Diff(string? value, string? auto)
+    {
+        var a = Normalize(value);
+        return a == Normalize(auto) ? null : a;
+    }
+
+    private static string Normalize(string? value) => (value ?? "").Replace("\r\n", "\n").Trim();
+
+    private static string? Validate(ShareKitEditDto dto)
+    {
+        (string? Value, int Max, string Name)[] fields =
+        [
+            (dto.ImageLabel, 100, "Üst satır"),
+            (dto.ImageTitle, 200, "Başlık"),
+            (dto.ImageDateLine, 150, "Tarih ve saat"),
+            (dto.ImageLocation, 150, "Yer"),
+            (dto.ImageExtras, 150, "Ücret / kontenjan"),
+            (dto.ImageSummary, 500, "Özet"),
+            (dto.InstagramCaption, 2200, "Instagram metni"),
+            (dto.FacebookText, 3000, "Facebook metni"),
+            (dto.XText, 500, "X metni"),
+            (dto.WhatsAppText, 1000, "WhatsApp metni")
+        ];
+
+        foreach (var (value, max, name) in fields)
+        {
+            if (Normalize(value).Length > max)
+            {
+                return $"{name} en fazla {max} karakter olabilir.";
+            }
+        }
+
+        return string.IsNullOrWhiteSpace(dto.ImageTitle) ? "Görseldeki başlık boş olamaz." : null;
+    }
+
+    // ---------------- Otomatik paket ----------------
+
+    private async Task<ShareKitDto?> BuildAutoAsync(ShareTarget target, int id, string baseUrl)
     {
         baseUrl = baseUrl.TrimEnd('/');
 
@@ -57,6 +298,13 @@ public class ShareKitService : IShareKitService
         kit.FacebookText = FacebookText(kit, tags);
         kit.XText = XText(kit, tags);
         kit.WhatsAppText = WhatsAppText(kit);
+
+        kit.ImageLabel = kit.Label;
+        kit.ImageTitle = kit.Title;
+        kit.ImageDateLine = kit.DateLine;
+        kit.ImageLocation = kit.Location;
+        kit.ImageExtras = string.Join(" · ", new[] { kit.PriceText, kit.SpotsText }.Where(s => !string.IsNullOrEmpty(s)));
+        kit.ImageSummary = kit.Summary;
 
         return kit;
     }
