@@ -6,18 +6,20 @@
     ViewData["Description"] = w.Summary;
     ViewData["OgImage"] = w.Cover?.Url;
     var paragraphs = w.Description.Split(new[] { "\r\n\r\n", "\n\n" }, StringSplitOptions.RemoveEmptyEntries);
+    var c = Model.IsCourse;
+    var noun = c ? "kurs" : "atölye";
 }
 
 <section class="listing-detail listing-detail--@w.Color">
 
     <div class="container">
 
-        <a asp-action="Index" class="listing-detail__back">← Tüm atölyeler</a>
+        <a asp-action="Index" class="listing-detail__back">← Tüm @(c ? "kurslar" : "atölyeler")</a>
 
         @if (w.IsCancelled)
         {
             <div class="form-alert form-alert--error listing-detail__cancelled" role="status">
-                <strong>Bu atölye iptal edildi.</strong>
+                <strong>Bu @noun iptal edildi.</strong>
                 Kayıtlı katılımcılara e-postayla haber verildi. Yeni tarihler için sayfamızı takip edebilirsin.
             </div>
         }
@@ -49,16 +51,38 @@
                     }
                 </div>
 
-                <h2 class="listing-detail__subtitle">
-                    @(w.Sessions.Count > 1 ? $"Oturumlar ({w.Sessions.Count})" : "Tarih")
-                </h2>
+                @if (c)
+                {
+                    <h2 class="listing-detail__subtitle">Ders programı (@w.Lessons.Count ders)</h2>
 
-                <ol class="listing-detail__sessions">
-                    @foreach (var session in w.Sessions)
-                    {
-                        <li>@session</li>
-                    }
-                </ol>
+                    <ol class="listing-detail__sessions listing-detail__lessons">
+                        @foreach (var lesson in w.Lessons)
+                        {
+                            <li>
+                                <span class="listing-detail__lesson">
+                                    <span class="listing-detail__lesson-when">@lesson.When</span>
+                                    @if (lesson.Topic is not null)
+                                    {
+                                        <strong class="listing-detail__lesson-topic">@lesson.Topic</strong>
+                                    }
+                                </span>
+                            </li>
+                        }
+                    </ol>
+                }
+                else
+                {
+                    <h2 class="listing-detail__subtitle">
+                        @(w.Sessions.Count > 1 ? $"Oturumlar ({w.Sessions.Count})" : "Tarih")
+                    </h2>
+
+                    <ol class="listing-detail__sessions">
+                        @foreach (var session in w.Sessions)
+                        {
+                            <li>@session</li>
+                        }
+                    </ol>
+                }
 
             </div>
 
@@ -68,8 +92,42 @@
 
                     <div class="listing-info__row">
                         <dt>Ücret</dt>
-                        <dd>@w.PriceText</dd>
+                        <dd>
+                            @w.PriceText
+                            @if (w.InstallmentText is not null)
+                            {
+                                <small class="listing-info__sub">@w.InstallmentText</small>
+                            }
+                            @if (c && !string.IsNullOrEmpty(w.PricingNote))
+                            {
+                                <small class="listing-info__sub">@w.PricingNote</small>
+                            }
+                        </dd>
                     </div>
+
+                    @if (c)
+                    {
+                        <div class="listing-info__row">
+                            <dt>Seviye</dt>
+                            <dd>@w.LevelText</dd>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(w.AgeGroup))
+                        {
+                            <div class="listing-info__row">
+                                <dt>Yaş grubu</dt>
+                                <dd>@w.AgeGroup</dd>
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrEmpty(w.Prerequisites))
+                        {
+                            <div class="listing-info__row">
+                                <dt>Önkoşul</dt>
+                                <dd>@w.Prerequisites</dd>
+                            </div>
+                        }
+                    }
 
                     @if (!string.IsNullOrEmpty(w.Location))
                     {
@@ -109,7 +167,7 @@
                         <div class="form-alert form-alert--success" role="status">
                             <strong>Kaydın tamam, görüşmek üzere!</strong>
                             @(w.IsFree
-                                ? "Atölye öncesinde e-posta ile hatırlatma göndereceğiz."
+                                ? $"{(c ? "Kurs" : "Atölye")} öncesinde e-posta ile hatırlatma göndereceğiz."
                                 : "Ödeme ve detaylar için e-posta ile seninle iletişime geçeceğiz.")
                         </div>
                     }
@@ -117,13 +175,13 @@
                     {
                         <div class="form-alert form-alert--info" role="status">
                             <strong>Bekleme listesine alındın.</strong>
-                            Atölye şu an dolu. Yer açılırsa sırayla haber veriyoruz.
+                            @(c ? "Kurs" : "Atölye") şu an dolu. Yer açılırsa sırayla haber veriyoruz.
                         </div>
                     }
 
                     @if (!Model.IsRegistrationOpen)
                     {
-                        <p class="listing-register__closed">@(w.IsCancelled ? "Bu atölye iptal edildi." : "Bu atölyenin kaydı kapandı.")</p>
+                        <p class="listing-register__closed">@(w.IsCancelled ? $"Bu {noun} iptal edildi." : $"Bu {(c ? "kursun" : "atölyenin")} kaydı kapandı.")</p>
                     }
                     else
                     {
@@ -175,14 +233,14 @@
                                 <label class="form__check">
                                     <input asp-for="Form.ConsentAccepted" class="form__checkbox" required />
                                     <span>
-                                        Kişisel verilerimin atölye kaydımın yürütülmesi amacıyla işlenmesine ilişkin
+                                        Kişisel verilerimin @noun kaydımın yürütülmesi amacıyla işlenmesine ilişkin
                                         <a href="/kvkk" target="_blank" rel="noopener">Aydınlatma Metni</a>'ni okudum ve onaylıyorum. *
                                     </span>
                                 </label>
                                 <span asp-validation-for="Form.ConsentAccepted" class="form__error"></span>
                             </div>
 
-                            <button type="submit" class="btn btn--primary btn--lg form__submit" data-track="workshop-register">
+                            <button type="submit" class="btn btn--primary btn--lg form__submit" data-track="@(c ? "course-register" : "workshop-register")">
                                 @(w.IsFull ? "Bekleme Listesine Katıl" : "Kayıt Ol")
                             </button>
 

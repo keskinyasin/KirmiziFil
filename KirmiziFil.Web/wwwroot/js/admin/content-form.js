@@ -88,6 +88,16 @@
             row.querySelector("[data-session-start]").name = "Form.Sessions[" + i + "].StartDate";
             row.querySelector("[data-session-end]").name = "Form.Sessions[" + i + "].EndDate";
 
+            var idInput = row.querySelector("[data-session-id]");
+            if (idInput) {
+                idInput.name = "Form.Sessions[" + i + "].Id";
+            }
+
+            var topic = row.querySelector("[data-session-topic]");
+            if (topic) {
+                topic.name = "Form.Sessions[" + i + "].Topic";
+            }
+
             // Tek oturum kaldıysa silinemesin
             row.querySelector("[data-session-remove]").hidden = rows.length === 1;
         });

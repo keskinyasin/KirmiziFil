@@ -13,7 +13,7 @@
 
 <div class="admin-header admin-header--actions">
     <div>
-        <p><a href="@Model.EditUrl" class="admin-back">← @(list.Target == RegistrationTarget.Workshop ? "Atölyeye" : "Etkinliğe") dön</a></p>
+        <p><a href="@Model.EditUrl" class="admin-back">← @(list.Target == RegistrationTarget.Event ? "Etkinliğe" : list.IsCourse ? "Kursa" : "Atölyeye") dön</a></p>
         <h1 class="admin-header__title">@list.Title</h1>
         <p class="admin-header__text">
             @(dateText + (list.SessionCount > 1 ? $" · {list.SessionCount} oturum" : "") + (string.IsNullOrEmpty(list.Location) ? "" : " · " + list.Location))
@@ -320,7 +320,7 @@ else if (list.GoAheadAt is not null)
     <details class="admin-card admin-card--narrow admin-manual admin-cancel" id="iptal">
         <summary class="admin-card__title">İptal et ve bildir</summary>
         <p class="admin-hint">
-            @(list.Target == RegistrationTarget.Workshop ? "Atölye" : "Etkinlik") iptal edilir, sitede “İptal edildi” olarak görünür ve kayıt kapanır.
+            @(list.Target == RegistrationTarget.Event ? "Etkinlik" : list.IsCourse ? "Kurs" : "Atölye") iptal edilir, sitede “İptal edildi” olarak görünür ve kayıt kapanır.
             Onaylı ve bekleme listesindeki @(list.ConfirmedCount + list.WaitlistedCount) kişiye aşağıdaki mesaj e-postayla gider.
             <code>{ad}</code> yazan yere kişinin adı gelir.
         </p>

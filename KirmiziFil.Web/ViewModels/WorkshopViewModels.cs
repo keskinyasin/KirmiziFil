@@ -7,6 +7,9 @@ public class WorkshopIndexViewModel
 {
     private static readonly CultureInfo Turkish = new("tr-TR");
 
+    /// <summary>Aynı görünüm kurslar sayfasında da kullanılır.</summary>
+    public bool IsCourse { get; set; }
+
     public PageHeroViewModel Hero { get; set; } = new();
     public List<WorkshopInfo> Workshops { get; set; } = new();
 
@@ -30,6 +33,8 @@ public class WorkshopMonthGroup
 
 public class WorkshopDetailViewModel
 {
+    public bool IsCourse { get; set; }
+
     public WorkshopInfo Workshop { get; set; } = new();
     public RegistrationFormModel Form { get; set; } = new();
     public bool IsRegistrationOpen { get; set; }
@@ -65,6 +70,21 @@ public class WorkshopInfo
 
     public bool IsCancelled { get; set; }
 
+    // ---- Kurslarda
+
+    public bool IsCourse { get; set; }
+    public string? LevelText { get; set; }
+    public string? AgeGroup { get; set; }
+    public string? Prerequisites { get; set; }
+
+    /// <summary>Örn. "3 taksit × ₺1.500".</summary>
+    public string? InstallmentText { get; set; }
+
+    public string? PricingNote { get; set; }
+
+    /// <summary>Ders programı: tarih ve konu.</summary>
+    public List<(string When, string? Topic)> Lessons { get; set; } = new();
+
     /// <summary>null = sınırsız</summary>
     public int? Capacity { get; set; }
 
@@ -86,13 +106,21 @@ public class WorkshopInfo
         var confirmedCount = entity.ConfirmedCount;
         var sessions = entity.Sessions.OrderBy(s => s.StartDate).ToList();
         var first = sessions.FirstOrDefault();
+        var isCourse = entity.Kind == KirmiziFil.Entities.WorkshopKind.Course;
 
         return new WorkshopInfo
         {
             Id = entity.Id,
             Title = entity.Title,
             Slug = entity.Slug,
-            Url = $"/workshop/{entity.Slug}",
+            Url = ActivityKinds.PublicPath(entity.Kind, entity.Slug),
+            IsCourse = isCourse,
+            LevelText = isCourse ? KirmiziFil.Entities.CourseLevels.Name(entity.Level ?? KirmiziFil.Entities.CourseLevel.AllLevels) : null,
+            AgeGroup = entity.AgeGroup,
+            Prerequisites = entity.Prerequisites,
+            InstallmentText = isCourse ? ActivityKinds.InstallmentText(entity.Price, entity.InstallmentCount, Turkish) : null,
+            PricingNote = entity.PricingNote,
+            Lessons = sessions.Select(s => (FormatSession(s), string.IsNullOrWhiteSpace(s.Topic) ? null : s.Topic)).ToList(),
             Color = ColorFor(entity.Id),
             Summary = entity.Summary,
             Description = entity.Description,
@@ -102,7 +130,7 @@ public class WorkshopInfo
             PriceText = entity.Price <= 0 ? "Ücretsiz" : entity.Price.ToString("C0", Turkish),
             DateText = first is null ? "Tarih yakında" : FormatSession(first),
             FirstStart = first?.StartDate,
-            SessionCountText = sessions.Count > 1 ? $"{sessions.Count} oturum" : null,
+            SessionCountText = sessions.Count > 1 ? $"{sessions.Count} {(isCourse ? "ders" : "oturum")}" : null,
             Sessions = sessions.Select(FormatSession).ToList(),
             Cover = CoverImageViewModel.From(entity.ImageUrl, entity.ImageContain, entity.ImageFocus, entity.Title),
             IsCancelled = entity.IsCancelled,

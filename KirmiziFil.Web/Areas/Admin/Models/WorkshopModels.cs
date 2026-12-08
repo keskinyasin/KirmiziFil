@@ -1,10 +1,14 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using KirmiziFil.Dto;
+using KirmiziFil.Entities;
 
 namespace KirmiziFil.Web.Areas.Admin.Models;
 
 public class WorkshopListViewModel
 {
+    public WorkshopKind Kind { get; set; }
+    public bool IsCourse => Kind == WorkshopKind.Course;
+
     public IReadOnlyList<WorkshopAdminListItemDto> AllItems { get; set; } = Array.Empty<WorkshopAdminListItemDto>();
     public IReadOnlyList<WorkshopAdminListItemDto> Items { get; set; } = Array.Empty<WorkshopAdminListItemDto>();
     public ContentState? Filter { get; set; }
@@ -14,6 +18,12 @@ public class WorkshopListViewModel
 
 public class WorkshopEditViewModel
 {
+    public WorkshopKind Kind { get; set; }
+    public bool IsCourse => Kind == WorkshopKind.Course;
+
+    /// <summary>Panel adresindeki tür: "atolyeler" ya da "kurslar".</summary>
+    public string KindSlug => IsCourse ? "kurslar" : "atolyeler";
+
     public int? Id { get; set; }
     public WorkshopFormModel Form { get; set; } = new();
     public ReviewPanelViewModel Review { get; set; } = new();
@@ -24,8 +34,8 @@ public class WorkshopEditViewModel
 
 public class WorkshopFormModel
 {
-    [Display(Name = "Atölye adı")]
-    [Required(ErrorMessage = "Atölyenin adını yaz.")]
+    [Display(Name = "Ad")]
+    [Required(ErrorMessage = "Adını yaz.")]
     [StringLength(150, ErrorMessage = "En fazla {1} karakter.")]
     public string Title { get; set; } = "";
 
@@ -39,7 +49,7 @@ public class WorkshopFormModel
     public string Summary { get; set; } = "";
 
     [Display(Name = "Açıklama")]
-    [Required(ErrorMessage = "Atölyeyi anlatan bir açıklama yaz.")]
+    [Required(ErrorMessage = "Anlatan bir açıklama yaz.")]
     [StringLength(6000, ErrorMessage = "En fazla {1} karakter.")]
     public string Description { get; set; } = "";
 
@@ -79,6 +89,27 @@ public class WorkshopFormModel
     [Display(Name = "Karar zamanı")]
     public int? DecisionHoursBefore { get; set; } = 24;
 
+    // ---- Yalnızca kurslarda
+
+    [Display(Name = "Seviye")]
+    public CourseLevel? Level { get; set; }
+
+    [Display(Name = "Yaş grubu")]
+    [StringLength(60, ErrorMessage = "En fazla {1} karakter.")]
+    public string? AgeGroup { get; set; }
+
+    [Display(Name = "Önkoşul / gerekenler")]
+    [StringLength(500, ErrorMessage = "En fazla {1} karakter.")]
+    public string? Prerequisites { get; set; }
+
+    [Display(Name = "Taksit sayısı")]
+    [Range(2, 24, ErrorMessage = "Taksit sayısı 2 ile 24 arasında olmalı (taksit yoksa boş bırak).")]
+    public int? InstallmentCount { get; set; }
+
+    [Display(Name = "Ücret notu")]
+    [StringLength(200, ErrorMessage = "En fazla {1} karakter.")]
+    public string? PricingNote { get; set; }
+
     public List<SessionFormModel> Sessions { get; set; } = new();
 
     public static WorkshopFormModel FromDto(WorkshopEditDto dto) => new()
@@ -97,7 +128,14 @@ public class WorkshopFormModel
         ImageFocus = dto.ImageFocus,
         MinParticipants = dto.MinParticipants,
         DecisionHoursBefore = dto.DecisionHoursBefore ?? 24,
-        Sessions = dto.Sessions.Select(s => new SessionFormModel { StartDate = s.StartDate, EndDate = s.EndDate }).ToList()
+        Level = dto.Level,
+        AgeGroup = dto.AgeGroup,
+        Prerequisites = dto.Prerequisites,
+        InstallmentCount = dto.InstallmentCount,
+        PricingNote = dto.PricingNote,
+        Sessions = dto.Sessions
+            .Select(s => new SessionFormModel { Id = s.Id, StartDate = s.StartDate, EndDate = s.EndDate, Topic = s.Topic })
+            .ToList()
     };
 
     public WorkshopEditDto ToDto() => new()
@@ -115,12 +153,19 @@ public class WorkshopFormModel
         ImageFocus = ImageFocus,
         MinParticipants = MinParticipants,
         DecisionHoursBefore = MinParticipants is null ? null : DecisionHoursBefore,
+        Level = Level,
+        AgeGroup = AgeGroup,
+        Prerequisites = Prerequisites,
+        InstallmentCount = InstallmentCount,
+        PricingNote = PricingNote,
         Sessions = Sessions
             .Where(s => s.StartDate is not null)
             .Select(s => new WorkshopSessionDto
             {
+                Id = s.Id,
                 StartDate = s.StartDate!.Value,
-                EndDate = s.EndDate ?? s.StartDate!.Value
+                EndDate = s.EndDate ?? s.StartDate!.Value,
+                Topic = s.Topic
             })
             .ToList()
     };
@@ -128,6 +173,13 @@ public class WorkshopFormModel
 
 public class SessionFormModel
 {
+    /// <summary>Kayıtlı oturumun Id'si (yeni eklenende boş).</summary>
+    public int? Id { get; set; }
+
     public DateTime? StartDate { get; set; }
     public DateTime? EndDate { get; set; }
+
+    /// <summary>Kurslarda dersin konusu.</summary>
+    [StringLength(200, ErrorMessage = "Ders konusu en fazla {1} karakter.")]
+    public string? Topic { get; set; }
 }

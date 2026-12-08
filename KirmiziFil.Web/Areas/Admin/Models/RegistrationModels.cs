@@ -17,7 +17,7 @@ public class RegistrationsPageViewModel
 
     public string EditUrl => $"/admin/{Kind}/{List.TargetId}";
     public string BaseUrl => $"/admin/{Kind}/{List.TargetId}/kayitlar";
-    public string Noun => List.Target == RegistrationTarget.Workshop ? "atölye" : "etkinlik";
+    public string Noun => ActivityKinds.Noun(List.Target, List.IsCourse);
 }
 
 public class ManualRegistrationFormModel

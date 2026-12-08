@@ -18,31 +18,24 @@ public class ReviewNotifier : IReviewNotifier
         _logger = logger;
     }
 
-    public static string KindSlug(ShareTarget target) => target switch
+    private static string KindName(ShareTarget target, bool isCourse) => target switch
     {
-        ShareTarget.Workshop => "atolyeler",
-        ShareTarget.Event => "etkinlikler",
-        _ => "blog"
-    };
-
-    private static string KindName(ShareTarget target) => target switch
-    {
-        ShareTarget.Workshop => "Atölye",
+        ShareTarget.Workshop => isCourse ? "Kurs" : "Atölye",
         ShareTarget.Event => "Etkinlik",
         _ => "Blog yazısı"
     };
 
     public async Task AfterContentSaveAsync(ShareTarget target, int id, string title, int? createdByUserId,
-        ContentSaveAction action, string? reviewNote, ContentActorDto actor, bool wasPending)
+        ContentSaveAction action, string? reviewNote, ContentActorDto actor, bool wasPending, bool isCourse = false)
     {
         await SafeAsync(async () =>
         {
-            var kind = KindSlug(target);
+            var kind = ActivityKinds.AdminSlug(target, isCourse);
 
             if (action == ContentSaveAction.SubmitForReview && !actor.IsAdmin)
             {
                 await _push.SendToAdminsAsync(new PushPayloadDto(
-                    $"Onay bekliyor · {KindName(target)}",
+                    $"Onay bekliyor · {KindName(target, isCourse)}",
                     $"{await NameAsync(actor.UserId)}: {title}",
                     $"/admin/onay/{kind}/{id}",
                     $"review-{kind}-{id}"));
@@ -64,11 +57,11 @@ public class ReviewNotifier : IReviewNotifier
         });
     }
 
-    public async Task ShareSubmittedAsync(ShareTarget target, int id, string title, int editorUserId)
+    public async Task ShareSubmittedAsync(ShareTarget target, int id, string title, int editorUserId, bool isCourse = false)
     {
         await SafeAsync(async () =>
         {
-            var kind = KindSlug(target);
+            var kind = ActivityKinds.AdminSlug(target, isCourse);
 
             await _push.SendToAdminsAsync(new PushPayloadDto(
                 "Onay bekliyor · Paylaşım",
@@ -78,7 +71,8 @@ public class ReviewNotifier : IReviewNotifier
         });
     }
 
-    public async Task ShareDecidedAsync(ShareTarget target, int id, string title, int? editorUserId, int actorUserId, bool approved, string? note)
+    public async Task ShareDecidedAsync(ShareTarget target, int id, string title, int? editorUserId, int actorUserId, bool approved, string? note,
+        bool isCourse = false)
     {
         if (editorUserId is not int editor || editor == actorUserId)
         {
@@ -87,7 +81,7 @@ public class ReviewNotifier : IReviewNotifier
 
         await SafeAsync(async () =>
         {
-            var kind = KindSlug(target);
+            var kind = ActivityKinds.AdminSlug(target, isCourse);
 
             await _push.SendToUserAsync(editor, new PushPayloadDto(
                 approved ? "Paylaşım onaylandı ✓" : "Paylaşımda düzeltme istendi",

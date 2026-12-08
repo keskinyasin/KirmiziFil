@@ -18,9 +18,9 @@ public class WorkshopService : IWorkshopService
         _notifications = notifications;
     }
 
-    public async Task<IReadOnlyList<WorkshopDto>> GetOpenWorkshopsAsync()
+    public async Task<IReadOnlyList<WorkshopDto>> GetOpenWorkshopsAsync(WorkshopKind kind = WorkshopKind.Workshop)
     {
-        var workshops = await _workshopRepository.GetOpenAsync(DateTime.Now);
+        var workshops = await _workshopRepository.GetOpenAsync(DateTime.Now, kind);
         var counts = await _workshopRepository.GetConfirmedCountsAsync(workshops.Select(w => w.Id));
 
         return workshops
@@ -28,9 +28,9 @@ public class WorkshopService : IWorkshopService
             .ToList();
     }
 
-    public async Task<WorkshopDto?> GetBySlugAsync(string slug)
+    public async Task<WorkshopDto?> GetBySlugAsync(string slug, WorkshopKind kind = WorkshopKind.Workshop)
     {
-        var workshop = await _workshopRepository.GetBySlugAsync(slug);
+        var workshop = await _workshopRepository.GetBySlugAsync(slug, kind);
 
         if (workshop is null)
         {
@@ -42,9 +42,9 @@ public class WorkshopService : IWorkshopService
         return workshop.ToDto(counts.GetValueOrDefault(workshop.Id), IsRegistrationOpen(workshop));
     }
 
-    public async Task<RegistrationResult> RegisterAsync(string slug, RegistrationRequestDto request)
+    public async Task<RegistrationResult> RegisterAsync(string slug, RegistrationRequestDto request, WorkshopKind kind = WorkshopKind.Workshop)
     {
-        var workshop = await _workshopRepository.GetBySlugAsync(slug);
+        var workshop = await _workshopRepository.GetBySlugAsync(slug, kind);
 
         if (workshop is null || !IsRegistrationOpen(workshop))
         {
@@ -73,8 +73,9 @@ public class WorkshopService : IWorkshopService
             var status = await _workshopRepository.AddRegistrationAsync(registration, workshop.Capacity);
 
             await _notifications.RegistrationCreatedAsync(
-                new ActivityInfo(RegistrationTarget.Workshop, workshop.Id, workshop.Title, "/workshop/" + workshop.Slug,
-                    workshop.Sessions.Min(s => s.StartDate), workshop.Location),
+                new ActivityInfo(RegistrationTarget.Workshop, workshop.Id, workshop.Title,
+                    ActivityKinds.PublicPath(workshop.Kind, workshop.Slug),
+                    workshop.Sessions.Min(s => s.StartDate), workshop.Location, workshop.Kind == WorkshopKind.Course),
                 registration);
 
             return status == RegistrationStatus.Confirmed

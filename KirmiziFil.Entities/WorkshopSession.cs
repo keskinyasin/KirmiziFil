@@ -11,4 +11,7 @@ public class WorkshopSession
     public DateTime StartDate { get; set; }
 
     public DateTime EndDate { get; set; }
+
+    /// <summary>Kurslarda bu derste işlenecek konu (ders programı).</summary>
+    public string? Topic { get; set; }
 }

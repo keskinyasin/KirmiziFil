@@ -14,7 +14,7 @@ namespace KirmiziFil.Web.Areas.Admin.Controllers;
 /// editörünkiler yönetici onayından sonra indirilebilir ve paylaşılabilir.
 /// </summary>
 [RequirePermission(EditorPermissions.ShareEdit | EditorPermissions.SharePublish)]
-[Route("admin/paylas/{kind:regex(^(blog|atolyeler|etkinlikler)$)}/{id:int}")]
+[Route("admin/paylas/{kind:regex(^(blog|atolyeler|kurslar|etkinlikler)$)}/{id:int}")]
 public class ShareController : AdminControllerBase
 {
     private readonly IShareKitService _shareKit;
@@ -28,16 +28,9 @@ public class ShareController : AdminControllerBase
 
     public static ShareTarget TargetOf(string kind) => kind switch
     {
-        "atolyeler" => ShareTarget.Workshop,
+        "atolyeler" or "kurslar" => ShareTarget.Workshop,
         "etkinlikler" => ShareTarget.Event,
         _ => ShareTarget.Blog
-    };
-
-    public static string KindOf(ShareTarget target) => target switch
-    {
-        ShareTarget.Workshop => "atolyeler",
-        ShareTarget.Event => "etkinlikler",
-        _ => "blog"
     };
 
     [HttpGet("")]

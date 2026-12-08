@@ -76,7 +76,7 @@ public class RegistrationAdminService : IRegistrationAdminService
 
         if (info.IsCancelled)
         {
-            return OperationResultDto.Fail($"Bu {(target == RegistrationTarget.Workshop ? "atölye" : "etkinlik")} iptal edildi; kayıt eklenemez.");
+            return OperationResultDto.Fail($"Bu {ActivityKinds.Noun(target, info.IsCourse)} iptal edildi; kayıt eklenemez.");
         }
 
         var email = string.IsNullOrWhiteSpace(dto.Email) ? null : dto.Email.Trim().ToLowerInvariant();
@@ -354,7 +354,7 @@ public class RegistrationAdminService : IRegistrationAdminService
 
     public string DefaultCancellationMessage(RegistrationListDto list)
     {
-        var noun = list.Target == RegistrationTarget.Workshop ? "atölyesi" : "etkinliği";
+        var noun = list.Target == RegistrationTarget.Event ? "etkinliği" : list.IsCourse ? "kursu" : "atölyesi";
         var when = list.StartsAt?.ToString("d MMMM dddd HH:mm", Turkish) ?? "";
         var reason = list.MinParticipants is not null && list.ConfirmedCount < list.MinParticipants
             ? "yeterli katılım sağlanamadığı için"
@@ -385,7 +385,8 @@ public class RegistrationAdminService : IRegistrationAdminService
                 Target = target,
                 TargetId = w.Id,
                 Title = w.Title,
-                PublicPath = "/workshop/" + w.Slug,
+                IsCourse = w.Kind == WorkshopKind.Course,
+                PublicPath = ActivityKinds.PublicPath(w.Kind, w.Slug),
                 StartsAt = w.Sessions.Count > 0 ? w.Sessions.Min(s => s.StartDate) : null,
                 SessionCount = w.Sessions.Count,
                 Location = w.Location,

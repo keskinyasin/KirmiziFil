@@ -41,7 +41,9 @@ public class ActivityDecisionService : IActivityDecisionService
 
             if (ActivityRules.NeedsDecision(w, start, confirmed, now))
             {
-                result.Add(Create(RegistrationTarget.Workshop, w.Id, w.Title, w, start!.Value, confirmed));
+                var item = Create(RegistrationTarget.Workshop, w.Id, w.Title, w, start!.Value, confirmed);
+                item.IsCourse = w.Kind == WorkshopKind.Course;
+                result.Add(item);
             }
         }
 
@@ -88,10 +90,10 @@ public class ActivityDecisionService : IActivityDecisionService
             }
 
             var location = entity is Workshop w ? w.Location : ((Event)entity).Location;
-            var path = entity is Workshop ws ? "/workshop/" + ws.Slug : "/etkinlikler/" + ((Event)entity).Slug;
+            var path = entity is Workshop ws ? ActivityKinds.PublicPath(ws.Kind, ws.Slug) : "/etkinlikler/" + ((Event)entity).Slug;
 
             await _notifications.DecisionDueAsync(
-                new ActivityInfo(d.Target, d.Id, d.Title, path, d.StartsAt, location),
+                new ActivityInfo(d.Target, d.Id, d.Title, path, d.StartsAt, location, d.IsCourse),
                 d.Confirmed, d.Minimum, emails);
 
             entity.DecisionNotifiedAt = DateTime.Now;

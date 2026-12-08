@@ -21,9 +21,9 @@ public class WorkshopAdminService : IWorkshopAdminService
         _reviews = reviews;
     }
 
-    public async Task<IReadOnlyList<WorkshopAdminListItemDto>> GetAllAsync(ContentActorDto actor)
+    public async Task<IReadOnlyList<WorkshopAdminListItemDto>> GetAllAsync(ContentActorDto actor, WorkshopKind kind = WorkshopKind.Workshop)
     {
-        var workshops = await _repository.GetAllForAdminAsync();
+        var workshops = await _repository.GetAllForAdminAsync(kind);
         var counts = await _repository.GetRegistrationCountsAsync(workshops.Select(w => w.Id));
 
         return workshops.Select(w =>
@@ -44,7 +44,8 @@ public class WorkshopAdminService : IWorkshopAdminService
                 Confirmed = c.Confirmed,
                 Waitlisted = c.Waitlisted,
                 CanEdit = ReviewWorkflow.CanEdit(w, actor),
-                IsCancelled = w.CancelledAt is not null
+                IsCancelled = w.CancelledAt is not null,
+                Kind = w.Kind
             };
         }).ToList();
     }
@@ -71,6 +72,12 @@ public class WorkshopAdminService : IWorkshopAdminService
             Waitlisted = c.Waitlisted,
             Item = new WorkshopEditDto
             {
+                Kind = w.Kind,
+                Level = w.Level,
+                AgeGroup = w.AgeGroup,
+                Prerequisites = w.Prerequisites,
+                InstallmentCount = w.InstallmentCount,
+                PricingNote = w.PricingNote,
                 Title = w.Title,
                 Slug = w.Slug,
                 Summary = w.Summary,
@@ -84,7 +91,7 @@ public class WorkshopAdminService : IWorkshopAdminService
                 ImageFocus = w.ImageFocus,
                 Sessions = w.Sessions
                     .OrderBy(s => s.StartDate)
-                    .Select(s => new WorkshopSessionDto { StartDate = s.StartDate, EndDate = s.EndDate })
+                    .Select(s => new WorkshopSessionDto { Id = s.Id, StartDate = s.StartDate, EndDate = s.EndDate, Topic = s.Topic })
                     .ToList(),
                 MinParticipants = w.MinParticipants,
                 DecisionHoursBefore = w.DecisionHoursBefore
@@ -94,7 +101,7 @@ public class WorkshopAdminService : IWorkshopAdminService
 
     public async Task<OperationResultDto> CreateAsync(WorkshopEditDto dto, ContentSaveAction action, ContentActorDto actor)
     {
-        var workshop = new Workshop { CreatedByUserId = actor.UserId };
+        var workshop = new Workshop { CreatedByUserId = actor.UserId, Kind = dto.Kind };
 
         var error = await ApplyAsync(workshop, dto, null, default)
                     ?? ReviewWorkflow.Apply(workshop, action, null, actor);
@@ -106,7 +113,7 @@ public class WorkshopAdminService : IWorkshopAdminService
 
         await _repository.AddAsync(workshop);
         await _reviews.AfterContentSaveAsync(ShareTarget.Workshop, workshop.Id, workshop.Title, workshop.CreatedByUserId,
-            action, null, actor, wasPending: false);
+            action, null, actor, wasPending: false, isCourse: workshop.Kind == WorkshopKind.Course);
         return OperationResultDto.Ok(workshop.Id);
     }
 
@@ -122,7 +129,8 @@ public class WorkshopAdminService : IWorkshopAdminService
 
         if (!ReviewWorkflow.CanEdit(workshop, actor))
         {
-            return OperationResultDto.Fail("Bu atölyeyi düzenleme yetkin yok. Yayındaki atölyeleri yalnızca yöneticiler düzenleyebilir.");
+            var noun = workshop.Kind == WorkshopKind.Course ? "kursu" : "atölyeyi";
+            return OperationResultDto.Fail($"Bu {noun} düzenleme yetkin yok. Yayındakileri yalnızca yöneticiler düzenleyebilir.");
         }
 
         var counts = (await _repository.GetRegistrationCountsAsync(new[] { id })).GetValueOrDefault(id);
@@ -138,7 +146,7 @@ public class WorkshopAdminService : IWorkshopAdminService
 
         await _repository.SaveAsync();
         await _reviews.AfterContentSaveAsync(ShareTarget.Workshop, workshop.Id, workshop.Title, workshop.CreatedByUserId,
-            action, reviewNote, actor, wasPending);
+            action, reviewNote, actor, wasPending, isCourse: workshop.Kind == WorkshopKind.Course);
 
         // Kontenjan arttıysa ya da sınırsız olduysa bekleme listesindekiler sırayla onaylanır.
         var promoted = await _repository.PromoteWaitlistAsync(id, workshop.Capacity);
@@ -146,8 +154,9 @@ public class WorkshopAdminService : IWorkshopAdminService
         if (promoted.Count > 0)
         {
             await _notifications.PromotedAsync(
-                new ActivityInfo(RegistrationTarget.Workshop, workshop.Id, workshop.Title, "/workshop/" + workshop.Slug,
-                    workshop.Sessions.Min(s => s.StartDate), workshop.Location),
+                new ActivityInfo(RegistrationTarget.Workshop, workshop.Id, workshop.Title,
+                    ActivityKinds.PublicPath(workshop.Kind, workshop.Slug),
+                    workshop.Sessions.Min(s => s.StartDate), workshop.Location, workshop.Kind == WorkshopKind.Course),
                 promoted);
         }
 
@@ -172,24 +181,26 @@ public class WorkshopAdminService : IWorkshopAdminService
 
         if (!ReviewWorkflow.CanEdit(workshop, actor))
         {
-            return OperationResultDto.Fail("Bu atölyeyi silme yetkin yok.");
+            return OperationResultDto.Fail("Bunu silme yetkin yok.");
         }
 
         var counts = (await _repository.GetRegistrationCountsAsync(new[] { id })).GetValueOrDefault(id);
 
         if (counts.Confirmed + counts.Waitlisted > 0)
         {
-            return OperationResultDto.Fail("Kaydı olan bir atölye silinemez. Kayıtları korumak için yayından kaldırabilirsin.");
+            return OperationResultDto.Fail($"Kaydı olan bir {NounOf(workshop)} silinemez. Kayıtları korumak için yayından kaldırabilirsin.");
         }
 
         await _repository.DeleteAsync(workshop);
         return OperationResultDto.Ok();
     }
 
-    public Task<int> CountPendingReviewAsync()
+    public Task<int> CountPendingReviewAsync(WorkshopKind kind = WorkshopKind.Workshop)
     {
-        return _repository.CountPendingReviewAsync();
+        return _repository.CountPendingReviewAsync(kind);
     }
+
+    private static string NounOf(Workshop w) => w.Kind == WorkshopKind.Course ? "kurs" : "atölye";
 
     private async Task<string?> ApplyAsync(Workshop w, WorkshopEditDto dto, int? id, RegistrationCounts counts)
     {
@@ -208,6 +219,11 @@ public class WorkshopAdminService : IWorkshopAdminService
             return $"En fazla {MaxSessions} oturum eklenebilir.";
         }
 
+        if (sessions.Any(s => (s.Topic?.Trim().Length ?? 0) > 200))
+        {
+            return "Ders konusu en fazla 200 karakter olabilir.";
+        }
+
         if (sessions.Any(s => s.EndDate <= s.StartDate))
         {
             return "Her oturumun bitiş saati başlangıçtan sonra olmalı.";
@@ -219,7 +235,14 @@ public class WorkshopAdminService : IWorkshopAdminService
         }
         else if (dto.Capacity < counts.Confirmed)
         {
-            return $"Bu atölyede {counts.Confirmed} onaylı kayıt var; kontenjan bunun altına düşürülemez.";
+            return $"Bu {(w.Kind == WorkshopKind.Course ? "kursta" : "atölyede")} {counts.Confirmed} onaylı kayıt var; kontenjan bunun altına düşürülemez.";
+        }
+
+        var isCourse = w.Kind == WorkshopKind.Course;
+
+        if (isCourse && dto.InstallmentCount is not null && (dto.InstallmentCount < 2 || dto.InstallmentCount > 24))
+        {
+            return "Taksit sayısı 2 ile 24 arasında olmalı (taksit yoksa boş bırak).";
         }
 
         if (dto.Price < 0)
@@ -253,12 +276,35 @@ public class WorkshopAdminService : IWorkshopAdminService
         CoverImage.Apply(w, dto.ImageUrl, dto.ImageContain, dto.ImageFocus);
         ApplyMinimum(w, dto.MinParticipants, dto.DecisionHoursBefore);
 
-        // Oturumlar baştan yazılır (kayıtlar atölyeye bağlı, oturuma değil).
-        w.Sessions.Clear();
+        // Kursa özel alanlar (atölyede boş tutulur)
+        w.Level = isCourse ? dto.Level ?? CourseLevel.AllLevels : null;
+        w.AgeGroup = isCourse ? Clean(dto.AgeGroup) : null;
+        w.Prerequisites = isCourse ? Clean(dto.Prerequisites) : null;
+        w.InstallmentCount = isCourse ? dto.InstallmentCount : null;
+        w.PricingNote = isCourse ? Clean(dto.PricingNote) : null;
+
+        // Oturumlar Id'leriyle güncellenir: kayıtlı oturum korunur (ileride ders ders yoklama için),
+        // formdan çıkarılan silinir, yeni eklenen oluşturulur.
+        var keep = sessions.Where(s => s.Id is not null).Select(s => s.Id!.Value).ToHashSet();
+
+        foreach (var removed in w.Sessions.Where(s => !keep.Contains(s.Id)).ToList())
+        {
+            w.Sessions.Remove(removed);
+        }
 
         foreach (var s in sessions)
         {
-            w.Sessions.Add(new WorkshopSession { StartDate = s.StartDate, EndDate = s.EndDate });
+            var existing = s.Id is int sid ? w.Sessions.FirstOrDefault(x => x.Id == sid) : null;
+
+            if (existing is null)
+            {
+                existing = new WorkshopSession();
+                w.Sessions.Add(existing);
+            }
+
+            existing.StartDate = s.StartDate;
+            existing.EndDate = s.EndDate;
+            existing.Topic = isCourse ? Clean(s.Topic) : null;
         }
 
         return null;

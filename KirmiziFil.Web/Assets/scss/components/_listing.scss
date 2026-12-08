@@ -441,3 +441,51 @@ $listing-colors: (
     max-width: 760px;
 }
 
+
+/* ========= KURSLAR ========= */
+
+.listing-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-4;
+    margin: 0 0 $space-12;
+}
+
+.listing-card__tag {
+    padding: 2px $space-8;
+    border: 1px solid $neutral-900;
+    border-radius: $radius-pill;
+    font-size: $text-xs;
+    font-weight: $font-semibold;
+}
+
+.listing-card__price small {
+    font-weight: $font-regular;
+    opacity: 0.8;
+}
+
+.listing-info__sub {
+    display: block;
+    margin-top: 2px;
+    font-size: $text-xs;
+    font-weight: $font-regular;
+    opacity: 0.8;
+}
+
+// Ders programı: tarih üstte, konu altta
+.listing-detail__lessons li {
+    align-items: flex-start;
+
+    &::before {
+        margin-top: 2px;
+    }
+}
+
+.listing-detail__lesson {
+    display: grid;
+    gap: 2px;
+}
+
+.listing-detail__lesson-topic {
+    font-size: $text-md;
+}

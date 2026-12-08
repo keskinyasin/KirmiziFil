@@ -1,21 +1,23 @@
 ﻿@model WorkshopListViewModel
 
 @{
-    ViewData["Title"] = "Atölyeler";
+    var c = Model.IsCourse;
+    ViewData["Title"] = c ? "Kurslar" : "Atölyeler";
     var tr = new System.Globalization.CultureInfo("tr-TR");
     var isAdmin = User.IsInRole(AppRoles.Admin);
+    var slug = c ? "kurslar" : "atolyeler";
 }
 
 <div class="admin-header admin-header--actions">
     <div>
-        <h1 class="admin-header__title">Atölyeler</h1>
+        <h1 class="admin-header__title">@(c ? "Kurslar" : "Atölyeler")</h1>
         <p class="admin-header__text">
             @(isAdmin
-                ? "Editörlerin gönderdiği atölyeler “Onay bekliyor” sekmesinde; onaylayınca sitede görünür."
-                : "Atölyeyi hazırlayınca “Onaya gönder”e bas; yönetici onaylayınca sitede görünür.")
+                ? $"Editörlerin gönderdiği {(c ? "kurslar" : "atölyeler")} “Onay bekliyor” sekmesinde; onaylayınca sitede görünür."
+                : $"{(c ? "Kursu" : "Atölyeyi")} hazırlayınca “Onaya gönder”e bas; yönetici onaylayınca sitede görünür.")
         </p>
     </div>
-    <a asp-action="Create" class="btn btn--primary btn--md">+ Yeni atölye</a>
+    <a asp-action="Create" class="btn btn--primary btn--md">+ Yeni @(c ? "kurs" : "atölye")</a>
 </div>
 
 <nav class="admin-tabs" aria-label="Durum">
@@ -38,7 +40,7 @@
 
 @if (Model.Items.Count == 0)
 {
-    <div class="admin-card"><p class="admin-empty">Burada atölye yok.</p></div>
+    <div class="admin-card"><p class="admin-empty">Burada @(c ? "kurs" : "atölye") yok.</p></div>
 }
 else
 {
@@ -47,7 +49,7 @@ else
             <thead>
                 <tr>
                     <th><span class="visually-hidden">Görsel</span></th>
-                    <th>Atölye</th>
+                    <th>@(c ? "Kurs" : "Atölye")</th>
                     <th>Tarih</th>
                     <th>Kayıt</th>
                     <th>Durum</th>
@@ -64,7 +66,7 @@ else
                                 <img src="@w.ImageUrl" alt="" loading="lazy" />
                             }
                         </td>
-                        <td data-label="Atölye">
+                        <td data-label="@(c ? "Kurs" : "Atölye")">
                             @if (w.CanEdit)
                             {
                                 <a asp-action="Edit" asp-route-id="@w.Id" class="admin-table__title">@w.Title</a>
@@ -93,7 +95,7 @@ else
                         <td class="admin-table__actions">
                             @if (isAdmin)
                             {
-                                <a href="/admin/atolyeler/@(w.Id)/kayitlar" class="btn btn--text btn--sm">Kayıtlar</a>
+                                <a href="/admin/@slug/@(w.Id)/kayitlar" class="btn btn--text btn--sm">Kayıtlar</a>
                             }
                             @if (w.CanEdit)
                             {
@@ -103,7 +105,7 @@ else
                             }
                             @if (w.State == ContentState.Published)
                             {
-                                <a href="/workshop/@w.Slug" target="_blank" rel="noopener" class="btn btn--text btn--sm">Sitede gör</a>
+                                <a href="@ActivityKinds.PublicPath(Model.Kind, w.Slug)" target="_blank" rel="noopener" class="btn btn--text btn--sm">Sitede gör</a>
                             }
                         </td>
                     </tr>

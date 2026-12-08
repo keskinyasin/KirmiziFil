@@ -86,8 +86,7 @@ public class NotificationService : INotificationService
 
     public async Task DecisionDueAsync(ActivityInfo activity, int confirmed, int minimum, IEnumerable<string> adminEmails)
     {
-        var kind = activity.Target == RegistrationTarget.Workshop ? "atolyeler" : "etkinlikler";
-        var panelUrl = $"{_options.SiteUrl.TrimEnd('/')}/admin/{kind}/{activity.Id}/kayitlar";
+        var panelUrl = $"{_options.SiteUrl.TrimEnd('/')}/admin/{activity.AdminSlug}/{activity.Id}/kayitlar";
 
         foreach (var email in adminEmails)
         {

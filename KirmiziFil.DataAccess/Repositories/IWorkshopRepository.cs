@@ -5,9 +5,9 @@ namespace KirmiziFil.DataAccess.Repositories;
 public interface IWorkshopRepository
 {
     /// <summary>Kaydı hâlâ açık olan (ilk oturumu başlamamış) atölyeler, oturumlarıyla birlikte.</summary>
-    Task<IReadOnlyList<Workshop>> GetOpenAsync(DateTime from);
+    Task<IReadOnlyList<Workshop>> GetOpenAsync(DateTime from, WorkshopKind kind = WorkshopKind.Workshop);
 
-    Task<Workshop?> GetBySlugAsync(string slug);
+    Task<Workshop?> GetBySlugAsync(string slug, WorkshopKind kind = WorkshopKind.Workshop);
 
     /// <summary>Atölye Id → onaylı kayıt sayısı</summary>
     Task<Dictionary<int, int>> GetConfirmedCountsAsync(IEnumerable<int> workshopIds);
@@ -23,7 +23,8 @@ public interface IWorkshopRepository
 
     // ---- Yönetim paneli (taslaklar dahil)
 
-    Task<List<Workshop>> GetAllForAdminAsync();
+    /// <summary>kind null ise atölye ve kursların hepsi.</summary>
+    Task<List<Workshop>> GetAllForAdminAsync(WorkshopKind? kind = null);
 
     /// <summary>Düzenlemek için, oturumlarıyla (değişiklik takibi açık).</summary>
     Task<Workshop?> GetByIdAsync(int id);
@@ -38,7 +39,8 @@ public interface IWorkshopRepository
 
     Task DeleteAsync(Workshop workshop);
 
-    Task<int> CountPendingReviewAsync();
+    /// <summary>kind null ise atölye ve kursların hepsi.</summary>
+    Task<int> CountPendingReviewAsync(WorkshopKind? kind = null);
 
     // ---- Kayıt yönetimi (panel)
 

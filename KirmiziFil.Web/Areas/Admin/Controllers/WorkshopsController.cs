@@ -9,29 +9,58 @@ namespace KirmiziFil.Web.Areas.Admin.Controllers;
 /// <summary>Atölyeler: liste, ekleme, düzenleme (oturumlar), onay akışı ve silme.</summary>
 [RequirePermission(EditorPermissions.Workshops)]
 [Route("admin/atolyeler")]
-public class WorkshopsController : AdminControllerBase
+public class WorkshopsController : WorkshopKindControllerBase
 {
-    private const string Noun = "Atölye";
+    public WorkshopsController(IWorkshopAdminService workshops) : base(workshops)
+    {
+    }
+
+    protected override WorkshopKind Kind => WorkshopKind.Workshop;
+}
+
+/// <summary>Kurslar: atölye altyapısı (kayıt, bekleme listesi, onay) + ders programı, seviye, taksit.</summary>
+[RequirePermission(EditorPermissions.Courses)]
+[Route("admin/kurslar")]
+public class CoursesController : WorkshopKindControllerBase
+{
+    public CoursesController(IWorkshopAdminService workshops) : base(workshops)
+    {
+    }
+
+    protected override WorkshopKind Kind => WorkshopKind.Course;
+}
+
+/// <summary>Atölye ve kurs panel ekranlarının ortak davranışı (görünümler Views/Workshops'tadır).</summary>
+public abstract class WorkshopKindControllerBase : AdminControllerBase
+{
+    private const string EditView = "~/Areas/Admin/Views/Workshops/Edit.cshtml";
+    private const string IndexView = "~/Areas/Admin/Views/Workshops/Index.cshtml";
 
     private readonly IWorkshopAdminService _workshops;
 
-    public WorkshopsController(IWorkshopAdminService workshops)
+    protected WorkshopKindControllerBase(IWorkshopAdminService workshops)
     {
         _workshops = workshops;
     }
 
+    protected abstract WorkshopKind Kind { get; }
+
+    private bool IsCourse => Kind == WorkshopKind.Course;
+    private string Noun => IsCourse ? "Kurs" : "Atölye";
+
     [HttpGet("")]
     public async Task<IActionResult> Index(ContentState? durum)
     {
-        var all = await _workshops.GetAllAsync(ContentActor);
+        var all = await _workshops.GetAllAsync(ContentActor, Kind);
 
         // Yaklaşanlar önce (en yakın tarih), geçmişler en sonda (en yeni önce).
         var upcoming = all.Where(w => !w.IsPast).OrderBy(w => w.FirstSession ?? DateTime.MaxValue);
         var past = all.Where(w => w.IsPast).OrderByDescending(w => w.FirstSession);
         var ordered = upcoming.Concat(past).ToList();
 
-        return View(new WorkshopListViewModel
+        return View(IndexView, new WorkshopListViewModel
         {
+            Kind = Kind,
             AllItems = ordered,
             Filter = durum,
             Items = durum is null ? ordered : ordered.Where(w => w.State == durum).ToList()
@@ -41,13 +70,19 @@ public class WorkshopsController : AdminControllerBase
     [HttpGet("yeni")]
     public IActionResult Create()
     {
-        var start = DateTime.Today.AddDays(7).AddHours(14);
-        var form = new WorkshopFormModel
-        {
-            Sessions = { new SessionFormModel { StartDate = start, EndDate = start.AddHours(2) } }
-        };
+        var start = DateTime.Today.AddDays(7).AddHours(IsCourse ? 19 : 14);
+        var form = new WorkshopFormModel();
 
-        return View("Edit", BuildNewViewModel(form));
+        // Kursta 4 haftalık bir program önerilir; tarihleri değiştirmek kolay.
+        var count = IsCourse ? 4 : 1;
+
+        for (var i = 0; i < count; i++)
+        {
+            var s = start.AddDays(7 * i);
+            form.Sessions.Add(new SessionFormModel { StartDate = s, EndDate = s.AddHours(2) });
+        }
+
+        return View(EditView, BuildNewViewModel(form));
     }
 
     [HttpPost("yeni")]
@@ -57,15 +92,17 @@ public class WorkshopsController : AdminControllerBase
 
         if (!ModelState.IsValid)
         {
-            return View("Edit", BuildNewViewModel(form));
+            return View(EditView, BuildNewViewModel(form));
         }
 
-        var result = await _workshops.CreateAsync(form.ToDto(), saveAction, ContentActor);
+        var dto = form.ToDto();
+        dto.Kind = Kind;
+        var result = await _workshops.CreateAsync(dto, saveAction, ContentActor);
 
         if (!result.Succeeded)
         {
             AddModelErrors(result.Errors);
-            return View("Edit", BuildNewViewModel(form));
+            return View(EditView, BuildNewViewModel(form));
         }
 
         Flash(ReviewMessage(saveAction, Noun));
@@ -85,13 +122,19 @@ public class WorkshopsController : AdminControllerBase
             return NotFound();
         }
 
+        // Atölye adresinden kurs açılmasın (ya da tersi): doğru bölüme yönlendir.
+        if (editor.Item.Kind != Kind)
+        {
+            return Redirect($"/admin/{(editor.Item.Kind == WorkshopKind.Course ? "kurslar" : "atolyeler")}/{id}");
+        }
+
         if (!editor.CanEdit)
         {
-            Flash("Bu atölyeyi düzenleme yetkin yok. Editörler yalnızca kendi oluşturdukları ve henüz yayınlanmamış atölyeleri düzenleyebilir.", isError: true);
+            Flash($"Bunu düzenleme yetkin yok. Editörler yalnızca kendi oluşturdukları ve henüz yayınlanmamış {(IsCourse ? "kursları" : "atölyeleri")} düzenleyebilir.", isError: true);
             return RedirectToAction(nameof(Index));
         }
 
-        return View(BuildViewModel(editor, WorkshopFormModel.FromDto(editor.Item), null));
+        return View(EditView, BuildViewModel(editor, WorkshopFormModel.FromDto(editor.Item), null));
     }
 
     [HttpPost("{id:int}")]
@@ -103,7 +146,7 @@ public class WorkshopsController : AdminControllerBase
     {
         var editor = await _workshops.GetForEditAsync(id, ContentActor);
 
-        if (editor is null)
+        if (editor is null || editor.Item.Kind != Kind)
         {
             return NotFound();
         }
@@ -112,15 +155,17 @@ public class WorkshopsController : AdminControllerBase
 
         if (!ModelState.IsValid)
         {
-            return View(BuildViewModel(editor, form, reviewNote));
+            return View(EditView, BuildViewModel(editor, form, reviewNote));
         }
 
-        var result = await _workshops.UpdateAsync(id, form.ToDto(), saveAction, reviewNote, ContentActor);
+        var dto = form.ToDto();
+        dto.Kind = Kind;
+        var result = await _workshops.UpdateAsync(id, dto, saveAction, reviewNote, ContentActor);
 
         if (!result.Succeeded)
         {
             AddModelErrors(result.Errors);
-            return View(BuildViewModel(editor, form, reviewNote));
+            return View(EditView, BuildViewModel(editor, form, reviewNote));
         }
 
         Flash(string.Join(" ", new[] { ReviewMessage(saveAction, Noun), result.Message }.Where(m => !string.IsNullOrEmpty(m))));
@@ -135,7 +180,7 @@ public class WorkshopsController : AdminControllerBase
     public async Task<IActionResult> Delete(int id)
     {
         var result = await _workshops.DeleteAsync(id, ContentActor);
-        Flash(result.Succeeded ? "Atölye silindi." : string.Join(" ", result.Errors), !result.Succeeded);
+        Flash(result.Succeeded ? $"{Noun} silindi." : string.Join(" ", result.Errors), !result.Succeeded);
 
         return result.Succeeded
             ? RedirectToAction(nameof(Index))
@@ -159,8 +204,9 @@ public class WorkshopsController : AdminControllerBase
     {
         return new WorkshopEditViewModel
         {
+            Kind = Kind,
             Form = form,
-            Review = new ReviewPanelViewModel { IsAdmin = ContentActor.IsAdmin, IsNew = true, Noun = "atölye" }
+            Review = new ReviewPanelViewModel { IsAdmin = ContentActor.IsAdmin, IsNew = true, Noun = Noun.ToLowerInvariant() }
         };
     }
 
@@ -168,9 +214,10 @@ public class WorkshopsController : AdminControllerBase
     {
         return new WorkshopEditViewModel
         {
+            Kind = Kind,
             Id = editor.Id,
             Form = form,
-            LiveUrl = editor.State == ContentState.Published ? "/workshop/" + editor.Item.Slug : null,
+            LiveUrl = editor.State == ContentState.Published ? ActivityKinds.PublicPath(Kind, editor.Item.Slug ?? "") : null,
             Confirmed = editor.Confirmed,
             Waitlisted = editor.Waitlisted,
             Review = new ReviewPanelViewModel
@@ -180,7 +227,7 @@ public class WorkshopsController : AdminControllerBase
                 ReviewNote = editor.ReviewNote,
                 SubmittedAt = editor.SubmittedAt,
                 NewReviewNote = newReviewNote,
-                Noun = "atölye"
+                Noun = Noun.ToLowerInvariant()
             }
         };
     }

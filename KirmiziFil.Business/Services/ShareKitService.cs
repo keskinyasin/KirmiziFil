@@ -126,7 +126,7 @@ public class ShareKitService : IShareKitService
                 draft.Status = ShareDraftStatus.ChangesRequested;
                 draft.ReviewNote = reviewNote.Trim();
                 await _drafts.SaveAsync();
-                await _reviews.ShareDecidedAsync(target, id, auto.Title, editor, actor.UserId, approved: false, draft.ReviewNote);
+                await _reviews.ShareDecidedAsync(target, id, auto.Title, editor, actor.UserId, approved: false, draft.ReviewNote, auto.IsCourse);
                 return OperationResultDto.Ok("Düzeltme isteği editöre iletildi.");
 
             case ShareSaveAction.Approve when !actor.IsAdmin:
@@ -198,11 +198,11 @@ public class ShareKitService : IShareKitService
 
         if (action == ShareSaveAction.SubmitForReview)
         {
-            await _reviews.ShareSubmittedAsync(target, id, auto.Title, actor.UserId);
+            await _reviews.ShareSubmittedAsync(target, id, auto.Title, actor.UserId, auto.IsCourse);
         }
         else if (action == ShareSaveAction.Approve)
         {
-            await _reviews.ShareDecidedAsync(target, id, auto.Title, wasPendingBy, actor.UserId, approved: true, null);
+            await _reviews.ShareDecidedAsync(target, id, auto.Title, wasPendingBy, actor.UserId, approved: true, null, auto.IsCourse);
         }
 
         return OperationResultDto.Ok(message);
@@ -365,23 +365,42 @@ public class ShareKitService : IShareKitService
         var sessions = w.Sessions.OrderBy(s => s.StartDate).ToList();
         var first = sessions.FirstOrDefault();
         var confirmed = (await _workshops.GetConfirmedCountsAsync(new[] { id })).GetValueOrDefault(id);
+        var isCourse = w.Kind == WorkshopKind.Course;
+        var installments = isCourse ? ActivityKinds.InstallmentText(w.Price, w.InstallmentCount, Turkish) : null;
+
+        string label;
+
+        if (isCourse)
+        {
+            var parts = new List<string> { "KURS" };
+
+            if (sessions.Count > 1) parts.Add($"{sessions.Count} DERS");
+            if (w.Level is CourseLevel level && level != CourseLevel.AllLevels) parts.Add(CourseLevels.Name(level).ToUpper(Turkish));
+
+            label = string.Join(" · ", parts);
+        }
+        else
+        {
+            label = sessions.Count > 1 ? $"ATÖLYE · {sessions.Count} BULUŞMA" : "ATÖLYE";
+        }
 
         return new ShareKitDto
         {
             Target = ShareTarget.Workshop,
+            IsCourse = isCourse,
             Id = w.Id,
             Title = w.Title,
             Summary = w.Summary,
-            Label = sessions.Count > 1 ? $"ATÖLYE · {sessions.Count} BULUŞMA" : "ATÖLYE",
+            Label = label,
             DateLine = first is null ? null : DateLine(first.StartDate, first.EndDate),
             Location = w.Location,
-            PriceText = w.Price <= 0 ? "Ücretsiz" : w.Price.ToString("C0", Turkish),
+            PriceText = w.Price <= 0 ? "Ücretsiz" : installments is null ? w.Price.ToString("C0", Turkish) : $"{w.Price.ToString("C0", Turkish)} ({installments})",
             SpotsText = SpotsText(w.Capacity, confirmed),
             ImageUrl = w.ImageUrl,
             ImageContain = w.ImageContain,
             ImageFocus = w.ImageFocus,
             Color = Colors[Math.Abs(w.Id - 1) % Colors.Length],
-            Url = $"{baseUrl}/workshop/{w.Slug}",
+            Url = baseUrl + ActivityKinds.PublicPath(w.Kind, w.Slug),
             IsLive = w.IsPublished,
             IsCancelled = w.CancelledAt is not null
         };
@@ -531,7 +550,7 @@ public class ShareKitService : IShareKitService
 
         tags.Add(k.Target switch
         {
-            ShareTarget.Workshop => "#atölye",
+            ShareTarget.Workshop => k.IsCourse ? "#kurs" : "#atölye",
             ShareTarget.Event => "#etkinlik",
             _ => "#blog"
         });

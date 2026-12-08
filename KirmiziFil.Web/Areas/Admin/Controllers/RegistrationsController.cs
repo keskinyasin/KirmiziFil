@@ -15,7 +15,7 @@ namespace KirmiziFil.Web.Areas.Admin.Controllers;
 /// geri alma, bekleme listesinden onaylama, yoklama, yazdırma, Excel'e aktarma ve QR kod.
 /// Kişisel veri içerdiği için yalnızca Yönetici rolü görebilir.
 /// </summary>
-[Route("admin/{kind:regex(^(atolyeler|etkinlikler)$)}/{id:int}/kayitlar")]
+[Route("admin/{kind:regex(^(atolyeler|kurslar|etkinlikler)$)}/{id:int}/kayitlar")]
 [Authorize(Roles = AppRoles.Admin)]
 public class RegistrationsController : AdminControllerBase
 {
@@ -29,7 +29,7 @@ public class RegistrationsController : AdminControllerBase
     }
 
     private static RegistrationTarget TargetOf(string kind) =>
-        kind == "atolyeler" ? RegistrationTarget.Workshop : RegistrationTarget.Event;
+        kind is "atolyeler" or "kurslar" ? RegistrationTarget.Workshop : RegistrationTarget.Event;
 
     [HttpGet("")]
     public async Task<IActionResult> Index(string kind, int id)

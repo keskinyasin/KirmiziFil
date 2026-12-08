@@ -9,10 +9,14 @@ public sealed record ActivityInfo(
     string Title,
     string PublicPath,
     DateTime? StartsAt,
-    string? Location)
+    string? Location,
+    bool IsCourse = false)
 {
-    public string Noun => Target == RegistrationTarget.Workshop ? "atölye" : "etkinlik";
+    public string Noun => ActivityKinds.Noun(Target, IsCourse);
+
+    /// <summary>Panel adresindeki tür: "atolyeler", "kurslar" ya da "etkinlikler".</summary>
+    public string AdminSlug => ActivityKinds.AdminSlug(Target, IsCourse);
 
     public static ActivityInfo From(RegistrationListDto list) =>
-        new(list.Target, list.TargetId, list.Title, list.PublicPath, list.StartsAt, list.Location);
+        new(list.Target, list.TargetId, list.Title, list.PublicPath, list.StartsAt, list.Location, list.IsCourse);
 }

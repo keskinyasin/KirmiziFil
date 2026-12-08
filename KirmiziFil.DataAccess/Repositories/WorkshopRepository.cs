@@ -14,29 +14,30 @@ public class WorkshopRepository : IWorkshopRepository
         _context = context;
     }
 
-    private IQueryable<Workshop> OpenWorkshops(DateTime from)
+    private IQueryable<Workshop> OpenWorkshops(DateTime from, WorkshopKind kind)
     {
         return _context.Workshops
             .Where(w => w.IsPublished
+                && w.Kind == kind
                 && w.Sessions.Any()
                 && w.Sessions.Min(s => s.StartDate) >= from);
     }
 
-    public async Task<IReadOnlyList<Workshop>> GetOpenAsync(DateTime from)
+    public async Task<IReadOnlyList<Workshop>> GetOpenAsync(DateTime from, WorkshopKind kind = WorkshopKind.Workshop)
     {
-        return await OpenWorkshops(from)
+        return await OpenWorkshops(from, kind)
             .AsNoTracking()
             .Include(w => w.Sessions.OrderBy(s => s.StartDate))
             .OrderBy(w => w.Sessions.Min(s => s.StartDate))
             .ToListAsync();
     }
 
-    public Task<Workshop?> GetBySlugAsync(string slug)
+    public Task<Workshop?> GetBySlugAsync(string slug, WorkshopKind kind = WorkshopKind.Workshop)
     {
         return _context.Workshops
             .AsNoTracking()
             .Include(w => w.Sessions.OrderBy(s => s.StartDate))
-            .FirstOrDefaultAsync(w => w.IsPublished && w.Slug == slug);
+            .FirstOrDefaultAsync(w => w.IsPublished && w.Kind == kind && w.Slug == slug);
     }
 
     public async Task<Dictionary<int, int>> GetConfirmedCountsAsync(IEnumerable<int> workshopIds)
@@ -78,10 +79,11 @@ public class WorkshopRepository : IWorkshopRepository
         return registration.Status;
     }
 
-    public Task<List<Workshop>> GetAllForAdminAsync()
+    public Task<List<Workshop>> GetAllForAdminAsync(WorkshopKind? kind = null)
     {
         return _context.Workshops
             .AsNoTracking()
+            .Where(w => kind == null || w.Kind == kind)
             .Include(w => w.Sessions.OrderBy(s => s.StartDate))
             .OrderByDescending(w => w.Sessions.Max(s => (DateTime?)s.StartDate) ?? w.CreatedAt)
             .ToListAsync();
@@ -135,9 +137,10 @@ public class WorkshopRepository : IWorkshopRepository
         await _context.SaveChangesAsync();
     }
 
-    public Task<int> CountPendingReviewAsync()
+    public Task<int> CountPendingReviewAsync(WorkshopKind? kind = null)
     {
-        return _context.Workshops.CountAsync(w => !w.IsPublished && w.ReviewStatus == ContentReviewStatus.PendingReview);
+        return _context.Workshops.CountAsync(w =>
+            !w.IsPublished && w.ReviewStatus == ContentReviewStatus.PendingReview && (kind == null || w.Kind == kind));
     }
 
     public Task<List<WorkshopRegistration>> GetRegistrationsAsync(int id)

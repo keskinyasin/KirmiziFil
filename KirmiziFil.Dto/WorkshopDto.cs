@@ -32,10 +32,23 @@ public class WorkshopDto
 
     /// <summary>İptal edildiyse sitede "İptal edildi" görünür, kayıt kapanır.</summary>
     public bool IsCancelled { get; set; }
+
+    public KirmiziFil.Entities.WorkshopKind Kind { get; set; }
+    public KirmiziFil.Entities.CourseLevel? Level { get; set; }
+    public string? AgeGroup { get; set; }
+    public string? Prerequisites { get; set; }
+    public int? InstallmentCount { get; set; }
+    public string? PricingNote { get; set; }
 }
 
 public class WorkshopSessionDto
 {
+    /// <summary>Kayıtlı oturumun Id'si (yeni eklenende boş).</summary>
+    public int? Id { get; set; }
+
     public DateTime StartDate { get; set; }
     public DateTime EndDate { get; set; }
+
+    /// <summary>Kurslarda dersin konusu.</summary>
+    public string? Topic { get; set; }
 }
