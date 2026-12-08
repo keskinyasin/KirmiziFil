@@ -216,7 +216,7 @@
         var frame = box.querySelector("[data-cover-frame]");
         var preview = box.querySelector("[data-cover-preview]");
         var bg = box.querySelector("[data-cover-bg]");
-        var file = box.querySelector("[data-cover-file]");
+        var fileInputs = box.querySelectorAll("[data-cover-file]");
         var status = box.querySelector("[data-cover-status]");
         var hint = box.querySelector("[data-cover-fit-hint]");
         var fitButtons = box.querySelectorAll("[data-cover-fit]");
@@ -321,21 +321,24 @@
         frame.addEventListener("pointerup", endDrag);
         frame.addEventListener("pointercancel", endDrag);
 
-        file.addEventListener("change", function () {
-            if (!file.files || !file.files.length) {
-                return;
-            }
+        function uploadCover(file) {
+            status.textContent = "Hazırlanıyor…";
 
-            var data = new FormData();
-            data.append("file", file.files[0]);
-            data.append("klasor", box.getAttribute("data-folder"));
-            status.textContent = "Yükleniyor…";
+            // Telefon fotoğrafları büyükse yüklemeden önce küçültülür
+            var prepared = window.KFImage ? window.KFImage.prepare(file.files[0]) : Promise.resolve(file.files[0]);
 
-            fetch(box.getAttribute("data-upload-url"), {
-                method: "POST",
-                body: data,
-                headers: { "RequestVerificationToken": token },
-                credentials: "same-origin"
+            prepared.then(function (picked) {
+                var data = new FormData();
+                data.append("file", picked, picked.name || "foto.jpg");
+                data.append("klasor", box.getAttribute("data-folder"));
+                status.textContent = "Yükleniyor…";
+
+                return fetch(box.getAttribute("data-upload-url"), {
+                    method: "POST",
+                    body: data,
+                    headers: { "RequestVerificationToken": token },
+                    credentials: "same-origin"
+                });
             })
                 .then(function (response) {
                     return response.json().catch(function () { return {}; }).then(function (json) {
@@ -356,6 +359,14 @@
                 .finally(function () {
                     file.value = "";
                 });
+        }
+
+        fileInputs.forEach(function (input) {
+            input.addEventListener("change", function () {
+                if (input.files && input.files.length) {
+                    uploadCover(input);
+                }
+            });
         });
 
         box.querySelector("[data-cover-remove]").addEventListener("click", function () {

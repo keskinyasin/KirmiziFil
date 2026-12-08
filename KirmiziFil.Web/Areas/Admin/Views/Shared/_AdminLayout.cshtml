@@ -21,6 +21,19 @@
     bool Allowed(EditorPermissions p) => User.Can(p);
 
     string Active(string name) => controller == name ? "admin-nav__link--active" : "";
+    string Tab(string name) => controller == name ? "admin-tabbar__item--active" : "";
+
+    // Telefonda alt çubuktaki "＋ Yeni" menüsü: izin verilen içerik türleri
+    var newLinks = new List<(string Url, string Text)>();
+    if (Allowed(EditorPermissions.Blog)) newLinks.Add(("/admin/blog/yeni", "Yeni blog yazısı"));
+    if (Allowed(EditorPermissions.Workshops)) newLinks.Add(("/admin/atolyeler/yeni", "Yeni atölye"));
+    if (Allowed(EditorPermissions.Events)) newLinks.Add(("/admin/etkinlikler/yeni", "Yeni etkinlik"));
+
+    // Editörde ikinci sekme: izinli ilk içerik bölümü
+    var contentTab = Allowed(EditorPermissions.Blog) ? ("/admin/blog", "Blog", "Blog")
+        : Allowed(EditorPermissions.Workshops) ? ("/admin/atolyeler", "Atölyeler", "Workshops")
+        : Allowed(EditorPermissions.Events) ? ("/admin/etkinlikler", "Etkinlikler", "Events")
+        : ((string, string, string)?)null;
 }
 
 <!DOCTYPE html>
@@ -36,7 +49,18 @@
 
     <div class="admin-shell">
 
-        <aside class="admin-sidebar">
+        @* Telefonda üst şerit (geniş ekranda kenar çubuğu var) *@
+        <header class="admin-topbar">
+            <a href="/admin" class="admin-topbar__brand">
+                <svg class="admin-topbar__logo" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-elephant" /></svg>
+                <span>Kırmızı Fil</span>
+            </a>
+            <span class="admin-topbar__title">@ViewData["Title"]</span>
+        </header>
+
+        <aside class="admin-sidebar" id="admin-menu" data-admin-menu>
+
+            <button type="button" class="admin-sidebar__close" data-admin-menu-close aria-label="Menüyü kapat">×</button>
 
             <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="admin-sidebar__brand">
                 <svg class="admin-sidebar__logo" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-elephant" /></svg>
@@ -157,6 +181,63 @@
 
     </div>
 
+    @* ---------- Telefon: alt menü çubuğu ---------- *@
+    <div class="admin-backdrop" data-admin-backdrop hidden></div>
+
+    @if (newLinks.Count > 0)
+    {
+        <div class="admin-newsheet" id="admin-newsheet" data-admin-newsheet hidden>
+            <p class="admin-newsheet__title">Ne eklemek istersin?</p>
+            @foreach (var link in newLinks)
+            {
+                <a href="@link.Url" class="admin-newsheet__link">@link.Text</a>
+            }
+        </div>
+    }
+
+    <nav class="admin-tabbar" aria-label="Hızlı menü">
+        <a href="/admin" class="admin-tabbar__item @Tab("Dashboard")">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>
+            <span>Özet</span>
+        </a>
+        @if (isAdmin)
+        {
+            <a href="/admin/onay" class="admin-tabbar__item @Tab("Review")">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" /></svg>
+                <span>Onay</span>
+                @if (pendingReviews > 0)
+                {
+                    <b class="admin-tabbar__count">@pendingReviews</b>
+                }
+            </a>
+        }
+        else if (contentTab is { } tab)
+        {
+            <a href="@tab.Item1" class="admin-tabbar__item @Tab(tab.Item3)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10" /></svg>
+                <span>@tab.Item2</span>
+            </a>
+        }
+        @if (newLinks.Count > 0)
+        {
+            <button type="button" class="admin-tabbar__item admin-tabbar__item--new" data-admin-new
+                    aria-controls="admin-newsheet" aria-expanded="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                <span>Yeni</span>
+            </button>
+        }
+        <a href="/admin/bildirimler" class="admin-tabbar__item @Tab("Notifications")">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16V11a6 6 0 1 0-12 0v5l-2 2h16zM10 20a2 2 0 0 0 4 0" /></svg>
+            <span>Bildirim</span>
+        </a>
+        <button type="button" class="admin-tabbar__item" data-admin-menu-open aria-controls="admin-menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+            <span>Menü</span>
+        </button>
+    </nav>
+
+    <script src="~/js/admin/mobile.js" asp-append-version="true"></script>
+    <script src="~/js/admin/image-prep.js" asp-append-version="true"></script>
     <script src="~/js/admin/push.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 

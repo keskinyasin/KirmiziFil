@@ -2177,3 +2177,291 @@
         flex: 1 1 100%;
     }
 }
+
+/* ==========================================
+   TELEFON: üst şerit, alt menü çubuğu, yan menü
+   (992 px altında; geniş ekranda kenar çubuğu olduğu gibi)
+========================================== */
+
+$admin-tabbar-height: 64px;
+
+.admin-topbar,
+.admin-tabbar,
+.admin-sidebar__close,
+.admin-backdrop,
+.admin-newsheet {
+    @include lg {
+        display: none !important;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .admin:not(.admin--auth) {
+        // Alt çubuk içeriği örtmesin; iPhone'un alt çizgisi için güvenli alan
+        padding-bottom: calc(#{$admin-tabbar-height} + env(safe-area-inset-bottom));
+    }
+
+    // Kenar çubuğu akıştan çıktığı için satırlar: üst şerit + içerik
+    .admin-shell {
+        grid-template-rows: auto 1fr;
+    }
+
+    .admin-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        gap: $space-12;
+        min-height: 52px;
+        padding: $space-8 $space-16;
+        padding-top: calc(#{$space-8} + env(safe-area-inset-top));
+        background-color: $color-header-bg;
+        color: $color-header-text;
+    }
+
+    .admin-topbar__brand {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        gap: $space-8;
+        color: inherit;
+        font-family: $font-heading;
+        font-weight: $font-bold;
+        text-decoration: none;
+    }
+
+    .admin-topbar__logo {
+        width: 30px;
+        height: 30px;
+    }
+
+    .admin-topbar__title {
+        overflow: hidden;
+        margin-left: auto;
+        font-size: $text-sm;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        opacity: 0.8;
+    }
+
+    // Kenar çubuğu soldan açılan menü olur
+    .admin-sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 60;
+        width: min(300px, 85vw);
+        padding: $space-24 $space-16 calc(#{$space-24} + env(safe-area-inset-bottom));
+        overflow-y: auto;
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .is-admin-menu-open .admin-sidebar {
+        transform: translateX(0);
+    }
+
+    .admin-sidebar__close {
+        position: absolute;
+        top: $space-12;
+        right: $space-12;
+        width: 40px;
+        height: 40px;
+        border: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.1);
+        color: inherit;
+        font-size: 1.5rem;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    .admin-nav {
+        flex-direction: column;
+        overflow: visible;
+    }
+
+    .admin-nav__title {
+        display: block;
+        margin: $space-16 $space-12 $space-4;
+        font-size: $text-xs;
+        font-weight: $font-semibold;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        opacity: 0.55;
+    }
+
+    .admin-nav__link {
+        padding: $space-12;
+        font-size: $text-md;
+    }
+
+    .admin-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background-color: rgba(0, 0, 0, 0.4);
+    }
+
+    .admin-tabbar {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 45;
+        display: flex;
+        height: calc(#{$admin-tabbar-height} + env(safe-area-inset-bottom));
+        padding-bottom: env(safe-area-inset-bottom);
+        border-top: 1px solid $neutral-200;
+        background-color: rgba(255, 255, 255, 0.98);
+        box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .admin-tabbar__item {
+        position: relative;
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: $neutral-600;
+        font: inherit;
+        font-size: 0.7rem;
+        font-weight: $font-medium;
+        text-decoration: none;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+
+        svg {
+            width: 24px;
+            height: 24px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+    }
+
+    .admin-tabbar__item--active {
+        color: $color-primary;
+        font-weight: $font-semibold;
+    }
+
+    .admin-tabbar__item--new svg {
+        width: 40px;
+        height: 40px;
+        margin-top: -14px;
+        padding: 8px;
+        border-radius: 50%;
+        background-color: $color-primary;
+        color: #fff;
+        stroke: #fff;
+        stroke-width: 2.4;
+        box-shadow: 0 4px 12px rgba($red-500, 0.4);
+    }
+
+    .admin-tabbar__count {
+        position: absolute;
+        top: 6px;
+        left: calc(50% + 6px);
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 9px;
+        background-color: $red-500;
+        color: #fff;
+        font-size: 0.65rem;
+        line-height: 18px;
+        text-align: center;
+    }
+
+    .admin-newsheet {
+        position: fixed;
+        right: $space-12;
+        bottom: calc(#{$admin-tabbar-height} + env(safe-area-inset-bottom) + #{$space-12});
+        left: $space-12;
+        z-index: 55;
+        display: grid;
+        gap: $space-8;
+        padding: $space-16;
+        border-radius: $radius-md;
+        background-color: $color-surface;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    .admin-newsheet__title {
+        margin: 0 0 $space-4;
+        font-size: $text-sm;
+        color: $color-text-muted;
+    }
+
+    .admin-newsheet__link {
+        display: block;
+        padding: $space-12 $space-16;
+        border: 1px solid $neutral-200;
+        border-radius: $radius-sm;
+        color: inherit;
+        font-weight: $font-semibold;
+        text-decoration: none;
+
+        &:active {
+            background-color: $neutral-100;
+        }
+    }
+
+    // Sayfadaki yapışkan işlem çubukları alt menünün üstünde dursun
+    .share-kit__bar,
+    .review-actions {
+        bottom: calc(#{$admin-tabbar-height} + env(safe-area-inset-bottom));
+    }
+}
+
+// Telefon kamerası düğmesi yalnızca dokunmatik cihazlarda
+.admin-cover__camera {
+    display: none;
+}
+
+@media (pointer: coarse) {
+    .admin-cover__camera {
+        display: inline-flex;
+    }
+}
+
+/* ---------- Kayıtlar: kapıda arama ve yoklama ---------- */
+
+.admin-reg-search {
+    padding-bottom: $space-12;
+
+    .admin-hint {
+        margin: $space-8 0 0;
+    }
+}
+
+.admin-attendance.is-saving {
+    opacity: 0.6;
+}
+
+@media (max-width: 767px) {
+    .admin-attendance {
+        display: flex;
+        width: 100%;
+    }
+
+    .admin-attendance__btn {
+        flex: 1;
+        min-height: 44px;
+        font-size: $text-sm;
+    }
+}
