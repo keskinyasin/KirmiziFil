@@ -78,6 +78,8 @@ public class WorkshopAdminService : IWorkshopAdminService
                 Prerequisites = w.Prerequisites,
                 InstallmentCount = w.InstallmentCount,
                 PricingNote = w.PricingNote,
+                CertificateEnabled = w.CertificateEnabled,
+                CertificateMinAttendance = w.CertificateMinAttendance,
                 Title = w.Title,
                 Slug = w.Slug,
                 Summary = w.Summary,
@@ -245,6 +247,12 @@ public class WorkshopAdminService : IWorkshopAdminService
             return "Taksit sayısı 2 ile 24 arasında olmalı (taksit yoksa boş bırak).";
         }
 
+        if (isCourse && dto.CertificateEnabled && dto.CertificateMinAttendance is not null
+            && (dto.CertificateMinAttendance < 1 || dto.CertificateMinAttendance > 100))
+        {
+            return "Sertifika için devam oranı 1 ile 100 arasında olmalı.";
+        }
+
         if (dto.Price < 0)
         {
             return "Ücret negatif olamaz.";
@@ -282,6 +290,8 @@ public class WorkshopAdminService : IWorkshopAdminService
         w.Prerequisites = isCourse ? Clean(dto.Prerequisites) : null;
         w.InstallmentCount = isCourse ? dto.InstallmentCount : null;
         w.PricingNote = isCourse ? Clean(dto.PricingNote) : null;
+        w.CertificateEnabled = isCourse && dto.CertificateEnabled;
+        w.CertificateMinAttendance = w.CertificateEnabled ? dto.CertificateMinAttendance ?? 80 : null;
 
         // Oturumlar Id'leriyle güncellenir: kayıtlı oturum korunur (ileride ders ders yoklama için),
         // formdan çıkarılan silinir, yeni eklenen oluşturulur.

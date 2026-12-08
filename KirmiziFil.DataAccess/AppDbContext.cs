@@ -22,6 +22,8 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<int>, int>
 
     public DbSet<WorkshopSession> WorkshopSessions => Set<WorkshopSession>();
 
+    public DbSet<SessionAttendance> SessionAttendances => Set<SessionAttendance>();
+
     public DbSet<WorkshopRegistration> WorkshopRegistrations => Set<WorkshopRegistration>();
 
     public DbSet<EventRegistration> EventRegistrations => Set<EventRegistration>();

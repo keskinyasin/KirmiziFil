@@ -1,0 +1,96 @@
+﻿@model IReadOnlyList<CertificateDto>
+
+@{
+    Layout = null;
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Katılım sertifikası – @(Model.Count == 1 ? Model[0].FullName : Model[0].CourseTitle)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=League+Spartan:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        @@page { size: A4 landscape; margin: 0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #e9e6df; font-family: "Inter", Arial, sans-serif; color: #1C1B18; }
+        .toolbar { position: sticky; top: 0; z-index: 2; display: flex; gap: 12px; align-items: center; justify-content: center; padding: 12px; background: #1C403D; color: #fff; font-size: 14px; }
+        .toolbar button { padding: 8px 18px; border: 0; border-radius: 6px; background: #C94F3D; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+        .page { width: 297mm; height: 210mm; margin: 16px auto; padding: 14mm; background: #fff; box-shadow: 0 4px 24px rgba(0,0,0,.12); page-break-after: always; break-after: page; }
+        .page:last-child { page-break-after: auto; break-after: auto; }
+        .frame { position: relative; height: 100%; padding: 16mm 20mm; border: 3px solid #C94F3D; outline: 1px solid #C94F3D; outline-offset: -9px; display: flex; flex-direction: column; align-items: center; text-align: center; background:
+            radial-gradient(circle at 0 0, #EFD19B 0 22mm, transparent 22.2mm),
+            radial-gradient(circle at 100% 100%, #EFD19B 0 22mm, transparent 22.2mm); }
+        .logo { width: 30mm; height: auto; }
+        .brand { margin-top: 2mm; font-family: "League Spartan", Arial, sans-serif; font-size: 16pt; font-weight: 700; color: #C94F3D; letter-spacing: .5px; }
+        .title { margin: 8mm 0 0; font-family: "League Spartan", Arial, sans-serif; font-size: 30pt; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; }
+        .lead { margin: 6mm 0 0; font-size: 12pt; color: #46433D; }
+        .name { margin: 4mm 0 0; padding: 0 12mm 2mm; border-bottom: 2px solid #1C1B18; font-family: "League Spartan", Arial, sans-serif; font-size: 34pt; font-weight: 700; line-height: 1.1; }
+        .body { max-width: 200mm; margin: 6mm 0 0; font-size: 12.5pt; line-height: 1.55; color: #2F2D29; }
+        .body strong { color: #1C1B18; }
+        .footer { display: flex; justify-content: space-between; align-items: flex-end; width: 100%; margin-top: auto; font-size: 10pt; color: #46433D; }
+        .sign { min-width: 65mm; text-align: center; }
+        .sign .line { margin-bottom: 2mm; border-top: 1px solid #1C1B18; }
+        .code { text-align: left; }
+        .code strong { display: block; font-family: "League Spartan", Arial, sans-serif; font-size: 11pt; color: #1C1B18; letter-spacing: 1px; }
+        @@media print {
+            body { background: #fff; }
+            .toolbar { display: none; }
+            .page { margin: 0; box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="toolbar">
+        <span>@Model.Count sertifika · A4 yatay</span>
+        <button type="button" onclick="window.print()">Yazdır / PDF olarak kaydet</button>
+    </div>
+
+    @foreach (var c in Model)
+    {
+        <section class="page">
+            <div class="frame">
+                <img class="logo" src="~/images/hero/elephant.png" alt="" />
+                <div class="brand">Kırmızı Fil</div>
+
+                <h1 class="title">Katılım Sertifikası</h1>
+                <p class="lead">Bu belge,</p>
+
+                <p class="name">@c.FullName</p>
+
+                <p class="body">
+                    adlı katılımcının <strong>@c.DateRange</strong> tarihleri arasında düzenlenen
+                    <strong>“@c.CourseTitle”</strong> kursuna katıldığını ve
+                    toplam @c.LessonCount dersten @c.AttendedCount tanesine devam ederek kursu tamamladığını belgeler.
+                    @if (c.Hours > 0)
+                    {
+                        <br /><text>Toplam eğitim süresi: <strong>@c.Hours.ToString("0.#", tr) saat</strong>.</text>
+                    }
+                </p>
+
+                <div class="footer">
+                    <div class="code">
+                        Sertifika no
+                        <strong>@c.Code</strong>
+                        @c.IssuedAt.ToString("d MMMM yyyy", tr)
+                    </div>
+                    <div class="sign">
+                        <div class="line"></div>
+                        @(string.IsNullOrEmpty(c.Instructor) ? "Eğitmen" : c.Instructor)
+                    </div>
+                    <div class="sign">
+                        <div class="line"></div>
+                        Kırmızı Fil
+                    </div>
+                </div>
+            </div>
+        </section>
+    }
+
+</body>
+</html>

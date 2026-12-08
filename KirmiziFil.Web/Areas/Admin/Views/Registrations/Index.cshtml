@@ -23,6 +23,10 @@
         <a href="@(Model.BaseUrl)/yazdir" target="_blank" rel="noopener" class="btn btn--outline btn--sm">Yazdır</a>
         <a href="@(Model.BaseUrl)/disa-aktar" class="btn btn--outline btn--sm">Excel'e aktar</a>
         <a href="@(Model.BaseUrl)/qr" class="btn btn--outline btn--sm">QR kod</a>
+        @if (list.IsCourse)
+        {
+            <a href="/admin/kurslar/@(list.TargetId)/yoklama" class="btn btn--primary btn--sm">Ders ders yoklama</a>
+        }
         @if (list.IsPublished)
         {
             <a href="@(list.PublicPath)#kayit" target="_blank" rel="noopener" class="btn btn--text btn--sm">Sitede gör ↗</a>

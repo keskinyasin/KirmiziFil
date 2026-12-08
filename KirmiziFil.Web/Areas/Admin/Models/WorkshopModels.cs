@@ -110,6 +110,13 @@ public class WorkshopFormModel
     [StringLength(200, ErrorMessage = "En fazla {1} karakter.")]
     public string? PricingNote { get; set; }
 
+    [Display(Name = "Katılım sertifikası verilsin")]
+    public bool CertificateEnabled { get; set; }
+
+    [Display(Name = "En az devam (%)")]
+    [Range(1, 100, ErrorMessage = "Devam oranı 1 ile 100 arasında olmalı.")]
+    public int? CertificateMinAttendance { get; set; } = 80;
+
     public List<SessionFormModel> Sessions { get; set; } = new();
 
     public static WorkshopFormModel FromDto(WorkshopEditDto dto) => new()
@@ -133,6 +140,8 @@ public class WorkshopFormModel
         Prerequisites = dto.Prerequisites,
         InstallmentCount = dto.InstallmentCount,
         PricingNote = dto.PricingNote,
+        CertificateEnabled = dto.CertificateEnabled,
+        CertificateMinAttendance = dto.CertificateMinAttendance ?? 80,
         Sessions = dto.Sessions
             .Select(s => new SessionFormModel { Id = s.Id, StartDate = s.StartDate, EndDate = s.EndDate, Topic = s.Topic })
             .ToList()
@@ -158,6 +167,8 @@ public class WorkshopFormModel
         Prerequisites = Prerequisites,
         InstallmentCount = InstallmentCount,
         PricingNote = PricingNote,
+        CertificateEnabled = CertificateEnabled,
+        CertificateMinAttendance = CertificateEnabled ? CertificateMinAttendance : null,
         Sessions = Sessions
             .Where(s => s.StartDate is not null)
             .Select(s => new WorkshopSessionDto

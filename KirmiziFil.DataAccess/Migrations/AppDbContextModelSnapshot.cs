@@ -819,6 +819,36 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.ToTable("RepairRequests");
                 });
 
+            modelBuilder.Entity("KirmiziFil.Entities.SessionAttendance", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Attended")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("MarkedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("RegistrationId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SessionId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RegistrationId");
+
+                    b.HasIndex("SessionId", "RegistrationId")
+                        .IsUnique();
+
+                    b.ToTable("SessionAttendances");
+                });
+
             modelBuilder.Entity("KirmiziFil.Entities.ShareDraft", b =>
                 {
                     b.Property<int>("Id")
@@ -1020,6 +1050,12 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.Property<int?>("Capacity")
                         .HasColumnType("int");
 
+                    b.Property<bool>("CertificateEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("CertificateMinAttendance")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -1129,6 +1165,7 @@ namespace KirmiziFil.DataAccess.Migrations
                         {
                             Id = 1,
                             Capacity = 12,
+                            CertificateEnabled = false,
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "Bu atölyenin detaylı açıklaması yakında eklenecek.",
                             ImageContain = false,
@@ -1145,6 +1182,7 @@ namespace KirmiziFil.DataAccess.Migrations
                         {
                             Id = 2,
                             Capacity = 10,
+                            CertificateEnabled = false,
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "Bu atölyenin detaylı açıklaması yakında eklenecek.",
                             ImageContain = false,
@@ -1161,6 +1199,7 @@ namespace KirmiziFil.DataAccess.Migrations
                         {
                             Id = 3,
                             Capacity = 10,
+                            CertificateEnabled = false,
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "Bu atölyenin detaylı açıklaması yakında eklenecek.",
                             ImageContain = false,
@@ -1177,6 +1216,7 @@ namespace KirmiziFil.DataAccess.Migrations
                         {
                             Id = 4,
                             Capacity = 8,
+                            CertificateEnabled = false,
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "Bu atölyenin detaylı açıklaması yakında eklenecek.",
                             ImageContain = false,
@@ -1193,6 +1233,7 @@ namespace KirmiziFil.DataAccess.Migrations
                         {
                             Id = 5,
                             Capacity = 6,
+                            CertificateEnabled = false,
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "Bu atölyenin detaylı açıklaması yakında eklenecek.",
                             ImageContain = false,
@@ -1209,6 +1250,7 @@ namespace KirmiziFil.DataAccess.Migrations
                         {
                             Id = 6,
                             Capacity = 10,
+                            CertificateEnabled = false,
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "Bu atölyenin detaylı açıklaması yakında eklenecek.",
                             ImageContain = false,
@@ -1542,6 +1584,21 @@ namespace KirmiziFil.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Event");
+                });
+
+            modelBuilder.Entity("KirmiziFil.Entities.SessionAttendance", b =>
+                {
+                    b.HasOne("KirmiziFil.Entities.WorkshopRegistration", null)
+                        .WithMany()
+                        .HasForeignKey("RegistrationId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("KirmiziFil.Entities.WorkshopSession", null)
+                        .WithMany()
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("KirmiziFil.Entities.WorkshopRegistration", b =>

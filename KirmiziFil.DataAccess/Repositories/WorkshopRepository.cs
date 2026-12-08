@@ -209,4 +209,49 @@ public class WorkshopRepository : IWorkshopRepository
                 && w.GoAheadAt == null)
             .ToListAsync();
     }
+
+    public Task<List<SessionAttendance>> GetSessionAttendanceAsync(int workshopId)
+    {
+        var sessionIds = _context.WorkshopSessions.Where(s => s.WorkshopId == workshopId).Select(s => s.Id);
+
+        return _context.SessionAttendances
+            .AsNoTracking()
+            .Where(a => sessionIds.Contains(a.SessionId))
+            .ToListAsync();
+    }
+
+    public async Task SetSessionAttendanceAsync(int sessionId, int registrationId, bool? attended)
+    {
+        var existing = await _context.SessionAttendances
+            .FirstOrDefaultAsync(a => a.SessionId == sessionId && a.RegistrationId == registrationId);
+
+        if (attended is null)
+        {
+            if (existing is not null)
+            {
+                _context.SessionAttendances.Remove(existing);
+                await _context.SaveChangesAsync();
+            }
+
+            return;
+        }
+
+        if (existing is null)
+        {
+            _context.SessionAttendances.Add(new SessionAttendance
+            {
+                SessionId = sessionId,
+                RegistrationId = registrationId,
+                Attended = attended.Value,
+                MarkedAt = DateTime.Now
+            });
+        }
+        else
+        {
+            existing.Attended = attended.Value;
+            existing.MarkedAt = DateTime.Now;
+        }
+
+        await _context.SaveChangesAsync();
+    }
 }

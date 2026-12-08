@@ -38,6 +38,8 @@ public class WorkshopEditDto
     public string? Prerequisites { get; set; }
     public int? InstallmentCount { get; set; }
     public string? PricingNote { get; set; }
+    public bool CertificateEnabled { get; set; }
+    public int? CertificateMinAttendance { get; set; }
 
     public string Title { get; set; } = "";
     public string? Slug { get; set; }
