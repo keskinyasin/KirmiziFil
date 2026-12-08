@@ -60,4 +60,12 @@ public interface IWorkshopRepository
 
     /// <summary>Asgari katılımcı kuralı olan, iptal edilmemiş, "yine de yap" denmemiş yayındaki kayıtlar.</summary>
     Task<List<Workshop>> GetWithOpenMinimumRuleAsync();
+
+    // ---- Kurslarda ders ders yoklama
+
+    /// <summary>Kursun tüm derslerine ait yoklama kayıtları.</summary>
+    Task<List<SessionAttendance>> GetSessionAttendanceAsync(int workshopId);
+
+    /// <summary>Yoklamayı işaretler; attended null ise işareti kaldırır.</summary>
+    Task SetSessionAttendanceAsync(int sessionId, int registrationId, bool? attended);
 }

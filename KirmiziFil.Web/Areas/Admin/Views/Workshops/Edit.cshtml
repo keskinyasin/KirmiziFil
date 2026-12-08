@@ -103,6 +103,19 @@
                     <span asp-validation-for="Form.Prerequisites" class="form__error"></span>
                 </div>
 
+                <div class="form__group admin-certificate">
+                    <label class="form__check">
+                        <input asp-for="Form.CertificateEnabled" class="form__checkbox" />
+                        <span>Katılım sertifikası verilsin</span>
+                    </label>
+                    <div class="admin-certificate__min">
+                        <label asp-for="Form.CertificateMinAttendance" class="form__label"></label>
+                        <input asp-for="Form.CertificateMinAttendance" class="form__input" type="number" min="1" max="100" />
+                    </div>
+                    <span class="admin-hint">Kurs bitince derslerin en az bu kadarına gelenler için yazdırılabilir sertifika hazırlanır (kayıt listesi → Yoklama).</span>
+                    <span asp-validation-for="Form.CertificateMinAttendance" class="form__error"></span>
+                </div>
+
             </div>
         }
 
@@ -208,6 +221,10 @@
                 @if (User.IsInRole(AppRoles.Admin))
                 {
                     <a href="/admin/@(Model.KindSlug)/@(Model.Id)/kayitlar" class="btn btn--outline btn--sm admin-editor__registrations">Kayıt listesini aç →</a>
+                    @if (c)
+                    {
+                        <a href="/admin/kurslar/@(Model.Id)/yoklama" class="btn btn--outline btn--sm admin-editor__registrations">Ders ders yoklama →</a>
+                    }
                 }
             </div>
         }

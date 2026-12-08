@@ -33,6 +33,12 @@ public class Workshop : BaseEntity, IReviewable, IHasCoverImage, IActivity
     /// <summary>Ücretle ilgili ek bilgi, örn. "Malzeme dahil" ya da "Aylık ödeme".</summary>
     public string? PricingNote { get; set; }
 
+    /// <summary>Kurs bitince devam şartını sağlayanlara katılım sertifikası verilir.</summary>
+    public bool CertificateEnabled { get; set; }
+
+    /// <summary>Sertifika için en az devam oranı (yüzde), örn. 80.</summary>
+    public int? CertificateMinAttendance { get; set; }
+
     /// <summary>0 = ücretsiz</summary>
     public decimal Price { get; set; }
 

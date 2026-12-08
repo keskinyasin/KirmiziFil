@@ -2487,3 +2487,161 @@ $admin-tabbar-height: 64px;
         margin-top: 0;
     }
 }
+
+/* ---------- Kurs: sertifika ayarı ---------- */
+
+.admin-certificate {
+    padding-top: $space-12;
+    border-top: 1px solid $neutral-200;
+}
+
+.admin-certificate__min {
+    max-width: 180px;
+    margin-top: $space-8;
+}
+
+/* ---------- Kurs: ders ders yoklama ---------- */
+
+.attendance__lessons {
+    display: flex;
+    gap: $space-8;
+    margin: $space-8 0 $space-12;
+    padding-bottom: $space-4;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+}
+
+.attendance__lesson {
+    display: grid;
+    flex: 0 0 auto;
+    gap: 2px;
+    min-width: 84px;
+    padding: $space-8 $space-12;
+    border: 1px solid $neutral-300;
+    border-radius: $radius-sm;
+    background-color: $color-surface;
+    color: inherit;
+    font: inherit;
+    font-size: $text-xs;
+    text-align: center;
+    cursor: pointer;
+    scroll-snap-align: center;
+
+    strong {
+        font-size: $text-sm;
+    }
+
+    &.is-future {
+        opacity: 0.6;
+    }
+
+    &.is-active {
+        border-color: $color-primary;
+        background-color: $color-primary;
+        color: #fff;
+        opacity: 1;
+    }
+}
+
+.attendance__lesson-info {
+    margin: 0 0 $space-8;
+    font-size: $text-sm;
+
+    .admin-badge {
+        margin-left: $space-4;
+    }
+}
+
+.attendance__count {
+    margin: 0 0 $space-12;
+    font-size: $text-sm;
+    color: $color-text-muted;
+}
+
+.attendance__people {
+    display: grid;
+    gap: $space-8;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.attendance__person {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-8;
+    padding: $space-8 $space-12;
+    border: 1px solid $neutral-200;
+    border-radius: $radius-sm;
+
+    &.is-saving {
+        opacity: 0.6;
+    }
+}
+
+.attendance__name {
+    font-weight: $font-semibold;
+}
+
+.attendance__buttons .admin-attendance__btn {
+    min-width: 84px;
+    min-height: 40px;
+    font-size: $text-sm;
+}
+
+.attendance__table-wrap {
+    overflow-x: auto;
+}
+
+.attendance__dots {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 3px;
+}
+
+.attendance__dot {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid $neutral-300;
+    border-radius: 50%;
+    background-color: $neutral-50;
+    color: $neutral-500;
+    font-size: 0.65rem;
+    font-weight: $font-semibold;
+
+    &.is-yes {
+        border-color: $green-500;
+        background-color: $green-500;
+        color: #fff;
+    }
+
+    &.is-no {
+        border-color: $red-300;
+        background-color: $red-50;
+        color: $red-600;
+    }
+}
+
+@media (max-width: 767px) {
+    .attendance__person {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .attendance__buttons {
+        display: flex;
+    }
+
+    .attendance__buttons .admin-attendance__btn {
+        flex: 1;
+        min-height: 44px;
+    }
+}
+
+.attendance__rate {
+    white-space: nowrap;
+}

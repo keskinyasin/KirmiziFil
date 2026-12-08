@@ -1,0 +1,166 @@
+﻿@model CourseAttendanceDto
+
+@{
+    ViewData["Title"] = "Yoklama – " + Model.Title;
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var baseUrl = $"/admin/kurslar/{Model.CourseId}/yoklama";
+    var data = new
+    {
+        markUrl = baseUrl + "/isaretle",
+        lessons = Model.Lessons.Select(l => new { id = l.Id, number = l.Number, started = l.HasStarted }),
+        marks = Model.Participants.ToDictionary(p => p.RegistrationId.ToString(), p => p.Marks.ToDictionary(m => m.Key.ToString(), m => m.Value)),
+        total = Model.Lessons.Count,
+        min = Model.CertificateMinAttendance,
+        certificate = Model.CertificateEnabled,
+        finished = Model.IsFinished,
+        defaultLesson = Model.DefaultLessonId
+    };
+}
+
+<div class="admin-header admin-header--actions">
+    <div>
+        <p><a href="/admin/kurslar/@(Model.CourseId)/kayitlar" class="admin-back">← Kayıt listesine dön</a></p>
+        <h1 class="admin-header__title">Yoklama</h1>
+        <p class="admin-header__text">@Model.Title · @Model.Participants.Count onaylı katılımcı · @Model.Lessons.Count ders</p>
+    </div>
+    @if (Model.EligibleCount > 0)
+    {
+        <div class="admin-header__buttons">
+            <a href="@(baseUrl)/sertifikalar" target="_blank" rel="noopener" class="btn btn--primary btn--sm">
+                Sertifikaları yazdır (@Model.EligibleCount)
+            </a>
+        </div>
+    }
+</div>
+
+@if (!Model.CertificateEnabled)
+{
+    <p class="admin-hint admin-hint--box">
+        Bu kursta sertifika kapalı. Açmak için kursu düzenle ve “Katılım sertifikası verilsin”i işaretle.
+    </p>
+}
+else if (!Model.IsFinished)
+{
+    <p class="admin-hint admin-hint--box">
+        Sertifika: derslerin en az %@(Model.CertificateMinAttendance) kadarına gelenler alır. Kurs bitince (son ders tamamlanınca) yazdırılabilir.
+    </p>
+}
+
+@if (Model.Lessons.Count == 0 || Model.Participants.Count == 0)
+{
+    <div class="admin-card">
+        <p class="admin-empty">@(Model.Lessons.Count == 0 ? "Bu kursta ders yok." : "Henüz onaylı katılımcı yok.")</p>
+    </div>
+}
+else
+{
+    <section class="admin-card attendance" data-attendance-page aria-labelledby="lesson-title">
+        @Html.AntiForgeryToken()
+
+        <h2 class="admin-card__title" id="lesson-title">Ders seç</h2>
+
+        <div class="attendance__lessons" role="tablist" aria-label="Dersler">
+            @foreach (var lesson in Model.Lessons)
+            {
+                <button type="button" class="attendance__lesson @(lesson.HasStarted ? "" : "is-future")" role="tab"
+                        data-lesson="@lesson.Id" aria-selected="false">
+                    <strong>@(lesson.Number). ders</strong>
+                    <span>@lesson.StartDate.ToString("d MMM", tr)</span>
+                </button>
+            }
+        </div>
+
+        @foreach (var lesson in Model.Lessons)
+        {
+            <p class="attendance__lesson-info" data-lesson-info="@lesson.Id" hidden>
+                <strong>@(lesson.Number). ders</strong> · @lesson.StartDate.ToString("d MMMM dddd, HH:mm", tr)–@lesson.EndDate.ToString("HH:mm", tr)
+                @if (!string.IsNullOrEmpty(lesson.Topic))
+                {
+                    <span> · @lesson.Topic</span>
+                }
+                @if (!lesson.HasStarted)
+                {
+                    <span class="admin-badge admin-badge--muted">henüz yapılmadı</span>
+                }
+            </p>
+        }
+
+        <p class="attendance__count" aria-live="polite">Bu derse gelen: <strong data-lesson-count>0</strong> / @Model.Participants.Count</p>
+
+        <ul class="attendance__people">
+            @foreach (var p in Model.Participants)
+            {
+                <li class="attendance__person" data-person="@p.RegistrationId">
+                    <span class="attendance__name">@p.FullName</span>
+                    <span class="admin-attendance attendance__buttons">
+                        <button type="button" class="admin-attendance__btn" data-mark="true">Geldi</button>
+                        <button type="button" class="admin-attendance__btn" data-mark="false">Gelmedi</button>
+                    </span>
+                </li>
+            }
+        </ul>
+    </section>
+
+    <section class="admin-card admin-card--flush" aria-labelledby="summary-title">
+        <h2 class="admin-card__title admin-card__title--padded" id="summary-title">Devam durumu</h2>
+
+        <div class="attendance__table-wrap">
+            <table class="admin-table attendance__table">
+                <thead>
+                    <tr>
+                        <th>Katılımcı</th>
+                        <th>Dersler</th>
+                        <th>Devam</th>
+                        @if (Model.CertificateEnabled)
+                        {
+                            <th>Sertifika</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model.Participants)
+                    {
+                        <tr data-summary="@p.RegistrationId">
+                            <td data-label="Katılımcı"><strong>@p.FullName</strong></td>
+                            <td data-label="Dersler">
+                                <span class="attendance__dots">
+                                    @foreach (var lesson in Model.Lessons)
+                                    {
+                                        var state = p.Marks.TryGetValue(lesson.Id, out var v) ? (v ? "is-yes" : "is-no") : "";
+                                        <span class="attendance__dot @state" data-dot="@lesson.Id" title="@(lesson.Number). ders">@lesson.Number</span>
+                                    }
+                                </span>
+                            </td>
+                            <td data-label="Devam">
+                                <span class="attendance__rate">
+                                    <span data-summary-count>@p.AttendedCount</span> / @Model.Lessons.Count
+                                    · %<span data-summary-percent>@p.Percent</span>
+                                </span>
+                            </td>
+                            @if (Model.CertificateEnabled)
+                            {
+                                <td data-label="Sertifika">
+                                    @if (p.Eligible)
+                                    {
+                                        <a href="@(baseUrl)/sertifika/@(p.RegistrationId)" target="_blank" rel="noopener" class="btn btn--text btn--sm">Yazdır</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin-hint" data-summary-cert>@(Model.IsFinished ? "Devam yetersiz" : "Kurs sürüyor")</span>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="admin-hint admin-card__pad">Sertifika durumu sayfa yenilenince güncellenir.</p>
+    </section>
+
+    <script type="application/json" id="attendance-data">@Html.Raw(Json.Serialize(data))</script>
+}
+
+@section Scripts {
+    <script src="~/js/admin/course-attendance.js" asp-append-version="true"></script>
+}
