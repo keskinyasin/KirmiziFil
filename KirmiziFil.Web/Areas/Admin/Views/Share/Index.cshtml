@@ -92,7 +92,7 @@ else if (!k.IsLive)
     }
 </div>
 
-<form method="post" action="/admin/paylas/@(ShareController.KindOf(k.Target))/@(k.Id)" asp-antiforgery="true" data-share-form>
+<form method="post" action="/admin/paylas/@(k.AdminSlug)/@(k.Id)" asp-antiforgery="true" data-share-form>
 
 <section class="admin-card share-kit" aria-labelledby="share-images-title">
     <h2 class="admin-card__title" id="share-images-title">Instagram görselleri</h2>

@@ -1,7 +1,8 @@
 ﻿@model KirmiziFil.Web.ViewModels.WorkshopIndexViewModel
 
 @{
-    ViewData["Title"] = "Atölyeler";
+    var c = Model.IsCourse;
+    ViewData["Title"] = c ? "Kurslar" : "Atölyeler";
 }
 
 <partial name="_PageHero" model="Model.Hero" />
@@ -10,11 +11,11 @@
 
     <div class="container">
 
-        <h2 id="workshops-title" class="listing__title">Yaklaşan atölyeler</h2>
+        <h2 id="workshops-title" class="listing__title">@(c ? "Kaydı açık kurslar" : "Yaklaşan atölyeler")</h2>
 
         @if (Model.Workshops.Count == 0)
         {
-            <p class="events__empty">Şu an kaydı açık bir atölye yok. Yenileri çok yakında!</p>
+            <p class="events__empty">Şu an kaydı açık bir @(c ? "kurs" : "atölye") yok. Yenileri çok yakında!</p>
         }
 
         @foreach (var month in Model.Months)
@@ -44,6 +45,17 @@
 
                             <p class="listing-card__summary">@item.Summary</p>
 
+                            @if (item.IsCourse)
+                            {
+                                <p class="listing-card__tags">
+                                    <span class="listing-card__tag">@item.LevelText</span>
+                                    @if (!string.IsNullOrEmpty(item.AgeGroup))
+                                    {
+                                        <span class="listing-card__tag">@item.AgeGroup</span>
+                                    }
+                                </p>
+                            }
+
                             <ul class="listing-card__meta">
                                 <li>
                                     @item.DateText
@@ -53,7 +65,13 @@
                                     }
                                 </li>
                                 <li class="listing-card__meta-row">
-                                    <span class="listing-card__price">@item.PriceText</span>
+                                    <span class="listing-card__price">
+                                        @item.PriceText
+                                        @if (item.InstallmentText is not null)
+                                        {
+                                            <small>· @item.InstallmentText</small>
+                                        }
+                                    </span>
                                     <span class="listing-card__spots @(item.IsFull || item.IsCancelled ? "is-full" : "")">@item.SpotsText</span>
                                 </li>
                             </ul>

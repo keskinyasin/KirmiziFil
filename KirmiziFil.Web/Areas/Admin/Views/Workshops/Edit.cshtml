@@ -3,21 +3,23 @@
 @{
     var isNew = Model.Id is null;
     var canShare = User.CanAny(EditorPermissions.ShareEdit | EditorPermissions.SharePublish);
-    ViewData["Title"] = isNew ? "Yeni atölye" : "Atölyeyi düzenle";
+    var c = Model.IsCourse;
+    var noun = c ? "kurs" : "atölye";
+    ViewData["Title"] = isNew ? $"Yeni {noun}" : (c ? "Kursu düzenle" : "Atölyeyi düzenle");
     string Local(DateTime? value) => value?.ToString("yyyy-MM-ddTHH:mm") ?? "";
 }
 
 <div class="admin-header admin-header--actions">
     <div>
-        <p><a asp-action="Index" class="admin-back">← Tüm atölyeler</a></p>
-        <h1 class="admin-header__title">@(isNew ? "Yeni atölye" : Model.Form.Title)</h1>
+        <p><a asp-action="Index" class="admin-back">← Tüm @(c ? "kurslar" : "atölyeler")</a></p>
+        <h1 class="admin-header__title">@(isNew ? $"Yeni {noun}" : Model.Form.Title)</h1>
     </div>
     @if (!isNew)
     {
         <div class="admin-header__buttons">
             @if (canShare)
             {
-                <a href="/admin/paylas/atolyeler/@(Model.Id)" class="btn btn--primary btn--sm">Paylaşıma hazırla</a>
+                <a href="/admin/paylas/@(Model.KindSlug)/@(Model.Id)" class="btn btn--primary btn--sm">Paylaşıma hazırla</a>
             }
             @if (Model.LiveUrl is not null)
             {
@@ -61,17 +63,69 @@
 
         </div>
 
+        @if (c)
+        {
+            var currentLevel = Model.Form.Level ?? CourseLevel.AllLevels;
+
+            <div class="admin-card">
+
+                <h2 class="admin-card__title">Kime uygun?</h2>
+
+                <div class="admin-grid-2">
+                    <div class="form__group">
+                        <label for="Form_Level" class="form__label">Seviye</label>
+                        <select id="Form_Level" name="Form.Level" class="form__select">
+                            @foreach (var level in Enum.GetValues<CourseLevel>())
+                            {
+                                if (level == currentLevel)
+                                {
+                                    <option value="@level" selected>@CourseLevels.Name(level)</option>
+                                }
+                                else
+                                {
+                                    <option value="@level">@CourseLevels.Name(level)</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form__group">
+                        <label asp-for="Form.AgeGroup" class="form__label"></label>
+                        <input asp-for="Form.AgeGroup" class="form__input" placeholder="Örn. Yetişkin · 8–12 yaş" />
+                        <span asp-validation-for="Form.AgeGroup" class="form__error"></span>
+                    </div>
+                </div>
+
+                <div class="form__group">
+                    <label asp-for="Form.Prerequisites" class="form__label"></label>
+                    <textarea asp-for="Form.Prerequisites" class="form__textarea" rows="2" maxlength="500"
+                              placeholder="Örn. Ön bilgi gerekmez · Kendi dikiş makineni getirmen gerekir"></textarea>
+                    <span asp-validation-for="Form.Prerequisites" class="form__error"></span>
+                </div>
+
+            </div>
+        }
+
         <div class="admin-card">
 
-            <h2 class="admin-card__title">Oturumlar</h2>
-            <p class="admin-hint">Tek seferlik atölyede bir oturum yeter. Birkaç haftaya yayılan bir dizi için her buluşmayı ayrı ekle; katılımcılar tümüne birlikte kayıt olur.</p>
+            @if (c)
+            {
+                <h2 class="admin-card__title">Ders programı</h2>
+                <p class="admin-hint">Her dersi tarih, saat ve konusuyla ekle; sitede haftalık program olarak görünür. Katılımcılar kursun tamamına kayıt olur.</p>
+            }
+            else
+            {
+                <h2 class="admin-card__title">Oturumlar</h2>
+                <p class="admin-hint">Tek seferlik atölyede bir oturum yeter. Birkaç haftaya yayılan bir dizi için her buluşmayı ayrı ekle; katılımcılar tümüne birlikte kayıt olur.</p>
+            }
 
-            <div class="admin-sessions" data-sessions>
+            <div class="admin-sessions @(c ? "admin-sessions--course" : "")" data-sessions>
                 @for (var i = 0; i < Model.Form.Sessions.Count; i++)
                 {
                     var s = Model.Form.Sessions[i];
                     <div class="admin-session" data-session-row>
                         <span class="admin-session__number" data-session-number>@(i + 1)</span>
+                        <input type="hidden" data-session-id name="Form.Sessions[@i].Id" value="@s.Id" />
                         <label class="admin-session__field">
                             <span>Başlangıç</span>
                             <input type="datetime-local" class="form__input" step="60" data-session-start
@@ -82,6 +136,14 @@
                             <input type="datetime-local" class="form__input" step="60" data-session-end
                                    name="Form.Sessions[@i].EndDate" value="@Local(s.EndDate)" />
                         </label>
+                        @if (c)
+                        {
+                            <label class="admin-session__field admin-session__topic">
+                                <span>Konu</span>
+                                <input type="text" class="form__input" maxlength="200" data-session-topic
+                                       name="Form.Sessions[@i].Topic" value="@s.Topic" placeholder="Örn. Tornada ilk form" />
+                            </label>
+                        }
                         <button type="button" class="btn btn--text btn--sm" data-session-remove aria-label="Oturumu kaldır">Kaldır</button>
                     </div>
                 }
@@ -90,6 +152,7 @@
             <template data-session-template>
                 <div class="admin-session" data-session-row>
                     <span class="admin-session__number" data-session-number></span>
+                    <input type="hidden" data-session-id value="" />
                     <label class="admin-session__field">
                         <span>Başlangıç</span>
                         <input type="datetime-local" class="form__input" step="60" data-session-start />
@@ -98,12 +161,19 @@
                         <span>Bitiş</span>
                         <input type="datetime-local" class="form__input" step="60" data-session-end />
                     </label>
+                    @if (c)
+                    {
+                        <label class="admin-session__field admin-session__topic">
+                            <span>Konu</span>
+                            <input type="text" class="form__input" maxlength="200" data-session-topic placeholder="Bu derste ne işlenecek?" />
+                        </label>
+                    }
                     <button type="button" class="btn btn--text btn--sm" data-session-remove aria-label="Oturumu kaldır">Kaldır</button>
                 </div>
             </template>
 
-            <button type="button" class="btn btn--outline btn--sm" data-session-add>+ Oturum ekle</button>
-            <span class="admin-hint admin-sessions__hint">Yeni oturum bir öncekinin bir hafta sonrasına eklenir; tarihi değiştirebilirsin.</span>
+            <button type="button" class="btn btn--outline btn--sm" data-session-add>+ @(c ? "Ders" : "Oturum") ekle</button>
+            <span class="admin-hint admin-sessions__hint">Yeni @(c ? "ders" : "oturum") bir öncekinin bir hafta sonrasına eklenir; tarihi değiştirebilirsin.</span>
 
         </div>
 
@@ -120,7 +190,7 @@
             <div class="admin-card">
                 <h2 class="admin-card__title">Sosyal medya</h2>
                 <p class="admin-hint">Instagram görselleri ve Instagram, Facebook, X, WhatsApp için hazır metinler. Önce değişikliklerini kaydet.</p>
-                <a href="/admin/paylas/atolyeler/@(Model.Id)" class="btn btn--outline btn--sm admin-editor__registrations">Paylaşıma hazırla →</a>
+                <a href="/admin/paylas/@(Model.KindSlug)/@(Model.Id)" class="btn btn--outline btn--sm admin-editor__registrations">Paylaşıma hazırla →</a>
             </div>
         }
 
@@ -137,7 +207,7 @@
                 </p>
                 @if (User.IsInRole(AppRoles.Admin))
                 {
-                    <a href="/admin/atolyeler/@(Model.Id)/kayitlar" class="btn btn--outline btn--sm admin-editor__registrations">Kayıt listesini aç →</a>
+                    <a href="/admin/@(Model.KindSlug)/@(Model.Id)/kayitlar" class="btn btn--outline btn--sm admin-editor__registrations">Kayıt listesini aç →</a>
                 }
             </div>
         }
@@ -146,7 +216,7 @@
 
             <div class="form__group">
                 <label asp-for="Form.Instructor" class="form__label"></label>
-                <input asp-for="Form.Instructor" class="form__input" placeholder="Atölyeyi yürütecek kişi" />
+                <input asp-for="Form.Instructor" class="form__input" placeholder="@(c ? "Kursun eğitmeni" : "Atölyeyi yürütecek kişi")" />
                 <span asp-validation-for="Form.Instructor" class="form__error"></span>
             </div>
 
@@ -176,16 +246,32 @@
             <partial name="_MinimumRule" model="@(new MinimumRuleViewModel { MinParticipants = Model.Form.MinParticipants, DecisionHoursBefore = Model.Form.DecisionHoursBefore, Error = ViewData.ModelState["Form.MinParticipants"]?.Errors.FirstOrDefault()?.ErrorMessage })" />
 
             <div class="form__group">
-                <label asp-for="Form.Price" class="form__label"></label>
+                <label asp-for="Form.Price" class="form__label">@(c ? "Toplam ücret (₺)" : "Ücret (₺)")</label>
                 <input asp-for="Form.Price" class="form__input" type="number" min="0" step="0.01" />
-                <span class="admin-hint">Ücretsizse 0 yaz.</span>
+                <span class="admin-hint">Ücretsizse 0 yaz.@(c ? " Kursun tamamı için toplam ücret." : "")</span>
                 <span asp-validation-for="Form.Price" class="form__error"></span>
             </div>
+
+            @if (c)
+            {
+                <div class="form__group">
+                    <label asp-for="Form.InstallmentCount" class="form__label"></label>
+                    <input asp-for="Form.InstallmentCount" class="form__input" type="number" min="2" max="24" placeholder="Taksit yoksa boş bırak" />
+                    <span class="admin-hint">Sitede "3 taksit × ₺1.500" gibi görünür.</span>
+                    <span asp-validation-for="Form.InstallmentCount" class="form__error"></span>
+                </div>
+
+                <div class="form__group">
+                    <label asp-for="Form.PricingNote" class="form__label"></label>
+                    <input asp-for="Form.PricingNote" class="form__input" placeholder="Örn. Malzeme dahil · aylık ödeme" />
+                    <span asp-validation-for="Form.PricingNote" class="form__error"></span>
+                </div>
+            }
 
             <div class="form__group">
                 <label asp-for="Form.Slug" class="form__label"></label>
                 <input asp-for="Form.Slug" class="form__input" placeholder="Boş bırakırsan addan oluşur" />
-                <span class="admin-hint">Sitede: /workshop/<strong>@(string.IsNullOrEmpty(Model.Form.Slug) ? "…" : Model.Form.Slug)</strong></span>
+                <span class="admin-hint">Sitede: @(c ? "/kurslar/" : "/workshop/")<strong>@(string.IsNullOrEmpty(Model.Form.Slug) ? "…" : Model.Form.Slug)</strong></span>
                 <span asp-validation-for="Form.Slug" class="form__error"></span>
             </div>
 
@@ -200,8 +286,8 @@
 @if (!isNew)
 {
     <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="admin-danger"
-          onsubmit="return confirm('Bu atölye kalıcı olarak silinsin mi? Bu işlem geri alınamaz.')">
-        <button type="submit" class="btn btn--text btn--sm">Atölyeyi sil</button>
+          onsubmit="return confirm('Bu @noun kalıcı olarak silinsin mi? Bu işlem geri alınamaz.')">
+        <button type="submit" class="btn btn--text btn--sm">@(c ? "Kursu sil" : "Atölyeyi sil")</button>
     </form>
 }
 

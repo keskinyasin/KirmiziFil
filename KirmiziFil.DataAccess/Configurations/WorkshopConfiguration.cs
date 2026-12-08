@@ -15,11 +15,16 @@ public class WorkshopConfiguration : IEntityTypeConfiguration<Workshop>
         builder.Property(w => w.Instructor).HasMaxLength(100);
         builder.Property(w => w.Location).HasMaxLength(200);
         builder.Property(w => w.Price).HasPrecision(10, 2);
+        builder.Property(w => w.Level).HasConversion<string>().HasMaxLength(20);
+        builder.Property(w => w.AgeGroup).HasMaxLength(60);
+        builder.Property(w => w.Prerequisites).HasMaxLength(500);
+        builder.Property(w => w.PricingNote).HasMaxLength(200);
         builder.ConfigureCover();
         builder.ConfigureActivity();
         builder.ConfigureReview();
 
         builder.HasIndex(w => w.Slug).IsUnique();
+        builder.HasIndex(w => w.Kind);
 
         builder.HasMany(w => w.Sessions)
             .WithOne(s => s.Workshop)

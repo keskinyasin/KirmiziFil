@@ -12,6 +12,8 @@ public class ActivityDecisionDto
     public int Minimum { get; set; }
     public bool AdminNotified { get; set; }
 
-    /// <summary>Panel adresindeki tür: "atolyeler" ya da "etkinlikler".</summary>
-    public string Kind => Target == RegistrationTarget.Workshop ? "atolyeler" : "etkinlikler";
+    public bool IsCourse { get; set; }
+
+    /// <summary>Panel adresindeki tür: "atolyeler", "kurslar" ya da "etkinlikler".</summary>
+    public string Kind => ActivityKinds.AdminSlug(Target, IsCourse);
 }

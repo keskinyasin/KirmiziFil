@@ -26,28 +26,28 @@ public class ReviewController : AdminControllerBase
         return View(await _queue.GetPendingAsync());
     }
 
-    [HttpGet("{kind:regex(^(blog|atolyeler|etkinlikler)$)}/{id:int}")]
+    [HttpGet("{kind:regex(^(blog|atolyeler|kurslar|etkinlikler)$)}/{id:int}")]
     public async Task<IActionResult> Preview(string kind, int id)
     {
         var preview = await _queue.GetPreviewAsync(ShareController.TargetOf(kind), id);
         return preview is null ? NotFound() : View(preview);
     }
 
-    [HttpPost("{kind:regex(^(blog|atolyeler|etkinlikler)$)}/{id:int}/onayla")]
+    [HttpPost("{kind:regex(^(blog|atolyeler|kurslar|etkinlikler)$)}/{id:int}/onayla")]
     public async Task<IActionResult> Approve(string kind, int id)
     {
         var result = await _queue.ApproveAsync(ShareController.TargetOf(kind), id, ContentActor);
         return Done(result.Succeeded, result.Message, result.Errors, kind, id);
     }
 
-    [HttpPost("{kind:regex(^(blog|atolyeler|etkinlikler)$)}/{id:int}/duzeltme")]
+    [HttpPost("{kind:regex(^(blog|atolyeler|kurslar|etkinlikler)$)}/{id:int}/duzeltme")]
     public async Task<IActionResult> RequestChanges(string kind, int id, string? reviewNote)
     {
         var result = await _queue.RequestChangesAsync(ShareController.TargetOf(kind), id, reviewNote, ContentActor);
         return Done(result.Succeeded, result.Message, result.Errors, kind, id);
     }
 
-    [HttpPost("{kind:regex(^(blog|atolyeler|etkinlikler)$)}/{id:int}/sil")]
+    [HttpPost("{kind:regex(^(blog|atolyeler|kurslar|etkinlikler)$)}/{id:int}/sil")]
     public async Task<IActionResult> Delete(string kind, int id)
     {
         var result = await _queue.DeleteAsync(ShareController.TargetOf(kind), id, ContentActor);

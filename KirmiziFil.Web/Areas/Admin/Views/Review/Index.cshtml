@@ -3,9 +3,9 @@
 @{
     ViewData["Title"] = "Onay bekleyenler";
     var tr = new System.Globalization.CultureInfo("tr-TR");
-    string KindName(ShareTarget t) => t switch
+    string KindName(ReviewQueueItemDto i) => i.Target switch
     {
-        ShareTarget.Workshop => "Atölye",
+        ShareTarget.Workshop => i.IsCourse ? "Kurs" : "Atölye",
         ShareTarget.Event => "Etkinlik",
         _ => "Blog"
     };
@@ -27,7 +27,7 @@ else
     <ul class="review-list">
         @foreach (var item in Model)
         {
-            var kind = ShareController.KindOf(item.Target);
+            var kind = item.AdminSlug;
             var href = item.IsShare ? $"/admin/paylas/{kind}/{item.Id}" : $"/admin/onay/{kind}/{item.Id}";
 
             <li>
@@ -42,7 +42,7 @@ else
                     }
                     <span class="review-list__body">
                         <span class="review-list__kind">
-                            @KindName(item.Target)
+                            @KindName(item)
                             @if (item.IsShare)
                             {
                                 <span class="admin-badge admin-badge--info">Paylaşım</span>

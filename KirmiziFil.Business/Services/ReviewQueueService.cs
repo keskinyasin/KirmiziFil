@@ -58,7 +58,12 @@ public class ReviewQueueService : IReviewQueueService
 
         items.AddRange((await _workshops.GetAllForAdminAsync())
             .Where(w => !w.IsPublished && w.ReviewStatus == ContentReviewStatus.PendingReview)
-            .Select(w => Item(ShareTarget.Workshop, w.Id, w.Title, w.ImageUrl, NameOf(w.CreatedByUserId), w.SubmittedAt)));
+            .Select(w =>
+            {
+                var item = Item(ShareTarget.Workshop, w.Id, w.Title, w.ImageUrl, NameOf(w.CreatedByUserId), w.SubmittedAt);
+                item.IsCourse = w.Kind == WorkshopKind.Course;
+                return item;
+            }));
 
         items.AddRange((await _events.GetAllForAdminAsync())
             .Where(e => !e.IsPublished && e.ReviewStatus == ContentReviewStatus.PendingReview)
@@ -76,6 +81,7 @@ public class ReviewQueueService : IReviewQueueService
             var item = Item(draft.Target, draft.ItemId, title.Value.Title, title.Value.ImageUrl,
                 NameOf(draft.SubmittedByUserId), draft.SubmittedAt);
             item.IsShare = true;
+            item.IsCourse = title.Value.IsCourse;
             items.Add(item);
         }
 
@@ -145,7 +151,7 @@ public class ReviewQueueService : IReviewQueueService
 
         await SaveAsync(target);
         await _reviews.AfterContentSaveAsync(target, id, TitleOf(item), item.CreatedByUserId,
-            ContentSaveAction.Publish, null, actor, wasPending);
+            ContentSaveAction.Publish, null, actor, wasPending, IsCourse(item));
         return OperationResultDto.Ok(message);
     }
 
@@ -168,7 +174,7 @@ public class ReviewQueueService : IReviewQueueService
 
         await SaveAsync(target);
         await _reviews.AfterContentSaveAsync(target, id, TitleOf(item), item.CreatedByUserId,
-            ContentSaveAction.RequestChanges, note, actor, wasPending);
+            ContentSaveAction.RequestChanges, note, actor, wasPending, IsCourse(item));
         return OperationResultDto.Ok("Düzeltme isteği editöre iletildi.");
     }
 
@@ -206,19 +212,19 @@ public class ReviewQueueService : IReviewQueueService
         SubmittedAt = at
     };
 
-    private async Task<(string Title, string? ImageUrl)?> TitleOfAsync(ShareTarget target, int id)
+    private async Task<(string Title, string? ImageUrl, bool IsCourse)?> TitleOfAsync(ShareTarget target, int id)
     {
         switch (target)
         {
             case ShareTarget.Blog:
                 var p = await _posts.GetByIdAsync(id);
-                return p is null ? null : (p.Title, p.ImageUrl);
+                return p is null ? null : (p.Title, p.ImageUrl, false);
             case ShareTarget.Workshop:
                 var w = await _workshops.GetByIdAsync(id);
-                return w is null ? null : (w.Title, w.ImageUrl);
+                return w is null ? null : (w.Title, w.ImageUrl, w.Kind == WorkshopKind.Course);
             default:
                 var e = await _events.GetByIdAsync(id);
-                return e is null ? null : (e.Title, e.ImageUrl);
+                return e is null ? null : (e.Title, e.ImageUrl, false);
         }
     }
 
@@ -228,6 +234,8 @@ public class ReviewQueueService : IReviewQueueService
         ShareTarget.Workshop => await _workshops.GetByIdAsync(id),
         _ => await _events.GetByIdAsync(id)
     };
+
+    private static bool IsCourse(IReviewable item) => item is Workshop { Kind: WorkshopKind.Course };
 
     private static string TitleOf(IReviewable item) => item switch
     {
@@ -308,16 +316,36 @@ public class ReviewQueueService : IReviewQueueService
         }
 
         var facts = new List<ReviewFact>();
+        var isCourse = w.Kind == WorkshopKind.Course;
+        var lessonNo = 0;
 
         foreach (var s in w.Sessions.OrderBy(s => s.StartDate))
         {
-            facts.Add(new(w.Sessions.Count > 1 ? "Buluşma" : "Tarih",
-                $"{s.StartDate.ToString("d MMMM yyyy dddd, HH:mm", Turkish)}–{s.EndDate.ToString("HH:mm", Turkish)}"));
+            var when = $"{s.StartDate.ToString("d MMMM yyyy dddd, HH:mm", Turkish)}–{s.EndDate.ToString("HH:mm", Turkish)}";
+            lessonNo++;
+
+            facts.Add(isCourse
+                ? new($"{lessonNo}. ders", string.IsNullOrWhiteSpace(s.Topic) ? when : $"{when} · {s.Topic}")
+                : new(w.Sessions.Count > 1 ? "Buluşma" : "Tarih", when));
         }
 
-        if (!string.IsNullOrWhiteSpace(w.Instructor)) facts.Add(new("Yürüten", w.Instructor));
+        if (isCourse)
+        {
+            facts.Add(new("Seviye", CourseLevels.Name(w.Level ?? CourseLevel.AllLevels)));
+            if (!string.IsNullOrWhiteSpace(w.AgeGroup)) facts.Add(new("Yaş grubu", w.AgeGroup));
+            if (!string.IsNullOrWhiteSpace(w.Prerequisites)) facts.Add(new("Önkoşul", w.Prerequisites));
+        }
+
+        if (!string.IsNullOrWhiteSpace(w.Instructor)) facts.Add(new(isCourse ? "Eğitmen" : "Yürüten", w.Instructor));
         if (!string.IsNullOrWhiteSpace(w.Location)) facts.Add(new("Yer", w.Location));
         facts.Add(new("Ücret", Money(w.Price)));
+
+        if (isCourse && ActivityKinds.InstallmentText(w.Price, w.InstallmentCount, Turkish) is string installments)
+        {
+            facts.Add(new("Taksit", installments));
+        }
+
+        if (isCourse && !string.IsNullOrWhiteSpace(w.PricingNote)) facts.Add(new("Ücret notu", w.PricingNote));
         facts.Add(new("Kontenjan", w.Capacity is null ? "Sınırsız" : $"{w.Capacity} kişi"));
 
         if (w.MinParticipants is int min)
@@ -328,9 +356,10 @@ public class ReviewQueueService : IReviewQueueService
         return new ReviewPreviewDto
         {
             Target = ShareTarget.Workshop,
+            IsCourse = isCourse,
             Id = w.Id,
             Title = w.Title,
-            Label = "Atölye",
+            Label = isCourse ? "Kurs" : "Atölye",
             Summary = w.Summary,
             ImageUrl = w.ImageUrl,
             ImageContain = w.ImageContain,

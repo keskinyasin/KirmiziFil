@@ -23,6 +23,7 @@ public static class TrackedClicks
         ["prompt-accept"] = "Mobil davet – Üye Ol",
         ["prompt-dismiss"] = "Mobil davet – Şimdi Değil",
         ["workshop-register"] = "Atölye – Kayıt Ol",
+        ["course-register"] = "Kurs – Kayıt Ol",
         ["event-register"] = "Etkinlik – Kayıt / Katılım",
         ["repair-submit"] = "Repair – Başvuruyu Gönder",
         ["suggestion-submit"] = "Dilek ve Öneri – Gönder",

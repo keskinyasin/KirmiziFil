@@ -18,7 +18,9 @@ public enum EditorPermissions
     ShareEdit = 64,
 
     /// <summary>Onaylanmış paylaşım görsellerini indirir, metinleri kopyalar, paylaşım butonlarını kullanır.</summary>
-    SharePublish = 128
+    SharePublish = 128,
+
+    Courses = 256
 }
 
 public static class EditorPermissionSets
@@ -28,5 +30,6 @@ public static class EditorPermissionSets
         EditorPermissions.Blog | EditorPermissions.Workshops | EditorPermissions.Events |
         EditorPermissions.SiteContent | EditorPermissions.Suggestions | EditorPermissions.Analytics;
 
-    public const EditorPermissions All = Default | EditorPermissions.ShareEdit | EditorPermissions.SharePublish;
+    public const EditorPermissions All =
+        Default | EditorPermissions.Courses | EditorPermissions.ShareEdit | EditorPermissions.SharePublish;
 }

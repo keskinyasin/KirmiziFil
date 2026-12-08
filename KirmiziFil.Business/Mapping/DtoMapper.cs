@@ -49,11 +49,17 @@ public static class DtoMapper
             ImageFocus = entity.ImageFocus,
             Sessions = entity.Sessions
                 .OrderBy(s => s.StartDate)
-                .Select(s => new WorkshopSessionDto { StartDate = s.StartDate, EndDate = s.EndDate })
+                .Select(s => new WorkshopSessionDto { Id = s.Id, StartDate = s.StartDate, EndDate = s.EndDate, Topic = s.Topic })
                 .ToList(),
             ConfirmedCount = confirmedCount,
             IsRegistrationOpen = isRegistrationOpen,
-            IsCancelled = entity.CancelledAt is not null
+            IsCancelled = entity.CancelledAt is not null,
+            Kind = entity.Kind,
+            Level = entity.Level,
+            AgeGroup = entity.AgeGroup,
+            Prerequisites = entity.Prerequisites,
+            InstallmentCount = entity.InstallmentCount,
+            PricingNote = entity.PricingNote
         };
     }
 

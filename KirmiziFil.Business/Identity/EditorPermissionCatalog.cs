@@ -12,6 +12,7 @@ public static class EditorPermissionCatalog
         new Item(EditorPermissions.Blog, "Blog", "Yazı yazar, onaya gönderir"),
         new Item(EditorPermissions.Workshops, "Atölyeler", "Atölye ekler, onaya gönderir"),
         new Item(EditorPermissions.Events, "Etkinlikler", "Etkinlik ekler, onaya gönderir"),
+        new Item(EditorPermissions.Courses, "Kurslar", "Kurs ekler, onaya gönderir"),
         new Item(EditorPermissions.SiteContent, "Sayfa metinleri", "Sitedeki sabit metinleri düzenler"),
         new Item(EditorPermissions.Suggestions, "Dilek ve öneriler", "Gelen mesajları okur ve yanıtlar"),
         new Item(EditorPermissions.Analytics, "İstatistikler", "Ziyaret ve tıklama sayılarını görür"),

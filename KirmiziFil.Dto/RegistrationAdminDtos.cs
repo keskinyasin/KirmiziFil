@@ -15,6 +15,9 @@ public class RegistrationListDto
     public int TargetId { get; set; }
     public string Title { get; set; } = "";
 
+    /// <summary>Atölye altyapısındaki bir kurs mu?</summary>
+    public bool IsCourse { get; set; }
+
     /// <summary>Sitedeki sayfası, örn. "/workshop/linol-baski".</summary>
     public string PublicPath { get; set; } = "";
 

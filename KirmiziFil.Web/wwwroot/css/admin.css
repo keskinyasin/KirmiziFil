@@ -2905,3 +2905,22 @@ table {
     font-size: 0.875rem;
   }
 }
+/* ---------- Kurslar ---------- */
+@media (min-width: 768px) {
+  .admin-sessions--course .admin-session__topic {
+    grid-column: 2/4;
+  }
+}
+
+.admin-grid-2 {
+  display: grid;
+  gap: 0 1rem;
+}
+@media (min-width: 768px) {
+  .admin-grid-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.admin-grid-2 .form__group + .form__group {
+  margin-top: 0;
+}

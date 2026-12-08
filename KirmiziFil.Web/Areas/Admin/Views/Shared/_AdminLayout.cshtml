@@ -11,6 +11,7 @@
     var isAdminUser = User.IsInRole(AppRoles.Admin);
     var pendingPosts = isAdminUser ? await BlogAdminService.CountPendingReviewAsync() : 0;
     var pendingWorkshops = isAdminUser ? await WorkshopAdminService.CountPendingReviewAsync() : 0;
+    var pendingCourses = isAdminUser ? await WorkshopAdminService.CountPendingReviewAsync(WorkshopKind.Course) : 0;
     var pendingEvents = isAdminUser ? await EventAdminService.CountPendingReviewAsync() : 0;
     var dueDecisions = isAdminUser ? (await DecisionService.GetDueAsync()).Count : 0;
     var pendingReviews = isAdminUser ? await ReviewQueue.CountPendingAsync() : 0;
@@ -27,11 +28,13 @@
     var newLinks = new List<(string Url, string Text)>();
     if (Allowed(EditorPermissions.Blog)) newLinks.Add(("/admin/blog/yeni", "Yeni blog yazısı"));
     if (Allowed(EditorPermissions.Workshops)) newLinks.Add(("/admin/atolyeler/yeni", "Yeni atölye"));
+    if (Allowed(EditorPermissions.Courses)) newLinks.Add(("/admin/kurslar/yeni", "Yeni kurs"));
     if (Allowed(EditorPermissions.Events)) newLinks.Add(("/admin/etkinlikler/yeni", "Yeni etkinlik"));
 
     // Editörde ikinci sekme: izinli ilk içerik bölümü
     var contentTab = Allowed(EditorPermissions.Blog) ? ("/admin/blog", "Blog", "Blog")
         : Allowed(EditorPermissions.Workshops) ? ("/admin/atolyeler", "Atölyeler", "Workshops")
+        : Allowed(EditorPermissions.Courses) ? ("/admin/kurslar", "Kurslar", "Courses")
         : Allowed(EditorPermissions.Events) ? ("/admin/etkinlikler", "Etkinlikler", "Events")
         : ((string, string, string)?)null;
 }
@@ -120,6 +123,16 @@
                         <span class="admin-nav__count" title="Onay bekleyen atölye">@pendingWorkshops</span>
                     }
                 </a>
+                }
+                @if (Allowed(EditorPermissions.Courses))
+                {
+                    <a href="/admin/kurslar" class="admin-nav__link @Active("Courses")">
+                        Kurslar
+                        @if (pendingCourses > 0)
+                        {
+                            <span class="admin-nav__count" title="Onay bekleyen kurs">@pendingCourses</span>
+                        }
+                    </a>
                 }
                 @if (Allowed(EditorPermissions.Events))
                 {

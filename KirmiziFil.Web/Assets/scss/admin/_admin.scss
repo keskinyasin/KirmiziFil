@@ -2465,3 +2465,25 @@ $admin-tabbar-height: 64px;
         font-size: $text-sm;
     }
 }
+
+/* ---------- Kurslar ---------- */
+
+// Ders satırında konu, tarihlerin altında iki sütun boyunca
+.admin-sessions--course .admin-session__topic {
+    @include md {
+        grid-column: 2 / 4;
+    }
+}
+
+.admin-grid-2 {
+    display: grid;
+    gap: 0 $space-16;
+
+    @include md {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .form__group + .form__group {
+        margin-top: 0;
+    }
+}

@@ -9,6 +9,7 @@ public class WorkshopSessionConfiguration : IEntityTypeConfiguration<WorkshopSes
     public void Configure(EntityTypeBuilder<WorkshopSession> builder)
     {
         builder.HasIndex(s => s.StartDate);
+        builder.Property(s => s.Topic).HasMaxLength(200);
 
         builder.HasData(SeedData.WorkshopSessions);
     }

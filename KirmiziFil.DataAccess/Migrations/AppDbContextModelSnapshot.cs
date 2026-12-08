@@ -1006,6 +1006,10 @@ namespace KirmiziFil.DataAccess.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AgeGroup")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
                     b.Property<string>("CancellationMessage")
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
@@ -1046,12 +1050,22 @@ namespace KirmiziFil.DataAccess.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
+                    b.Property<int?>("InstallmentCount")
+                        .HasColumnType("int");
+
                     b.Property<string>("Instructor")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<bool>("IsPublished")
                         .HasColumnType("bit");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Level")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("Location")
                         .HasMaxLength(200)
@@ -1060,9 +1074,17 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.Property<int?>("MinParticipants")
                         .HasColumnType("int");
 
+                    b.Property<string>("Prerequisites")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<decimal>("Price")
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("PricingNote")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("ReviewNote")
                         .HasMaxLength(1000)
@@ -1095,6 +1117,8 @@ namespace KirmiziFil.DataAccess.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Kind");
+
                     b.HasIndex("Slug")
                         .IsUnique();
 
@@ -1109,6 +1133,7 @@ namespace KirmiziFil.DataAccess.Migrations
                             Description = "Bu atölyenin detaylı açıklaması yakında eklenecek.",
                             ImageContain = false,
                             IsPublished = true,
+                            Kind = 0,
                             Location = "Kırmızı Fil Atölye",
                             Price = 100m,
                             ReviewStatus = "Draft",
@@ -1124,6 +1149,7 @@ namespace KirmiziFil.DataAccess.Migrations
                             Description = "Bu atölyenin detaylı açıklaması yakında eklenecek.",
                             ImageContain = false,
                             IsPublished = true,
+                            Kind = 0,
                             Location = "Kırmızı Fil Atölye",
                             Price = 150m,
                             ReviewStatus = "Draft",
@@ -1139,6 +1165,7 @@ namespace KirmiziFil.DataAccess.Migrations
                             Description = "Bu atölyenin detaylı açıklaması yakında eklenecek.",
                             ImageContain = false,
                             IsPublished = true,
+                            Kind = 0,
                             Location = "Kırmızı Fil Kafe",
                             Price = 350m,
                             ReviewStatus = "Draft",
@@ -1154,6 +1181,7 @@ namespace KirmiziFil.DataAccess.Migrations
                             Description = "Bu atölyenin detaylı açıklaması yakında eklenecek.",
                             ImageContain = false,
                             IsPublished = true,
+                            Kind = 0,
                             Location = "Kırmızı Fil Atölye",
                             Price = 1200m,
                             ReviewStatus = "Draft",
@@ -1169,6 +1197,7 @@ namespace KirmiziFil.DataAccess.Migrations
                             Description = "Bu atölyenin detaylı açıklaması yakında eklenecek.",
                             ImageContain = false,
                             IsPublished = true,
+                            Kind = 0,
                             Location = "Kırmızı Fil Atölye",
                             Price = 400m,
                             ReviewStatus = "Draft",
@@ -1184,6 +1213,7 @@ namespace KirmiziFil.DataAccess.Migrations
                             Description = "Bu atölyenin detaylı açıklaması yakında eklenecek.",
                             ImageContain = false,
                             IsPublished = true,
+                            Kind = 0,
                             Location = "Kırmızı Fil Atölye",
                             Price = 300m,
                             ReviewStatus = "Draft",
@@ -1269,6 +1299,10 @@ namespace KirmiziFil.DataAccess.Migrations
 
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Topic")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<int>("WorkshopId")
                         .HasColumnType("int");

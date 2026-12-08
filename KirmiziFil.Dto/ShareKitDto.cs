@@ -6,6 +6,12 @@ namespace KirmiziFil.Dto;
 public class ShareKitDto
 {
     public ShareTarget Target { get; set; }
+
+    /// <summary>Atölye altyapısındaki bir kurs mu? (adresler ve etiketler için)</summary>
+    public bool IsCourse { get; set; }
+
+    /// <summary>Panel adresindeki tür: "blog", "atolyeler", "kurslar", "etkinlikler".</summary>
+    public string AdminSlug => ActivityKinds.AdminSlug(Target, IsCourse);
     public int Id { get; set; }
     public string Title { get; set; } = "";
     public string Summary { get; set; } = "";

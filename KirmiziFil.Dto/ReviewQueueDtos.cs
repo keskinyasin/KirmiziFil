@@ -11,6 +11,11 @@ public class ReviewQueueItemDto
     /// <summary>true: içeriğin kendisi değil, paylaşım paketi onay bekliyor.</summary>
     public bool IsShare { get; set; }
 
+    public bool IsCourse { get; set; }
+
+    /// <summary>Panel adresindeki tür: "blog", "atolyeler", "kurslar", "etkinlikler".</summary>
+    public string AdminSlug => ActivityKinds.AdminSlug(Target, IsCourse);
+
     public string Title { get; set; } = "";
     public string? ImageUrl { get; set; }
     public string? SubmittedBy { get; set; }
@@ -23,6 +28,8 @@ public record ReviewFact(string Label, string Value);
 public class ReviewPreviewDto
 {
     public ShareTarget Target { get; set; }
+    public bool IsCourse { get; set; }
+    public string AdminSlug => ActivityKinds.AdminSlug(Target, IsCourse);
     public int Id { get; set; }
     public string Title { get; set; } = "";
     public string Label { get; set; } = "";

@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = "Önizleme – " + Model.Title;
     var tr = new System.Globalization.CultureInfo("tr-TR");
-    var kind = ShareController.KindOf(Model.Target);
+    var kind = Model.AdminSlug;
     var editUrl = $"/admin/{kind}/{Model.Id}";
     var actionBase = $"/admin/onay/{kind}/{Model.Id}";
     var focus = string.IsNullOrEmpty(Model.ImageFocus) ? "50% 50%" : Model.ImageFocus;

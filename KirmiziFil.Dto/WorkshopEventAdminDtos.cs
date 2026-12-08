@@ -24,10 +24,21 @@ public class WorkshopAdminListItemDto
 
     /// <summary>Son oturumu geçmiş.</summary>
     public bool IsPast => LastSession is not null && LastSession < DateTime.Now;
+
+    public WorkshopKind Kind { get; set; }
 }
 
 public class WorkshopEditDto
 {
+    /// <summary>Yeni kayıtta türü belirler; düzenlemede değişmez.</summary>
+    public WorkshopKind Kind { get; set; }
+
+    public CourseLevel? Level { get; set; }
+    public string? AgeGroup { get; set; }
+    public string? Prerequisites { get; set; }
+    public int? InstallmentCount { get; set; }
+    public string? PricingNote { get; set; }
+
     public string Title { get; set; } = "";
     public string? Slug { get; set; }
     public string Summary { get; set; } = "";

@@ -14,6 +14,25 @@ public class Workshop : BaseEntity, IReviewable, IHasCoverImage, IActivity
 
     public string? Location { get; set; }
 
+    /// <summary>Atölye ya da kurs (ayrı bölümlerde görünür).</summary>
+    public WorkshopKind Kind { get; set; } = WorkshopKind.Workshop;
+
+    // ---- Yalnızca kurslarda
+
+    public CourseLevel? Level { get; set; }
+
+    /// <summary>Örn. "Yetişkin", "8–12 yaş".</summary>
+    public string? AgeGroup { get; set; }
+
+    /// <summary>Katılmadan önce bilinmesi/getirilmesi gerekenler.</summary>
+    public string? Prerequisites { get; set; }
+
+    /// <summary>Ücret taksitle ödenebiliyorsa taksit sayısı (Price toplam ücrettir).</summary>
+    public int? InstallmentCount { get; set; }
+
+    /// <summary>Ücretle ilgili ek bilgi, örn. "Malzeme dahil" ya da "Aylık ödeme".</summary>
+    public string? PricingNote { get; set; }
+
     /// <summary>0 = ücretsiz</summary>
     public decimal Price { get; set; }
 
