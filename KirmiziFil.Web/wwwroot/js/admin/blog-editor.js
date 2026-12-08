@@ -30,14 +30,18 @@
     Quill.register(FootnoteBlot);
 
     function upload(file) {
-        var data = new FormData();
-        data.append("file", file);
+        var prepared = window.KFImage ? window.KFImage.prepare(file) : Promise.resolve(file);
 
-        return fetch(uploadUrl, {
-            method: "POST",
-            body: data,
-            headers: { "RequestVerificationToken": token },
-            credentials: "same-origin"
+        return prepared.then(function (picked) {
+            var data = new FormData();
+            data.append("file", picked, picked.name || "foto.jpg");
+
+            return fetch(uploadUrl, {
+                method: "POST",
+                body: data,
+                headers: { "RequestVerificationToken": token },
+                credentials: "same-origin"
+            });
         }).then(function (response) {
             return response.json().catch(function () { return {}; }).then(function (json) {
                 if (!response.ok || !json.url) {
@@ -68,7 +72,7 @@
     function pickImage() {
         var input = document.createElement("input");
         input.type = "file";
-        input.accept = "image/jpeg,image/png,image/webp";
+        input.accept = "image/*";
 
         input.addEventListener("change", function () {
             if (input.files && input.files.length) {

@@ -109,7 +109,8 @@ else if (!k.IsLive)
                 <strong>Gönderi</strong> · 4:5 · 1080×1350
                 @if (Model.CanPublish)
                 {
-                    <button type="button" class="btn btn--primary btn--sm" data-share-download="post">İndir</button>
+                    <button type="button" class="btn btn--primary btn--sm" data-share-native="post" hidden>Telefonda paylaş</button>
+                    <button type="button" class="btn btn--outline btn--sm" data-share-download="post">İndir</button>
                 }
             </figcaption>
         </figure>
@@ -120,13 +121,15 @@ else if (!k.IsLive)
                 <strong>Hikâye</strong> · 9:16 · 1080×1920
                 @if (Model.CanPublish)
                 {
-                    <button type="button" class="btn btn--primary btn--sm" data-share-download="story">İndir</button>
+                    <button type="button" class="btn btn--primary btn--sm" data-share-native="story" hidden>Telefonda paylaş</button>
+                    <button type="button" class="btn btn--outline btn--sm" data-share-download="story">İndir</button>
                 }
             </figcaption>
         </figure>
     </div>
 
     <p class="form-alert form-alert--error" data-share-error hidden></p>
+    <p class="form-alert form-alert--info" data-share-info hidden></p>
 
     <details class="share-kit__fields" open="@(Model.CanEdit && k.HasDraft)">
         <summary>Görseldeki yazılar</summary>

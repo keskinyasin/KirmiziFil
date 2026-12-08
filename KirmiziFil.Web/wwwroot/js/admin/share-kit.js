@@ -345,7 +345,85 @@
         canvases.forEach(function (canvas) {
             draw(canvas, canvas.getAttribute("data-share-canvas"), loaded.cover, loaded.logo);
         });
+        cacheFiles();
     }
+
+    // ---------------- Telefonda paylaş (Web Share) ----------------
+    // Telefonun paylaşım menüsü açılır (Instagram, WhatsApp…). Tarayıcı paylaşımı dokunuşun hemen
+    // ardından ister; bu yüzden görseller önceden dosyaya çevrilip hazır tutulur.
+
+    var nativeButtons = document.querySelectorAll("[data-share-native]");
+    var files = {};
+    var cacheTimer = 0;
+    var canShareFiles = (function () {
+        try {
+            return !!(navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.png", { type: "image/png" })] }));
+        } catch (e) {
+            return false;
+        }
+    })();
+
+    function cacheFiles() {
+        if (!canShareFiles || !nativeButtons.length) {
+            return;
+        }
+        clearTimeout(cacheTimer);
+        cacheTimer = setTimeout(function () {
+            canvases.forEach(function (canvas) {
+                var kind = canvas.getAttribute("data-share-canvas");
+                try {
+                    canvas.toBlob(function (blob) {
+                        if (blob) {
+                            files[kind] = new File([blob], "kirmizifil-" + data.fileName + "-" + (kind === "story" ? "hikaye" : "gonderi") + ".png", { type: "image/png" });
+                        }
+                    }, "image/png");
+                } catch (e) {
+                    files[kind] = null; // başka siteden gelen görsel: indirme gibi paylaşım da olmaz
+                }
+            });
+        }, 250);
+    }
+
+    var infoEl = document.querySelector("[data-share-info]");
+
+    function showInfo(message) {
+        if (infoEl) {
+            infoEl.textContent = message;
+            infoEl.hidden = false;
+        }
+    }
+
+    nativeButtons.forEach(function (button) {
+        if (!canShareFiles) {
+            return;
+        }
+
+        button.hidden = false;
+
+        button.addEventListener("click", function () {
+            var kind = button.getAttribute("data-share-native");
+            var file = files[kind];
+
+            if (!file) {
+                showError("Görsel henüz hazır değil; bir saniye sonra tekrar dene.");
+                return;
+            }
+
+            // Instagram açıklamayı paylaşımdan almaz: metni panoya kopyala, orada yapıştırılır.
+            var caption = document.getElementById("share-ig");
+            if (caption && navigator.clipboard) {
+                navigator.clipboard.writeText(caption.value).catch(function () { /* izin yoksa geç */ });
+            }
+
+            navigator.share({ files: [file] }).then(function () {
+                showInfo("Instagram metni panoya kopyalandı; açıklama alanına basılı tutup yapıştır.");
+            }).catch(function (error) {
+                if (error && error.name !== "AbortError") {
+                    showError("Paylaşım açılamadı: " + error.message + ". İndir'i kullanabilirsin.");
+                }
+            });
+        });
+    });
 
     Promise.all([loadFonts(), loadImage(data.image), loadImage(data.logo)]).then(function (results) {
         loaded = { cover: results[1], logo: results[2] };

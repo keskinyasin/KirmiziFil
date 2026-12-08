@@ -34,12 +34,17 @@
     <div class="admin-cover__actions">
         <label class="btn btn--outline btn--sm admin-cover__pick">
             Görsel seç
-            <input type="file" accept="image/jpeg,image/png,image/webp" hidden data-cover-file />
+            <input type="file" accept="image/*" hidden data-cover-file />
+        </label>
+        @* Telefonda: doğrudan kamerayı açar *@
+        <label class="btn btn--outline btn--sm admin-cover__pick admin-cover__camera">
+            📷 Fotoğraf çek
+            <input type="file" accept="image/*" capture="environment" hidden data-cover-file />
         </label>
         <button type="button" class="btn btn--text btn--sm admin-cover__when-image" data-cover-center>Ortala</button>
         <button type="button" class="btn btn--text btn--sm admin-cover__when-image" data-cover-remove>Kaldır</button>
     </div>
-    <span class="admin-hint">JPG, PNG veya WebP; en fazla 5 MB. Detay sayfasında görsel kendi oranında, kesilmeden görünür.</span>
+    <span class="admin-hint">JPG, PNG veya WebP. Büyük fotoğraflar yüklenmeden önce otomatik küçültülür. Detay sayfasında görsel kendi oranında, kesilmeden görünür.</span>
     <p class="admin-hint admin-cover__status" role="status" data-cover-status></p>
 
 </div>
