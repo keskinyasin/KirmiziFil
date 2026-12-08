@@ -10,11 +10,13 @@ public class EventAdminService : IEventAdminService
 {
     private readonly IEventRepository _repository;
     private readonly INotificationService _notifications;
+    private readonly IReviewNotifier _reviews;
 
-    public EventAdminService(IEventRepository repository, INotificationService notifications)
+    public EventAdminService(IEventRepository repository, INotificationService notifications, IReviewNotifier reviews)
     {
         _repository = repository;
         _notifications = notifications;
+        _reviews = reviews;
     }
 
     public async Task<IReadOnlyList<EventAdminListItemDto>> GetAllAsync(ContentActorDto actor)
@@ -112,6 +114,8 @@ public class EventAdminService : IEventAdminService
         }
 
         await _repository.AddAsync(item);
+        await _reviews.AfterContentSaveAsync(ShareTarget.Event, item.Id, item.Title, item.CreatedByUserId,
+            action, null, actor, wasPending: false);
         return OperationResultDto.Ok(item.Id);
     }
 
@@ -142,6 +146,8 @@ public class EventAdminService : IEventAdminService
 
 
 
+        var wasPending = !item.IsPublished && item.ReviewStatus == ContentReviewStatus.PendingReview;
+
         var error = await ApplyAsync(item, dto, id, counts.Confirmed)
                     ?? ReviewWorkflow.Apply(item, action, reviewNote, actor);
 
@@ -151,6 +157,8 @@ public class EventAdminService : IEventAdminService
         }
 
         await _repository.SaveAsync();
+        await _reviews.AfterContentSaveAsync(ShareTarget.Event, item.Id, item.Title, item.CreatedByUserId,
+            action, reviewNote, actor, wasPending);
 
         // Kontenjan arttıysa ya da sınırsız olduysa bekleme listesindekiler sırayla onaylanır.
         string? message = null;

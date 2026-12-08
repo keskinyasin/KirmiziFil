@@ -12,11 +12,13 @@ public class WorkshopAdminService : IWorkshopAdminService
 
     private readonly IWorkshopRepository _repository;
     private readonly INotificationService _notifications;
+    private readonly IReviewNotifier _reviews;
 
-    public WorkshopAdminService(IWorkshopRepository repository, INotificationService notifications)
+    public WorkshopAdminService(IWorkshopRepository repository, INotificationService notifications, IReviewNotifier reviews)
     {
         _repository = repository;
         _notifications = notifications;
+        _reviews = reviews;
     }
 
     public async Task<IReadOnlyList<WorkshopAdminListItemDto>> GetAllAsync(ContentActorDto actor)
@@ -103,6 +105,8 @@ public class WorkshopAdminService : IWorkshopAdminService
         }
 
         await _repository.AddAsync(workshop);
+        await _reviews.AfterContentSaveAsync(ShareTarget.Workshop, workshop.Id, workshop.Title, workshop.CreatedByUserId,
+            action, null, actor, wasPending: false);
         return OperationResultDto.Ok(workshop.Id);
     }
 
@@ -122,6 +126,7 @@ public class WorkshopAdminService : IWorkshopAdminService
         }
 
         var counts = (await _repository.GetRegistrationCountsAsync(new[] { id })).GetValueOrDefault(id);
+        var wasPending = !workshop.IsPublished && workshop.ReviewStatus == ContentReviewStatus.PendingReview;
 
         var error = await ApplyAsync(workshop, dto, id, counts)
                     ?? ReviewWorkflow.Apply(workshop, action, reviewNote, actor);
@@ -132,6 +137,8 @@ public class WorkshopAdminService : IWorkshopAdminService
         }
 
         await _repository.SaveAsync();
+        await _reviews.AfterContentSaveAsync(ShareTarget.Workshop, workshop.Id, workshop.Title, workshop.CreatedByUserId,
+            action, reviewNote, actor, wasPending);
 
         // Kontenjan arttıysa ya da sınırsız olduysa bekleme listesindekiler sırayla onaylanır.
         var promoted = await _repository.PromoteWaitlistAsync(id, workshop.Capacity);

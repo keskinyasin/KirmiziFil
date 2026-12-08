@@ -23,6 +23,16 @@ builder.Services.PostConfigure<KirmiziFil.Business.Notifications.EmailOptions>(o
     }
 });
 
+// Telefon/bilgisayar bildirimleri: anahtarlar ayarlarda yoksa ilk çalıştırmada App_Data/push-keys.json'a üretilir.
+builder.Services.Configure<KirmiziFil.Business.Notifications.PushOptions>(builder.Configuration.GetSection("Push"));
+builder.Services.PostConfigure<KirmiziFil.Business.Notifications.PushOptions>(options =>
+{
+    if (string.IsNullOrWhiteSpace(options.KeyFile))
+    {
+        options.KeyFile = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "push-keys.json");
+    }
+});
+
 // Panelden yüklenen görseller (wwwroot/uploads)
 builder.Services.AddSingleton<KirmiziFil.Web.Services.ImageStorage>();
 

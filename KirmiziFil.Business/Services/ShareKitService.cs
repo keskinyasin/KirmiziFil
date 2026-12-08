@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using System.Text;
+using KirmiziFil.Business.Notifications;
 using KirmiziFil.DataAccess.Repositories;
 using KirmiziFil.Dto;
 using KirmiziFil.Entities;
@@ -29,14 +30,17 @@ public class ShareKitService : IShareKitService
     private readonly IEventRepository _events;
     private readonly IShareDraftRepository _drafts;
     private readonly UserManager<AppUser> _users;
+    private readonly IReviewNotifier _reviews;
 
     public ShareKitService(
         IBlogPostRepository posts,
         IWorkshopRepository workshops,
         IEventRepository events,
         IShareDraftRepository drafts,
-        UserManager<AppUser> users)
+        UserManager<AppUser> users,
+        IReviewNotifier reviews)
     {
+        _reviews = reviews;
         _posts = posts;
         _workshops = workshops;
         _events = events;
@@ -118,10 +122,12 @@ public class ShareKitService : IShareKitService
                     return OperationResultDto.Fail("Not en fazla 1000 karakter olabilir.");
                 }
 
+                var editor = draft.SubmittedByUserId ?? draft.UpdatedByUserId;
                 draft.Status = ShareDraftStatus.ChangesRequested;
                 draft.ReviewNote = reviewNote.Trim();
                 await _drafts.SaveAsync();
-                return OperationResultDto.Ok("Düzeltme isteği kaydedildi.");
+                await _reviews.ShareDecidedAsync(target, id, auto.Title, editor, actor.UserId, approved: false, draft.ReviewNote);
+                return OperationResultDto.Ok("Düzeltme isteği editöre iletildi.");
 
             case ShareSaveAction.Approve when !actor.IsAdmin:
                 return OperationResultDto.Fail("Yalnızca yöneticiler onaylayabilir; onaya gönder.");
@@ -135,6 +141,7 @@ public class ShareKitService : IShareKitService
         }
 
         var isNew = draft is null;
+        var wasPendingBy = draft?.Status == ShareDraftStatus.PendingReview ? draft.SubmittedByUserId : null;
         draft ??= new ShareDraft { Target = target, ItemId = id };
         var hasChanges = ApplyEdits(draft, dto, auto);
 
@@ -187,6 +194,15 @@ public class ShareKitService : IShareKitService
         else
         {
             await _drafts.SaveAsync();
+        }
+
+        if (action == ShareSaveAction.SubmitForReview)
+        {
+            await _reviews.ShareSubmittedAsync(target, id, auto.Title, actor.UserId);
+        }
+        else if (action == ShareSaveAction.Approve)
+        {
+            await _reviews.ShareDecidedAsync(target, id, auto.Title, wasPendingBy, actor.UserId, approved: true, null);
         }
 
         return OperationResultDto.Ok(message);

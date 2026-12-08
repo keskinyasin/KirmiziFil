@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using KirmiziFil.Business.Content;
+using KirmiziFil.Business.Notifications;
 using KirmiziFil.DataAccess.Repositories;
 using KirmiziFil.Dto;
 using KirmiziFil.Entities;
@@ -20,6 +21,7 @@ public class ReviewQueueService : IReviewQueueService
     private readonly IWorkshopAdminService _workshopAdmin;
     private readonly IEventAdminService _eventAdmin;
     private readonly UserManager<AppUser> _users;
+    private readonly IReviewNotifier _reviews;
 
     public ReviewQueueService(
         IBlogPostRepository posts,
@@ -29,8 +31,10 @@ public class ReviewQueueService : IReviewQueueService
         IBlogAdminService blogAdmin,
         IWorkshopAdminService workshopAdmin,
         IEventAdminService eventAdmin,
-        UserManager<AppUser> users)
+        UserManager<AppUser> users,
+        IReviewNotifier reviews)
     {
+        _reviews = reviews;
         _posts = posts;
         _workshops = workshops;
         _events = events;
@@ -119,6 +123,7 @@ public class ReviewQueueService : IReviewQueueService
             return OperationResultDto.Ok("Zaten yayında.");
         }
 
+        var wasPending = item.ReviewStatus == ContentReviewStatus.PendingReview;
         var error = ReviewWorkflow.Apply(item, ContentSaveAction.Publish, null, actor);
 
         if (error is not null)
@@ -139,6 +144,8 @@ public class ReviewQueueService : IReviewQueueService
         }
 
         await SaveAsync(target);
+        await _reviews.AfterContentSaveAsync(target, id, TitleOf(item), item.CreatedByUserId,
+            ContentSaveAction.Publish, null, actor, wasPending);
         return OperationResultDto.Ok(message);
     }
 
@@ -151,6 +158,7 @@ public class ReviewQueueService : IReviewQueueService
             return OperationResultDto.Fail("İçerik bulunamadı.");
         }
 
+        var wasPending = !item.IsPublished && item.ReviewStatus == ContentReviewStatus.PendingReview;
         var error = ReviewWorkflow.Apply(item, ContentSaveAction.RequestChanges, note, actor);
 
         if (error is not null)
@@ -159,6 +167,8 @@ public class ReviewQueueService : IReviewQueueService
         }
 
         await SaveAsync(target);
+        await _reviews.AfterContentSaveAsync(target, id, TitleOf(item), item.CreatedByUserId,
+            ContentSaveAction.RequestChanges, note, actor, wasPending);
         return OperationResultDto.Ok("Düzeltme isteği editöre iletildi.");
     }
 
@@ -217,6 +227,14 @@ public class ReviewQueueService : IReviewQueueService
         ShareTarget.Blog => await _posts.GetByIdAsync(id),
         ShareTarget.Workshop => await _workshops.GetByIdAsync(id),
         _ => await _events.GetByIdAsync(id)
+    };
+
+    private static string TitleOf(IReviewable item) => item switch
+    {
+        BlogPost p => p.Title,
+        Workshop w => w.Title,
+        Event e => e.Title,
+        _ => ""
     };
 
     private Task SaveAsync(ShareTarget target) => target switch

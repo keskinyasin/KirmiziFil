@@ -2615,3 +2615,43 @@ table {
     flex: 1 1 auto;
   }
 }
+/* ---------- Bildirimler ---------- */
+.push-box__status {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.push-box__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.push-box__actions .btn {
+  min-height: 44px;
+}
+
+.push-box__help {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.25rem;
+  background-color: #FAFAF9;
+  font-size: 0.875rem;
+}
+.push-box__help p {
+  margin: 0 0 0.5rem;
+}
+.push-box__help ol {
+  margin: 0;
+  padding-left: 1.5rem;
+}
+.push-box__help li + li {
+  margin-top: 0.25rem;
+}
+
+@media (max-width: 767px) {
+  .push-box__actions .btn {
+    flex: 1 1 100%;
+  }
+}
