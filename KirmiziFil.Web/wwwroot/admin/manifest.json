@@ -1,0 +1,22 @@
+{
+  "name": "Kırmızı Fil Yönetim",
+  "short_name": "KF Panel",
+  "description": "Kırmızı Fil yönetim paneli: onaylar, içerikler ve bildirimler",
+  "lang": "tr",
+  "id": "/admin/",
+  "start_url": "/admin/",
+  "scope": "/admin/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#1C403D",
+  "background_color": "#F3F2EF",
+  "icons": [
+    { "src": "/admin/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/admin/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/admin/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Onay bekleyenler", "url": "/admin/onay" },
+    { "name": "Bildirimler", "url": "/admin/bildirimler" }
+  ]
+}

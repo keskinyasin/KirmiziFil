@@ -55,6 +55,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
         services.AddScoped<ISuggestionRepository, SuggestionRepository>();
         services.AddScoped<IShareDraftRepository, ShareDraftRepository>();
+        services.AddScoped<IPushDeviceRepository, PushDeviceRepository>();
 
         services.AddScoped<IEventService, EventService>();
         services.AddScoped<IBlogService, BlogService>();
@@ -77,6 +78,12 @@ public static class ServiceCollectionExtensions
         // Bildirimler (ayarlar: appsettings.json → "Email")
         services.AddScoped<IEmailSender, SmtpEmailSender>();
         services.AddScoped<INotificationService, NotificationService>();
+
+        // Telefon/bilgisayar bildirimleri (ayarlar: appsettings.json → "Push")
+        services.AddSingleton<VapidKeyProvider>();
+        services.AddSingleton(_ => new Lib.Net.Http.WebPush.PushServiceClient(new HttpClient { Timeout = TimeSpan.FromSeconds(15) }));
+        services.AddScoped<IPushNotificationService, PushNotificationService>();
+        services.AddScoped<IReviewNotifier, ReviewNotifier>();
         services.AddHostedService<DecisionReminderService>();
         services.AddSingleton<Analytics.VisitorHasher>();
 

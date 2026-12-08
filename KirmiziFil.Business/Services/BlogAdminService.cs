@@ -1,6 +1,7 @@
 ﻿using System.Net;
 using System.Text.RegularExpressions;
 using KirmiziFil.Business.Content;
+using KirmiziFil.Business.Notifications;
 using KirmiziFil.DataAccess.Repositories;
 using KirmiziFil.Dto;
 using KirmiziFil.Entities;
@@ -13,10 +14,12 @@ public partial class BlogAdminService : IBlogAdminService
     private static partial Regex TagPattern();
 
     private readonly IBlogPostRepository _repository;
+    private readonly IReviewNotifier _reviews;
 
-    public BlogAdminService(IBlogPostRepository repository)
+    public BlogAdminService(IBlogPostRepository repository, IReviewNotifier reviews)
     {
         _repository = repository;
+        _reviews = reviews;
     }
 
     public async Task<IReadOnlyList<BlogPostAdminListItemDto>> GetAllAsync(ContentActorDto actor)
@@ -89,6 +92,8 @@ public partial class BlogAdminService : IBlogAdminService
         }
 
         await _repository.AddAsync(post);
+        await _reviews.AfterContentSaveAsync(ShareTarget.Blog, post.Id, post.Title, post.CreatedByUserId,
+            action, null, actor, wasPending: false);
         return OperationResultDto.Ok(post.Id);
     }
 
@@ -107,6 +112,8 @@ public partial class BlogAdminService : IBlogAdminService
             return OperationResultDto.Fail("Bu yazıyı düzenleme yetkin yok. Yayındaki yazıları yalnızca yöneticiler düzenleyebilir.");
         }
 
+        var wasPending = !post.IsPublished && post.ReviewStatus == ContentReviewStatus.PendingReview;
+
         var error = await ApplyContentAsync(post, dto, id)
                     ?? ApplyAction(post, dto, action, reviewNote, actor);
 
@@ -116,6 +123,8 @@ public partial class BlogAdminService : IBlogAdminService
         }
 
         await _repository.SaveAsync();
+        await _reviews.AfterContentSaveAsync(ShareTarget.Blog, post.Id, post.Title, post.CreatedByUserId,
+            action, reviewNote, actor, wasPending);
         return OperationResultDto.Ok(post.Id);
     }
 

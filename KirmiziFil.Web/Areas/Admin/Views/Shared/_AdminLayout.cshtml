@@ -137,6 +137,7 @@
 
                 <div class="admin-user__actions">
                     <a asp-area="Admin" asp-controller="Account" asp-action="ChangePassword">Şifre</a>
+                    <a asp-area="Admin" asp-controller="Notifications" asp-action="Index">Bildirimler</a>
                     <a href="/" target="_blank" rel="noopener">Siteyi gör</a>
                     <form asp-area="Admin" asp-controller="Account" asp-action="Logout" method="post">
                         <button type="submit">Çıkış</button>
@@ -156,6 +157,7 @@
 
     </div>
 
+    <script src="~/js/admin/push.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 
 </body>

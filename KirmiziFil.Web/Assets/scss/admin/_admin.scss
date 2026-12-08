@@ -2131,3 +2131,49 @@
         flex: 1 1 auto;
     }
 }
+
+/* ---------- Bildirimler ---------- */
+
+.push-box__status {
+    margin: 0 0 $space-16;
+    font-size: $text-md;
+    font-weight: $font-medium;
+}
+
+.push-box__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-8;
+    margin-bottom: $space-16;
+
+    .btn {
+        min-height: 44px;
+    }
+}
+
+.push-box__help {
+    margin-bottom: $space-16;
+    padding: $space-12 $space-16;
+    border-radius: $radius-xs;
+    background-color: $neutral-50;
+    font-size: $text-sm;
+
+    p {
+        margin: 0 0 $space-8;
+    }
+
+    ol {
+        margin: 0;
+        padding-left: $space-24;
+    }
+
+    li + li {
+        margin-top: $space-4;
+    }
+}
+
+@media (max-width: 767px) {
+    .push-box__actions .btn {
+        flex: 1 1 100%;
+    }
+}
