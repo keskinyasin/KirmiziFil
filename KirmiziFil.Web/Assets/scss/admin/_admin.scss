@@ -2645,3 +2645,171 @@ $admin-tabbar-height: 64px;
 .attendance__rate {
     white-space: nowrap;
 }
+
+/* ---------- Bildirim merkezi: zil ---------- */
+
+.admin-sidebar__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-8;
+}
+
+.admin-bell {
+    position: relative;
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: inherit;
+    transition: background-color $transition-fast;
+
+    &:hover {
+        background-color: rgba(#fff, 0.1);
+    }
+
+    svg {
+        width: 22px;
+        height: 22px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+}
+
+.admin-bell__count {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background-color: $red-500;
+    color: #fff;
+    font-size: 0.65rem;
+    line-height: 18px;
+    text-align: center;
+}
+
+// Telefonda zil üst şeritte; yan menüdeki gizlenir (menü kapalıyken görünmez zaten)
+.admin-bell--topbar {
+    margin-left: $space-4;
+
+    @include lg {
+        display: none;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .admin-sidebar__head .admin-bell {
+        display: none;
+    }
+
+    .admin-sidebar__head {
+        padding-right: 48px; // kapatma düğmesine yer
+    }
+}
+
+/* ---------- Bildirim listesi ---------- */
+
+.notif-list {
+    display: grid;
+    gap: $space-8;
+    max-width: 760px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.notif-list__item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: $space-12;
+    padding: $space-12 $space-16;
+    border: 1px solid $neutral-200;
+    border-radius: $radius-sm;
+    background-color: $color-surface;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+        border-color: $neutral-400;
+    }
+
+    &.is-unread {
+        border-left: 4px solid $color-primary;
+        background-color: $red-50;
+    }
+}
+
+.notif-list__icon {
+    flex-shrink: 0;
+    font-size: 1.25rem;
+    line-height: 1.4;
+}
+
+.notif-list__body {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    gap: 2px;
+}
+
+.notif-list__title {
+    font-size: $text-md;
+}
+
+.notif-list__text {
+    font-size: $text-sm;
+    color: $neutral-700;
+    overflow-wrap: anywhere;
+}
+
+.notif-list__time {
+    font-size: $text-xs;
+    color: $color-text-muted;
+}
+
+.notif-list__dot {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background-color: $color-primary;
+}
+
+/* ---------- Bildirim tercihleri ---------- */
+
+.notif-prefs__channel {
+    text-align: center;
+    white-space: nowrap;
+}
+
+.notif-prefs__check {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+
+    input {
+        width: 20px;
+        height: 20px;
+        accent-color: $color-primary;
+        cursor: pointer;
+    }
+}
+
+@media (max-width: 767px) {
+    .notif-prefs__channel {
+        text-align: left;
+    }
+}

@@ -111,12 +111,22 @@ public class NotificationService : INotificationService
                 (Url(activity.PublicPath), $"{Capitalize(activity.Noun)} sayfasını aç"));
     }
 
+    public Task<bool> PanelAsync(string to, string? toName, string subject, string body, string path)
+    {
+        return SendAsync(to, toName, subject,
+            string.IsNullOrWhiteSpace(toName) ? null : $"Merhaba {toName},",
+            new[] { body },
+            null,
+            (Url(path), "Panelde aç"),
+            "Bu e-postayı Kırmızı Fil yönetim panelindeki bildirim tercihlerin nedeniyle aldın. Panelde Bildirimler → Ayarlar'dan değiştirebilirsin.");
+    }
+
     private async Task<bool> SendAsync(
         string to, string? toName, string subject, string? greeting, IEnumerable<string> paragraphs,
-        ActivityInfo activity, (string Url, string Text) button)
+        ActivityInfo? activity, (string Url, string Text) button, string? footer = null)
     {
         var lines = paragraphs.Select(p => p.Trim()).Where(p => p.Length > 0).ToList();
-        var details = Details(activity);
+        var details = activity is null ? new List<string>() : Details(activity);
 
         var html = new StringBuilder();
         html.Append("<!DOCTYPE html><html lang=\"tr\"><body style=\"margin:0;background:#F3F2EF;font-family:Arial,Helvetica,sans-serif;color:#1C1B18\">");
@@ -138,14 +148,14 @@ public class NotificationService : INotificationService
         if (details.Count > 0)
         {
             html.Append("<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:8px 0 20px;background:#FAFAF9;border-radius:6px;width:100%\"><tr><td style=\"padding:12px 16px;font-size:14px\">");
-            html.Append($"<strong>{Encode(activity.Title)}</strong><br>");
+            html.Append($"<strong>{Encode(activity!.Title)}</strong><br>");
             html.Append(string.Join("<br>", details.Select(Encode)));
             html.Append("</td></tr></table>");
         }
 
         html.Append($"<p style=\"margin:0 0 8px\"><a href=\"{Encode(button.Url)}\" style=\"display:inline-block;background:#C94F3D;color:#FFFFFF;text-decoration:none;padding:10px 18px;border-radius:4px;font-weight:bold\">{Encode(button.Text)}</a></p>");
         html.Append("</td></tr>");
-        html.Append("<tr><td style=\"padding:16px 24px;font-size:12px;color:#605C54;border-top:1px solid #E6E4DF\">Bu e-postayı Kırmızı Fil'deki kaydınla ilgili olduğu için aldın.</td></tr>");
+        html.Append($"<tr><td style=\"padding:16px 24px;font-size:12px;color:#605C54;border-top:1px solid #E6E4DF\">{Encode(footer ?? "Bu e-postayı Kırmızı Fil'deki kaydınla ilgili olduğu için aldın.")}</td></tr>");
         html.Append("</table></td></tr></table></body></html>");
 
         var text = new StringBuilder();
@@ -162,7 +172,7 @@ public class NotificationService : INotificationService
 
         if (details.Count > 0)
         {
-            text.AppendLine(activity.Title);
+            text.AppendLine(activity!.Title);
             details.ForEach(d => text.AppendLine(d));
             text.AppendLine();
         }

@@ -17,6 +17,9 @@ public interface INotificationService
     /// <summary>Atölye/etkinlik iptal edildi. Gönderilen e-posta sayısını döner.</summary>
     Task<int> ActivityCancelledAsync(ActivityInfo activity, IEnumerable<IRegistration> registrations, string message);
 
+    /// <summary>Panel kullanıcısına bildirim e-postası (bildirim merkezinin e-posta kanalı).</summary>
+    Task<bool> PanelAsync(string to, string? toName, string subject, string body, string path);
+
     /// <summary>Yöneticilere: asgari katılımcıya ulaşılmadı, karar zamanı geldi.</summary>
     Task DecisionDueAsync(ActivityInfo activity, int confirmed, int minimum, IEnumerable<string> adminEmails);
 }

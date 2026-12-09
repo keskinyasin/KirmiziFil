@@ -1,0 +1,35 @@
+﻿using KirmiziFil.Dto;
+using KirmiziFil.Entities;
+
+namespace KirmiziFil.Business.Notifications;
+
+/// <summary>Sık kullanılan bildirimlerin metinleri tek yerde.</summary>
+public static class NotificationRequests
+{
+    /// <summary>Sitede yeni kayıt (yalnızca yöneticilere; kişisel veri).</summary>
+    public static NotificationRequest NewRegistration(ActivityInfo activity, IRegistration registration)
+    {
+        var noun = activity.Noun.Length == 0 ? "" : char.ToUpper(activity.Noun[0], new System.Globalization.CultureInfo("tr-TR")) + activity.Noun[1..];
+        var waitlisted = registration.Status == RegistrationStatus.Waitlisted ? " (bekleme listesi)" : "";
+
+        return new NotificationRequest(
+            NotificationType.RegistrationNew,
+            $"Yeni kayıt · {noun}",
+            $"{registration.FullName}{waitlisted} → {activity.Title}",
+            $"/admin/{activity.AdminSlug}/{activity.Id}/kayitlar",
+            $"reg-{activity.AdminSlug}-{activity.Id}");
+    }
+
+    public static NotificationRequest NewSuggestion(int id, string? name, string message)
+    {
+        var text = message.Trim().Replace("\r", " ").Replace("\n", " ");
+        text = text.Length <= 120 ? text : text[..117] + "…";
+
+        return new NotificationRequest(
+            NotificationType.SuggestionNew,
+            "Yeni dilek ve öneri",
+            string.IsNullOrWhiteSpace(name) ? text : $"{name.Trim()}: {text}",
+            $"/admin/oneriler/{id}",
+            "suggestion");
+    }
+}

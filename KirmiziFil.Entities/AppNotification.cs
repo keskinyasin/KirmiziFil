@@ -1,0 +1,72 @@
+﻿namespace KirmiziFil.Entities;
+
+/// <summary>Panel kullanıcısına giden bir bildirim (zil listesinde görünür).</summary>
+public class AppNotification
+{
+    public int Id { get; set; }
+
+    public int UserId { get; set; }
+
+    public NotificationType Type { get; set; }
+
+    public string Title { get; set; } = "";
+
+    public string Body { get; set; } = "";
+
+    /// <summary>Tıklanınca açılacak panel adresi, örn. "/admin/onay/kurslar/12".</summary>
+    public string Url { get; set; } = "/admin";
+
+    public DateTime CreatedAt { get; set; }
+
+    public DateTime? ReadAt { get; set; }
+}
+
+/// <summary>Kullanıcının bir bildirim türünü hangi kanallardan almak istediği.</summary>
+public class NotificationPreference
+{
+    public int Id { get; set; }
+
+    public int UserId { get; set; }
+
+    public NotificationType Type { get; set; }
+
+    public NotificationChannels Channels { get; set; }
+}
+
+public enum NotificationType
+{
+    /// <summary>Editör bir içeriği onaya gönderdi (yöneticilere).</summary>
+    ReviewSubmitted,
+
+    /// <summary>İçeriğin onaylandı ya da düzeltme istendi (editöre).</summary>
+    ReviewDecided,
+
+    /// <summary>Editör bir paylaşımı onaya gönderdi (yöneticilere).</summary>
+    ShareSubmitted,
+
+    /// <summary>Paylaşımın onaylandı ya da düzeltme istendi (editöre).</summary>
+    ShareDecided,
+
+    /// <summary>Sitede yeni kayıt (atölye, kurs, etkinlik) — kişisel veri, yalnızca yöneticilere.</summary>
+    RegistrationNew,
+
+    /// <summary>Asgari katılımcıya ulaşılmadı, karar zamanı geldi (yöneticilere).</summary>
+    DecisionDue,
+
+    /// <summary>Yeni dilek ve öneri (yöneticiler ve izni olan editörler).</summary>
+    SuggestionNew
+}
+
+[Flags]
+public enum NotificationChannels
+{
+    None = 0,
+
+    /// <summary>Paneldeki zil ve bildirim listesi.</summary>
+    Panel = 1,
+
+    /// <summary>Telefon/bilgisayar anlık bildirimi.</summary>
+    Push = 2,
+
+    Email = 4
+}

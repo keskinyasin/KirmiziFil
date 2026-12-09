@@ -1,0 +1,135 @@
+﻿@model NotificationsPageViewModel
+
+@{
+    ViewData["Title"] = "Bildirim ayarları";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var channels = new[]
+    {
+        (Value: NotificationChannels.Panel, Name: "Panel", Hint: "Zil ve bildirim listesi"),
+        (Value: NotificationChannels.Push, Name: "Telefon / bilgisayar", Hint: "Anlık bildirim (aşağıdan bu cihazda aç)"),
+        (Value: NotificationChannels.Email, Name: "E-posta", Hint: "Hesabındaki e-posta adresine")
+    };
+}
+
+<div class="admin-header admin-header--actions">
+    <div>
+        <p><a asp-action="Index" class="admin-back">← Bildirimler</a></p>
+        <h1 class="admin-header__title">Bildirim ayarları</h1>
+        <p class="admin-header__text">Hangi olayı hangi yoldan almak istediğini seç. Listede yalnızca rolüne ve izinlerine uyan bildirimler var.</p>
+    </div>
+</div>
+
+<section class="admin-card admin-card--flush" aria-labelledby="prefs-title">
+    <h2 class="admin-card__title admin-card__title--padded" id="prefs-title">Ne zaman, nereden?</h2>
+
+    <form method="post" asp-action="SaveSettings" class="notif-prefs">
+        <table class="admin-table notif-prefs__table">
+            <thead>
+                <tr>
+                    <th>Bildirim</th>
+                    @foreach (var c in channels)
+                    {
+                        <th class="notif-prefs__channel" title="@c.Hint">@c.Name</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model.Preferences)
+                {
+                    <tr>
+                        <td data-label="Bildirim">
+                            <strong>@p.Name</strong>
+                            <small class="admin-table__sub">@p.Description</small>
+                        </td>
+                        @foreach (var c in channels)
+                        {
+                            var on = p.Channels.HasFlag(c.Value);
+                            <td data-label="@c.Name" class="notif-prefs__channel">
+                                <label class="notif-prefs__check">
+                                    <input type="checkbox" name="@("p_" + p.Type)" value="@c.Value" checked="@on" />
+                                    <span class="visually-hidden">@p.Name – @c.Name</span>
+                                </label>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <div class="admin-card__pad">
+            <button type="submit" class="btn btn--primary btn--md">Tercihleri kaydet</button>
+        </div>
+    </form>
+</section>
+
+<section class="admin-card push-box" data-push data-public-key="@Model.PublicKey" aria-live="polite">
+    @Html.AntiForgeryToken()
+
+    <h2 class="admin-card__title">Bu cihaz</h2>
+
+    <p class="push-box__status" data-push-status>Kontrol ediliyor…</p>
+
+    <div class="push-box__actions">
+        <button type="button" class="btn btn--primary btn--md" data-push-enable hidden>🔔 Bu cihazda bildirimleri aç</button>
+        <button type="button" class="btn btn--outline btn--md" data-push-test hidden>Test bildirimi gönder</button>
+        <button type="button" class="btn btn--text btn--md" data-push-disable hidden>Bu cihazda kapat</button>
+    </div>
+
+    <div class="push-box__help" data-push-ios hidden>
+        <p><strong>iPhone / iPad için:</strong> bildirimler yalnızca ana ekrana eklenmiş uygulamada çalışır.</p>
+        <ol>
+            <li>Bu sayfayı <strong>Safari</strong>'de aç.</li>
+            <li>Alttaki <strong>Paylaş</strong> düğmesine (kare ve yukarı ok) dokun.</li>
+            <li><strong>Ana Ekrana Ekle</strong>'yi seç.</li>
+            <li>Ana ekrandaki <strong>Kırmızı Fil</strong> simgesinden paneli aç, giriş yap ve bu sayfaya gelip bildirimleri aç.</li>
+        </ol>
+    </div>
+
+    <div class="push-box__help" data-push-denied hidden>
+        <p>Bu tarayıcıda bildirimlere izin verilmemiş. Adres çubuğundaki kilit simgesine dokun, <strong>Bildirimler</strong>'i <strong>İzin ver</strong> yap ve sayfayı yenile.</p>
+    </div>
+
+    <p class="admin-hint">
+        Bildirimler HTTPS ile çalışır (bilgisayarda localhost da olur). Telefonda denemek için sitenin yayında olması gerekir.
+        Panel uygulama gibi de kullanılabilir: tarayıcı menüsünden "Uygulamayı yükle" ya da "Ana ekrana ekle".
+    </p>
+</section>
+
+<section class="admin-card admin-card--flush" aria-labelledby="devices-title">
+    <h2 class="admin-card__title admin-card__title--padded" id="devices-title">Kayıtlı cihazların</h2>
+
+    @if (Model.Devices.Count == 0)
+    {
+        <p class="admin-empty admin-card__pad">Henüz kayıtlı cihaz yok.</p>
+    }
+    else
+    {
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Cihaz</th>
+                    <th>Eklendi</th>
+                    <th>Son bildirim</th>
+                    <th><span class="visually-hidden">İşlemler</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var device in Model.Devices)
+                {
+                    <tr data-device-endpoint="@device.Endpoint">
+                        <td data-label="Cihaz">
+                            @device.DeviceName
+                            <span class="admin-badge admin-badge--success" data-this-device hidden>bu cihaz</span>
+                        </td>
+                        <td data-label="Eklendi">@device.CreatedAt.ToString("d MMM yyyy", tr)</td>
+                        <td data-label="Son bildirim">@(device.LastSentAt?.ToString("d MMM HH:mm", tr) ?? "—")</td>
+                        <td class="admin-table__actions">
+                            <form asp-action="RemoveDevice" asp-route-id="@device.Id" method="post" class="admin-inline-form">
+                                <button type="submit" class="btn btn--text btn--sm">Kaldır</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>

@@ -1,4 +1,5 @@
-﻿using KirmiziFil.DataAccess.Repositories;
+﻿using KirmiziFil.Business.Notifications;
+using KirmiziFil.DataAccess.Repositories;
 using KirmiziFil.Dto;
 using KirmiziFil.Entities;
 
@@ -9,15 +10,17 @@ public class SuggestionService : ISuggestionService
     private const int PageSize = 20;
 
     private readonly ISuggestionRepository _repository;
+    private readonly INotificationCenter _center;
 
-    public SuggestionService(ISuggestionRepository repository)
+    public SuggestionService(ISuggestionRepository repository, INotificationCenter center)
     {
         _repository = repository;
+        _center = center;
     }
 
-    public Task CreateAsync(SuggestionCreateDto dto)
+    public async Task CreateAsync(SuggestionCreateDto dto)
     {
-        return _repository.AddAsync(new Suggestion
+        var suggestion = new Suggestion
         {
             Name = Clean(dto.Name),
             Email = Clean(dto.Email)?.ToLowerInvariant(),
@@ -25,7 +28,10 @@ public class SuggestionService : ISuggestionService
             Message = dto.Message.Trim(),
             Status = SuggestionStatus.New,
             ConsentGivenAt = DateTime.Now
-        });
+        };
+
+        await _repository.AddAsync(suggestion);
+        await _center.NotifyAsync(NotificationRequests.NewSuggestion(suggestion.Id, suggestion.Name, suggestion.Message));
     }
 
     public async Task<PagedResultDto<SuggestionDto>> GetPageAsync(SuggestionStatus? status, int page)

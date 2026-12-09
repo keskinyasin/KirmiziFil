@@ -7,13 +7,13 @@ namespace KirmiziFil.Business.Notifications;
 
 public class ReviewNotifier : IReviewNotifier
 {
-    private readonly IPushNotificationService _push;
+    private readonly INotificationCenter _center;
     private readonly UserManager<AppUser> _users;
     private readonly ILogger<ReviewNotifier> _logger;
 
-    public ReviewNotifier(IPushNotificationService push, UserManager<AppUser> users, ILogger<ReviewNotifier> logger)
+    public ReviewNotifier(INotificationCenter center, UserManager<AppUser> users, ILogger<ReviewNotifier> logger)
     {
-        _push = push;
+        _center = center;
         _users = users;
         _logger = logger;
     }
@@ -34,11 +34,13 @@ public class ReviewNotifier : IReviewNotifier
 
             if (action == ContentSaveAction.SubmitForReview && !actor.IsAdmin)
             {
-                await _push.SendToAdminsAsync(new PushPayloadDto(
+                await _center.NotifyAsync(new NotificationRequest(
+                    NotificationType.ReviewSubmitted,
                     $"Onay bekliyor · {KindName(target, isCourse)}",
                     $"{await NameAsync(actor.UserId)}: {title}",
                     $"/admin/onay/{kind}/{id}",
-                    $"review-{kind}-{id}"));
+                    $"review-{kind}-{id}",
+                    ExceptUserId: actor.UserId));
                 return;
             }
 
@@ -48,11 +50,13 @@ public class ReviewNotifier : IReviewNotifier
             {
                 var approved = action == ContentSaveAction.Publish;
 
-                await _push.SendToUserAsync(editor, new PushPayloadDto(
+                await _center.NotifyAsync(new NotificationRequest(
+                    NotificationType.ReviewDecided,
                     approved ? "Onaylandı ✓" : "Düzeltme istendi",
                     approved ? $"{title} yayına girdi." : $"{title}: {Shorten(reviewNote)}",
                     $"/admin/{kind}/{id}",
-                    $"decision-{kind}-{id}"));
+                    $"decision-{kind}-{id}",
+                    UserIds: new[] { editor }));
             }
         });
     }
@@ -63,11 +67,13 @@ public class ReviewNotifier : IReviewNotifier
         {
             var kind = ActivityKinds.AdminSlug(target, isCourse);
 
-            await _push.SendToAdminsAsync(new PushPayloadDto(
+            await _center.NotifyAsync(new NotificationRequest(
+                NotificationType.ShareSubmitted,
                 "Onay bekliyor · Paylaşım",
                 $"{await NameAsync(editorUserId)}: {title}",
                 $"/admin/paylas/{kind}/{id}",
-                $"review-share-{kind}-{id}"));
+                $"review-share-{kind}-{id}",
+                ExceptUserId: editorUserId));
         });
     }
 
@@ -83,11 +89,13 @@ public class ReviewNotifier : IReviewNotifier
         {
             var kind = ActivityKinds.AdminSlug(target, isCourse);
 
-            await _push.SendToUserAsync(editor, new PushPayloadDto(
+            await _center.NotifyAsync(new NotificationRequest(
+                NotificationType.ShareDecided,
                 approved ? "Paylaşım onaylandı ✓" : "Paylaşımda düzeltme istendi",
                 approved ? $"{title}: görselleri indirip paylaşabilirsin." : $"{title}: {Shorten(note)}",
                 $"/admin/paylas/{kind}/{id}",
-                $"decision-share-{kind}-{id}"));
+                $"decision-share-{kind}-{id}",
+                UserIds: new[] { editor }));
         });
     }
 
