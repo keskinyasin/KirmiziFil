@@ -1,0 +1,24 @@
+﻿@model string?
+@inject KirmiziFil.Business.Visitors.IVisitorPushService VisitorPush
+@*
+    Hatırlatmaları telefona/bilgisayara bildirim olarak alma kutusu.
+    Model: kayıt sonrası imzalı belirteç (yalnızca o kayıt). Boşsa "Kayıtlarım" çerezi kullanılır (tüm kayıtlar).
+    JavaScript yoksa ya da tarayıcı desteklemiyorsa gizli kalır; hatırlatmalar e-postayla gider.
+*@
+<div class="reminder-prompt" data-visitor-push data-public-key="@VisitorPush.PublicKey" data-token="@Model" hidden>
+    @Html.AntiForgeryToken()
+    <p class="reminder-prompt__text">
+        <strong>Hatırlatmayı telefonuna alalım mı?</strong>
+        Bir gün önce ve başlamadan bir saat önce bildirim gönderelim. İzin vermezsen hatırlatmalar e-postayla gelir.
+    </p>
+    <div class="reminder-prompt__actions">
+        <button type="button" class="btn btn--primary btn--sm" data-visitor-push-enable>Bildirimlere izin ver</button>
+        <button type="button" class="btn btn--outline btn--sm" data-visitor-push-disable hidden>Bu cihazda kapat</button>
+    </div>
+    <p class="reminder-prompt__status" data-visitor-push-status role="status" aria-live="polite"></p>
+    <p class="reminder-prompt__help" data-visitor-push-ios hidden>
+        iPhone'da bildirim için önce siteyi ana ekrana ekle: Safari'de <strong>Paylaş</strong> → <strong>Ana Ekrana Ekle</strong>.
+        Sonra ana ekrandaki Kırmızı Fil'i aç, <a href="/kayitlarim">Kayıtlarım</a>'da e-postanla giriş yapıp bildirimleri aç.
+        O zamana kadar hatırlatmalar e-postayla gelir.
+    </p>
+</div>

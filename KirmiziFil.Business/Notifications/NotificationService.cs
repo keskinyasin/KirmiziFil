@@ -1,6 +1,7 @@
 ﻿using System.Globalization;
 using System.Net;
 using System.Text;
+using KirmiziFil.Business.Visitors;
 using KirmiziFil.Dto;
 using KirmiziFil.Entities;
 using Microsoft.Extensions.Logging;
@@ -14,12 +15,14 @@ public class NotificationService : INotificationService
 
     private readonly IEmailSender _sender;
     private readonly EmailOptions _options;
+    private readonly IVisitorTokenService _tokens;
     private readonly ILogger<NotificationService> _logger;
 
-    public NotificationService(IEmailSender sender, IOptions<EmailOptions> options, ILogger<NotificationService> logger)
+    public NotificationService(IEmailSender sender, IOptions<EmailOptions> options, IVisitorTokenService tokens, ILogger<NotificationService> logger)
     {
         _sender = sender;
         _options = options.Value;
+        _tokens = tokens;
         _logger = logger;
     }
 
@@ -84,6 +87,49 @@ public class NotificationService : INotificationService
         return sent;
     }
 
+    public Task RegistrationCancelledAsync(ActivityInfo activity, IRegistration registration, bool byVisitor)
+    {
+        var paragraphs = byVisitor
+            ? new[]
+            {
+                $"{activity.Title} için kaydını iptal ettin.",
+                "Haber verdiğin için teşekkürler; yerini bekleme listesindeki birine verebiliriz. Fikrini değiştirirsen yer varsa yeniden kayıt olabilirsin."
+            }
+            : new[]
+            {
+                $"{activity.Title} için kaydın Kırmızı Fil ekibi tarafından iptal edildi.",
+                "Bir yanlışlık olduğunu düşünüyorsan bizimle iletişime geç."
+            };
+
+        return SendToAsync(registration, $"Kaydın iptal edildi: {activity.Title}", $"Merhaba {registration.FullName},", paragraphs, activity);
+    }
+
+    public Task<bool> ReminderAsync(ActivityInfo activity, IRegistration registration, string subject, string intro)
+    {
+        return SendToAsync(registration, subject, $"Merhaba {registration.FullName},",
+            new[]
+            {
+                intro,
+                "Gelemeyeceksen kaydını iptal edersen yerini bekleme listesindeki birine verebiliriz."
+            },
+            activity);
+    }
+
+    public Task<bool> VisitorCodeAsync(string email, string code)
+    {
+        return SendAsync(email, null,
+            $"Kırmızı Fil doğrulama kodun: {code}",
+            null,
+            new[]
+            {
+                $"“Kayıtlarım” sayfası için doğrulama kodun: {code}",
+                "Kod 15 dakika geçerli. Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin."
+            },
+            null,
+            (Url("/kayitlarim"), "Kayıtlarım sayfasını aç"),
+            "Bu e-postayı Kırmızı Fil'de kayıtlarını görmek için kod istendiği için aldın.");
+    }
+
     public async Task DecisionDueAsync(ActivityInfo activity, int confirmed, int minimum, IEnumerable<string> adminEmails)
     {
         var panelUrl = $"{_options.SiteUrl.TrimEnd('/')}/admin/{activity.AdminSlug}/{activity.Id}/kayitlar";
@@ -105,10 +151,17 @@ public class NotificationService : INotificationService
 
     private Task<bool> SendToAsync(IRegistration registration, string subject, string? greeting, IEnumerable<string> paragraphs, ActivityInfo activity)
     {
-        return string.IsNullOrWhiteSpace(registration.Email)
-            ? Task.FromResult(false)
-            : SendAsync(registration.Email, registration.FullName, subject, greeting, paragraphs, activity,
-                (Url(activity.PublicPath), $"{Capitalize(activity.Noun)} sayfasını aç"));
+        if (string.IsNullOrWhiteSpace(registration.Email))
+        {
+            return Task.FromResult(false);
+        }
+
+        // Kayıtlarını görmek, iptal etmek ve hatırlatmaları telefona almak için imzalı bağlantı
+        var manage = Url("/kayitlarim?t=" + Uri.EscapeDataString(_tokens.CreateEmailToken(registration.Email)));
+
+        return SendAsync(registration.Email, registration.FullName, subject, greeting, paragraphs, activity,
+            (Url(activity.PublicPath), $"{Capitalize(activity.Noun)} sayfasını aç"),
+            secondary: (manage, "Kayıtlarım: kayıtlarını gör, iptal et, hatırlatmaları telefonuna al"));
     }
 
     public Task<bool> PanelAsync(string to, string? toName, string subject, string body, string path)
@@ -123,7 +176,7 @@ public class NotificationService : INotificationService
 
     private async Task<bool> SendAsync(
         string to, string? toName, string subject, string? greeting, IEnumerable<string> paragraphs,
-        ActivityInfo? activity, (string Url, string Text) button, string? footer = null)
+        ActivityInfo? activity, (string Url, string Text) button, string? footer = null, (string Url, string Text)? secondary = null)
     {
         var lines = paragraphs.Select(p => p.Trim()).Where(p => p.Length > 0).ToList();
         var details = activity is null ? new List<string>() : Details(activity);
@@ -154,6 +207,11 @@ public class NotificationService : INotificationService
         }
 
         html.Append($"<p style=\"margin:0 0 8px\"><a href=\"{Encode(button.Url)}\" style=\"display:inline-block;background:#C94F3D;color:#FFFFFF;text-decoration:none;padding:10px 18px;border-radius:4px;font-weight:bold\">{Encode(button.Text)}</a></p>");
+
+        if (secondary is { } link)
+        {
+            html.Append($"<p style=\"margin:12px 0 0;font-size:13px\"><a href=\"{Encode(link.Url)}\" style=\"color:#953729\">{Encode(link.Text)}</a></p>");
+        }
         html.Append("</td></tr>");
         html.Append($"<tr><td style=\"padding:16px 24px;font-size:12px;color:#605C54;border-top:1px solid #E6E4DF\">{Encode(footer ?? "Bu e-postayı Kırmızı Fil'deki kaydınla ilgili olduğu için aldın.")}</td></tr>");
         html.Append("</table></td></tr></table></body></html>");
@@ -178,6 +236,11 @@ public class NotificationService : INotificationService
         }
 
         text.AppendLine($"{button.Text}: {button.Url}").AppendLine();
+
+        if (secondary is { } textLink)
+        {
+            text.AppendLine($"{textLink.Text}: {textLink.Url}").AppendLine();
+        }
         text.AppendLine("Kırmızı Fil");
 
         try

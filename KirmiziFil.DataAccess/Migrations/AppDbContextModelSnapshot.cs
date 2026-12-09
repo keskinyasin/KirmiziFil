@@ -830,6 +830,44 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.ToTable("PushDevices");
                 });
 
+            modelBuilder.Entity("KirmiziFil.Entities.ReminderLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsEvent")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<int>("RegistrationId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SessionId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsEvent", "RegistrationId", "SessionId", "Kind")
+                        .IsUnique();
+
+                    b.ToTable("ReminderLogs");
+                });
+
             modelBuilder.Entity("KirmiziFil.Entities.RepairRequest", b =>
                 {
                     b.Property<int>("Id")
@@ -1132,6 +1170,89 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("Suggestions");
+                });
+
+            modelBuilder.Entity("KirmiziFil.Entities.VisitorDevice", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Auth")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeviceName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("Endpoint")
+                        .IsRequired()
+                        .HasMaxLength(800)
+                        .HasColumnType("nvarchar(800)");
+
+                    b.Property<DateTime?>("LastSentAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("P256dh")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email");
+
+                    b.HasIndex("Endpoint")
+                        .IsUnique();
+
+                    b.ToTable("VisitorDevices");
+                });
+
+            modelBuilder.Entity("KirmiziFil.Entities.VisitorDeviceLink", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ActivityId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<bool>("IsEvent")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("VisitorDeviceId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsEvent", "ActivityId", "Email");
+
+                    b.HasIndex("VisitorDeviceId", "IsEvent", "ActivityId")
+                        .IsUnique();
+
+                    b.ToTable("VisitorDeviceLinks");
                 });
 
             modelBuilder.Entity("KirmiziFil.Entities.Workshop", b =>
@@ -1725,6 +1846,17 @@ namespace KirmiziFil.DataAccess.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("KirmiziFil.Entities.VisitorDeviceLink", b =>
+                {
+                    b.HasOne("KirmiziFil.Entities.VisitorDevice", "Device")
+                        .WithMany("Links")
+                        .HasForeignKey("VisitorDeviceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Device");
+                });
+
             modelBuilder.Entity("KirmiziFil.Entities.WorkshopRegistration", b =>
                 {
                     b.HasOne("KirmiziFil.Entities.Workshop", "Workshop")
@@ -1801,6 +1933,11 @@ namespace KirmiziFil.DataAccess.Migrations
             modelBuilder.Entity("KirmiziFil.Entities.Event", b =>
                 {
                     b.Navigation("Registrations");
+                });
+
+            modelBuilder.Entity("KirmiziFil.Entities.VisitorDevice", b =>
+                {
+                    b.Navigation("Links");
                 });
 
             modelBuilder.Entity("KirmiziFil.Entities.Workshop", b =>

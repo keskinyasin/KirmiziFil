@@ -25,6 +25,9 @@ public class EventDetailViewModel
 
     /// <summary>Son başarılı kaydın sonucu: "Confirmed" ya da "Waitlisted"</summary>
     public string? RegistrationResult { get; set; }
+
+    /// <summary>Kayıt sonrası "hatırlatmayı telefona al" için imzalı belirteç.</summary>
+    public string? ReminderToken { get; set; }
 }
 
 /// <summary>Kart ve detay sayfası için etkinliğin biçimlendirilmiş hâli.</summary>

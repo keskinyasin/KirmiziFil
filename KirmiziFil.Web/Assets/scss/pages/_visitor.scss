@@ -1,0 +1,245 @@
+/* ==========================================
+   KAYITLARIM VE HATIRLATMA KUTUSU
+========================================== */
+
+@use "../abstracts/colors" as *;
+@use "../abstracts/spacing" as *;
+@use "../abstracts/typography" as *;
+@use "../abstracts/radius" as *;
+@use "../abstracts/mixins" as *;
+
+// Düğmelerin display değeri hidden özniteliğini ezmesin
+.reminder-prompt[hidden],
+.reminder-prompt [hidden],
+.visitor [hidden] {
+    display: none !important;
+}
+
+// Kayıt sonrası ve Kayıtlarım'da: "Hatırlatmayı telefonuna alalım mı?"
+.reminder-prompt {
+    margin: 0 0 $space-24;
+    padding: $space-16 $space-24;
+    border: 1px dashed $red-300;
+    border-radius: $radius-sm;
+    background-color: $color-surface;
+    font-size: $text-sm;
+    line-height: 1.6;
+}
+
+.reminder-prompt__text {
+    margin: 0 0 $space-12;
+
+    strong {
+        display: block;
+        margin-bottom: $space-4;
+        font-size: $text-md;
+    }
+}
+
+.reminder-prompt__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-8;
+}
+
+.reminder-prompt__status {
+    margin: $space-8 0 0;
+    font-weight: $font-semibold;
+    color: $green-700;
+
+    &:empty {
+        display: none;
+    }
+}
+
+.reminder-prompt__help {
+    margin: $space-8 0 0;
+    color: $color-text-muted;
+}
+
+// ---------- Kayıtlarım ----------
+
+.visitor {
+    padding-block: $space-48 $space-80;
+}
+
+.visitor__container {
+    max-width: 760px;
+}
+
+.visitor__title {
+    margin: 0 0 $space-8;
+    font-family: $font-heading;
+    font-size: $text-2xl;
+    font-weight: 800;
+    line-height: $leading-tight;
+}
+
+.visitor__lead {
+    margin: 0 0 $space-24;
+    color: $color-text-muted;
+    line-height: 1.7;
+}
+
+.visitor__login {
+    padding: $space-24;
+    border-radius: $radius-md;
+    background-color: $color-surface;
+
+    @include md {
+        padding: $space-32;
+    }
+}
+
+.visitor__form {
+    max-width: 420px;
+}
+
+.visitor__code {
+    font-size: $text-xl;
+    letter-spacing: 0.4em;
+    text-align: center;
+}
+
+.visitor__resend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-8;
+    margin-top: $space-12;
+}
+
+.visitor__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $space-8;
+}
+
+.visitor__install {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-12;
+    margin: 0 0 $space-24;
+    padding: $space-12 $space-16;
+    border-radius: $radius-sm;
+    background-color: $mustard-100;
+    font-size: $text-sm;
+
+    p {
+        margin: 0;
+    }
+}
+
+.visitor__empty {
+    padding: $space-24;
+    border-radius: $radius-md;
+    background-color: $color-surface;
+    line-height: 1.7;
+}
+
+.visitor__list {
+    display: grid;
+    gap: $space-12;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.visitor__past {
+    margin-top: $space-32;
+
+    summary {
+        cursor: pointer;
+        margin-bottom: $space-12;
+        font-weight: $font-semibold;
+    }
+}
+
+.visitor-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: $space-12;
+    padding: $space-16 $space-24;
+    border-left: 6px solid $green-500;
+    border-radius: $radius-sm;
+    background-color: $color-surface;
+
+    &.is-waiting {
+        border-left-color: $mustard-500;
+    }
+
+    &.is-cancelled,
+    &.is-past {
+        border-left-color: $neutral-300;
+        opacity: 0.8;
+    }
+}
+
+.visitor-card__body {
+    flex: 1 1 260px;
+}
+
+.visitor-card__kind {
+    font-size: $text-xs;
+    font-weight: $font-bold;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $color-text-muted;
+}
+
+.visitor-card__title {
+    margin: $space-4 0;
+    font-family: $font-heading;
+    font-size: $text-lg;
+    font-weight: 700;
+    line-height: $leading-tight;
+
+    a {
+        color: inherit;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+.visitor-card__when,
+.visitor-card__where {
+    margin: 0;
+    font-size: $text-sm;
+}
+
+.visitor-card__when {
+    font-weight: $font-semibold;
+}
+
+.visitor-card__where,
+.visitor-card__count {
+    color: $color-text-muted;
+    font-weight: 400;
+}
+
+.visitor-card__status {
+    display: inline-block;
+    margin-top: $space-8;
+    font-size: $text-xs;
+    font-weight: $font-bold;
+
+    .is-confirmed & {
+        color: $green-700;
+    }
+
+    .is-waiting & {
+        color: $mustard-800;
+    }
+
+    .is-cancelled & {
+        color: $neutral-600;
+    }
+}

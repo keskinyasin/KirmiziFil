@@ -1,6 +1,7 @@
 using KirmiziFil.Business.Identity;
 using KirmiziFil.Business.Notifications;
 using KirmiziFil.Business.Services;
+using KirmiziFil.Business.Visitors;
 using KirmiziFil.DataAccess;
 using KirmiziFil.DataAccess.Repositories;
 using KirmiziFil.Entities;
@@ -57,6 +58,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IShareDraftRepository, ShareDraftRepository>();
         services.AddScoped<IPushDeviceRepository, PushDeviceRepository>();
         services.AddScoped<INotificationRepository, NotificationRepository>();
+        services.AddScoped<IVisitorRepository, VisitorRepository>();
 
         services.AddScoped<IEventService, EventService>();
         services.AddScoped<IBlogService, BlogService>();
@@ -85,10 +87,18 @@ public static class ServiceCollectionExtensions
         // Telefon/bilgisayar bildirimleri (ayarlar: appsettings.json → "Push")
         services.AddSingleton<VapidKeyProvider>();
         services.AddSingleton(_ => new Lib.Net.Http.WebPush.PushServiceClient(new HttpClient { Timeout = TimeSpan.FromSeconds(15) }));
+        services.AddScoped<WebPushSender>();
         services.AddScoped<IPushNotificationService, PushNotificationService>();
         services.AddScoped<IReviewNotifier, ReviewNotifier>();
         services.AddScoped<INotificationCenter, NotificationCenter>();
         services.AddHostedService<DecisionReminderService>();
+
+        // Ziyaretçiler: "Kayıtlarım", hatırlatma bildirimleri ve e-postaları
+        services.AddSingleton<IVisitorTokenService, VisitorTokenService>();
+        services.AddScoped<IVisitorPushService, VisitorPushService>();
+        services.AddScoped<IVisitorService, VisitorService>();
+        services.AddScoped<IReminderService, ReminderService>();
+        services.AddHostedService<ReminderWorker>();
         services.AddSingleton<Analytics.VisitorHasher>();
 
         return services;

@@ -1,0 +1,170 @@
+﻿@model KirmiziFil.Web.ViewModels.VisitorPageViewModel
+@using KirmiziFil.Dto
+@using KirmiziFil.Entities
+
+@{
+    ViewData["Title"] = "Kayıtlarım";
+    ViewData["Description"] = "Kırmızı Fil'deki atölye, kurs ve etkinlik kayıtlarını gör, iptal et ve hatırlatmaları telefonuna al.";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var list = Model.Registrations;
+    var hero = new KirmiziFil.Web.ViewModels.PageHeroViewModel
+    {
+        Title = "Kayıtlarım",
+        Description = "Atölye, kurs ve etkinlik kayıtlarını gör, gerekirse iptal et, hatırlatmaları telefonuna al.",
+        Color = "red"
+    };
+
+    string StatusText(VisitorRegistrationDto r) => r.ActivityCancelled
+        ? $"{char.ToUpper(r.Noun[0], tr)}{r.Noun[1..]} iptal edildi"
+        : r.Status switch
+        {
+            RegistrationStatus.Confirmed => "Kaydın onaylı",
+            RegistrationStatus.Waitlisted => "Bekleme listesindesin",
+            _ => "Kaydı iptal ettin"
+        };
+
+    string StatusClass(VisitorRegistrationDto r) => r.ActivityCancelled || r.Status == RegistrationStatus.Cancelled
+        ? "is-cancelled"
+        : r.Status == RegistrationStatus.Waitlisted ? "is-waiting" : "is-confirmed";
+}
+
+<partial name="_PageHero" model="hero" />
+
+<section class="visitor" aria-labelledby="visitor-title">
+    <div class="container visitor__container">
+
+        @if (!string.IsNullOrEmpty(Model.Flash))
+        {
+            <div class="form-alert form-alert--info" role="status">@Model.Flash</div>
+        }
+
+        @if (list is null)
+        {
+            <div class="visitor__login">
+                <h2 id="visitor-title" class="visitor__title">E-postanla gir</h2>
+                <p class="visitor__lead">
+                    Kayıt olurken yazdığın e-posta adresine 6 haneli bir kod gönderelim. Şifre yok.
+                    Kayıt e-postalarındaki <strong>Kayıtlarım</strong> bağlantısıyla da doğrudan açabilirsin.
+                </p>
+
+                @if (Model.CodeEmail is null)
+                {
+                    <form asp-action="SendCode" method="post" class="form visitor__form">
+                        <div class="form__group">
+                            <label for="visitor-email" class="form__label">E-posta</label>
+                            <input id="visitor-email" name="email" type="email" class="form__input" autocomplete="email" inputmode="email" maxlength="256" required />
+                        </div>
+                        <button type="submit" class="btn btn--primary btn--md">Kod gönder</button>
+                    </form>
+                }
+                else
+                {
+                    <form asp-action="Verify" method="post" class="form visitor__form">
+                        <input type="hidden" name="email" value="@Model.CodeEmail" />
+                        <div class="form__group">
+                            <label for="visitor-code" class="form__label">@Model.CodeEmail adresine gelen kod</label>
+                            <input id="visitor-code" name="code" class="form__input visitor__code" inputmode="numeric" autocomplete="one-time-code"
+                                   pattern="[0-9]{6}" maxlength="6" placeholder="••••••" required autofocus />
+                        </div>
+                        <button type="submit" class="btn btn--primary btn--md">Giriş yap</button>
+                    </form>
+                    <form asp-action="SendCode" method="post" class="visitor__resend">
+                        <input type="hidden" name="email" value="@Model.CodeEmail" />
+                        <button type="submit" class="btn btn--text btn--sm">Kodu yeniden gönder</button>
+                        <a asp-action="Index" class="btn btn--text btn--sm">Başka e-posta</a>
+                    </form>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="visitor__head">
+                <div>
+                    <h2 id="visitor-title" class="visitor__title">Kayıtların</h2>
+                    <p class="visitor__lead"><strong>@list.Email</strong> adresiyle yapılan kayıtlar.</p>
+                </div>
+                <form asp-action="Leave" method="post">
+                    <button type="submit" class="btn btn--text btn--sm">Bu cihazda çıkış yap</button>
+                </form>
+            </div>
+
+            <partial name="_ReminderPrompt" model="(string?)null" />
+
+            <div class="visitor__install" data-install hidden>
+                <p><strong>Kırmızı Fil'i telefonuna ekle.</strong> Bir dokunuşla aç, hatırlatmaları kaçırma.</p>
+                <button type="button" class="btn btn--outline btn--sm" data-install-button>Uygulamayı yükle</button>
+            </div>
+
+            @if (list.Upcoming.Count == 0)
+            {
+                <p class="visitor__empty">
+                    Yaklaşan bir kaydın yok. <a asp-controller="Workshop" asp-action="Index">Atölyelere</a>,
+                    <a href="/kurslar">kurslara</a> ya da <a asp-controller="Events" asp-action="Index">etkinliklere</a> göz at.
+                </p>
+            }
+            else
+            {
+                <ul class="visitor__list">
+                    @foreach (var r in list.Upcoming)
+                    {
+                        var next = r.NextSessionAt ?? r.StartsAt;
+                        <li class="visitor-card @StatusClass(r)">
+                            <div class="visitor-card__body">
+                                <span class="visitor-card__kind">@r.Noun</span>
+                                <h3 class="visitor-card__title"><a href="@r.PublicPath">@r.Title</a></h3>
+                                @if (next is DateTime when)
+                                {
+                                    <p class="visitor-card__when">
+                                        @if (r.SessionCount > 1 && r.StartsAt < DateTime.Now)
+                                        {
+                                            <text>Sıradaki @(r.IsCourse ? "ders" : "buluşma"): </text>
+                                        }
+                                        @when.ToString("d MMMM dddd, HH:mm", tr)
+                                        @if (r.SessionCount > 1)
+                                        {
+                                            <span class="visitor-card__count"> · @r.SessionCount @(r.IsCourse ? "ders" : "buluşma")</span>
+                                        }
+                                    </p>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(r.Location))
+                                {
+                                    <p class="visitor-card__where">@r.Location</p>
+                                }
+                                <span class="visitor-card__status">@StatusText(r)</span>
+                            </div>
+                            @if (r.CanCancel)
+                            {
+                                <form asp-action="Cancel" method="post" class="visitor-card__cancel"
+                                      onsubmit="return confirm('Bu kayıt iptal edilsin mi? Yerin bekleme listesindeki birine verilebilir.')">
+                                    <input type="hidden" name="target" value="@r.Target" />
+                                    <input type="hidden" name="registrationId" value="@r.RegistrationId" />
+                                    <button type="submit" class="btn btn--outline btn--sm">Kaydı iptal et</button>
+                                </form>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+
+            @if (list.Past.Count > 0)
+            {
+                <details class="visitor__past">
+                    <summary>Geçmiş kayıtlar (@list.Past.Count)</summary>
+                    <ul class="visitor__list">
+                        @foreach (var r in list.Past)
+                        {
+                            <li class="visitor-card is-past">
+                                <div class="visitor-card__body">
+                                    <span class="visitor-card__kind">@r.Noun</span>
+                                    <h3 class="visitor-card__title"><a href="@r.PublicPath">@r.Title</a></h3>
+                                    <p class="visitor-card__when">@r.StartsAt?.ToString("d MMMM yyyy", tr)</p>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </details>
+            }
+        }
+
+    </div>
+</section>

@@ -20,6 +20,18 @@ public static class NotificationRequests
             $"reg-{activity.AdminSlug}-{activity.Id}");
     }
 
+    public static NotificationRequest RegistrationCancelledByVisitor(ActivityInfo activity, IRegistration registration, int promoted)
+    {
+        var promotedText = promoted > 0 ? $" · bekleme listesinden {promoted} kişi alındı" : "";
+
+        return new NotificationRequest(
+            NotificationType.RegistrationCancelled,
+            "Kayıt iptal edildi",
+            $"{registration.FullName} → {activity.Title}{promotedText}",
+            $"/admin/{activity.AdminSlug}/{activity.Id}/kayitlar",
+            $"reg-{activity.AdminSlug}-{activity.Id}");
+    }
+
     public static NotificationRequest NewRepairRequest(int id, string fullName, string itemName, string category, string? eventTitle)
     {
         var when = eventTitle is null ? "" : $" · {eventTitle}";

@@ -15,12 +15,14 @@ public class RegistrationAdminService : IRegistrationAdminService
     private readonly IWorkshopRepository _workshops;
     private readonly IEventRepository _events;
     private readonly INotificationService _notifications;
+    private readonly INotificationCenter _center;
 
-    public RegistrationAdminService(IWorkshopRepository workshops, IEventRepository events, INotificationService notifications)
+    public RegistrationAdminService(IWorkshopRepository workshops, IEventRepository events, INotificationService notifications, INotificationCenter center)
     {
         _workshops = workshops;
         _events = events;
         _notifications = notifications;
+        _center = center;
     }
 
     public async Task<RegistrationListDto?> GetListAsync(RegistrationTarget target, int id)
@@ -156,7 +158,7 @@ public class RegistrationAdminService : IRegistrationAdminService
         }
     }
 
-    public async Task<OperationResultDto> CancelAsync(RegistrationTarget target, int id, int registrationId)
+    public async Task<OperationResultDto> CancelAsync(RegistrationTarget target, int id, int registrationId, bool byVisitor = false)
     {
         var info = await GetInfoAsync(target, id);
         var registration = await GetRegistrationAsync(target, id, registrationId);
@@ -178,16 +180,35 @@ public class RegistrationAdminService : IRegistrationAdminService
         await SaveAsync(target);
 
         var message = $"{registration.FullName} kaydı iptal edildi.";
+        var activity = ActivityInfo.From(info);
+        var promotedCount = 0;
 
         if (wasConfirmed)
         {
             var promoted = await PromoteAsync(target, id, info.Capacity);
+            promotedCount = promoted.Count;
 
             if (promoted.Count > 0)
             {
-                await _notifications.PromotedAsync(ActivityInfo.From(info), promoted);
+                await _notifications.PromotedAsync(activity, promoted);
                 message += $" Bekleme listesinden alındı: {string.Join(", ", promoted.Select(p => p.FullName))}.";
             }
+        }
+
+        // Etkinlik geçmişse kişiye haber vermeye gerek yok (yoklama düzeltmesi vb.)
+        if (info.StartsAt is null || info.StartsAt > DateTime.Now)
+        {
+            await _notifications.RegistrationCancelledAsync(activity, registration, byVisitor);
+
+            if (!string.IsNullOrWhiteSpace(registration.Email) && !byVisitor)
+            {
+                message += " Kişiye e-postayla bildirildi.";
+            }
+        }
+
+        if (byVisitor)
+        {
+            await _center.NotifyAsync(NotificationRequests.RegistrationCancelledByVisitor(activity, registration, promotedCount));
         }
 
         return OperationResultDto.Ok(message);
