@@ -20,7 +20,10 @@ public enum EditorPermissions
     /// <summary>Onaylanmış paylaşım görsellerini indirir, metinleri kopyalar, paylaşım butonlarını kullanır.</summary>
     SharePublish = 128,
 
-    Courses = 256
+    Courses = 256,
+
+    /// <summary>Repair başvurularını görür ve durumunu günceller (kişisel veri içerir).</summary>
+    Repair = 512
 }
 
 public static class EditorPermissionSets
@@ -31,5 +34,5 @@ public static class EditorPermissionSets
         EditorPermissions.SiteContent | EditorPermissions.Suggestions | EditorPermissions.Analytics;
 
     public const EditorPermissions All =
-        Default | EditorPermissions.Courses | EditorPermissions.ShareEdit | EditorPermissions.SharePublish;
+        Default | EditorPermissions.Courses | EditorPermissions.Repair | EditorPermissions.ShareEdit | EditorPermissions.SharePublish;
 }

@@ -20,6 +20,18 @@ public static class NotificationRequests
             $"reg-{activity.AdminSlug}-{activity.Id}");
     }
 
+    public static NotificationRequest NewRepairRequest(int id, string fullName, string itemName, string category, string? eventTitle)
+    {
+        var when = eventTitle is null ? "" : $" · {eventTitle}";
+
+        return new NotificationRequest(
+            NotificationType.RepairRequestNew,
+            "Yeni Repair başvurusu",
+            $"{fullName.Trim()}: {itemName.Trim()} ({category}){when}",
+            $"/admin/repair/{id}",
+            "repair");
+    }
+
     public static NotificationRequest NewSuggestion(int id, string? name, string message)
     {
         var text = message.Trim().Replace("\r", " ").Replace("\n", " ");

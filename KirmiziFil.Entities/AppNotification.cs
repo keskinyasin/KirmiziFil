@@ -54,7 +54,10 @@ public enum NotificationType
     DecisionDue,
 
     /// <summary>Yeni dilek ve öneri (yöneticiler ve izni olan editörler).</summary>
-    SuggestionNew
+    SuggestionNew,
+
+    /// <summary>Yeni Repair başvurusu (yöneticiler ve "Repair başvuruları" izni olan editörler).</summary>
+    RepairRequestNew
 }
 
 [Flags]

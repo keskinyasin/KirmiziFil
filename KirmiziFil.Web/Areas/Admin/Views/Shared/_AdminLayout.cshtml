@@ -5,10 +5,14 @@
 @inject KirmiziFil.Business.Services.IActivityDecisionService DecisionService
 @inject KirmiziFil.Business.Services.IReviewQueueService ReviewQueue
 @inject KirmiziFil.Business.Notifications.INotificationCenter NotificationCenter
+@inject KirmiziFil.Business.Services.IRepairAdminService RepairAdmin
 
 @{
     var suggestionCounts = await SuggestionService.CountByStatusAsync();
     var newSuggestions = suggestionCounts.GetValueOrDefault(SuggestionStatus.New);
+    var newRepairs = User.Can(EditorPermissions.Repair)
+        ? (await RepairAdmin.CountByStatusAsync()).GetValueOrDefault(RepairRequestStatus.New)
+        : 0;
     var isAdminUser = User.IsInRole(AppRoles.Admin);
     var currentUserId = int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var uid) ? uid : 0;
     var unreadNotifications = currentUserId > 0 ? await NotificationCenter.CountUnreadAsync(currentUserId) : 0;
@@ -166,9 +170,22 @@
                 </a>
                 }
 
-                @if (Allowed(EditorPermissions.Suggestions))
+                @if (Allowed(EditorPermissions.Suggestions) || Allowed(EditorPermissions.Repair))
                 {
                     <span class="admin-nav__title">Topluluk</span>
+                }
+                @if (Allowed(EditorPermissions.Repair))
+                {
+                    <a href="/admin/repair" class="admin-nav__link @Active("RepairRequests")">
+                        Repair başvuruları
+                        @if (newRepairs > 0)
+                        {
+                            <span class="admin-nav__count" title="Yeni başvuru">@newRepairs</span>
+                        }
+                    </a>
+                }
+                @if (Allowed(EditorPermissions.Suggestions))
+                {
                     <a asp-area="Admin" asp-controller="Suggestions" asp-action="Index"
                        class="admin-nav__link @Active("Suggestions")">
                         Dilek ve Öneriler

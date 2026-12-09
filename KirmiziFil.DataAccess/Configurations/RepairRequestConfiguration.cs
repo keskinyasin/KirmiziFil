@@ -8,6 +8,7 @@ public class RepairRequestConfiguration : IEntityTypeConfiguration<RepairRequest
 {
     public void Configure(EntityTypeBuilder<RepairRequest> builder)
     {
+        builder.Property(r => r.AdminNote).HasMaxLength(1000);
         builder.Property(r => r.FullName).HasMaxLength(100).IsRequired();
         builder.Property(r => r.Email).HasMaxLength(150).IsRequired();
         builder.Property(r => r.Phone).HasMaxLength(20);
