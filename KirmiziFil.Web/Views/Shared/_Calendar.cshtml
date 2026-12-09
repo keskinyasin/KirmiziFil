@@ -1,0 +1,243 @@
+﻿@model KirmiziFil.Web.ViewModels.CalendarMonthViewModel
+@using KirmiziFil.Dto
+@using KirmiziFil.Web.ViewModels
+@*
+    Aylık takvim: sitede /program, panelde /admin/takvim (IsAdmin).
+    Ay görünümü: bilgisayarda kutularda etiketler; telefonda noktalar ve altında gün listesi (bir güne dokununca o gün).
+    Liste görünümü: ayın günleri sırayla.
+*@
+@{
+    var m = Model;
+    var siteUrl = $"{Context.Request.Scheme}://{Context.Request.Host}";
+    var isList = m.View == "liste";
+
+    string StateLabel(CalendarEntryDto e) => e.State switch
+    {
+        ContentState.Draft => "Taslak",
+        ContentState.PendingReview => "Onay bekliyor",
+        ContentState.ChangesRequested => "Düzeltme istendi",
+        _ => ""
+    };
+
+    string ChipClass(CalendarEntryDto e) =>
+        $"cal-chip cal-chip--{e.KindSlug}{(e.IsPublished ? "" : " is-draft")}{(e.IsCancelled ? " is-cancelled" : "")}{(e.IsPast ? " is-past" : "")}";
+
+    string ChipUrl(CalendarEntryDto e) => !m.IsAdmin
+        ? e.PublicPath
+        : e.IsPublished && e.HasRegistration ? $"/admin/{e.AdminSlug}/{e.ActivityId}/kayitlar" : $"/admin/{e.AdminSlug}/{e.ActivityId}";
+
+    var rootClass = "cal" + (isList ? " cal--list" : "") + (m.IsAdmin ? " cal--admin" : "");
+
+    string DayClass(CalendarDay d) => "cal__day" + (d.InMonth ? "" : " is-out") + (d.IsToday ? " is-today" : "") + (d.Entries.Count > 0 ? " has-entries" : "");
+    string AgendaClass(CalendarDay d) => "cal__agenda-day" + (d.Entries.Count == 0 ? " is-empty" : "") + (d.IsToday ? " is-today" : "");
+    string ItemClass(CalendarEntryDto e) => $"cal-item cal-item--{e.KindSlug}" + (e.IsCancelled ? " is-cancelled" : "") + (e.IsPublished ? "" : " is-draft");
+    string DayLabel(CalendarDay d) => CalendarMonthViewModel.DayTitle(d.Date) + (d.Entries.Count > 0 ? $", {d.Entries.Count} buluşma" : "");
+    string DayHeading(CalendarDay d) => CalendarMonthViewModel.DayTitle(d.Date) + (d.IsToday ? " · Bugün" : "");
+    string GoogleText(CalendarEntryDto e) => "Google Takvim" + (e.Lesson is not null ? " (bu ders)" : "");
+    string IcsText(CalendarEntryDto e) => "Telefon / Outlook" + (e.LessonCount > 1 ? (e.Kind == CalendarKind.Course ? " (tüm dersler)" : " (tüm buluşmalar)") : "");
+    string NewUrl((string Text, string Path) link, CalendarDay d) => $"{link.Path}?tarih={d.Key}";
+
+    string Counts(CalendarEntryDto e) => !e.HasRegistration
+        ? ""
+        : (e.Capacity is int c ? $"{e.Confirmed}/{c}" : $"{e.Confirmed} kayıt") + (e.Waitlisted > 0 ? $" · {e.Waitlisted} bekliyor" : "");
+}
+
+<div class="@rootClass" data-calendar>
+
+    <div class="cal__toolbar">
+        <div class="cal__nav">
+            <a class="cal__arrow" href="@m.PrevUrl" aria-label="Önceki ay">‹</a>
+            <h2 class="cal__title">@m.Title</h2>
+            <a class="cal__arrow" href="@m.NextUrl" aria-label="Sonraki ay">›</a>
+            @if (m.Year != DateTime.Today.Year || m.Month != DateTime.Today.Month)
+            {
+                <a class="cal__today" href="@m.TodayUrl">Bugün</a>
+            }
+        </div>
+        <div class="cal__views" role="group" aria-label="Görünüm">
+            <a href="@m.Url(view: "ay")" class="cal__view" aria-current="@(isList ? null : "page")">Ay</a>
+            <a href="@m.Url(view: "liste")" class="cal__view" aria-current="@(isList ? "page" : null)">Liste</a>
+        </div>
+    </div>
+
+    <div class="cal__filters" role="group" aria-label="Türe göre süz">
+        <a href="@m.Url(clearFilter: true)" class="cal__filter" aria-current="@(m.Filter is null ? "page" : null)">Tümü</a>
+        @foreach (var kind in m.Kinds)
+        {
+            <a href="@m.Url(filter: kind)" class="cal__filter cal__filter--@CalendarKinds.Slug(kind)"
+               aria-current="@(m.Filter == kind ? "page" : null)">@CalendarKinds.Name(kind)</a>
+        }
+    </div>
+
+    @if (!isList)
+    {
+        <div class="cal__grid">
+            <div class="cal__weekdays" aria-hidden="true">
+                @for (var i = 0; i < 7; i++)
+                {
+                    <span>@CalendarMonthViewModel.WeekdayShort(i)</span>
+                }
+            </div>
+            @foreach (var week in m.Weeks)
+            {
+                <div class="cal__week">
+                    @foreach (var day in week.Days)
+                    {
+                        <div class="@DayClass(day)">
+                            <a class="cal__daynum" href="@("#gun-" + day.Key)" data-cal-day="@day.Key" aria-label="@DayLabel(day)">@day.Date.Day</a>
+
+                            @if (day.Entries.Count > 0)
+                            {
+                                <span class="cal__dots" aria-hidden="true">
+                                    @foreach (var e in day.Entries.Take(4))
+                                    {
+                                        <i class="cal__dot cal__dot--@e.KindSlug"></i>
+                                    }
+                                </span>
+                                <ul class="cal__chips">
+                                    @foreach (var e in day.Entries)
+                                    {
+                                        <li>
+                                            <a href="@ChipUrl(e)" class="@ChipClass(e)" title="@e.DisplayTitle">
+                                                <time>@e.Start.ToString("HH\\:mm")</time>
+                                                @if (m.IsAdmin && e.NeedsDecision)
+                                                {
+                                                    <span aria-label="Karar bekliyor">⚠</span>
+                                                }
+                                                <span class="cal-chip__title">@e.DisplayTitle</span>
+                                            </a>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+
+                            @if (m.IsAdmin && m.NewLinks.Count > 0 && day.Date >= DateTime.Today)
+                            {
+                                <details class="cal__add">
+                                    <summary aria-label="@(CalendarMonthViewModel.DayTitle(day.Date) + " için yeni ekle")">+</summary>
+                                    <div class="cal__add-menu">
+                                        @foreach (var link in m.NewLinks)
+                                        {
+                                            <a href="@NewUrl(link, day)">Yeni @link.Text.ToLower()</a>
+                                        }
+                                    </div>
+                                </details>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    }
+
+    <div class="cal__agenda" data-cal-agenda>
+        <div class="cal__agenda-head" data-cal-agenda-head hidden>
+            <strong data-cal-agenda-title></strong>
+            <button type="button" class="cal__show-all" data-cal-show-all>Tüm ay</button>
+        </div>
+
+        @if (!m.HasEntries)
+        {
+            <p class="cal__empty" data-cal-empty>
+                @(m.Filter is null ? "Bu ay için henüz program yok." : $"Bu ay için {CalendarKinds.Name(m.Filter.Value).ToLower()} yok.")
+                @if (!m.IsAdmin)
+                {
+                    <text>Bir sonraki aya göz atabilir ya da <a href="/kayitlarim">Kayıtlarım</a>'a bakabilirsin.</text>
+                }
+            </p>
+        }
+
+        @foreach (var day in m.Days)
+        {
+            <section class="@AgendaClass(day)" id="@("gun-" + day.Key)" data-cal-date="@day.Key">
+                <h3 class="cal__agenda-date">@DayHeading(day)</h3>
+
+                @if (day.Entries.Count == 0)
+                {
+                    <p class="cal__agenda-none">Bu gün için program yok.</p>
+                }
+
+                <ul class="cal__items">
+                    @foreach (var e in day.Entries)
+                    {
+                        <li class="@ItemClass(e)">
+                            <div class="cal-item__time">@CalendarMonthViewModel.Time(e)</div>
+                            <div class="cal-item__body">
+                                <span class="cal-item__kind">@e.KindName</span>
+                                @if (e.IsCancelled)
+                                {
+                                    <span class="cal-item__badge cal-item__badge--cancelled">İptal edildi</span>
+                                }
+                                @if (m.IsAdmin && !e.IsPublished)
+                                {
+                                    <span class="cal-item__badge">@StateLabel(e)</span>
+                                }
+                                @if (m.IsAdmin && e.NeedsDecision)
+                                {
+                                    <span class="cal-item__badge cal-item__badge--warn">⚠ Karar bekliyor</span>
+                                }
+                                <h4 class="cal-item__title"><a href="@ChipUrl(e)">@e.DisplayTitle</a></h4>
+                                @if (!string.IsNullOrWhiteSpace(e.Topic) && e.Kind == CalendarKind.Course)
+                                {
+                                    <p class="cal-item__meta">@e.Topic</p>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(e.Location))
+                                {
+                                    <p class="cal-item__meta">@e.Location</p>
+                                }
+
+                                @if (m.IsAdmin)
+                                {
+                                    if (e.HasRegistration)
+                                    {
+                                        <p class="cal-item__meta"><strong>@Counts(e)</strong></p>
+                                    }
+                                    <p class="cal-item__links">
+                                        <a href="/admin/@e.AdminSlug/@e.ActivityId">Düzenle</a>
+                                        @if (e.HasRegistration)
+                                        {
+                                            <a href="/admin/@e.AdminSlug/@e.ActivityId/kayitlar">Kayıtlar</a>
+                                        }
+                                        @if (e.IsPublished)
+                                        {
+                                            <a href="@e.PublicPath" target="_blank" rel="noopener">Sitede gör ↗</a>
+                                        }
+                                    </p>
+                                }
+                                else
+                                {
+                                    if (e.SpotsText is string spots)
+                                    {
+                                        <p class="cal-item__spots">@spots</p>
+                                    }
+                                    if (!e.IsCancelled && !e.IsPast)
+                                    {
+                                        <details class="cal-item__add">
+                                            <summary>Takvime ekle</summary>
+                                            <div class="cal-item__add-menu">
+                                                <a href="@CalendarMonthViewModel.GoogleUrl(e, siteUrl)" target="_blank" rel="noopener">@GoogleText(e)</a>
+                                                <a href="@CalendarMonthViewModel.IcsUrl(e)" download>@IcsText(e)</a>
+                                            </div>
+                                        </details>
+                                    }
+                                }
+                            </div>
+                        </li>
+                    }
+                </ul>
+
+                @if (m.IsAdmin && m.NewLinks.Count > 0 && day.Date >= DateTime.Today)
+                {
+                    <p class="cal__agenda-add">
+                        <span>Bu güne ekle:</span>
+                        @foreach (var link in m.NewLinks)
+                        {
+                            <a href="@NewUrl(link, day)">+ @link.Text</a>
+                        }
+                    </p>
+                }
+            </section>
+        }
+    </div>
+
+</div>

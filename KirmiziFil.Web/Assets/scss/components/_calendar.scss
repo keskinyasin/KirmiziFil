@@ -1,0 +1,614 @@
+/* ==========================================
+   TAKVİM (sitede /program, panelde /admin/takvim)
+   Renk türü anlatır: atölye hardal, kurs mavi, etkinlik yeşil, Repair kırmızı.
+========================================== */
+
+@use "sass:list";
+@use "../abstracts/colors" as *;
+@use "../abstracts/spacing" as *;
+@use "../abstracts/typography" as *;
+@use "../abstracts/radius" as *;
+@use "../abstracts/mixins" as *;
+
+$cal-colors: (
+    "atolye": ($mustard-500, $neutral-900),
+    "kurs": ($blue-500, #FFFFFF),
+    "etkinlik": ($green-500, #FFFFFF),
+    "repair": ($red-500, #FFFFFF)
+);
+
+.cal [hidden] {
+    display: none !important;
+}
+
+.cal {
+    --cal-line: #{$neutral-200};
+}
+
+// ---------- Üst çubuk ----------
+
+.cal__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-12;
+    margin-bottom: $space-12;
+}
+
+.cal__nav {
+    display: flex;
+    align-items: center;
+    gap: $space-8;
+}
+
+.cal__title {
+    min-width: 9ch;
+    margin: 0;
+    font-family: $font-heading;
+    font-size: $text-xl;
+    font-weight: 800;
+    text-align: center;
+    text-transform: capitalize;
+
+    @include md {
+        font-size: $text-2xl;
+    }
+}
+
+.cal__arrow,
+.cal__today,
+.cal__view,
+.cal__filter,
+.cal__show-all {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 $space-12;
+    border: 1px solid $neutral-300;
+    border-radius: $radius-pill;
+    background-color: $color-surface;
+    color: $color-text;
+    font: inherit;
+    font-size: $text-sm;
+    font-weight: $font-semibold;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+        border-color: $neutral-500;
+    }
+
+    &:focus-visible {
+        outline: 3px solid $blue-400;
+        outline-offset: 2px;
+    }
+}
+
+.cal__arrow {
+    width: 40px;
+    padding: 0;
+    font-size: $text-xl;
+    line-height: 1;
+}
+
+.cal__views {
+    display: inline-flex;
+
+    .cal__view {
+        border-radius: 0;
+
+        &:first-child {
+            border-radius: $radius-pill 0 0 $radius-pill;
+        }
+
+        &:last-child {
+            margin-left: -1px;
+            border-radius: 0 $radius-pill $radius-pill 0;
+        }
+    }
+}
+
+.cal__view[aria-current="page"],
+.cal__filter[aria-current="page"] {
+    border-color: $neutral-900;
+    background-color: $neutral-900;
+    color: #FFFFFF;
+}
+
+.cal__filters {
+    display: flex;
+    gap: $space-8;
+    margin-bottom: $space-16;
+    padding-bottom: $space-4;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.cal__filter {
+    flex-shrink: 0;
+    gap: $space-8;
+}
+
+@each $name, $pair in $cal-colors {
+    .cal__filter--#{$name}::before {
+        content: "";
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background-color: list.nth($pair, 1);
+    }
+
+    .cal__dot--#{$name} {
+        background-color: list.nth($pair, 1);
+    }
+
+    .cal .cal-chip--#{$name} {
+        border-color: list.nth($pair, 1);
+        background-color: list.nth($pair, 1);
+        color: list.nth($pair, 2);
+
+        &.is-draft {
+            background-color: $color-surface;
+            color: $color-text;
+        }
+    }
+
+    .cal .cal-item--#{$name} {
+        border-left-color: list.nth($pair, 1);
+
+        .cal-item__kind {
+            @if $name == "atolye" {
+                color: $mustard-800;
+            } @else {
+                color: list.nth($pair, 1);
+            }
+        }
+    }
+}
+
+// ---------- Ay ızgarası ----------
+
+.cal__grid {
+    border: 1px solid var(--cal-line);
+    border-radius: $radius-sm;
+    background-color: $color-surface;
+    overflow: hidden;
+}
+
+.cal__weekdays,
+.cal__week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.cal__weekdays {
+    border-bottom: 1px solid var(--cal-line);
+    background-color: $neutral-50;
+
+    span {
+        padding: $space-8 0;
+        font-size: $text-xs;
+        font-weight: $font-bold;
+        text-align: center;
+        text-transform: uppercase;
+        color: $color-text-muted;
+    }
+}
+
+.cal__week + .cal__week {
+    border-top: 1px solid var(--cal-line);
+}
+
+.cal__day {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    min-height: 56px;
+    padding: $space-4 2px;
+
+    & + & {
+        border-left: 1px solid var(--cal-line);
+    }
+
+    &.is-out {
+        background-color: $neutral-50;
+
+        .cal__daynum {
+            color: $neutral-400;
+        }
+    }
+
+    @include md {
+        align-items: stretch;
+        min-height: 118px;
+        padding: $space-4;
+    }
+}
+
+.cal__daynum {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: $color-text;
+    font-size: $text-sm;
+    font-weight: $font-semibold;
+    text-decoration: none;
+
+    .is-today & {
+        background-color: $red-500;
+        color: #FFFFFF;
+    }
+
+    &.is-selected {
+        box-shadow: 0 0 0 2px $neutral-900;
+    }
+
+    @include md {
+        width: 28px;
+        height: 28px;
+        font-size: $text-xs;
+        pointer-events: none;
+    }
+}
+
+.cal__dots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3px;
+
+    @include md {
+        display: none;
+    }
+}
+
+.cal__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.cal__chips {
+    display: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        min-width: 0;
+    }
+
+    @include md {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 3px;
+    }
+}
+
+.cal-chip {
+    display: flex;
+    gap: 4px;
+    min-width: 0;
+    padding: 2px 6px;
+    border: 1px solid transparent;
+    border-radius: $radius-xs;
+    font-size: 12px;
+    line-height: 1.35;
+    text-decoration: none;
+
+    time {
+        flex-shrink: 0;
+        font-variant-numeric: tabular-nums;
+        font-weight: $font-bold;
+    }
+
+    &.is-draft {
+        border-style: dashed;
+    }
+
+    &.is-cancelled .cal-chip__title {
+        text-decoration: line-through;
+    }
+
+    &.is-past,
+    &.is-cancelled {
+        opacity: 0.6;
+    }
+
+    &:hover {
+        filter: brightness(0.95);
+    }
+}
+
+.cal-chip__title {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+// Panel: güne yeni ekle (bilgisayarda kutunun sağ üstünde)
+.cal__add {
+    display: none;
+    position: absolute;
+    top: $space-4;
+    right: $space-4;
+
+    summary {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        color: $color-text-muted;
+        font-weight: $font-bold;
+        list-style: none;
+        cursor: pointer;
+        opacity: 0;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+    }
+
+    &[open] summary,
+    .cal__day:hover & summary,
+    summary:focus-visible {
+        opacity: 1;
+        background-color: $neutral-100;
+    }
+
+    @include md {
+        display: block;
+    }
+}
+
+.cal__add-menu {
+    position: absolute;
+    top: 28px;
+    right: 0;
+    z-index: 5;
+    display: grid;
+    min-width: 150px;
+    padding: $space-4;
+    border: 1px solid var(--cal-line);
+    border-radius: $radius-sm;
+    background-color: $color-surface;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+
+    a {
+        padding: $space-8;
+        border-radius: $radius-xs;
+        color: $color-text;
+        font-size: $text-sm;
+        text-decoration: none;
+
+        &:hover {
+            background-color: $neutral-100;
+        }
+    }
+}
+
+// ---------- Gün listesi ----------
+
+.cal__agenda {
+    margin-top: $space-16;
+    scroll-margin-top: 80px;
+}
+
+// Bilgisayarda ay görünümünde liste gizli (etiketler kutularda)
+@include md {
+    .cal:not(.cal--list) .cal__agenda {
+        display: none;
+    }
+}
+
+.cal__agenda-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-8;
+    margin-bottom: $space-8;
+}
+
+.cal__empty {
+    padding: $space-24;
+    border-radius: $radius-sm;
+    background-color: $color-surface;
+    text-align: center;
+    color: $color-text-muted;
+}
+
+.cal__agenda-day {
+    scroll-margin-top: 80px;
+
+    & + & {
+        margin-top: $space-16;
+    }
+
+    &.is-empty {
+        display: none;
+    }
+}
+
+.cal__agenda.is-filtered {
+    .cal__agenda-day {
+        display: none;
+    }
+
+    .cal__agenda-day.is-selected {
+        display: block;
+        margin-top: 0;
+    }
+
+    .cal__agenda-date {
+        display: none;
+    }
+}
+
+.cal__agenda-date {
+    margin: 0 0 $space-8;
+    font-size: $text-md;
+    font-weight: $font-bold;
+    text-transform: capitalize;
+
+    .is-today > & {
+        color: $red-600;
+    }
+}
+
+.cal__agenda-none {
+    margin: 0 0 $space-8;
+    color: $color-text-muted;
+}
+
+.cal__items {
+    display: grid;
+    gap: $space-8;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cal-item {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: $space-12;
+    padding: $space-12 $space-16;
+    border: 1px solid var(--cal-line);
+    border-left: 6px solid $neutral-300;
+    border-radius: $radius-sm;
+    background-color: $color-surface;
+
+    &.is-draft {
+        border-style: dashed;
+        border-left-style: solid;
+    }
+
+    &.is-cancelled .cal-item__title {
+        text-decoration: line-through;
+        opacity: 0.7;
+    }
+
+    @include md {
+        grid-template-columns: 7rem minmax(0, 1fr);
+    }
+}
+
+.cal-item__time {
+    font-size: $text-sm;
+    font-weight: $font-bold;
+    font-variant-numeric: tabular-nums;
+}
+
+.cal-item__kind {
+    margin-right: $space-4;
+    font-size: $text-xs;
+    font-weight: $font-bold;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.cal-item__badge {
+    display: inline-block;
+    margin-right: $space-4;
+    padding: 0 $space-8;
+    border-radius: $radius-pill;
+    background-color: $neutral-100;
+    font-size: $text-xs;
+    font-weight: $font-semibold;
+
+    &--cancelled {
+        background-color: $neutral-800;
+        color: #FFFFFF;
+    }
+
+    &--warn {
+        background-color: $red-100;
+        color: $red-800;
+    }
+}
+
+.cal-item__title {
+    margin: $space-4 0 2px;
+    font-size: $text-md;
+    font-weight: $font-bold;
+    line-height: 1.3;
+
+    a {
+        color: inherit;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+.cal-item__meta,
+.cal-item__spots {
+    margin: 0;
+    font-size: $text-sm;
+    color: $color-text-muted;
+}
+
+.cal-item__spots {
+    font-weight: $font-bold;
+    color: $red-600;
+}
+
+.cal-item__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-12;
+    margin: $space-4 0 0;
+    font-size: $text-sm;
+    font-weight: $font-semibold;
+}
+
+.cal-item__add {
+    margin-top: $space-4;
+    font-size: $text-sm;
+
+    summary {
+        display: inline-block;
+        font-weight: $font-semibold;
+        color: $red-600;
+        cursor: pointer;
+    }
+}
+
+.cal-item__add-menu {
+    display: grid;
+    gap: $space-4;
+    margin-top: $space-4;
+    padding-left: $space-12;
+}
+
+.cal__agenda-add {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-8 $space-12;
+    margin: $space-8 0 0;
+    font-size: $text-sm;
+
+    span {
+        color: $color-text-muted;
+    }
+
+    a {
+        font-weight: $font-semibold;
+    }
+}
+
+// Panelde boş günler de seçilip eklenebilir: seçilince görünür
+.cal--admin .cal__agenda.is-filtered .cal__agenda-day.is-empty.is-selected {
+    display: block;
+}

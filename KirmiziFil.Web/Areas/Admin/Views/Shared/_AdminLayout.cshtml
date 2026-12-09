@@ -38,6 +38,10 @@
     if (Allowed(EditorPermissions.Workshops)) newLinks.Add(("/admin/atolyeler/yeni", "Yeni atölye"));
     if (Allowed(EditorPermissions.Courses)) newLinks.Add(("/admin/kurslar/yeni", "Yeni kurs"));
     if (Allowed(EditorPermissions.Events)) newLinks.Add(("/admin/etkinlikler/yeni", "Yeni etkinlik"));
+    if (Allowed(EditorPermissions.Workshops) || Allowed(EditorPermissions.Courses) || Allowed(EditorPermissions.Events))
+    {
+        newLinks.Add(("/admin/takvim", "📅 Takvimde gün seçerek"));
+    }
 
     // Editörde ikinci sekme: izinli ilk içerik bölümü
     var contentTab = Allowed(EditorPermissions.Blog) ? ("/admin/blog", "Blog", "Blog")
@@ -104,6 +108,10 @@
                         <span class="admin-nav__count admin-nav__count--danger" title="Karar bekleyen atölye/etkinlik">@dueDecisions</span>
                     }
                 </a>
+                @if (Allowed(EditorPermissions.Workshops) || Allowed(EditorPermissions.Courses) || Allowed(EditorPermissions.Events))
+                {
+                    <a href="/admin/takvim" class="admin-nav__link @Active("Calendar")">Takvim</a>
+                }
                 @if (isAdmin)
                 {
                     <a href="/admin/onay" class="admin-nav__link @Active("Review")">
