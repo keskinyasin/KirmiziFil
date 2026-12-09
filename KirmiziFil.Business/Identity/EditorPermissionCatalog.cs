@@ -15,6 +15,7 @@ public static class EditorPermissionCatalog
         new Item(EditorPermissions.Courses, "Kurslar", "Kurs ekler, onaya gönderir"),
         new Item(EditorPermissions.SiteContent, "Sayfa metinleri", "Sitedeki sabit metinleri düzenler"),
         new Item(EditorPermissions.Suggestions, "Dilek ve öneriler", "Gelen mesajları okur ve yanıtlar"),
+        new Item(EditorPermissions.Repair, "Repair başvuruları", "Onarım başvurularını görür, başvuranla iletişime geçer, durumunu günceller"),
         new Item(EditorPermissions.Analytics, "İstatistikler", "Ziyaret ve tıklama sayılarını görür"),
         new Item(EditorPermissions.ShareEdit, "Paylaşım hazırlama", "Görseldeki yazıları ve sosyal medya metinlerini düzenler, onaya gönderir"),
         new Item(EditorPermissions.SharePublish, "Paylaşım yayınlama", "Onaylanmış görselleri indirir, metinleri kopyalar ve paylaşır")

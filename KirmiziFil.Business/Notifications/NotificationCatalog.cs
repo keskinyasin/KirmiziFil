@@ -16,6 +16,9 @@ public static class NotificationCatalog
         /// <summary>Yöneticiler ve "Dilek ve öneriler" izni olan editörler.</summary>
         SuggestionReaders,
 
+        /// <summary>Yöneticiler ve "Repair başvuruları" izni olan editörler.</summary>
+        RepairReaders,
+
         /// <summary>Kişiye özel (içeriği hazırlayan); herkes tercih edebilir.</summary>
         Personal
     }
@@ -37,6 +40,8 @@ public static class NotificationCatalog
             "Sitede atölye, kurs ya da etkinliğe yeni kayıt olduğunda (kişisel veri; yalnızca yöneticiler)", Audience.Admins, NotificationChannels.Panel),
         new Item(NotificationType.SuggestionNew, "Yeni dilek ve öneri",
             "Ziyaretçiler /oneriler sayfasından mesaj gönderdiğinde", Audience.SuggestionReaders, PanelPush),
+        new Item(NotificationType.RepairRequestNew, "Yeni Repair başvurusu",
+            "Sitedeki Repair formundan onarım başvurusu geldiğinde", Audience.RepairReaders, PanelPush),
         new Item(NotificationType.ReviewDecided, "İçeriğimin onay sonucu",
             "Onaya gönderdiğin içerik onaylandığında ya da düzeltme istendiğinde", Audience.Personal, All),
         new Item(NotificationType.ShareDecided, "Paylaşımımın onay sonucu",
@@ -50,6 +55,7 @@ public static class NotificationCatalog
     {
         Audience.Admins => isAdmin,
         Audience.SuggestionReaders => isAdmin || (permissions & EditorPermissions.Suggestions) != 0,
+        Audience.RepairReaders => isAdmin || (permissions & EditorPermissions.Repair) != 0,
         _ => true
     };
 }

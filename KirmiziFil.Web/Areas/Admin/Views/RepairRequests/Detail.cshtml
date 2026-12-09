@@ -1,0 +1,106 @@
+﻿@model RepairDetailViewModel
+
+@{
+    ViewData["Title"] = "Repair başvurusu";
+    var r = Model.Request;
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var subject = Uri.EscapeDataString($"Kırmızı Fil Repair – {r.ItemName}");
+    var phoneDigits = new string((r.Phone ?? "").Where(char.IsDigit).ToArray());
+
+    // WhatsApp için uluslararası biçim: 05xx… → 905xx…
+    var whatsapp = phoneDigits.Length == 11 && phoneDigits.StartsWith('0') ? "9" + phoneDigits
+        : phoneDigits.Length == 10 && phoneDigits.StartsWith('5') ? "90" + phoneDigits
+        : phoneDigits;
+}
+
+<div class="admin-header">
+    <p><a asp-action="Index" class="admin-back">← Tüm başvurular</a></p>
+    <h1 class="admin-header__title">@r.ItemName</h1>
+    <p class="admin-header__text">
+        <span class="admin-badge">@r.ItemCategory</span>
+        <span class="admin-badge @RepairLabels.BadgeClass(r.Status)">@RepairLabels.Status(r.Status)</span>
+        · @r.CreatedAt.ToString("d MMMM yyyy HH:mm", tr)
+    </p>
+</div>
+
+<div class="admin-card">
+    <h2 class="admin-card__title">Sorun</h2>
+    <p class="admin-quote">@r.ProblemDescription</p>
+
+    @if (r.EventTitle is not null)
+    {
+        <p>
+            <strong>Seçilen buluşma:</strong>
+            <a href="/admin/etkinlikler/@(r.EventId)">@r.EventTitle</a>
+            · @r.EventDate?.ToString("d MMMM dddd HH:mm", tr)
+        </p>
+    }
+</div>
+
+<div class="admin-card">
+    <h2 class="admin-card__title">Başvuran</h2>
+    <p>
+        <strong>@r.FullName</strong><br />
+        <a href="mailto:@r.Email">@r.Email</a>
+        @if (!string.IsNullOrEmpty(r.Phone))
+        {
+            <br /><a href="tel:@r.Phone">@r.Phone</a>
+        }
+    </p>
+
+    <div class="admin-header__buttons repair-contact">
+        <a href="@($"mailto:{r.Email}?subject={subject}")" class="btn btn--primary btn--sm">E-posta gönder</a>
+        @if (!string.IsNullOrEmpty(r.Phone))
+        {
+            <a href="tel:@r.Phone" class="btn btn--outline btn--sm">Ara</a>
+            @if (whatsapp.Length >= 10)
+            {
+                <a href="https://wa.me/@whatsapp" target="_blank" rel="noopener" class="btn btn--outline btn--sm">WhatsApp</a>
+            }
+        }
+    </div>
+</div>
+
+<div class="admin-card admin-card--narrow">
+
+    <h2 class="admin-card__title">Durum ve not</h2>
+
+    <form asp-action="Detail" asp-route-id="@r.Id" method="post" class="form">
+
+        <div class="form__group">
+            <label for="repair-status" class="form__label">Durum</label>
+            <select id="repair-status" name="status" class="form__select">
+                @foreach (var status in RepairLabels.Statuses)
+                {
+                    if (status == Model.Status)
+                    {
+                        <option value="@status" selected>@RepairLabels.Status(status)</option>
+                    }
+                    else
+                    {
+                        <option value="@status">@RepairLabels.Status(status)</option>
+                    }
+                }
+            </select>
+            <span class="admin-hint">Başvuranla konuştuysan "İletişime geçildi", onarım bittiyse "Tamamlandı".</span>
+        </div>
+
+        <div class="form__group">
+            <label for="repair-note" class="form__label">Ekip notu</label>
+            <textarea id="repair-note" name="adminNote" class="form__textarea" rows="4" maxlength="1000"
+                      placeholder="Örn. Ahmet ilgileniyor; 14 Aralık buluşmasına getirecek.">@Model.AdminNote</textarea>
+            <span class="admin-hint">Yalnızca panel kullanıcıları görür.</span>
+        </div>
+
+        <div>
+            <button type="submit" class="btn btn--primary btn--md">Kaydet</button>
+        </div>
+
+    </form>
+
+    @if (r.UpdatedAt is not null)
+    {
+        <p class="admin-hint">Son güncelleme: @r.UpdatedAt.Value.ToString("d MMMM HH:mm", tr)</p>
+    }
+
+</div>

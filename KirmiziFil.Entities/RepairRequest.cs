@@ -21,6 +21,11 @@ public class RepairRequest : BaseEntity
     public RepairRequestStatus Status { get; set; } = RepairRequestStatus.New;
 
     public DateTime ConsentGivenAt { get; set; }
+
+    /// <summary>Ekip notu (yalnızca panelde): kim ilgileniyor, ne yapıldı.</summary>
+    public string? AdminNote { get; set; }
+
+    public DateTime? UpdatedAt { get; set; }
 }
 
 public enum RepairRequestStatus

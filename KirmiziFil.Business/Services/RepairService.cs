@@ -1,4 +1,5 @@
-﻿using KirmiziFil.DataAccess.Repositories;
+﻿using KirmiziFil.Business.Notifications;
+using KirmiziFil.DataAccess.Repositories;
 using KirmiziFil.Dto;
 using KirmiziFil.Entities;
 
@@ -19,13 +20,16 @@ public class RepairService : IRepairService
 
     private readonly IRepairRequestRepository _repairRequestRepository;
     private readonly IEventRepository _eventRepository;
+    private readonly INotificationCenter _center;
 
     public RepairService(
         IRepairRequestRepository repairRequestRepository,
-        IEventRepository eventRepository)
+        IEventRepository eventRepository,
+        INotificationCenter center)
     {
         _repairRequestRepository = repairRequestRepository;
         _eventRepository = eventRepository;
+        _center = center;
     }
 
     public IReadOnlyList<string> ItemCategories => Categories;
@@ -58,5 +62,9 @@ public class RepairService : IRepairService
         };
 
         await _repairRequestRepository.AddAsync(entity);
+
+        var eventTitle = eventId is int eid ? (await _eventRepository.GetByIdAsync(eid))?.Title : null;
+        await _center.NotifyAsync(NotificationRequests.NewRepairRequest(
+            entity.Id, entity.FullName, entity.ItemName, entity.ItemCategory, eventTitle));
     }
 }
