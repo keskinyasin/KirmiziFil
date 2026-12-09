@@ -177,6 +177,7 @@ public class RegistrationAdminService : IRegistrationAdminService
 
         registration.Status = RegistrationStatus.Cancelled;
         registration.StatusChangedAt = DateTime.Now;
+        registration.CancelledBy = byVisitor ? RegistrationCancellers.Visitor : RegistrationCancellers.Panel;
         await SaveAsync(target);
 
         var message = $"{registration.FullName} kaydı iptal edildi.";
@@ -237,6 +238,7 @@ public class RegistrationAdminService : IRegistrationAdminService
         // Geri alınan kayıt bekleme listesinin sonuna girer; yer varsa hemen onaylanır.
         registration.Status = info.HasFreeSpot ? RegistrationStatus.Confirmed : RegistrationStatus.Waitlisted;
         registration.StatusChangedAt = DateTime.Now;
+        registration.CancelledBy = null;
         registration.CreatedAt = registration.Status == RegistrationStatus.Waitlisted ? DateTime.Now : registration.CreatedAt;
 
         try

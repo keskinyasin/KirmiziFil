@@ -633,6 +633,10 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.Property<bool?>("Attended")
                         .HasColumnType("bit");
 
+                    b.Property<string>("CancelledBy")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
                     b.Property<DateTime>("ConsentGivenAt")
                         .HasColumnType("datetime2");
 
@@ -1502,6 +1506,10 @@ namespace KirmiziFil.DataAccess.Migrations
 
                     b.Property<bool?>("Attended")
                         .HasColumnType("bit");
+
+                    b.Property<string>("CancelledBy")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<DateTime>("ConsentGivenAt")
                         .HasColumnType("datetime2");

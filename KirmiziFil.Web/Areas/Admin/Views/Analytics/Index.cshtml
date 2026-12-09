@@ -1,13 +1,17 @@
-﻿@model AnalyticsReportDto
+﻿@model AnalyticsPageViewModel
+@using KirmiziFil.Web.Helpers
 
 @{
     ViewData["Title"] = "İstatistikler";
     var tr = new System.Globalization.CultureInfo("tr-TR");
+    var T = Model.Traffic;
+    var S = Model.Stats;
+    var section = Model.Section;
 
     // 90 günden uzun dönemlerde grafik haftalık toplanır.
-    var weekly = Model.Days > 90;
+    var weekly = T.Days > 90;
     var bars = weekly
-        ? Model.Daily
+        ? T.Daily
             .Select((d, i) => new { d, i })
             .GroupBy(x => x.i / 7)
             .Select(g => new DailyTrafficDto
@@ -17,7 +21,7 @@
                 Visitors = g.Sum(x => x.d.Visitors)
             })
             .ToList()
-        : Model.Daily;
+        : T.Daily;
 
     var maxViews = Math.Max(1, bars.Max(b => b.PageViews));
     var labelEvery = Math.Max(1, bars.Count / 8);
@@ -26,14 +30,14 @@
     var pagesList = new RankedListViewModel
     {
         Title = "En çok ziyaret edilen sayfalar",
-        Items = Model.TopPages,
+        Items = T.TopPages,
         Note = "Sayı: görüntüleme."
     };
 
     var postsList = new RankedListViewModel
     {
         Title = "En çok okunan yazılar",
-        Items = Model.TopPosts,
+        Items = T.TopPosts,
         ByVisitors = true,
         Note = "Sayı: okuma (aynı kişi aynı gün bir kez)."
     };
@@ -41,7 +45,7 @@
     var sourcesList = new RankedListViewModel
     {
         Title = "Nereden geliyorlar?",
-        Items = Model.Sources,
+        Items = T.Sources,
         ByVisitors = true,
         ShowDetail = false,
         Note = "Instagram paylaşımlarında bağlantının sonuna ?utm_source=instagram eklersen bu ziyaretler kesin olarak Instagram'a yazılır."
@@ -50,7 +54,7 @@
     var devicesList = new RankedListViewModel
     {
         Title = "Cihaz",
-        Items = Model.Devices,
+        Items = T.Devices,
         ByVisitors = true,
         ShowDetail = false
     };
@@ -58,100 +62,398 @@
     var clicksList = new RankedListViewModel
     {
         Title = "Tıklamalar",
-        Items = Model.ClickItems,
+        Items = T.ClickItems,
         ShowDetail = false,
         Note = "Sayının üzerine gelince tekil kişi sayısını görebilirsin."
     };
+
+    // ---------- Renkler (takvimle aynı) ----------
+    const string Mustard = "#C9971F", Blue = "#3D6BA3", Green = "#4F8065", Red = "#C94F3D", Petrol = "#1C403D", Gray = "#A9A59B";
+
+    string KindColor(CalendarKind k) => k switch
+    {
+        CalendarKind.Workshop => Mustard,
+        CalendarKind.Course => Blue,
+        CalendarKind.Repair => Red,
+        _ => Green
+    };
+
+    string ChangeText(int? change, bool points = false) => change switch
+    {
+        null => "",
+        > 0 => $"↑ {(points ? $"{change} puan" : $"%{change}")}",
+        < 0 => $"↓ {(points ? $"{-change} puan" : $"%{-change}")}",
+        _ => "değişmedi"
+    };
+
+    // Artışın iyi mi kötü mü olduğu: iptallerde artış kötü
+    string ChangeClass(int? change, bool higherIsBetter = true) => change switch
+    {
+        null or 0 => "",
+        > 0 => higherIsBetter ? "is-up" : "is-down",
+        _ => higherIsBetter ? "is-down" : "is-up"
+    };
+
+    string Period(string? key = null, int? days = null) => $"?gun={days ?? T.Days}&bolum={key ?? section}";
+
+    var periodName = T.Days == 365 ? "önceki 1 yıla" : $"önceki {T.Days} güne";
+
+    // ---------- Grafik verileri ----------
+    var outcome = new DonutChart(new List<DonutSlice>
+    {
+        new("Geldi", S.OutcomeAttended, Green),
+        new("Gelmedi", S.OutcomeAbsent, Red),
+        new("Yoklama alınmadı", S.OutcomeUnmarked, "#D2CFC7"),
+        new("Kaydını iptal etti", S.OutcomeCancelled, Gray)
+    },
+    S.OutcomeAttended + S.OutcomeAbsent == 0 ? "—" : $"%{Math.Round(S.OutcomeAttended * 100.0 / (S.OutcomeAttended + S.OutcomeAbsent))}",
+    "geldi");
+
+    var cancellations = new DonutChart(new List<DonutSlice>
+    {
+        new("Kendisi (Kayıtlarım)", S.CancelledByVisitor, Petrol),
+        new("Panelden", S.CancelledByPanel, Red),
+        new("Eski kayıtlar", S.CancelledUnknown, Gray)
+    }.Where(s => s.Label != "Eski kayıtlar" || s.Value > 0).ToList(),
+    S.Cancellations.Value.ToString(), "iptal");
+
+    var reminders = new DonutChart(new List<DonutSlice>
+    {
+        new("Bildirim", S.RemindersPush, Blue),
+        new("E-posta", S.RemindersEmail, Mustard),
+        new("Ulaşılamadı", S.RemindersNone, Gray)
+    },
+    (S.RemindersPush + S.RemindersEmail + S.RemindersNone).ToString(), "hatırlatma");
+
+    var kindRows = S.Kinds.Select(k => new BarRow(CalendarKinds.Name(k.Kind), k.Held, KindColor(k.Kind))).ToList();
+    var topRows = S.Top.Select(a => new BarRow(
+        $"{a.Title} · {a.Start.ToString("d MMM", tr)} ({a.Confirmed}{(a.Capacity is int c ? $"/{c}" : "")}{(a.Waitlisted > 0 ? $" +{a.Waitlisted} bekliyor" : "")})",
+        a.Confirmed + a.Waitlisted, KindColor(a.Kind), $"/admin/{a.AdminSlug}/{a.Id}/kayitlar")).ToList();
+    var topicRows = S.SuggestionTopics.Select(x => new BarRow(SuggestionLabels.Topic(x.Topic), x.Count, Green)).ToList();
+    var repairRows = S.RepairCategories.Select(x => new BarRow(x.Category, x.Count, Red)).ToList();
+
+    var monthMax = Math.Max(1, S.Monthly.Max(m => m.Total));
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
 }
 
 <div class="admin-header">
     <h1 class="admin-header__title">İstatistikler</h1>
     <p class="admin-header__text">
-        @Model.From.ToString("d MMMM yyyy", tr) – bugün.
-        Çerez kullanılmaz; aynı kişi aynı gün bir kez “ziyaret” sayılır.
+        @T.From.ToString("d MMMM yyyy", tr) – bugün. Kartlardaki oklar @periodName göre değişimi gösterir.
     </p>
 </div>
 
 <nav class="admin-tabs" aria-label="Dönem">
     @foreach (var option in AnalyticsController.PeriodOptions)
     {
-        <a asp-action="Index" asp-route-gun="@option"
-           class="admin-tabs__tab @(option == Model.Days ? "admin-tabs__tab--active" : "")">
+        <a href="@Period(days: option)" class="admin-tabs__tab @(option == T.Days ? "admin-tabs__tab--active" : "")">
             @(option == 365 ? "1 yıl" : $"{option} gün")
         </a>
     }
 </nav>
 
-<div class="admin-tiles">
-    <div class="admin-tile admin-tile--green">
-        <span class="admin-tile__title">Ziyaret</span>
-        <span class="admin-tile__value">@Model.Visitors.ToString("N0", tr)</span>
-        <span class="admin-tile__text">günlük tekil ziyaretçi toplamı</span>
-    </div>
-    <div class="admin-tile admin-tile--petrol">
-        <span class="admin-tile__title">Sayfa görüntüleme</span>
-        <span class="admin-tile__value">@Model.PageViews.ToString("N0", tr)</span>
-        <span class="admin-tile__text">açılan sayfa sayısı</span>
-    </div>
-    <div class="admin-tile admin-tile--blue">
-        <span class="admin-tile__title">Blog okuma</span>
-        <span class="admin-tile__value">@Model.BlogReads.ToString("N0", tr)</span>
-        <span class="admin-tile__text">yazı başına günde bir kez</span>
-    </div>
-    <div class="admin-tile admin-tile--red">
-        <span class="admin-tile__title">Tıklama</span>
-        <span class="admin-tile__value">@Model.Clicks.ToString("N0", tr)</span>
-        <span class="admin-tile__text">işaretli butonlarda</span>
-    </div>
-</div>
+<nav class="stat-sections" aria-label="Bölüm">
+    @foreach (var (key, name) in AnalyticsPageViewModel.Sections)
+    {
+        <a href="@Period(key)" class="stat-sections__tab" aria-current="@(key == section ? "page" : null)">@name</a>
+    }
+</nav>
 
-<section class="admin-card">
-
-    <div class="admin-chart__head">
-        <h2 class="admin-card__title">@(weekly ? "Haftalık" : "Günlük") trafik</h2>
-        <div class="admin-chart__legend">
-            <span class="admin-chart__key admin-chart__key--views">Sayfa görüntüleme</span>
-            <span class="admin-chart__key admin-chart__key--visitors">Ziyaret</span>
+@if (section == "genel" || section == "etkinlikler")
+{
+    <div class="stat-cards">
+        @if (section == "genel")
+        {
+            <div class="stat-card">
+                <span class="stat-card__title">Ziyaret</span>
+                <span class="stat-card__value">@T.Visitors.ToString("N0", tr)</span>
+                <span class="stat-card__text">günlük tekil ziyaretçi</span>
+            </div>
+        }
+        <div class="stat-card">
+            <span class="stat-card__title">Kayıt</span>
+            <span class="stat-card__value">@S.Registrations.Value</span>
+            <span class="stat-card__change @ChangeClass(S.Registrations.Change)">@ChangeText(S.Registrations.Change)</span>
+            <span class="stat-card__text">@S.Waitlisted bekleme listesinde</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-card__title">Katılım oranı</span>
+            <span class="stat-card__value">@(S.AttendanceRate.Value is int rate ? $"%{rate}" : "—")</span>
+            <span class="stat-card__change @ChangeClass(S.AttendanceRate.Change)">@ChangeText(S.AttendanceRate.Change, points: true)</span>
+            <span class="stat-card__text">yoklama alınanlarda gelenler</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-card__title">Kaydını iptal eden</span>
+            <span class="stat-card__value">@S.Cancellations.Value</span>
+            <span class="stat-card__change @ChangeClass(S.Cancellations.Change, higherIsBetter: false)">@ChangeText(S.Cancellations.Change)</span>
+            <span class="stat-card__text">@S.CancelledByVisitor kendisi · @S.CancelledByPanel panelden</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-card__title">@(section == "genel" ? "Gelen öneri" : "Buluşma")</span>
+            @if (section == "genel")
+            {
+                <span class="stat-card__value">@S.Suggestions.Value</span>
+                <span class="stat-card__change @ChangeClass(S.Suggestions.Change)">@ChangeText(S.Suggestions.Change)</span>
+                <span class="stat-card__text">@(S.SuggestionsUnread > 0 ? $"{S.SuggestionsUnread} okunmamış" : "hepsi okundu")</span>
+            }
+            else
+            {
+                <span class="stat-card__value">@S.Held</span>
+                <span class="stat-card__text">yapıldı · @S.Upcoming yaklaşıyor · @S.CancelledActivities iptal</span>
+            }
         </div>
     </div>
 
-    <div class="admin-chart" role="img"
-         aria-label="@(weekly ? "Haftalık" : "Günlük") sayfa görüntüleme ve ziyaret grafiği">
-        @for (var i = 0; i < bars.Count; i++)
-        {
-            var bar = bars[i];
-            var viewsHeight = (bar.PageViews * 100.0 / maxViews).ToString("0.#", invariant);
-            var visitorsHeight = (bar.Visitors * 100.0 / maxViews).ToString("0.#", invariant);
-            var title = $"{bar.Date.ToString(weekly ? "d MMM" : "d MMM ddd", tr)}{(weekly ? " haftası" : "")}: {bar.PageViews} görüntüleme, {bar.Visitors} ziyaret";
-
-            <div class="admin-chart__col" title="@title">
-                <div class="admin-chart__bars">
-                    <span class="admin-chart__bar admin-chart__bar--views" style="height: @(viewsHeight)%"></span>
-                    <span class="admin-chart__bar admin-chart__bar--visitors" style="height: @(visitorsHeight)%"></span>
-                </div>
-                <span class="admin-chart__label">@(i % labelEvery == 0 ? bar.Date.ToString("d MMM", tr) : "")</span>
+    <div class="stat-grid">
+        <section class="admin-card stat-grid__wide">
+            <div class="admin-chart__head">
+                <h2 class="admin-card__title">Aylık kayıtlar <small class="admin-hint">(son 12 ay)</small></h2>
+                <ul class="stat-legend stat-legend--inline">
+                    <li><i style="background-color: @Mustard"></i>Atölye</li>
+                    <li><i style="background-color: @Blue"></i>Kurs</li>
+                    <li><i style="background-color: @Green"></i>Etkinlik</li>
+                </ul>
             </div>
-        }
+            <svg viewBox="0 0 600 200" class="stat-month" role="img" aria-label="Son 12 ayın aylık kayıt sayıları">
+                @for (var i = 0; i < S.Monthly.Count; i++)
+                {
+                    var m = S.Monthly[i];
+                    var x = 10 + i * 49;
+                    var y = 170.0;
+                    var parts = new[] { (m.Workshop, Mustard), (m.Course, Blue), (m.Event, Green) };
+                    <g>
+                        <title>@m.Month.ToString("MMMM yyyy", tr): @m.Workshop atölye, @m.Course kurs, @m.Event etkinlik</title>
+                        @foreach (var (value, color) in parts.Where(p => p.Item1 > 0))
+                        {
+                            var h = value * 150.0 / monthMax;
+                            y -= h;
+                            <rect x="@x" y="@y.ToString("0.#", inv)" width="34" height="@h.ToString("0.#", inv)" fill="@color" />
+                        }
+                        @if (m.Total > 0)
+                        {
+                            @SvgText.Centered(x + 17, y - 4, "stat-month__total", m.Total.ToString())
+                        }
+                        @SvgText.Centered(x + 17, 190, "stat-month__label", m.Month.ToString("MMM", tr))
+                    </g>
+                }
+            </svg>
+        </section>
+
+        <section class="admin-card">
+            <h2 class="admin-card__title">Kayıtlar nasıl sonuçlandı?</h2>
+            <p class="admin-hint">Bu dönemde yapılmış atölye ve etkinlikler (kurslar ders ders ayrı).</p>
+            @if (S.OutcomeTotal == 0)
+            {
+                <p class="admin-hint">Bu dönemde yapılmış, kayıtlı bir buluşma yok.</p>
+            }
+            else
+            {
+                <partial name="_Donut" model="outcome" />
+            }
+        </section>
+    </div>
+}
+
+@if (section == "genel")
+{
+    <div class="stat-grid">
+        <section class="admin-card">
+            <h2 class="admin-card__title">Buluşmalar</h2>
+            <dl class="stat-list">
+                <div><dt>Yapılan</dt><dd>@S.Held</dd></div>
+                <div><dt>Yaklaşan (sonraki @T.Days gün)</dt><dd>@S.Upcoming</dd></div>
+                <div><dt>İptal edilen</dt><dd>@S.CancelledActivities <small>@(S.CancelledForMinimum > 0 ? $"{S.CancelledForMinimum} tanesi asgari katılımcıya ulaşmadı" : "")</small></dd></div>
+                <div><dt>Ortalama doluluk</dt><dd>@(S.AverageFill is int fill ? $"%{fill}" : "—")</dd></div>
+            </dl>
+            <p class="stat-more"><a href="@Period("etkinlikler")">Ayrıntılar →</a></p>
+        </section>
+        <section class="admin-card">
+            <h2 class="admin-card__title">Topluluk</h2>
+            <dl class="stat-list">
+                <div><dt>Repair başvurusu</dt><dd>@S.RepairRequests</dd></div>
+                <div><dt>Bülten aboneleri</dt><dd>@S.NewsletterTotal <small>+@S.NewsletterNew.Value bu dönem</small></dd></div>
+                <div><dt>Hatırlatma (bildirim / e-posta)</dt><dd>@S.RemindersPush / @S.RemindersEmail</dd></div>
+                <div><dt>Sayfa görüntüleme</dt><dd>@T.PageViews.ToString("N0", tr)</dd></div>
+            </dl>
+            <p class="stat-more"><a href="@Period("topluluk")">Ayrıntılar →</a></p>
+        </section>
+    </div>
+}
+
+@if (section == "etkinlikler")
+{
+    <div class="stat-grid">
+        <section class="admin-card">
+            <h2 class="admin-card__title">Yapılan buluşmalar (türe göre)</h2>
+            <partial name="_Bars" model="kindRows" />
+            <dl class="stat-list">
+                <div><dt>İptal edilen</dt><dd>@S.CancelledActivities <small>@(S.CancelledForMinimum > 0 ? $"{S.CancelledForMinimum} tanesi asgari katılımcıya ulaşmadı" : "")</small></dd></div>
+                <div><dt>Ortalama doluluk</dt><dd>@(S.AverageFill is int fill2 ? $"%{fill2}" : "—") <small>kontenjanlı buluşmalarda</small></dd></div>
+                <div><dt>Yaklaşan</dt><dd>@S.Upcoming <small>sonraki @T.Days gün</small></dd></div>
+            </dl>
+        </section>
+
+        <section class="admin-card">
+            <h2 class="admin-card__title">Kaydını iptal edenler</h2>
+            @if (S.Cancellations.Value == 0)
+            {
+                <p class="admin-hint">Bu dönemde iptal yok.</p>
+            }
+            else
+            {
+                <partial name="_Donut" model="cancellations" />
+            }
+            @if (S.CancelledUnknown > 0)
+            {
+                <p class="admin-hint">“Eski kayıtlar”: kimin iptal ettiği bu güncellemeden önce kaydedilmiyordu.</p>
+            }
+        </section>
+
+        <section class="admin-card stat-grid__wide">
+            <h2 class="admin-card__title">En çok ilgi görenler <small class="admin-hint">(kayıt + bekleme listesi)</small></h2>
+            <partial name="_Bars" model="topRows" />
+        </section>
+
+        <section class="admin-card">
+            <h2 class="admin-card__title">Kurslar</h2>
+            <dl class="stat-list">
+                <div><dt>Derslere devam</dt><dd>@(S.CourseAttendanceRate is int cr ? $"%{cr}" : "—") <small>ders ders yoklamaya göre</small></dd></div>
+                <div><dt>Biten sertifikalı kurs</dt><dd>@S.CoursesFinished</dd></div>
+                <div><dt>Sertifika alan</dt><dd>@S.Certificates</dd></div>
+            </dl>
+        </section>
+    </div>
+}
+
+@if (section == "topluluk")
+{
+    <div class="stat-cards">
+        <div class="stat-card">
+            <span class="stat-card__title">Gelen öneri</span>
+            <span class="stat-card__value">@S.Suggestions.Value</span>
+            <span class="stat-card__change @ChangeClass(S.Suggestions.Change)">@ChangeText(S.Suggestions.Change)</span>
+            <span class="stat-card__text">@(S.SuggestionsUnread > 0 ? $"{S.SuggestionsUnread} okunmamış" : "hepsi okundu")</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-card__title">Repair başvurusu</span>
+            <span class="stat-card__value">@S.RepairRequests</span>
+            <span class="stat-card__text">@(S.RepairStatuses.FirstOrDefault(x => x.Status == RepairRequestStatus.Completed).Count) tamamlandı</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-card__title">Yeni bülten abonesi</span>
+            <span class="stat-card__value">@S.NewsletterNew.Value</span>
+            <span class="stat-card__change @ChangeClass(S.NewsletterNew.Change)">@ChangeText(S.NewsletterNew.Change)</span>
+            <span class="stat-card__text">toplam @S.NewsletterTotal</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-card__title">Hatırlatma</span>
+            <span class="stat-card__value">@(S.RemindersPush + S.RemindersEmail)</span>
+            <span class="stat-card__text">@S.RemindersPush bildirim · @S.RemindersEmail e-posta</span>
+        </div>
     </div>
 
-</section>
+    <div class="stat-grid">
+        <section class="admin-card">
+            <h2 class="admin-card__title">Öneriler (konuya göre)</h2>
+            <partial name="_Bars" model="topicRows" />
+            <p class="stat-inline">
+                @foreach (var (status, count) in S.SuggestionStatuses)
+                {
+                    <span>@SuggestionLabels.Status(status) <strong>@count</strong></span>
+                }
+            </p>
+            <p class="stat-more"><a href="/admin/oneriler">Önerilere git →</a></p>
+        </section>
 
-<div class="admin-columns">
-    <partial name="_RankedList" model="pagesList" />
-    <partial name="_RankedList" model="postsList" />
-    <partial name="_RankedList" model="sourcesList" />
-    <partial name="_RankedList" model="devicesList" />
-</div>
+        <section class="admin-card">
+            <h2 class="admin-card__title">Repair başvuruları (kategoriye göre)</h2>
+            <partial name="_Bars" model="repairRows" />
+            <p class="stat-inline">
+                @foreach (var (status, count) in S.RepairStatuses)
+                {
+                    <span>@RepairLabels.Status(status) <strong>@count</strong></span>
+                }
+            </p>
+            <p class="stat-more"><a href="/admin/repair">Başvurulara git →</a></p>
+        </section>
 
-<partial name="_RankedList" model="clicksList" />
+        <section class="admin-card">
+            <h2 class="admin-card__title">Hatırlatmalar nasıl gitti?</h2>
+            @if (S.RemindersPush + S.RemindersEmail + S.RemindersNone == 0)
+            {
+                <p class="admin-hint">Bu dönemde hatırlatma gönderilmedi.</p>
+            }
+            else
+            {
+                <partial name="_Donut" model="reminders" />
+                <p class="admin-hint">Bildirime izin veren ziyaretçiye bildirim, diğerlerine e-posta gider.</p>
+            }
+        </section>
+    </div>
+}
 
-<section class="admin-card">
-    <h2 class="admin-card__title">Kayıtlar ve başvurular <small class="admin-hint">(bu dönem)</small></h2>
+@if (section == "trafik")
+{
+    <div class="admin-tiles">
+        <div class="admin-tile admin-tile--green">
+            <span class="admin-tile__title">Ziyaret</span>
+            <span class="admin-tile__value">@T.Visitors.ToString("N0", tr)</span>
+            <span class="admin-tile__text">günlük tekil ziyaretçi toplamı</span>
+        </div>
+        <div class="admin-tile admin-tile--petrol">
+            <span class="admin-tile__title">Sayfa görüntüleme</span>
+            <span class="admin-tile__value">@T.PageViews.ToString("N0", tr)</span>
+            <span class="admin-tile__text">açılan sayfa sayısı</span>
+        </div>
+        <div class="admin-tile admin-tile--blue">
+            <span class="admin-tile__title">Blog okuma</span>
+            <span class="admin-tile__value">@T.BlogReads.ToString("N0", tr)</span>
+            <span class="admin-tile__text">yazı başına günde bir kez</span>
+        </div>
+        <div class="admin-tile admin-tile--red">
+            <span class="admin-tile__title">Tıklama</span>
+            <span class="admin-tile__value">@T.Clicks.ToString("N0", tr)</span>
+            <span class="admin-tile__text">işaretli butonlarda</span>
+        </div>
+    </div>
 
-    <dl class="admin-stats">
-        <div><dt>Bülten aboneleri</dt><dd>@Model.Totals.NewsletterTotal <small>toplam · +@Model.Totals.NewsletterNew yeni</small></dd></div>
-        <div><dt>Atölye kayıtları</dt><dd>@Model.Totals.WorkshopConfirmed <small>+@Model.Totals.WorkshopWaitlisted bekleme listesinde</small></dd></div>
-        <div><dt>Etkinlik kayıtları</dt><dd>@Model.Totals.EventConfirmed <small>+@Model.Totals.EventWaitlisted bekleme listesinde</small></dd></div>
-        <div><dt>Onarım başvuruları</dt><dd>@Model.Totals.RepairRequests</dd></div>
-    </dl>
-</section>
+    <section class="admin-card">
+
+        <div class="admin-chart__head">
+            <h2 class="admin-card__title">@(weekly ? "Haftalık" : "Günlük") trafik</h2>
+            <div class="admin-chart__legend">
+                <span class="admin-chart__key admin-chart__key--views">Sayfa görüntüleme</span>
+                <span class="admin-chart__key admin-chart__key--visitors">Ziyaret</span>
+            </div>
+        </div>
+
+        <div class="admin-chart" role="img"
+             aria-label="@(weekly ? "Haftalık" : "Günlük") sayfa görüntüleme ve ziyaret grafiği">
+            @for (var i = 0; i < bars.Count; i++)
+            {
+                var bar = bars[i];
+                var viewsHeight = (bar.PageViews * 100.0 / maxViews).ToString("0.#", invariant);
+                var visitorsHeight = (bar.Visitors * 100.0 / maxViews).ToString("0.#", invariant);
+                var title = $"{bar.Date.ToString(weekly ? "d MMM" : "d MMM ddd", tr)}{(weekly ? " haftası" : "")}: {bar.PageViews} görüntüleme, {bar.Visitors} ziyaret";
+
+                <div class="admin-chart__col" title="@title">
+                    <div class="admin-chart__bars">
+                        <span class="admin-chart__bar admin-chart__bar--views" style="height: @(viewsHeight)%"></span>
+                        <span class="admin-chart__bar admin-chart__bar--visitors" style="height: @(visitorsHeight)%"></span>
+                    </div>
+                    <span class="admin-chart__label">@(i % labelEvery == 0 ? bar.Date.ToString("d MMM", tr) : "")</span>
+                </div>
+            }
+        </div>
+
+    </section>
+
+    <div class="admin-columns">
+        <partial name="_RankedList" model="pagesList" />
+        <partial name="_RankedList" model="postsList" />
+        <partial name="_RankedList" model="sourcesList" />
+        <partial name="_RankedList" model="devicesList" />
+    </div>
+
+    <partial name="_RankedList" model="clicksList" />
+}

@@ -1,0 +1,37 @@
+﻿@model IReadOnlyList<BarRow>
+@*
+    Yatay çubuklar: en büyük değer tam genişlik.
+*@
+@{
+    var max = Math.Max(1, Model.Count == 0 ? 1 : Model.Max(r => r.Value));
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+}
+
+@if (Model.Count == 0)
+{
+    <p class="admin-hint">Bu dönemde veri yok.</p>
+}
+else
+{
+    <ul class="stat-bars">
+        @foreach (var row in Model)
+        {
+            var width = (row.Value * 100.0 / max).ToString("0.#", inv);
+            var style = $"width: {width}%" + (row.Color is null ? "" : $"; background-color: {row.Color}");
+            <li>
+                <span class="stat-bars__label">
+                    @if (row.Url is null)
+                    {
+                        @row.Label
+                    }
+                    else
+                    {
+                        <a href="@row.Url">@row.Label</a>
+                    }
+                </span>
+                <span class="stat-bars__track"><span class="stat-bars__fill" style="@style"></span></span>
+                <strong class="stat-bars__value">@row.Value</strong>
+            </li>
+        }
+    </ul>
+}
