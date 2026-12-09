@@ -1,7 +1,9 @@
 /* ==========================================
    PAYLAŞIMA HAZIRLA
-   Instagram gönderi (1080×1350) ve hikâye (1080×1920) görsellerini canvas ile çizer,
-   metin kopyalama, X karakter sayacı ve paylaşım bağlantılarını yönetir.
+   Instagram gönderi (1080×1350) ve hikâye (1080×1920) görsellerini canvas ile çizer.
+   Düzenleyici: fotoğrafla renkli bant arasındaki sınır sürüklenir (başta kare), fotoğraf
+   kaydırılır ve yakınlaştırılır, bant rengi marka paletinden seçilir, başlık boyutu ve hizası ayarlanır.
+   Metin kopyalama, X karakter sayacı ve paylaşım bağlantılarını da yönetir.
 ========================================== */
 
 (function () {
@@ -15,16 +17,50 @@
     var data = JSON.parse(dataEl.textContent);
     var errorEl = document.querySelector("[data-share-error]");
 
+    var CREAM = "#EFD19B";
     var PALETTE = {
         red: { band: "#C94F3D", deep: "#8E3326", text: "#FFFFFF", soft: "rgba(255,255,255,0.82)" },
         green: { band: "#4F8065", deep: "#2F5240", text: "#FFFFFF", soft: "rgba(255,255,255,0.82)" },
         yellow: { band: "#C9971F", deep: "#8A6510", text: "#1C1B18", soft: "rgba(28,27,24,0.78)" },
-        blue: { band: "#3D6BA3", deep: "#264673", text: "#FFFFFF", soft: "rgba(255,255,255,0.82)" }
+        blue: { band: "#3D6BA3", deep: "#264673", text: "#FFFFFF", soft: "rgba(255,255,255,0.82)" },
+        petrol: { band: "#1C403D", deep: "#0D1F1D", text: "#FFFFFF", soft: "rgba(255,255,255,0.8)" },
+        cream: { band: CREAM, deep: "#8A6510", text: "#1C1B18", soft: "rgba(28,27,24,0.75)" }
     };
-    var colors = PALETTE[data.color] || PALETTE.red;
 
     var HEADING = '"League Spartan", "Inter", sans-serif';
     var BODY = '"Inter", sans-serif';
+
+    var SIZE = { post: { w: 1080, h: 1350 }, story: { w: 1080, h: 1920 } };
+    var SQUARE = 1080;
+    var MIN_SPLIT = 360;
+    var MIN_BAND = 200;
+
+    // Düzen (sunucudan gelen değerler: kayıtlı taslak ya da otomatik)
+    var state = {
+        color: PALETTE[data.color] ? data.color : "red",
+        postSplit: data.postSplit || SQUARE,
+        storySplit: data.storySplit || null, // boşsa gönderiyle aynı
+        zoom: (data.zoom || 100) / 100,
+        fx: (data.focusX == null ? 50 : data.focusX) / 100,
+        fy: (data.focusY == null ? 50 : data.focusY) / 100,
+        scale: (data.titleScale || 100) / 100,
+        align: data.align === "center" ? "center" : "left"
+    };
+
+    function colors() {
+        return PALETTE[state.color] || PALETTE.red;
+    }
+
+    function clampSplit(kind, value) {
+        return Math.round(Math.min(SIZE[kind].h - MIN_BAND, Math.max(MIN_SPLIT, value)));
+    }
+
+    function splitOf(kind) {
+        if (kind === "story" && state.storySplit != null) {
+            return clampSplit("story", state.storySplit);
+        }
+        return clampSplit(kind, state.postSplit);
+    }
 
     // ---------------- Yardımcılar ----------------
 
@@ -52,45 +88,44 @@
         });
     }
 
-    function parseFocus(focus) {
-        var m = /(-?[\d.]+)%\s+(-?[\d.]+)%/.exec(focus || "");
-        return m ? { x: +m[1] / 100, y: +m[2] / 100 } : { x: 0.5, y: 0.5 };
+    /** Fotoğrafın çizim ölçüsü: "tam sığdır" görsellerde kutunun içine, diğerlerinde kutuyu dolduracak kadar; üstüne yakınlaştırma. */
+    function photoBox(img, w, h) {
+        var fit = data.contain
+            ? Math.min(w / img.naturalWidth, h / img.naturalHeight)
+            : Math.max(w / img.naturalWidth, h / img.naturalHeight);
+        var s = fit * state.zoom;
+        return { w: img.naturalWidth * s, h: img.naturalHeight * s };
     }
 
-    /** Görseli kutuyu dolduracak şekilde, odak noktasına göre kırparak çizer. */
-    function drawCover(ctx, img, x, y, w, h, focus) {
-        var s = Math.max(w / img.naturalWidth, h / img.naturalHeight);
-        var dw = img.naturalWidth * s;
-        var dh = img.naturalHeight * s;
-        ctx.drawImage(img, x + (w - dw) * focus.x, y + (h - dh) * focus.y, dw, dh);
-    }
+    function drawPhoto(ctx, img, w, h) {
+        var box = photoBox(img, w, h);
 
-    /** Görselin tamamını gösterir; boşluğu aynı görselin bulanık hâliyle doldurur. */
-    function drawContain(ctx, img, x, y, w, h) {
         ctx.save();
         ctx.beginPath();
-        ctx.rect(x, y, w, h);
+        ctx.rect(0, 0, w, h);
         ctx.clip();
-        ctx.filter = "blur(40px) brightness(0.85)";
-        drawCover(ctx, img, x - 60, y - 60, w + 120, h + 120, { x: 0.5, y: 0.5 });
-        ctx.filter = "none";
-        ctx.restore();
 
-        var s = Math.min(w / img.naturalWidth, h / img.naturalHeight);
-        var dw = img.naturalWidth * s;
-        var dh = img.naturalHeight * s;
-        ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+        // Fotoğraf alanı tam dolmuyorsa boşluğu aynı görselin bulanık hâliyle doldur
+        if (box.w < w - 1 || box.h < h - 1) {
+            var s = Math.max((w + 120) / img.naturalWidth, (h + 120) / img.naturalHeight);
+            ctx.filter = "blur(40px) brightness(0.85)";
+            ctx.drawImage(img, (w - img.naturalWidth * s) / 2, (h - img.naturalHeight * s) / 2, img.naturalWidth * s, img.naturalHeight * s);
+            ctx.filter = "none";
+        }
+
+        ctx.drawImage(img, (w - box.w) * state.fx, (h - box.h) * state.fy, box.w, box.h);
+        ctx.restore();
     }
 
     /** Görsel yoksa: koyu renk zemin ve ortada fil. */
-    function drawPlaceholder(ctx, logo, x, y, w, h) {
-        ctx.fillStyle = colors.deep;
-        ctx.fillRect(x, y, w, h);
+    function drawPlaceholder(ctx, logo, w, h) {
+        ctx.fillStyle = colors().deep;
+        ctx.fillRect(0, 0, w, h);
         if (logo) {
-            var lw = Math.min(w * 0.55, 600);
+            var lw = Math.min(w * 0.5, h * 0.8 * logo.naturalWidth / logo.naturalHeight, 600);
             var lh = lw * logo.naturalHeight / logo.naturalWidth;
             ctx.globalAlpha = 0.9;
-            ctx.drawImage(logo, x + (w - lw) / 2, y + (h - lh) / 2, lw, lh);
+            ctx.drawImage(logo, (w - lw) / 2, (h - lh) / 2, lw, lh);
             ctx.globalAlpha = 1;
         }
     }
@@ -129,18 +164,8 @@
         return kept;
     }
 
-    /** Başlığı büyükten küçüğe dener; maxLines satıra sığan ilk boyutu seçer. */
-    function fitTitle(ctx, text, maxWidth, maxLines, sizes) {
-        for (var i = 0; i < sizes.length; i++) {
-            ctx.font = "700 " + sizes[i] + "px " + HEADING;
-            var lines = wrap(ctx, text, maxWidth);
-            if (lines.length <= maxLines) {
-                return { size: sizes[i], lines: lines };
-            }
-        }
-        var size = sizes[sizes.length - 1];
-        ctx.font = "700 " + size + "px " + HEADING;
-        return { size: size, lines: clamp(ctx, wrap(ctx, text, maxWidth), maxLines, maxWidth) };
+    function oneLine(ctx, text, maxWidth) {
+        return clamp(ctx, wrap(ctx, text, maxWidth), 1, maxWidth)[0] || "";
     }
 
     function letterSpaced(ctx, text, x, y, spacing) {
@@ -151,6 +176,16 @@
             return;
         }
         ctx.fillText(text, x, y);
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
     }
 
     function drawCancelledRibbon(ctx, width) {
@@ -167,160 +202,235 @@
         ctx.restore();
     }
 
+    // ---------------- Yazıların yerleşimi ----------------
+    // Bant küçüldükçe sırayla: hikâyenin alt kısmı sadeleşir, başlık küçülür,
+    // sonra ücret, yer ve tarih satırları gizlenir. Özet yalnızca yer kalırsa görünür.
+
+    function layout(ctx, isStory, W, H, split) {
+        var pad = 80;
+        var maxW = W - pad * 2;
+        var band = H - split;
+        var label = (data.label || "").trim();
+        var labelSize = isStory ? 34 : 30;
+        var labelGap = isStory ? 40 : 30;
+        var base = (isStory ? 104 : 92) * state.scale;
+        var ds = isStory ? 40 : 34;
+        var dLine = Math.round(ds * 1.35);
+        var dGap = isStory ? 44 : 30;
+        var top = split + (band < 420 ? (isStory ? 84 : 72) : (isStory ? 110 : 96));
+        var details = [
+            { text: data.dateLine, weight: 600, soft: false },
+            { text: data.location, weight: 600, soft: false },
+            { text: data.extras, weight: 500, soft: true }
+        ].filter(function (d) { return d.text && String(d.text).trim(); });
+
+        var levels = isStory
+            ? [{ hint: true, name: true, bottom: H - 300 }, { hint: false, name: true, bottom: H - 175 }, { hint: false, name: false, bottom: H - 60 }]
+            : [{ hint: false, name: false, bottom: H - 50 }];
+
+        function measure(size, count, bottom) {
+            ctx.font = "700 " + size + "px " + HEADING;
+            var lines = wrap(ctx, data.title, maxW);
+            var lineH = Math.round(size * 1.05);
+            var y = label ? top + labelGap : top - labelSize;
+            y += Math.min(lines.length, 3) * lineH;
+            if (count) {
+                y += dGap + count * dLine;
+            }
+            return { size: size, lines: lines, lineH: lineH, count: count, end: y, fits: y <= bottom && lines.length <= 3 };
+        }
+
+        var found = null;
+        var level = levels[levels.length - 1];
+        var size;
+        var m;
+
+        // 1) Bütün satırlar, başlık en fazla biraz küçülerek; hikâyenin alt kısmı gerekirse sadeleşir
+        for (var l = 0; l < levels.length && !found; l++) {
+            for (size = base; size >= base * 0.78 && !found; size *= 0.95) {
+                m = measure(size, details.length, levels[l].bottom);
+                if (m.fits) {
+                    found = m;
+                    level = levels[l];
+                }
+            }
+        }
+
+        // 2) Başlık daha da küçülür, sonra alttan satırlar gizlenir
+        for (var count = details.length; count >= 0 && !found; count--) {
+            for (size = base; size >= base * 0.62 && !found; size *= 0.95) {
+                m = measure(size, count, level.bottom);
+                if (m.fits) {
+                    found = m;
+                }
+            }
+        }
+
+        if (!found) {
+            found = measure(base * 0.62, 0, level.bottom);
+        }
+
+        ctx.font = "700 " + found.size + "px " + HEADING;
+        var titleLines = clamp(ctx, found.lines, 3, maxW);
+
+        // Özet: yer kalırsa (en az iki satır)
+        var summary = [];
+        var sumSize = isStory ? 38 : 32;
+        var sumLineH = Math.round(sumSize * 1.4);
+        var sumGap = isStory ? 44 : 30;
+        if (data.summary && String(data.summary).trim()) {
+            var room = Math.floor((level.bottom - found.end - sumGap) / sumLineH);
+            if (room >= 2) {
+                ctx.font = "400 " + sumSize + "px " + BODY;
+                summary = clamp(ctx, wrap(ctx, data.summary, maxW), Math.min(room, 5), maxW);
+            }
+        }
+
+        return {
+            pad: pad, maxW: maxW, top: top, label: label, labelSize: labelSize, labelGap: labelGap,
+            size: found.size, lineH: found.lineH, title: titleLines, titleCut: found.lines.length > 3,
+            details: details.slice(0, found.count), hidden: details.length - found.count,
+            ds: ds, dLine: dLine, dGap: dGap,
+            summary: summary, sumSize: sumSize, sumLineH: sumLineH, sumGap: sumGap,
+            level: level
+        };
+    }
+
     // ---------------- Çizim ----------------
 
     function draw(canvas, kind, cover, logo) {
         var ctx = canvas.getContext("2d");
         var W = canvas.width;
         var H = canvas.height;
-        var isStory = kind === "story";
-        var pad = 80;
-        var imageH = isStory ? 900 : 720;
-        var textWidth = W - pad * 2;
+        var split = splitOf(kind);
+        var c = colors();
 
         ctx.clearRect(0, 0, W, H);
         ctx.textBaseline = "alphabetic";
         ctx.textAlign = "left";
 
-        // Görsel alanı
+        // Fotoğraf alanı
         if (cover) {
-            if (data.contain) {
-                drawContain(ctx, cover, 0, 0, W, imageH);
-            } else {
-                drawCover(ctx, cover, 0, 0, W, imageH, parseFocus(data.focus));
-            }
+            drawPhoto(ctx, cover, W, split);
         } else {
-            drawPlaceholder(ctx, logo, 0, 0, W, imageH);
+            drawPlaceholder(ctx, logo, W, split);
         }
 
         // Renkli bant
-        ctx.fillStyle = colors.band;
-        ctx.fillRect(0, imageH, W, H - imageH);
+        ctx.fillStyle = c.band;
+        ctx.fillRect(0, split, W, H - split);
 
-        // Gönderide fil rozeti görselle bandın birleştiği yerde, sağda
-        if (!isStory && logo) {
+        // Fil rozeti: fotoğrafla bandın birleştiği yerde, sağda
+        if (logo) {
             var r = 74;
-            var cx = W - pad - r;
-            ctx.fillStyle = "#EFD19B";
+            var cx = W - 80 - r;
+            ctx.fillStyle = state.color === "cream" ? "#FFFFFF" : CREAM;
             ctx.beginPath();
-            ctx.arc(cx, imageH, r, 0, Math.PI * 2);
+            ctx.arc(cx, split, r, 0, Math.PI * 2);
             ctx.fill();
             var bw = r * 1.45;
             var bh = bw * logo.naturalHeight / logo.naturalWidth;
-            ctx.drawImage(logo, cx - bw / 2, imageH - bh / 2 + 4, bw, bh);
+            ctx.drawImage(logo, cx - bw / 2, split - bh / 2 + 4, bw, bh);
         }
 
-        var y = imageH + (isStory ? 110 : 100);
+        var L = layout(ctx, kind === "story", W, H, split);
+        var center = state.align === "center";
+        var x = center ? W / 2 : L.pad;
+        ctx.textAlign = center ? "center" : "left";
 
-        // Üst etiket (ATÖLYE · …)
-        ctx.fillStyle = colors.soft;
-        ctx.font = "600 " + (isStory ? 34 : 30) + "px " + BODY;
-        letterSpaced(ctx, (data.label || "").toLocaleUpperCase("tr-TR"), pad, y, 4);
-        y += isStory ? 40 : 30;
+        var y;
+        if (L.label) {
+            ctx.fillStyle = c.soft;
+            ctx.font = "600 " + L.labelSize + "px " + BODY;
+            // Rozetin altına taşmasın
+            letterSpaced(ctx, oneLine(ctx, L.label.toLocaleUpperCase("tr-TR"), center ? L.maxW - 340 : L.maxW - 190), x, L.top, 4);
+            y = L.top + L.labelGap;
+        } else {
+            y = L.top - L.labelSize;
+        }
 
-        // Başlık
-        var title = fitTitle(ctx, data.title, textWidth, 3, isStory ? [104, 92, 82, 72, 64] : [92, 82, 72, 64, 56]);
-        ctx.fillStyle = colors.text;
-        ctx.font = "700 " + title.size + "px " + HEADING;
-        var lineH = Math.round(title.size * 1.05);
-        title.lines.forEach(function (line) {
-            y += lineH;
-            ctx.fillText(line, pad, y);
+        ctx.fillStyle = c.text;
+        ctx.font = "700 " + L.size + "px " + HEADING;
+        L.title.forEach(function (line) {
+            y += L.lineH;
+            ctx.fillText(line, x, y);
         });
 
-        // Tarih, yer, ücret
-        var details = [data.dateLine, data.location].filter(Boolean);
-        var extras = data.extras;
-        var detailSize = isStory ? 40 : 34;
-        y += isStory ? 50 : 34;
-
-        ctx.font = "600 " + detailSize + "px " + BODY;
-        ctx.fillStyle = colors.text;
-        details.forEach(function (line) {
-            y += Math.round(detailSize * 1.35);
-            ctx.fillText(clamp(ctx, wrap(ctx, line, textWidth), 1, textWidth)[0], pad, y);
-        });
-
-        if (extras) {
-            ctx.font = "500 " + detailSize + "px " + BODY;
-            ctx.fillStyle = colors.soft;
-            y += Math.round(detailSize * 1.35);
-            ctx.fillText(clamp(ctx, wrap(ctx, extras, textWidth), 1, textWidth)[0], pad, y);
+        if (L.details.length) {
+            y += L.dGap;
+            L.details.forEach(function (d) {
+                ctx.font = d.weight + " " + L.ds + "px " + BODY;
+                ctx.fillStyle = d.soft ? c.soft : c.text;
+                y += L.dLine;
+                ctx.fillText(oneLine(ctx, d.text, L.maxW), x, y);
+            });
         }
 
-        // Yer kaldıysa özet (özellikle blogda tarih yok, alan boş kalmasın)
-        var footerTop = isStory ? H - 210 : H + 20;
-        if (data.summary) {
-            var sumSize = isStory ? 38 : 32;
-            ctx.font = "400 " + sumSize + "px " + BODY;
-            var sumLineH = Math.round(sumSize * 1.4);
-            var gap = isStory ? 50 : 36;
-            var room = Math.floor((footerTop - 60 - (y + gap)) / sumLineH);
-            if (room >= 2) {
-                ctx.fillStyle = colors.soft;
-                y += gap;
-                clamp(ctx, wrap(ctx, data.summary, textWidth), Math.min(room, 5), textWidth).forEach(function (line) {
-                    y += sumLineH;
-                    ctx.fillText(line, pad, y);
-                });
-            }
+        if (L.summary.length) {
+            ctx.font = "400 " + L.sumSize + "px " + BODY;
+            ctx.fillStyle = c.soft;
+            y += L.sumGap;
+            L.summary.forEach(function (line) {
+                y += L.sumLineH;
+                ctx.fillText(line, x, y);
+            });
         }
 
-        // Alt kısım (yalnız hikâyede): bağlantı ipucu, fil, ad ve alan adı
-        if (isStory) {
+        // Hikâyenin alt kısmı: bağlantı ipucu, ad ve alan adı (yer varsa)
+        if (L.level.hint) {
             ctx.font = "600 36px " + BODY;
             var hint = data.fileName.indexOf("blog") === 0 ? "Yazının tamamı → bağlantıya dokun" : "Detaylar ve kayıt → bağlantıya dokun";
             var hw = ctx.measureText(hint).width + 64;
-            var hy = footerTop - 30;
-            ctx.fillStyle = colors.text;
+            var hx = center ? (W - hw) / 2 : L.pad;
+            var hy = H - 200;
+            ctx.fillStyle = c.text;
             ctx.globalAlpha = 0.14;
-            roundRect(ctx, pad, hy - 56, hw, 84, 42);
+            roundRect(ctx, hx, hy - 56, hw, 84, 42);
             ctx.fill();
             ctx.globalAlpha = 1;
-            ctx.fillStyle = colors.text;
-            ctx.fillText(hint, pad + 32, hy);
+            ctx.textAlign = "left";
+            ctx.fillText(hint, hx + 32, hy);
+            ctx.textAlign = center ? "center" : "left";
         }
 
-        if (!isStory) {
-            if (data.cancelled) {
-                drawCancelledRibbon(ctx, W);
-            }
-            return;
+        if (L.level.name) {
+            ctx.fillStyle = c.text;
+            ctx.font = "700 44px " + HEADING;
+            ctx.fillText("Kırmızı Fil", x, H - 108);
+            ctx.fillStyle = c.soft;
+            ctx.font = "500 30px " + BODY;
+            ctx.fillText(data.domain || "", x, H - 66);
         }
 
-        var logoH = 84;
-        var baseY = H - 90;
-        var textX = pad;
-        if (logo) {
-            var logoW = logoH * logo.naturalWidth / logo.naturalHeight;
-            // Fil kırmızı; kırmızı bantta görünsün diye arkasına açık bir daire
-            ctx.fillStyle = "#EFD19B";
-            ctx.beginPath();
-            ctx.arc(pad + logoH / 2 + 6, baseY - logoH / 2 + 4, logoH / 2 + 16, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.drawImage(logo, pad + 6 + logoH / 2 - logoW / 2, baseY - logoH + 4, logoW, logoH);
-            textX = pad + logoH + 52;
-        }
-        ctx.fillStyle = colors.text;
-        ctx.font = "700 44px " + HEADING;
-        ctx.fillText("Kırmızı Fil", textX, baseY - 22);
-        ctx.fillStyle = colors.soft;
-        ctx.font = "500 30px " + BODY;
-        ctx.fillText(data.domain || "", textX, baseY + 22);
+        ctx.textAlign = "left";
 
         if (data.cancelled) {
             drawCancelledRibbon(ctx, W);
         }
+
+        report(kind, split, H, L);
     }
 
-    function roundRect(ctx, x, y, w, h, r) {
-        ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.arcTo(x + w, y, x + w, y + h, r);
-        ctx.arcTo(x + w, y + h, x, y + h, r);
-        ctx.arcTo(x, y + h, x, y, r);
-        ctx.arcTo(x, y, x + w, y, r);
-        ctx.closePath();
+    /** Görselin altında: fotoğraf alanının oranı ve sığmayan satırlar. */
+    function report(kind, split, H, L) {
+        var el = document.querySelector('[data-share-fit="' + kind + '"]');
+        if (!el) {
+            return;
+        }
+        var warn = [];
+        if (L.hidden) {
+            warn.push(L.hidden + " satır sığmadı");
+        }
+        if (L.titleCut) {
+            warn.push("başlık kısaldı");
+        }
+        el.textContent = "Fotoğraf %" + Math.round(split / H * 100) + (split === SQUARE ? " (kare)" : "");
+        if (warn.length) {
+            var w = document.createElement("span");
+            w.className = "share-kit__warn";
+            w.textContent = " · " + warn.join(", ");
+            el.appendChild(w);
+        }
     }
 
     function loadFonts() {
@@ -337,6 +447,16 @@
 
     var canvases = document.querySelectorAll("[data-share-canvas]");
     var loaded = null;
+    var frame = 0;
+    var handles = [];
+
+    function placeHandles() {
+        handles.forEach(function (h) {
+            var split = splitOf(h.kind);
+            h.el.style.top = (split / SIZE[h.kind].h * 100) + "%";
+            h.el.setAttribute("aria-valuenow", String(split));
+        });
+    }
 
     function redraw() {
         if (!loaded) {
@@ -345,7 +465,13 @@
         canvases.forEach(function (canvas) {
             draw(canvas, canvas.getAttribute("data-share-canvas"), loaded.cover, loaded.logo);
         });
+        placeHandles();
         cacheFiles();
+    }
+
+    function scheduleRedraw() {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(redraw);
     }
 
     // ---------------- Telefonda paylaş (Web Share) ----------------
@@ -381,7 +507,7 @@
                     files[kind] = null; // başka siteden gelen görsel: indirme gibi paylaşım da olmaz
                 }
             });
-        }, 250);
+        }, 400);
     }
 
     var infoEl = document.querySelector("[data-share-info]");
@@ -425,6 +551,212 @@
         });
     });
 
+    // ---------------- Düzenleyici ----------------
+
+    var dirty = false;
+    var form = document.querySelector("[data-share-form]");
+    var separate = document.querySelector("[data-share-separate]");
+    var zoomInput = document.querySelector("[data-share-zoom]");
+    var scaleInput = document.querySelector("[data-share-scale]");
+
+    /** Formdaki gizli alanlar: kaydedilince sunucuya gider. */
+    function syncInputs() {
+        var values = {
+            ImageColor: state.color,
+            PostSplit: state.postSplit,
+            StorySplit: state.storySplit == null ? "" : state.storySplit,
+            ImageZoom: Math.round(state.zoom * 100),
+            ImageFocusX: Math.round(state.fx * 100),
+            ImageFocusY: Math.round(state.fy * 100),
+            TitleScale: Math.round(state.scale * 100),
+            TextAlign: state.align
+        };
+        Object.keys(values).forEach(function (name) {
+            var input = form && form.querySelector('input[type="hidden"][name="' + name + '"]');
+            if (input) {
+                input.value = values[name];
+            }
+        });
+    }
+
+    function setOutput(input, value) {
+        var label = input.closest("label");
+        var output = label && label.querySelector("output");
+        if (output) {
+            output.textContent = "%" + Math.round(value * 100);
+        }
+    }
+
+    /** Kontrolleri duruma göre işaretler (yüklemede ve geri alınca). */
+    function syncControls() {
+        document.querySelectorAll("[data-share-color]").forEach(function (b) {
+            b.setAttribute("aria-pressed", String(b.getAttribute("data-share-color") === state.color));
+        });
+        document.querySelectorAll("[data-share-align]").forEach(function (b) {
+            b.setAttribute("aria-pressed", String(b.getAttribute("data-share-align") === state.align));
+        });
+        if (separate) {
+            separate.checked = state.storySplit != null;
+        }
+        if (zoomInput) {
+            zoomInput.value = state.zoom;
+            setOutput(zoomInput, state.zoom);
+        }
+        if (scaleInput) {
+            scaleInput.value = state.scale;
+            setOutput(scaleInput, state.scale);
+        }
+    }
+
+    function change() {
+        syncInputs();
+        dirty = true;
+        scheduleRedraw();
+    }
+
+    function setSplit(kind, value) {
+        if (separate && separate.checked) {
+            if (kind === "story") {
+                state.storySplit = clampSplit("story", value);
+            } else {
+                state.postSplit = clampSplit("post", value);
+            }
+        } else {
+            // Ayrı değilse iki görselde fotoğraf alanı aynı yükseklikte (aynı kırpım)
+            state.postSplit = clampSplit("post", value);
+            state.storySplit = null;
+        }
+        change();
+    }
+
+    if (data.canEdit) {
+        document.querySelectorAll("[data-share-frame]").forEach(function (frameEl) {
+            var kind = frameEl.getAttribute("data-share-frame");
+            var canvas = frameEl.querySelector("canvas");
+            var handle = frameEl.querySelector("[data-share-split]");
+
+            function toCanvas(e) {
+                var r = canvas.getBoundingClientRect();
+                return { x: (e.clientX - r.left) * canvas.width / r.width, y: (e.clientY - r.top) * canvas.height / r.height };
+            }
+
+            // Sınırı sürükle
+            if (handle) {
+                handles.push({ el: handle, kind: kind });
+                handle.setAttribute("aria-valuemin", String(MIN_SPLIT));
+                handle.setAttribute("aria-valuemax", String(SIZE[kind].h - MIN_BAND));
+
+                handle.addEventListener("pointerdown", function (e) {
+                    handle.setPointerCapture(e.pointerId);
+                    e.preventDefault();
+                });
+                handle.addEventListener("pointermove", function (e) {
+                    if (!handle.hasPointerCapture(e.pointerId)) {
+                        return;
+                    }
+                    var v = toCanvas(e).y;
+                    if (Math.abs(v - SQUARE) < 24) {
+                        v = SQUARE; // kareye yapışır
+                    }
+                    setSplit(kind, v);
+                });
+                handle.addEventListener("keydown", function (e) {
+                    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                        setSplit(kind, splitOf(kind) + (e.key === "ArrowUp" ? -20 : 20));
+                        e.preventDefault();
+                    }
+                });
+            }
+
+            // Fotoğrafı kaydır
+            var last = null;
+            canvas.addEventListener("pointerdown", function (e) {
+                var p = toCanvas(e);
+                if (p.y < splitOf(kind) && loaded && loaded.cover) {
+                    last = p;
+                    canvas.setPointerCapture(e.pointerId);
+                    canvas.classList.add("is-dragging");
+                }
+            });
+            canvas.addEventListener("pointermove", function (e) {
+                if (!last) {
+                    return;
+                }
+                var p = toCanvas(e);
+                var split = splitOf(kind);
+                var box = photoBox(loaded.cover, canvas.width, split);
+                var ox = canvas.width - box.w;
+                var oy = split - box.h;
+                if (Math.abs(ox) > 1) {
+                    state.fx = Math.min(1, Math.max(0, state.fx + (p.x - last.x) / ox));
+                }
+                if (Math.abs(oy) > 1) {
+                    state.fy = Math.min(1, Math.max(0, state.fy + (p.y - last.y) / oy));
+                }
+                last = p;
+                change();
+            });
+            function stop() {
+                last = null;
+                canvas.classList.remove("is-dragging");
+            }
+            canvas.addEventListener("pointerup", stop);
+            canvas.addEventListener("pointercancel", stop);
+        });
+
+        document.querySelectorAll("[data-share-color]").forEach(function (button) {
+            button.addEventListener("click", function () {
+                state.color = button.getAttribute("data-share-color");
+                syncControls();
+                change();
+            });
+        });
+
+        document.querySelectorAll("[data-share-align]").forEach(function (button) {
+            button.addEventListener("click", function () {
+                state.align = button.getAttribute("data-share-align");
+                syncControls();
+                change();
+            });
+        });
+
+        if (zoomInput) {
+            zoomInput.addEventListener("input", function () {
+                state.zoom = +zoomInput.value;
+                setOutput(zoomInput, state.zoom);
+                change();
+            });
+        }
+
+        if (scaleInput) {
+            scaleInput.addEventListener("input", function () {
+                state.scale = +scaleInput.value;
+                setOutput(scaleInput, state.scale);
+                change();
+            });
+        }
+
+        if (separate) {
+            // İşaretlenince hikâye gönderinin ayarından başlar; kalkınca yine gönderiyle aynı olur
+            separate.addEventListener("change", function () {
+                state.storySplit = separate.checked ? clampSplit("story", state.postSplit) : null;
+                change();
+            });
+        }
+
+        var squareButton = document.querySelector("[data-share-square]");
+        if (squareButton) {
+            squareButton.addEventListener("click", function () {
+                state.postSplit = SQUARE;
+                state.storySplit = separate && separate.checked ? SQUARE : null;
+                change();
+            });
+        }
+    }
+
+    syncControls();
+    syncInputs();
+
     Promise.all([loadFonts(), loadImage(data.image), loadImage(data.logo)]).then(function (results) {
         loaded = { cover: results[1], logo: results[2] };
 
@@ -437,27 +769,30 @@
 
     // ---------------- Görseldeki yazılar (yalnız görseli değiştirir, kayda dokunmaz) ----------------
 
-    var frame = 0;
-    var dirty = false;
     document.querySelectorAll("[data-share-field]").forEach(function (field) {
         var key = field.getAttribute("data-share-field");
         data[key] = field.value;
         field.addEventListener("input", function () {
             data[key] = field.value;
-            cancelAnimationFrame(frame);
-            frame = requestAnimationFrame(redraw);
+            scheduleRedraw();
         });
     });
 
     var resetButton = document.querySelector("[data-share-reset]");
     if (resetButton) {
         var original = JSON.parse(JSON.stringify(data));
+        var originalState = JSON.parse(JSON.stringify(state));
         resetButton.addEventListener("click", function () {
             document.querySelectorAll("[data-share-field]").forEach(function (field) {
                 var key = field.getAttribute("data-share-field");
                 data[key] = original[key];
                 field.value = original[key] || "";
             });
+            Object.keys(originalState).forEach(function (key) {
+                state[key] = originalState[key];
+            });
+            syncControls();
+            syncInputs();
             redraw();
         });
     }
@@ -493,7 +828,6 @@
 
     // ---------------- Kaydetmeden çıkma uyarısı ----------------
 
-    var form = document.querySelector("[data-share-form]");
     if (form) {
         form.addEventListener("input", function () { dirty = true; });
         form.addEventListener("submit", function () { dirty = false; });
@@ -510,9 +844,9 @@
     function copyText(field, button) {
         var text = field.value;
         var done = function () {
-            var original = button.textContent;
+            var label = button.textContent;
             button.textContent = "Kopyalandı ✓";
-            setTimeout(function () { button.textContent = original; }, 1600);
+            setTimeout(function () { button.textContent = label; }, 1600);
         };
 
         if (navigator.clipboard && window.isSecureContext) {

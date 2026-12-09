@@ -22,6 +22,8 @@ public class ShareDraftConfiguration : IEntityTypeConfiguration<ShareDraft>
         builder.Property(d => d.XText).HasMaxLength(500);
         builder.Property(d => d.WhatsAppText).HasMaxLength(1000);
         builder.Property(d => d.ReviewNote).HasMaxLength(1000);
+        builder.Property(d => d.ImageColor).HasMaxLength(20);
+        builder.Property(d => d.TextAlign).HasMaxLength(10);
 
         // Her içerik için tek taslak
         builder.HasIndex(d => new { d.Target, d.ItemId }).IsUnique();

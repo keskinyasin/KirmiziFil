@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 using KirmiziFil.Business.Notifications;
 using KirmiziFil.DataAccess.Repositories;
 using KirmiziFil.Dto;
@@ -223,6 +224,15 @@ public class ShareKitService : IShareKitService
         kit.XText = draft.XText ?? kit.XText;
         kit.WhatsAppText = draft.WhatsAppText ?? kit.WhatsAppText;
 
+        kit.ImageColor = draft.ImageColor ?? kit.ImageColor;
+        kit.PostSplit = draft.PostSplit ?? kit.PostSplit;
+        kit.StorySplit = draft.StorySplit;
+        kit.ImageZoom = draft.ImageZoom ?? kit.ImageZoom;
+        kit.ImageFocusX = draft.ImageFocusX ?? kit.ImageFocusX;
+        kit.ImageFocusY = draft.ImageFocusY ?? kit.ImageFocusY;
+        kit.TitleScale = draft.TitleScale ?? kit.TitleScale;
+        kit.TextAlign = draft.TextAlign ?? kit.TextAlign;
+
         kit.HasDraft = true;
         kit.DraftStatus = draft.Status;
         kit.ReviewNote = draft.ReviewNote;
@@ -246,12 +256,82 @@ public class ShareKitService : IShareKitService
         draft.FacebookText = Diff(dto.FacebookText, auto.FacebookText);
         draft.XText = Diff(dto.XText, auto.XText);
         draft.WhatsAppText = Diff(dto.WhatsAppText, auto.WhatsAppText);
+        ApplyLayout(draft, dto, auto);
 
         return new[]
         {
             draft.ImageLabel, draft.ImageTitle, draft.ImageDateLine, draft.ImageLocation, draft.ImageExtras,
-            draft.ImageSummary, draft.InstagramCaption, draft.FacebookText, draft.XText, draft.WhatsAppText
+            draft.ImageSummary, draft.InstagramCaption, draft.FacebookText, draft.XText, draft.WhatsAppText,
+            draft.ImageColor, draft.TextAlign
+        }.Any(v => v is not null)
+        || new[]
+        {
+            draft.PostSplit, draft.StorySplit, draft.ImageZoom, draft.ImageFocusX, draft.ImageFocusY, draft.TitleScale
         }.Any(v => v is not null);
+    }
+
+    /// <summary>
+    /// Görsel düzeni: sınırların dışındaki değerler sınıra çekilir, otomatikle aynı olanlar saklanmaz.
+    /// </summary>
+    private static void ApplyLayout(ShareDraft draft, ShareKitEditDto dto, ShareKitDto auto)
+    {
+        var color = dto.ImageColor is string c && ShareLayout.Colors.Contains(c) ? c : null;
+        draft.ImageColor = color == auto.ImageColor ? null : color;
+
+        var post = Math.Clamp(dto.PostSplit ?? auto.PostSplit, ShareLayout.MinSplit, ShareLayout.PostHeight - ShareLayout.MinBand);
+        draft.PostSplit = post == auto.PostSplit ? null : post;
+
+        int? story = dto.StorySplit is int s
+            ? Math.Clamp(s, ShareLayout.MinSplit, ShareLayout.StoryHeight - ShareLayout.MinBand)
+            : null;
+        draft.StorySplit = story == post ? null : story;
+
+        var zoom = Math.Clamp(dto.ImageZoom ?? 100, 100, 300);
+        draft.ImageZoom = zoom == 100 ? null : zoom;
+
+        // Konum iki eksen birlikte saklanır
+        var x = Math.Clamp(dto.ImageFocusX ?? auto.ImageFocusX, 0, 100);
+        var y = Math.Clamp(dto.ImageFocusY ?? auto.ImageFocusY, 0, 100);
+        var moved = x != auto.ImageFocusX || y != auto.ImageFocusY;
+        draft.ImageFocusX = moved ? x : null;
+        draft.ImageFocusY = moved ? y : null;
+
+        var scale = Math.Clamp(dto.TitleScale ?? 100, 70, 130);
+        draft.TitleScale = scale == 100 ? null : scale;
+
+        draft.TextAlign = dto.TextAlign == "center" ? "center" : null;
+    }
+
+    /// <summary>Sitede ve paylaşım kitinde aynı renk: türü anlatır.</summary>
+    private static string TypeColor(ShareKitDto k)
+    {
+        if ((k.Category ?? "").Contains("repair", StringComparison.OrdinalIgnoreCase))
+        {
+            return "red";
+        }
+
+        return k.Target switch
+        {
+            ShareTarget.Workshop => k.IsCourse ? "blue" : "yellow",
+            ShareTarget.Event => "green",
+            _ => "petrol"
+        };
+    }
+
+    /// <summary>"50% 30%" biçimindeki odak ayarını yüzdelere çevirir.</summary>
+    private static (int X, int Y) ParseFocus(string? focus)
+    {
+        var m = Regex.Match(focus ?? "", @"(-?[\d.]+)%\s+(-?[\d.]+)%");
+
+        if (!m.Success)
+        {
+            return (50, 50);
+        }
+
+        static int Percent(string s) =>
+            double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? Math.Clamp((int)Math.Round(v), 0, 100) : 50;
+
+        return (Percent(m.Groups[1].Value), Percent(m.Groups[2].Value));
     }
 
     private static string? Diff(string? value, string? auto)
@@ -321,6 +401,9 @@ public class ShareKitService : IShareKitService
         kit.ImageLocation = kit.Location;
         kit.ImageExtras = string.Join(" · ", new[] { kit.PriceText, kit.SpotsText }.Where(s => !string.IsNullOrEmpty(s)));
         kit.ImageSummary = kit.Summary;
+
+        kit.ImageColor = TypeColor(kit);
+        (kit.ImageFocusX, kit.ImageFocusY) = ParseFocus(kit.ImageFocus);
 
         return kit;
     }

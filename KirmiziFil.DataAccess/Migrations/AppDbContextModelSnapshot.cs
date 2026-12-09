@@ -950,6 +950,10 @@ namespace KirmiziFil.DataAccess.Migrations
                         .HasMaxLength(3000)
                         .HasColumnType("nvarchar(3000)");
 
+                    b.Property<string>("ImageColor")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<string>("ImageDateLine")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
@@ -957,6 +961,12 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.Property<string>("ImageExtras")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
+
+                    b.Property<int?>("ImageFocusX")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ImageFocusY")
+                        .HasColumnType("int");
 
                     b.Property<string>("ImageLabel")
                         .HasMaxLength(100)
@@ -974,11 +984,17 @@ namespace KirmiziFil.DataAccess.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<int?>("ImageZoom")
+                        .HasColumnType("int");
+
                     b.Property<string>("InstagramCaption")
                         .HasMaxLength(2200)
                         .HasColumnType("nvarchar(2200)");
 
                     b.Property<int>("ItemId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PostSplit")
                         .HasColumnType("int");
 
                     b.Property<string>("ReviewNote")
@@ -990,6 +1006,9 @@ namespace KirmiziFil.DataAccess.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<int?>("StorySplit")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("SubmittedAt")
                         .HasColumnType("datetime2");
 
@@ -1000,6 +1019,13 @@ namespace KirmiziFil.DataAccess.Migrations
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("TextAlign")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<int?>("TitleScale")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2");

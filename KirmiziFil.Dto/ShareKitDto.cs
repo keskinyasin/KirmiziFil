@@ -63,6 +63,23 @@ public class ShareKitDto
     public string? ImageExtras { get; set; }
     public string? ImageSummary { get; set; }
 
+    // ---- Görsel düzeni (otomatik ya da kaydedilmiş taslaktan) ----
+
+    /// <summary>Bandın rengi; otomatikte türün rengi (Repair kırmızı, atölye hardal, kurs mavi, etkinlik yeşil, blog petrol).</summary>
+    public string ImageColor { get; set; } = "red";
+
+    /// <summary>Gönderide fotoğraf alanının yüksekliği; 1080 = kare.</summary>
+    public int PostSplit { get; set; } = ShareLayout.Square;
+
+    /// <summary>Hikâyede fotoğraf alanının yüksekliği; boşsa gönderiyle aynı.</summary>
+    public int? StorySplit { get; set; }
+
+    public int ImageZoom { get; set; } = 100;
+    public int ImageFocusX { get; set; } = 50;
+    public int ImageFocusY { get; set; } = 50;
+    public int TitleScale { get; set; } = 100;
+    public string TextAlign { get; set; } = "left";
+
     // ---- Kaydedilmiş paylaşım taslağı (yoksa her şey otomatik) ----
 
     public bool HasDraft { get; set; }
@@ -86,6 +103,36 @@ public class ShareKitEditDto
     public string? FacebookText { get; set; }
     public string? XText { get; set; }
     public string? WhatsAppText { get; set; }
+
+    public string? ImageColor { get; set; }
+    public int? PostSplit { get; set; }
+
+    /// <summary>Boşsa hikâye gönderiyle aynı fotoğraf yüksekliğini kullanır.</summary>
+    public int? StorySplit { get; set; }
+
+    public int? ImageZoom { get; set; }
+    public int? ImageFocusX { get; set; }
+    public int? ImageFocusY { get; set; }
+    public int? TitleScale { get; set; }
+    public string? TextAlign { get; set; }
+}
+
+/// <summary>Paylaşım görsellerinin ölçüleri ve düzen sınırları (1080 genişlikte piksel).</summary>
+public static class ShareLayout
+{
+    public const int Width = 1080;
+    public const int PostHeight = 1350;
+    public const int StoryHeight = 1920;
+
+    /// <summary>Fotoğraf alanı kare.</summary>
+    public const int Square = 1080;
+
+    public const int MinSplit = 360;
+
+    /// <summary>Bandın en az yüksekliği.</summary>
+    public const int MinBand = 200;
+
+    public static readonly string[] Colors = ["red", "green", "yellow", "blue", "petrol", "cream"];
 }
 
 public enum ShareSaveAction
