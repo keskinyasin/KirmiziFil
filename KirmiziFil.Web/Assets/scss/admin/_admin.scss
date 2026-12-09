@@ -1597,47 +1597,279 @@
 
 /* ---------- Paylaşıma hazırla ---------- */
 
+// Önizleme ile ayarlar: genişte yan yana (önizleme sabit), dar ekranda önizleme üstte sabit
 .share-kit {
-    max-width: 960px;
+    container-type: inline-size;
+    max-width: 1320px;
 }
 
-.share-kit__images {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
+.share-kit__editor {
+    display: grid;
     gap: $space-24;
     margin-top: $space-16;
 }
 
+.share-kit__stage {
+    --h: min(30vh, calc((100cqi - 12px) / 1.3625));
+    position: sticky;
+    top: calc(52px + env(safe-area-inset-top));
+    z-index: 6;
+    display: grid;
+    gap: $space-12;
+    margin: 0 (-$space-8);
+    padding: $space-8;
+    background-color: $color-surface;
+
+    @include lg {
+        top: $space-16;
+    }
+}
+
+@container (min-width: 600px) {
+    .share-kit__stage {
+        --h: min(48vh, calc((100cqi - 40px) / 1.3625), 520px);
+    }
+}
+
+@container (min-width: 1000px) {
+    .share-kit__editor {
+        grid-template-columns: minmax(0, 1fr) 300px;
+        align-items: start;
+    }
+
+    .share-kit__stage {
+        --h: min(calc(100vh - 230px), calc((100cqi - 300px - 64px) / 1.3625), 640px);
+    }
+
+    .share-kit__side .share-kit__fields {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: 0;
+    }
+
+    .share-kit__side .share-kit__grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.share-kit__tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-8 $space-24;
+    padding: $space-8 $space-12;
+    border: 1px solid $neutral-200;
+    border-radius: $radius-sm;
+    background-color: $neutral-50;
+
+    @media (max-width: 767px) {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: $space-12;
+        scrollbar-width: thin;
+
+        > * {
+            flex-shrink: 0;
+        }
+    }
+}
+
+.share-kit__swatches {
+    display: flex;
+    gap: $space-8;
+}
+
+.share-kit__swatch {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 3px solid transparent;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+
+    &[aria-pressed="true"] {
+        border-color: $neutral-900;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $blue-500;
+        outline-offset: 2px;
+    }
+}
+
+.share-kit__range {
+    display: grid;
+    gap: 2px;
+    min-width: 130px;
+    font-size: $text-xs;
+    font-weight: $font-semibold;
+    color: $color-text-muted;
+
+    output {
+        color: $color-text;
+    }
+
+    input {
+        width: 100%;
+        accent-color: $red-500;
+    }
+}
+
+.share-kit__seg {
+    display: flex;
+
+    button {
+        min-height: 36px;
+        padding: 0 $space-12;
+        border: 1px solid $neutral-300;
+        background-color: $color-surface;
+        color: $color-text;
+        font: inherit;
+        font-size: $text-sm;
+        font-weight: $font-semibold;
+        cursor: pointer;
+
+        &:first-child {
+            border-radius: $radius-sm 0 0 $radius-sm;
+        }
+
+        &:last-child {
+            margin-left: -1px;
+            border-radius: 0 $radius-sm $radius-sm 0;
+        }
+
+        &[aria-pressed="true"] {
+            border-color: $neutral-900;
+            background-color: $neutral-900;
+            color: #fff;
+        }
+    }
+}
+
+.share-kit__check {
+    display: flex;
+    align-items: center;
+    gap: $space-8;
+    min-height: 36px;
+    font-size: $text-sm;
+    font-weight: $font-semibold;
+    cursor: pointer;
+
+    input {
+        width: 18px;
+        height: 18px;
+        accent-color: $red-500;
+    }
+}
+
+.share-kit__images {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: $space-12;
+
+    @include md {
+        justify-content: flex-start;
+        gap: $space-24;
+    }
+}
+
 .share-kit__figure {
+    width: fit-content;
     margin: 0;
 
     figcaption {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: $space-12;
+        gap: $space-4 $space-8;
+        width: 0;
+        min-width: 100%;
         margin-top: $space-8;
-        font-size: $text-sm;
+        font-size: $text-xs;
         color: $color-text-muted;
+
+        @include md {
+            font-size: $text-sm;
+        }
     }
+}
+
+.share-kit__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-4;
+}
+
+.share-kit__warn {
+    font-weight: $font-semibold;
+    color: $red-600;
+}
+
+.share-kit__frame {
+    position: relative;
+    width: fit-content;
+    touch-action: none;
 }
 
 .share-kit__canvas {
     display: block;
-    height: auto;
+    width: auto;
+    height: var(--h);
     border: 1px solid $neutral-200;
     border-radius: $radius-xs;
     background-color: $neutral-100;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+
+    [data-share-frame] & {
+        cursor: grab;
+    }
+
+    &.is-dragging {
+        cursor: grabbing;
+    }
 }
 
-.share-kit__canvas--post {
-    width: 320px;
-}
+// Fotoğrafla bant arasındaki sürüklenen çizgi
+.share-kit__split {
+    position: absolute;
+    left: 0;
+    right: 0;
+    display: grid;
+    place-items: center;
+    height: 28px;
+    margin-top: -14px;
+    cursor: ns-resize;
+    touch-action: none;
 
-.share-kit__canvas--story {
-    width: 270px;
+    &::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 13px;
+        border-top: 2px dashed rgba(255, 255, 255, 0.95);
+        filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.6));
+    }
+
+    span {
+        position: relative;
+        padding: 2px $space-8;
+        border-radius: $radius-pill;
+        background-color: #fff;
+        color: $neutral-900;
+        font-size: 11px;
+        font-weight: $font-bold;
+        white-space: nowrap;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    &:focus-visible span {
+        outline: 2px solid $blue-500;
+        outline-offset: 2px;
+    }
 }
 
 .share-kit__texts {
@@ -1696,12 +1928,6 @@
 }
 
 @media (max-width: 767px) {
-    .share-kit__canvas--post,
-    .share-kit__canvas--story {
-        width: 100%;
-        max-width: 360px;
-    }
-
     .share-kit__texts {
         grid-template-columns: 1fr;
     }

@@ -22,12 +22,29 @@
         image = k.ImageUrl,
         contain = k.ImageContain,
         focus = k.ImageFocus,
-        color = k.Color,
+        color = k.ImageColor,
+        postSplit = k.PostSplit,
+        storySplit = k.StorySplit,
+        zoom = k.ImageZoom,
+        focusX = k.ImageFocusX,
+        focusY = k.ImageFocusY,
+        titleScale = k.TitleScale,
+        align = k.TextAlign,
+        canEdit = Model.CanEdit,
         cancelled = k.IsCancelled,
         domain = Model.Domain,
         logo = Url.Content("~/images/hero/elephant.png"),
         fileName = k.Target.ToString().ToLowerInvariant() + "-" + k.Id,
         canPublish = Model.CanPublish
+    };
+    var swatches = new[]
+    {
+        ("red", "#C94F3D", "Kırmızı"),
+        ("yellow", "#C9971F", "Hardal"),
+        ("blue", "#3D6BA3", "Mavi"),
+        ("green", "#4F8065", "Yeşil"),
+        ("petrol", "#1C403D", "Petrol"),
+        ("cream", "#EFD19B", "Krem")
     };
     var (statusText, statusClass) = k.DraftStatus switch
     {
@@ -97,77 +114,146 @@ else if (!k.IsLive)
 <section class="admin-card share-kit" aria-labelledby="share-images-title">
     <h2 class="admin-card__title" id="share-images-title">Instagram görselleri</h2>
     <p class="admin-hint">
-        Kapak görseli düzenleme sayfasındaki "Doldur / Tam sığdır" ve odak ayarıyla yerleşir.
-        Beğenmezsen orada değiştirip bu sayfayı yenile.
-    </p>
-
-    <div class="share-kit__images">
-        <figure class="share-kit__figure">
-            <canvas class="share-kit__canvas share-kit__canvas--post" width="1080" height="1350" data-share-canvas="post"
-                    aria-label="Instagram gönderi görseli önizlemesi"></canvas>
-            <figcaption>
-                <strong>Gönderi</strong> · 4:5 · 1080×1350
-                @if (Model.CanPublish)
-                {
-                    <button type="button" class="btn btn--primary btn--sm" data-share-native="post" hidden>Telefonda paylaş</button>
-                    <button type="button" class="btn btn--outline btn--sm" data-share-download="post">İndir</button>
-                }
-            </figcaption>
-        </figure>
-        <figure class="share-kit__figure">
-            <canvas class="share-kit__canvas share-kit__canvas--story" width="1080" height="1920" data-share-canvas="story"
-                    aria-label="Instagram hikâye görseli önizlemesi"></canvas>
-            <figcaption>
-                <strong>Hikâye</strong> · 9:16 · 1080×1920
-                @if (Model.CanPublish)
-                {
-                    <button type="button" class="btn btn--primary btn--sm" data-share-native="story" hidden>Telefonda paylaş</button>
-                    <button type="button" class="btn btn--outline btn--sm" data-share-download="story">İndir</button>
-                }
-            </figcaption>
-        </figure>
-    </div>
-
-    <p class="form-alert form-alert--error" data-share-error hidden></p>
-    <p class="form-alert form-alert--info" data-share-info hidden></p>
-
-    <details class="share-kit__fields" open="@(Model.CanEdit && k.HasDraft)">
-        <summary>Görseldeki yazılar</summary>
-        <p class="admin-hint">
-            Buradaki değişiklikler yalnızca paylaşım görsellerine yansır; @kindNoun kaydı değişmez.
-            Tarih ya da saat gerçekten değiştiyse düzenleme sayfasında değiştir; dokunmadığın alanlar otomatik güncellenir.
-        </p>
-        <div class="share-kit__grid">
-            <div class="form__group">
-                <label class="form__label" for="sf-label">Üst satır</label>
-                <input class="form__input" id="sf-label" name="ImageLabel" value="@k.ImageLabel" maxlength="100" readonly="@readOnly" data-share-field="label" />
-            </div>
-            <div class="form__group">
-                <label class="form__label" for="sf-title">Başlık</label>
-                <input class="form__input" id="sf-title" name="ImageTitle" value="@k.ImageTitle" maxlength="200" readonly="@readOnly" data-share-field="title" />
-            </div>
-            <div class="form__group">
-                <label class="form__label" for="sf-date">Tarih ve saat</label>
-                <input class="form__input" id="sf-date" name="ImageDateLine" value="@k.ImageDateLine" maxlength="150" readonly="@readOnly" data-share-field="dateLine" />
-            </div>
-            <div class="form__group">
-                <label class="form__label" for="sf-location">Yer</label>
-                <input class="form__input" id="sf-location" name="ImageLocation" value="@k.ImageLocation" maxlength="150" readonly="@readOnly" data-share-field="location" />
-            </div>
-            <div class="form__group">
-                <label class="form__label" for="sf-extras">Ücret / kontenjan</label>
-                <input class="form__input" id="sf-extras" name="ImageExtras" value="@k.ImageExtras" maxlength="150" readonly="@readOnly" data-share-field="extras" />
-            </div>
-            <div class="form__group">
-                <label class="form__label" for="sf-summary">Özet (yer kalırsa görünür)</label>
-                <textarea class="form__textarea" id="sf-summary" name="ImageSummary" rows="2" maxlength="500" readonly="@readOnly" data-share-field="summary">@k.ImageSummary</textarea>
-            </div>
-        </div>
         @if (Model.CanEdit)
         {
-            <button type="button" class="btn btn--text btn--sm" data-share-reset>Değişiklikleri geri al</button>
+            <text>Fotoğrafla renkli bant arasındaki çizgiyi sürükleyerek yazıya ya da fotoğrafa yer aç; fotoğrafı sürükleyerek konumunu ayarla. Bant rengi başta içeriğin türünü anlatır.</text>
         }
-    </details>
+        else
+        {
+            <text>Görseller içerikten ve kaydedilmiş paylaşım ayarlarından hazırlanır.</text>
+        }
+    </p>
+
+    <div class="share-kit__editor">
+        <div class="share-kit__stage">
+            @if (Model.CanEdit)
+            {
+                <div class="share-kit__tools" role="group" aria-label="Görsel ayarları">
+                    <div class="share-kit__swatches" role="group" aria-label="Bant rengi">
+                        @foreach (var (key, hex, name) in swatches)
+                        {
+                            <button type="button" class="share-kit__swatch" style="background-color: @hex" data-share-color="@key"
+                                    aria-pressed="false" title="@name" aria-label="@name"></button>
+                        }
+                    </div>
+                    <label class="share-kit__range">
+                        <span>Başlık <output>%100</output></span>
+                        <input type="range" min="0.7" max="1.3" step="0.01" value="1" data-share-scale />
+                    </label>
+                    <label class="share-kit__range">
+                        <span>Yakınlaştır <output>%100</output></span>
+                        <input type="range" min="1" max="3" step="0.01" value="1" data-share-zoom />
+                    </label>
+                    <div class="share-kit__seg" role="group" aria-label="Hizalama">
+                        <button type="button" data-share-align="left" aria-pressed="true">Sola</button>
+                        <button type="button" data-share-align="center" aria-pressed="false">Ortaya</button>
+                    </div>
+                    <label class="share-kit__check">
+                        <input type="checkbox" data-share-separate />
+                        Gönderi ve hikâye sınırı ayrı
+                    </label>
+                    <button type="button" class="btn btn--outline btn--sm" data-share-square>Kareye al</button>
+                </div>
+            }
+
+            <div class="share-kit__images">
+                <figure class="share-kit__figure">
+                    <div class="share-kit__frame" data-share-frame="post">
+                        <canvas class="share-kit__canvas share-kit__canvas--post" width="1080" height="1350" data-share-canvas="post"
+                                aria-label="Instagram gönderi görseli önizlemesi"></canvas>
+                        @if (Model.CanEdit)
+                        {
+                            <div class="share-kit__split" role="slider" tabindex="0" aria-orientation="vertical"
+                                 aria-label="Fotoğraf ve yazı sınırı (gönderi)" data-share-split><span>⇕ sürükle</span></div>
+                        }
+                    </div>
+                    <figcaption>
+                        <span class="share-kit__meta"><strong>Gönderi</strong> · 4:5 <span data-share-fit="post"></span></span>
+                        @if (Model.CanPublish)
+                        {
+                            <span class="share-kit__buttons">
+                                <button type="button" class="btn btn--primary btn--sm" data-share-native="post" hidden>Telefonda paylaş</button>
+                                <button type="button" class="btn btn--outline btn--sm" data-share-download="post">İndir</button>
+                            </span>
+                        }
+                    </figcaption>
+                </figure>
+                <figure class="share-kit__figure">
+                    <div class="share-kit__frame" data-share-frame="story">
+                        <canvas class="share-kit__canvas share-kit__canvas--story" width="1080" height="1920" data-share-canvas="story"
+                                aria-label="Instagram hikâye görseli önizlemesi"></canvas>
+                        @if (Model.CanEdit)
+                        {
+                            <div class="share-kit__split" role="slider" tabindex="0" aria-orientation="vertical"
+                                 aria-label="Fotoğraf ve yazı sınırı (hikâye)" data-share-split><span>⇕ sürükle</span></div>
+                        }
+                    </div>
+                    <figcaption>
+                        <span class="share-kit__meta"><strong>Hikâye</strong> · 9:16 <span data-share-fit="story"></span></span>
+                        @if (Model.CanPublish)
+                        {
+                            <span class="share-kit__buttons">
+                                <button type="button" class="btn btn--primary btn--sm" data-share-native="story" hidden>Telefonda paylaş</button>
+                                <button type="button" class="btn btn--outline btn--sm" data-share-download="story">İndir</button>
+                            </span>
+                        }
+                    </figcaption>
+                </figure>
+            </div>
+
+            <p class="form-alert form-alert--error" data-share-error hidden></p>
+            <p class="form-alert form-alert--info" data-share-info hidden></p>
+        </div>
+
+        <div class="share-kit__side">
+            <details class="share-kit__fields" open="@Model.CanEdit">
+                <summary>Görseldeki yazılar</summary>
+                <p class="admin-hint">
+                    Buradaki değişiklikler yalnızca paylaşım görsellerine yansır; @kindNoun kaydı değişmez.
+                    Tarih ya da saat gerçekten değiştiyse düzenleme sayfasında değiştir; dokunmadığın alanlar otomatik güncellenir.
+                </p>
+                <div class="share-kit__grid">
+                    <div class="form__group">
+                        <label class="form__label" for="sf-label">Üst satır</label>
+                        <input class="form__input" id="sf-label" name="ImageLabel" value="@k.ImageLabel" maxlength="100" readonly="@readOnly" data-share-field="label" />
+                    </div>
+                    <div class="form__group">
+                        <label class="form__label" for="sf-title">Başlık</label>
+                        <input class="form__input" id="sf-title" name="ImageTitle" value="@k.ImageTitle" maxlength="200" readonly="@readOnly" data-share-field="title" />
+                    </div>
+                    <div class="form__group">
+                        <label class="form__label" for="sf-date">Tarih ve saat</label>
+                        <input class="form__input" id="sf-date" name="ImageDateLine" value="@k.ImageDateLine" maxlength="150" readonly="@readOnly" data-share-field="dateLine" />
+                    </div>
+                    <div class="form__group">
+                        <label class="form__label" for="sf-location">Yer</label>
+                        <input class="form__input" id="sf-location" name="ImageLocation" value="@k.ImageLocation" maxlength="150" readonly="@readOnly" data-share-field="location" />
+                    </div>
+                    <div class="form__group">
+                        <label class="form__label" for="sf-extras">Ücret / kontenjan</label>
+                        <input class="form__input" id="sf-extras" name="ImageExtras" value="@k.ImageExtras" maxlength="150" readonly="@readOnly" data-share-field="extras" />
+                    </div>
+                    <div class="form__group">
+                        <label class="form__label" for="sf-summary">Özet (yer kalırsa görünür)</label>
+                        <textarea class="form__textarea" id="sf-summary" name="ImageSummary" rows="2" maxlength="500" readonly="@readOnly" data-share-field="summary">@k.ImageSummary</textarea>
+                    </div>
+                </div>
+                @if (Model.CanEdit)
+                {
+                    <button type="button" class="btn btn--text btn--sm" data-share-reset>Değişiklikleri geri al</button>
+                }
+            </details>
+        </div>
+    </div>
+
+    <input type="hidden" name="ImageColor" value="@k.ImageColor" />
+    <input type="hidden" name="PostSplit" value="@k.PostSplit" />
+    <input type="hidden" name="StorySplit" value="@k.StorySplit" />
+    <input type="hidden" name="ImageZoom" value="@k.ImageZoom" />
+    <input type="hidden" name="ImageFocusX" value="@k.ImageFocusX" />
+    <input type="hidden" name="ImageFocusY" value="@k.ImageFocusY" />
+    <input type="hidden" name="TitleScale" value="@k.TitleScale" />
+    <input type="hidden" name="TextAlign" value="@k.TextAlign" />
 </section>
 
 <div class="share-kit__texts">
