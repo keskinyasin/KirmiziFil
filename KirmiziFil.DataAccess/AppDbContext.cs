@@ -42,6 +42,10 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<int>, int>
 
     public DbSet<PushDevice> PushDevices => Set<PushDevice>();
 
+    public DbSet<AppNotification> AppNotifications => Set<AppNotification>();
+
+    public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

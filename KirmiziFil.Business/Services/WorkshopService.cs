@@ -11,11 +11,13 @@ public class WorkshopService : IWorkshopService
 {
     private readonly IWorkshopRepository _workshopRepository;
     private readonly INotificationService _notifications;
+    private readonly INotificationCenter _center;
 
-    public WorkshopService(IWorkshopRepository workshopRepository, INotificationService notifications)
+    public WorkshopService(IWorkshopRepository workshopRepository, INotificationService notifications, INotificationCenter center)
     {
         _workshopRepository = workshopRepository;
         _notifications = notifications;
+        _center = center;
     }
 
     public async Task<IReadOnlyList<WorkshopDto>> GetOpenWorkshopsAsync(WorkshopKind kind = WorkshopKind.Workshop)
@@ -72,11 +74,12 @@ public class WorkshopService : IWorkshopService
         {
             var status = await _workshopRepository.AddRegistrationAsync(registration, workshop.Capacity);
 
-            await _notifications.RegistrationCreatedAsync(
-                new ActivityInfo(RegistrationTarget.Workshop, workshop.Id, workshop.Title,
-                    ActivityKinds.PublicPath(workshop.Kind, workshop.Slug),
-                    workshop.Sessions.Min(s => s.StartDate), workshop.Location, workshop.Kind == WorkshopKind.Course),
-                registration);
+            var activity = new ActivityInfo(RegistrationTarget.Workshop, workshop.Id, workshop.Title,
+                ActivityKinds.PublicPath(workshop.Kind, workshop.Slug),
+                workshop.Sessions.Min(s => s.StartDate), workshop.Location, workshop.Kind == WorkshopKind.Course);
+
+            await _notifications.RegistrationCreatedAsync(activity, registration);
+            await _center.NotifyAsync(NotificationRequests.NewRegistration(activity, registration));
 
             return status == RegistrationStatus.Confirmed
                 ? RegistrationResult.Confirmed

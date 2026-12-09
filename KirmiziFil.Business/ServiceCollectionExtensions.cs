@@ -56,6 +56,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ISuggestionRepository, SuggestionRepository>();
         services.AddScoped<IShareDraftRepository, ShareDraftRepository>();
         services.AddScoped<IPushDeviceRepository, PushDeviceRepository>();
+        services.AddScoped<INotificationRepository, NotificationRepository>();
 
         services.AddScoped<IEventService, EventService>();
         services.AddScoped<IBlogService, BlogService>();
@@ -85,6 +86,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton(_ => new Lib.Net.Http.WebPush.PushServiceClient(new HttpClient { Timeout = TimeSpan.FromSeconds(15) }));
         services.AddScoped<IPushNotificationService, PushNotificationService>();
         services.AddScoped<IReviewNotifier, ReviewNotifier>();
+        services.AddScoped<INotificationCenter, NotificationCenter>();
         services.AddHostedService<DecisionReminderService>();
         services.AddSingleton<Analytics.VisitorHasher>();
 

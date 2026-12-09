@@ -41,6 +41,9 @@ public class DecisionReminderService : BackgroundService
                 {
                     _logger.LogInformation("{Count} karar hatırlatması yöneticilere gönderildi.", count);
                 }
+
+                // Eski bildirimleri temizle (90 günden eski)
+                await scope.ServiceProvider.GetRequiredService<INotificationCenter>().CleanupAsync();
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

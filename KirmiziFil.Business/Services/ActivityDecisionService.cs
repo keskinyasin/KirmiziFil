@@ -13,17 +13,20 @@ public class ActivityDecisionService : IActivityDecisionService
     private readonly IEventRepository _events;
     private readonly INotificationService _notifications;
     private readonly UserManager<AppUser> _users;
+    private readonly INotificationCenter _center;
 
     public ActivityDecisionService(
         IWorkshopRepository workshops,
         IEventRepository events,
         INotificationService notifications,
-        UserManager<AppUser> users)
+        UserManager<AppUser> users,
+        INotificationCenter center)
     {
         _workshops = workshops;
         _events = events;
         _notifications = notifications;
         _users = users;
+        _center = center;
     }
 
     public async Task<IReadOnlyList<ActivityDecisionDto>> GetDueAsync()
@@ -72,12 +75,6 @@ public class ActivityDecisionService : IActivityDecisionService
             return 0;
         }
 
-        var admins = await _users.GetUsersInRoleAsync(AppRoles.Admin);
-        var emails = admins
-            .Where(a => !string.IsNullOrEmpty(a.Email) && !(a.LockoutEnd.HasValue && a.LockoutEnd.Value.Year >= 9999))
-            .Select(a => a.Email!)
-            .ToList();
-
         foreach (var d in due)
         {
             IActivity? entity = d.Target == RegistrationTarget.Workshop
@@ -92,9 +89,15 @@ public class ActivityDecisionService : IActivityDecisionService
             var location = entity is Workshop w ? w.Location : ((Event)entity).Location;
             var path = entity is Workshop ws ? ActivityKinds.PublicPath(ws.Kind, ws.Slug) : "/etkinlikler/" + ((Event)entity).Slug;
 
-            await _notifications.DecisionDueAsync(
-                new ActivityInfo(d.Target, d.Id, d.Title, path, d.StartsAt, location, d.IsCourse),
-                d.Confirmed, d.Minimum, emails);
+            // Yöneticilere bildirim merkezinden: panel zili, telefon ve (tercihe göre) e-posta
+            var activity = new ActivityInfo(d.Target, d.Id, d.Title, path, d.StartsAt, location, d.IsCourse);
+
+            await _center.NotifyAsync(new NotificationRequest(
+                NotificationType.DecisionDue,
+                $"Karar zamanı: {d.Title}",
+                $"Asgari katılımcıya ulaşılmadı: {d.Confirmed} onaylı kayıt var, en az {d.Minimum} gerekiyordu. Kayıt listesinden “İptal et ve bildir” ya da “Yine de yap” diyebilirsin.",
+                $"/admin/{activity.AdminSlug}/{d.Id}/kayitlar",
+                $"decision-due-{activity.AdminSlug}-{d.Id}"));
 
             entity.DecisionNotifiedAt = DateTime.Now;
 
