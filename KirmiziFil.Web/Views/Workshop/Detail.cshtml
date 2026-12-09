@@ -84,6 +84,11 @@
                     </ol>
                 }
 
+                <p class="listing-detail__calendar">
+                    <a href="@($"/program/takvim/{(c ? "kurs" : "atolye")}/{w.Slug}.ics")" download>@("📅 Takvimine ekle" + (w.Sessions.Count > 1 ? (c ? " (tüm dersler)" : " (tüm buluşmalar)") : ""))</a>
+                    · <a href="/program">Tüm program</a>
+                </p>
+
             </div>
 
             <aside class="listing-detail__aside">

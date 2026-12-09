@@ -1,0 +1,24 @@
+﻿@model KirmiziFil.Web.ViewModels.CalendarMonthViewModel
+
+@{
+    ViewData["Title"] = "Program";
+    ViewData["Description"] = "Kırmızı Fil'de bu ay neler var? Atölyeler, kurslar, etkinlikler ve Repair Cafe günleri tek takvimde.";
+    var hero = new KirmiziFil.Web.ViewModels.PageHeroViewModel
+    {
+        Title = "Program",
+        Description = "Atölyeler, kurslar, etkinlikler ve Repair Cafe günleri tek takvimde. Bir güne dokun, o günün programını gör.",
+        Color = "yellow"
+    };
+}
+
+<partial name="_PageHero" model="hero" />
+
+<section class="program">
+    <div class="container">
+        <partial name="_Calendar" model="Model" />
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/calendar.js" asp-append-version="true"></script>
+}

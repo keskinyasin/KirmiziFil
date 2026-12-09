@@ -67,10 +67,12 @@ public abstract class WorkshopKindControllerBase : AdminControllerBase
         });
     }
 
+    /// <param name="tarih">Takvimden bir güne tıklanınca o gün (yyyy-MM-dd).</param>
     [HttpGet("yeni")]
-    public IActionResult Create()
+    public IActionResult Create(DateTime? tarih)
     {
-        var start = DateTime.Today.AddDays(7).AddHours(IsCourse ? 19 : 14);
+        var day = tarih?.Date is DateTime d && d >= DateTime.Today ? d : DateTime.Today.AddDays(7);
+        var start = day.AddHours(IsCourse ? 19 : 14);
         var form = new WorkshopFormModel();
 
         // Kursta 4 haftalık bir program önerilir; tarihleri değiştirmek kolay.

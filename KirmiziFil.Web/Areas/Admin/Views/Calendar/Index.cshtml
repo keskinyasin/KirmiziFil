@@ -1,0 +1,23 @@
+﻿@model KirmiziFil.Web.ViewModels.CalendarMonthViewModel
+
+@{
+    ViewData["Title"] = "Takvim";
+}
+
+<div class="admin-header admin-header--actions">
+    <div>
+        <h1 class="admin-header__title">Takvim</h1>
+        <p class="admin-header__text">Taslaklar dahil tüm atölye, kurs ve etkinlikler. Bir günün <strong>+</strong> düğmesiyle o tarihe yeni ekle.</p>
+    </div>
+    <div class="admin-header__buttons">
+        <a href="/program" target="_blank" rel="noopener" class="btn btn--outline btn--sm">Sitedeki program ↗</a>
+    </div>
+</div>
+
+<div class="admin-card admin-calendar">
+    <partial name="_Calendar" model="Model" />
+</div>
+
+@section Scripts {
+    <script src="~/js/calendar.js" asp-append-version="true"></script>
+}

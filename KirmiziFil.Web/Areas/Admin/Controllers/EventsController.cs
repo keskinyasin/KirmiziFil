@@ -38,10 +38,12 @@ public class EventsController : AdminControllerBase
         });
     }
 
+    /// <param name="tarih">Takvimden bir güne tıklanınca o gün (yyyy-MM-dd).</param>
     [HttpGet("yeni")]
-    public async Task<IActionResult> Create()
+    public async Task<IActionResult> Create(DateTime? tarih)
     {
-        var start = DateTime.Today.AddDays(7).AddHours(19);
+        var day = tarih?.Date is DateTime d && d >= DateTime.Today ? d : DateTime.Today.AddDays(7);
+        var start = day.AddHours(19);
         var form = new EventFormModel { StartDate = start, EndDate = start.AddHours(2) };
 
         return View("Edit", await BuildNewViewModelAsync(form));

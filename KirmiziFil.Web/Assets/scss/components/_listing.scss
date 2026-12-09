@@ -489,3 +489,12 @@ $listing-colors: (
 .listing-detail__lesson-topic {
     font-size: $text-md;
 }
+
+.listing-detail__calendar {
+    margin: 0 0 $space-24;
+    font-size: $text-sm;
+
+    a {
+        font-weight: $font-semibold;
+    }
+}
