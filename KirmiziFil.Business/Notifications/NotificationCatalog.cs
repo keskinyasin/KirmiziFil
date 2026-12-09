@@ -38,6 +38,8 @@ public static class NotificationCatalog
             "Bir atölye, kurs ya da etkinlik asgari katılımcıya ulaşmadığında, karar zamanı gelince", Audience.Admins, All),
         new Item(NotificationType.RegistrationNew, "Yeni kayıt",
             "Sitede atölye, kurs ya da etkinliğe yeni kayıt olduğunda (kişisel veri; yalnızca yöneticiler)", Audience.Admins, NotificationChannels.Panel),
+        new Item(NotificationType.RegistrationCancelled, "Ziyaretçi kaydını iptal etti",
+            "Ziyaretçi \u201cKayıtlarım\u201d sayfasından kaydını iptal ettiğinde (kişisel veri; yalnızca yöneticiler)", Audience.Admins, NotificationChannels.Panel),
         new Item(NotificationType.SuggestionNew, "Yeni dilek ve öneri",
             "Ziyaretçiler /oneriler sayfasından mesaj gönderdiğinde", Audience.SuggestionReaders, PanelPush),
         new Item(NotificationType.RepairRequestNew, "Yeni Repair başvurusu",

@@ -42,6 +42,12 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<int>, int>
 
     public DbSet<PushDevice> PushDevices => Set<PushDevice>();
 
+    public DbSet<VisitorDevice> VisitorDevices => Set<VisitorDevice>();
+
+    public DbSet<VisitorDeviceLink> VisitorDeviceLinks => Set<VisitorDeviceLink>();
+
+    public DbSet<ReminderLog> ReminderLogs => Set<ReminderLog>();
+
     public DbSet<AppNotification> AppNotifications => Set<AppNotification>();
 
     public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();

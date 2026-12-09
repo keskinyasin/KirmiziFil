@@ -167,9 +167,10 @@
                         <div class="form-alert form-alert--success" role="status">
                             <strong>Kaydın tamam, görüşmek üzere!</strong>
                             @(w.IsFree
-                                ? $"{(c ? "Kurs" : "Atölye")} öncesinde e-posta ile hatırlatma göndereceğiz."
+                                ? "Onay e-postası yolda."
                                 : "Ödeme ve detaylar için e-posta ile seninle iletişime geçeceğiz.")
                         </div>
+                        <partial name="_ReminderPrompt" model="Model.ReminderToken" />
                     }
                     else if (Model.RegistrationResult == "Waitlisted")
                     {
@@ -177,6 +178,7 @@
                             <strong>Bekleme listesine alındın.</strong>
                             @(c ? "Kurs" : "Atölye") şu an dolu. Yer açılırsa sırayla haber veriyoruz.
                         </div>
+                        <partial name="_ReminderPrompt" model="Model.ReminderToken" />
                     }
 
                     @if (!Model.IsRegistrationOpen)

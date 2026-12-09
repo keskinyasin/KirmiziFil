@@ -1,39 +1,24 @@
-﻿using System.Net;
-using System.Text.Json;
-using KirmiziFil.DataAccess.Repositories;
+﻿using KirmiziFil.DataAccess.Repositories;
 using KirmiziFil.Dto;
 using KirmiziFil.Entities;
-using Lib.Net.Http.WebPush;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Logging;
 
 namespace KirmiziFil.Business.Notifications;
 
 public class PushNotificationService : IPushNotificationService
 {
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
-
     private readonly IPushDeviceRepository _devices;
     private readonly UserManager<AppUser> _users;
-    private readonly VapidKeyProvider _keys;
-    private readonly PushServiceClient _client;
-    private readonly ILogger<PushNotificationService> _logger;
+    private readonly WebPushSender _sender;
 
-    public PushNotificationService(
-        IPushDeviceRepository devices,
-        UserManager<AppUser> users,
-        VapidKeyProvider keys,
-        PushServiceClient client,
-        ILogger<PushNotificationService> logger)
+    public PushNotificationService(IPushDeviceRepository devices, UserManager<AppUser> users, WebPushSender sender)
     {
         _devices = devices;
         _users = users;
-        _keys = keys;
-        _client = client;
-        _logger = logger;
+        _sender = sender;
     }
 
-    public string PublicKey => _keys.PublicKey;
+    public string PublicKey => _sender.PublicKey;
 
     public async Task<OperationResultDto> SubscribeAsync(int userId, PushSubscribeDto dto)
     {
@@ -134,45 +119,22 @@ public class PushNotificationService : IPushNotificationService
             return 0;
         }
 
-        var json = JsonSerializer.Serialize(new
-        {
-            title = payload.Title,
-            body = payload.Body,
-            url = payload.Url,
-            tag = payload.Tag
-        }, Json);
-
+        var json = WebPushSender.Serialize(payload);
         var sent = 0;
 
         foreach (var device in devices)
         {
-            var subscription = new PushSubscription
+            switch (await _sender.SendAsync(device.Endpoint, device.P256dh, device.Auth, json))
             {
-                Endpoint = device.Endpoint,
-                Keys = new Dictionary<string, string>
-                {
-                    ["p256dh"] = device.P256dh,
-                    ["auth"] = device.Auth
-                }
-            };
+                case PushOutcome.Sent:
+                    device.LastSentAt = DateTime.Now;
+                    sent++;
+                    break;
 
-            try
-            {
-                // Cihaz kapalıysa bildirim servisi bir gün bekletir.
-                var message = new PushMessage(json) { TimeToLive = 60 * 60 * 24 };
-                await _client.RequestPushMessageDeliveryAsync(subscription, message, _keys.Authentication);
-
-                device.LastSentAt = DateTime.Now;
-                sent++;
-            }
-            catch (PushServiceClientException ex) when (ex.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Gone)
-            {
-                // Tarayıcı aboneliği bitirmiş (izin kaldırıldı, tarayıcı verileri silindi…)
-                await _devices.DeleteAsync(device);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Bildirim gönderilemedi (cihaz {DeviceId}).", device.Id);
+                case PushOutcome.Gone:
+                    // Tarayıcı aboneliği bitirmiş (izin kaldırıldı, tarayıcı verileri silindi…)
+                    await _devices.DeleteAsync(device);
+                    break;
             }
         }
 
@@ -185,7 +147,7 @@ public class PushNotificationService : IPushNotificationService
     }
 
     /// <summary>"Mozilla/5.0 (Linux; Android 14; …) Chrome/…" → "Android · Chrome".</summary>
-    private static string DeviceNameFrom(string? userAgent)
+    public static string DeviceNameFrom(string? userAgent)
     {
         var ua = userAgent ?? "";
 

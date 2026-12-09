@@ -9,8 +9,11 @@ public interface IRegistrationAdminService
 
     Task<OperationResultDto> AddAsync(RegistrationTarget target, int id, ManualRegistrationDto dto);
 
-    /// <summary>Kaydı iptal eder; onaylı bir yer boşaldıysa bekleme listesinden sıradakini alır.</summary>
-    Task<OperationResultDto> CancelAsync(RegistrationTarget target, int id, int registrationId);
+    /// <summary>
+    /// Kaydı iptal eder; onaylı bir yer boşaldıysa bekleme listesinden sıradakini alır.
+    /// Kişiye e-posta gider. byVisitor: ziyaretçi kendisi "Kayıtlarım"dan iptal etti (yöneticilere bildirim).
+    /// </summary>
+    Task<OperationResultDto> CancelAsync(RegistrationTarget target, int id, int registrationId, bool byVisitor = false);
 
     /// <summary>İptal edilmiş kaydı geri alır (yer varsa onaylı, yoksa bekleme listesine).</summary>
     Task<OperationResultDto> RestoreAsync(RegistrationTarget target, int id, int registrationId);

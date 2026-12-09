@@ -17,6 +17,15 @@ public interface INotificationService
     /// <summary>Atölye/etkinlik iptal edildi. Gönderilen e-posta sayısını döner.</summary>
     Task<int> ActivityCancelledAsync(ActivityInfo activity, IEnumerable<IRegistration> registrations, string message);
 
+    /// <summary>Tek kayıt iptal edildi: panelden (byVisitor false) ya da ziyaretçinin kendisi "Kayıtlarım"dan.</summary>
+    Task RegistrationCancelledAsync(ActivityInfo activity, IRegistration registration, bool byVisitor);
+
+    /// <summary>Hatırlatma (bildirime izin vermemiş ya da bildirimi ulaşmamış ziyaretçiye). activity.StartsAt: o buluşmanın saati.</summary>
+    Task<bool> ReminderAsync(ActivityInfo activity, IRegistration registration, string subject, string intro);
+
+    /// <summary>"Kayıtlarım" için 6 haneli doğrulama kodu.</summary>
+    Task<bool> VisitorCodeAsync(string email, string code);
+
     /// <summary>Panel kullanıcısına bildirim e-postası (bildirim merkezinin e-posta kanalı).</summary>
     Task<bool> PanelAsync(string to, string? toName, string subject, string body, string path);
 

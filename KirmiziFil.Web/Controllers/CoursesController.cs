@@ -1,4 +1,5 @@
 ﻿using KirmiziFil.Business.Services;
+using KirmiziFil.Business.Visitors;
 using KirmiziFil.Dto;
 using KirmiziFil.Entities;
 using KirmiziFil.Web.ViewModels;
@@ -62,13 +63,14 @@ public class CoursesController : Controller
 
         var vm = BuildDetail(course, new RegistrationFormModel());
         vm.RegistrationResult = TempData[ResultKey] as string;
+        vm.ReminderToken = TempData[VisitorKeys.ReminderToken] as string;
 
         return View(DetailView, vm);
     }
 
     [HttpPost("{slug}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Detail(string slug, [Bind(Prefix = "Form")] RegistrationFormModel form)
+    public async Task<IActionResult> Detail(string slug, [Bind(Prefix = "Form")] RegistrationFormModel form, [FromServices] IVisitorTokenService tokens)
     {
         var course = await _workshopService.GetBySlugAsync(slug, WorkshopKind.Course);
 
@@ -93,6 +95,7 @@ public class CoursesController : Controller
                 case RegistrationResult.Confirmed:
                 case RegistrationResult.Waitlisted:
                     TempData[ResultKey] = result.ToString();
+                    TempData[VisitorKeys.ReminderToken] = tokens.CreateActivityToken(RegistrationTarget.Workshop, course.Id, form.Email);
                     return RedirectToAction(nameof(Detail), null, new { slug }, FormFragment);
 
                 case RegistrationResult.AlreadyRegistered:

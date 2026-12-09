@@ -57,7 +57,10 @@ public enum NotificationType
     SuggestionNew,
 
     /// <summary>Yeni Repair başvurusu (yöneticiler ve "Repair başvuruları" izni olan editörler).</summary>
-    RepairRequestNew
+    RepairRequestNew,
+
+    /// <summary>Ziyaretçi "Kayıtlarım"dan kaydını iptal etti (yöneticilere).</summary>
+    RegistrationCancelled
 }
 
 [Flags]

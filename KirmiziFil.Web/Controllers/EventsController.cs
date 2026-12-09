@@ -1,5 +1,6 @@
 using System.Globalization;
 using KirmiziFil.Business.Services;
+using KirmiziFil.Business.Visitors;
 using KirmiziFil.Dto;
 using KirmiziFil.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
@@ -66,13 +67,14 @@ public class EventsController : Controller
 
         var vm = BuildDetail(ev, new RegistrationFormModel());
         vm.RegistrationResult = TempData[ResultKey] as string;
+        vm.ReminderToken = TempData[VisitorKeys.ReminderToken] as string;
 
         return View(vm);
     }
 
     [HttpPost("{slug}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Detail(string slug, [Bind(Prefix = "Form")] RegistrationFormModel form)
+    public async Task<IActionResult> Detail(string slug, [Bind(Prefix = "Form")] RegistrationFormModel form, [FromServices] IVisitorTokenService tokens)
     {
         var ev = await _eventService.GetBySlugAsync(slug);
 
@@ -97,6 +99,7 @@ public class EventsController : Controller
                 case RegistrationResult.Confirmed:
                 case RegistrationResult.Waitlisted:
                     TempData[ResultKey] = result.ToString();
+                    TempData[VisitorKeys.ReminderToken] = tokens.CreateActivityToken(RegistrationTarget.Event, ev.Id, form.Email);
                     return RedirectToAction(nameof(Detail), null, new { slug }, FormFragment);
 
                 case RegistrationResult.AlreadyRegistered:
