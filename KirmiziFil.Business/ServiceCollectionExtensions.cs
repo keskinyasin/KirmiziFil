@@ -60,6 +60,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<INotificationRepository, NotificationRepository>();
         services.AddScoped<IVisitorRepository, VisitorRepository>();
         services.AddScoped<ICalendarRepository, CalendarRepository>();
+        services.AddScoped<IStatsRepository, StatsRepository>();
 
         services.AddScoped<IEventService, EventService>();
         services.AddScoped<IBlogService, BlogService>();
@@ -81,6 +82,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICourseAttendanceService, CourseAttendanceService>();
         services.AddScoped<IRepairAdminService, RepairAdminService>();
         services.AddScoped<ICalendarService, CalendarService>();
+        services.AddScoped<IStatsService, StatsService>();
 
         // Bildirimler (ayarlar: appsettings.json → "Email")
         services.AddScoped<IEmailSender, SmtpEmailSender>();

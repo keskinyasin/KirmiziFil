@@ -23,6 +23,15 @@ public interface IRegistration
 
     /// <summary>Durumun son değiştiği an (iptal, sıradan alma…).</summary>
     DateTime? StatusChangedAt { get; set; }
+
+    /// <summary>İptal edildiyse kim: "Visitor" (kendisi, Kayıtlarım'dan) ya da "Panel". Eski iptallerde boş.</summary>
+    string? CancelledBy { get; set; }
+}
+
+public static class RegistrationCancellers
+{
+    public const string Visitor = "Visitor";
+    public const string Panel = "Panel";
 }
 
 public static class RegistrationSources

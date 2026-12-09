@@ -12,6 +12,7 @@ public class EventRegistrationConfiguration : IEntityTypeConfiguration<EventRegi
         builder.Property(r => r.Email).HasMaxLength(150);
         builder.Property(r => r.Phone).HasMaxLength(20);
         builder.Property(r => r.Note).HasMaxLength(500);
+        builder.Property(r => r.CancelledBy).HasMaxLength(10);
         builder.Property(r => r.Source).HasMaxLength(20).IsRequired().HasDefaultValue(RegistrationSources.Site);
 
         builder.Property(r => r.Status)

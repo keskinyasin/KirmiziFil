@@ -25,4 +25,7 @@ public class WorkshopRegistration : BaseEntity, IRegistration
     public bool? Attended { get; set; }
 
     public DateTime? StatusChangedAt { get; set; }
+
+    /// <summary>"Visitor" ya da "Panel" (iptal edildiyse).</summary>
+    public string? CancelledBy { get; set; }
 }

@@ -1,0 +1,38 @@
+﻿@model DonutChart
+@*
+    Halka grafik (SVG). Dilimler sırayla; ortada büyük sayı ve altında açıklama.
+*@
+@{
+    var total = Model.Slices.Sum(s => s.Value);
+    const double r = 44;
+    var circumference = 2 * Math.PI * r;
+    var offset = 0.0;
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    var aria = string.Join(", ", Model.Slices.Select(s => $"{s.Label} {s.Value}"));
+}
+
+<div class="stat-donut">
+    <svg viewBox="0 0 120 120" class="stat-donut__chart" role="img" aria-label="@aria">
+        <circle cx="60" cy="60" r="44" fill="none" stroke="#E6E4DF" stroke-width="16" />
+        @if (total > 0)
+        {
+            foreach (var s in Model.Slices.Where(x => x.Value > 0))
+            {
+                var length = circumference * s.Value / total;
+                <circle cx="60" cy="60" r="44" fill="none" stroke="@s.Color" stroke-width="16"
+                        stroke-dasharray="@length.ToString("0.##", inv) @circumference.ToString("0.##", inv)"
+                        stroke-dashoffset="@((-offset).ToString("0.##", inv))"
+                        transform="rotate(-90 60 60)"><title>@s.Label: @s.Value</title></circle>
+                offset += length;
+            }
+        }
+        @SvgText.Centered(60, 60, "stat-donut__value", Model.Center)
+        @SvgText.Centered(60, 76, "stat-donut__label", Model.CenterLabel)
+    </svg>
+    <ul class="stat-legend">
+        @foreach (var s in Model.Slices)
+        {
+            <li><i style="background-color: @s.Color"></i>@s.Label <strong>@s.Value</strong></li>
+        }
+    </ul>
+</div>
