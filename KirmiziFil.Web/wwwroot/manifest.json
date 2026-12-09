@@ -18,6 +18,7 @@
   ],
   "shortcuts": [
     { "name": "Kayıtlarım", "url": "/kayitlarim", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Takvim", "url": "/takvim" },
     { "name": "Etkinlikler", "url": "/etkinlikler" },
     { "name": "Atölyeler", "url": "/workshop" },
     { "name": "Kurslar", "url": "/kurslar" }

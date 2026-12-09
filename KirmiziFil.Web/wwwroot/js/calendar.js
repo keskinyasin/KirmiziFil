@@ -1,5 +1,5 @@
 /* ==========================================
-   TAKVİM (sitede /program, panelde /admin/takvim)
+   TAKVİM (sitede /takvim, panelde /admin/takvim)
    Telefonda ay görünümünde bir güne dokununca altındaki listede yalnızca o gün görünür.
    JavaScript yoksa liste ayın bütün günlerini gösterir; gün bağlantıları o güne kaydırır.
 ========================================== */
