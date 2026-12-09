@@ -3,7 +3,7 @@ using KirmiziFil.Dto;
 
 namespace KirmiziFil.Web.ViewModels;
 
-/// <summary>Aylık takvim (sitede /program, panelde /admin/takvim): ızgara, gün listesi, filtre.</summary>
+/// <summary>Aylık takvim (sitede /takvim, panelde /admin/takvim): ızgara, gün listesi, filtre.</summary>
 public class CalendarMonthViewModel
 {
     private static readonly CultureInfo Turkish = new("tr-TR");
@@ -21,8 +21,8 @@ public class CalendarMonthViewModel
 
     public bool IsAdmin { get; init; }
 
-    /// <summary>Sayfanın adresi, örn. "/program" ya da "/admin/takvim".</summary>
-    public string BasePath { get; init; } = "/program";
+    /// <summary>Sayfanın adresi, örn. "/takvim" ya da "/admin/takvim".</summary>
+    public string BasePath { get; init; } = "/takvim";
 
     /// <summary>Panel: bir güne eklenebilecek türler (ad, "/admin/atolyeler/yeni").</summary>
     public IReadOnlyList<(string Text, string Path)> NewLinks { get; init; } = [];
@@ -81,7 +81,7 @@ public class CalendarMonthViewModel
 
     /// <summary>.ics dosyası (kurslarda tüm dersler).</summary>
     public static string IcsUrl(CalendarEntryDto e) =>
-        $"/program/takvim/{(e.Target == RegistrationTarget.Event ? "etkinlik" : e.Kind == CalendarKind.Course ? "kurs" : "atolye")}/{e.Slug}.ics";
+        $"/takvim/ekle/{(e.Target == RegistrationTarget.Event ? "etkinlik" : e.Kind == CalendarKind.Course ? "kurs" : "atolye")}/{e.Slug}.ics";
 
     /// <summary>"2026-12" gibi bir değeri ay olarak okur; geçersizse bu ay.</summary>
     public static (int Year, int Month) ParseMonth(string? value)

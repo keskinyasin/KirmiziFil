@@ -7,7 +7,7 @@ using KirmiziFil.Entities;
 
 namespace KirmiziFil.Business.Services;
 
-/// <summary>Sitedeki /program ve paneldeki takvim: atölye oturumları, kurs dersleri ve etkinlikler.</summary>
+/// <summary>Sitedeki /takvim ve paneldeki takvim: atölye oturumları, kurs dersleri ve etkinlikler.</summary>
 public interface ICalendarService
 {
     /// <summary>[from, to) aralığındaki buluşmalar, tarihe göre sıralı. includeUnpublished: panel (taslaklar dahil).</summary>

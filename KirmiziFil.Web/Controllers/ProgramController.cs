@@ -6,8 +6,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace KirmiziFil.Web.Controllers;
 
-/// <summary>Program: atölye, kurs ve etkinliklerin aylık takvimi ve "Takvime ekle".</summary>
-[Route("program")]
+/// <summary>Takvim: atölye, kurs ve etkinliklerin aylık takvimi ve "Takvime ekle". (Eski adres /program buraya yönlenir.)</summary>
+[Route("takvim")]
 public class ProgramController : Controller
 {
     private readonly ICalendarService _calendar;
@@ -36,13 +36,13 @@ public class ProgramController : Controller
             Month = month,
             View = gorunum == "liste" ? "liste" : "ay",
             Filter = filter,
-            BasePath = "/program",
+            BasePath = "/takvim",
             Weeks = CalendarMonthViewModel.BuildWeeks(year, month, entries)
         });
     }
 
     /// <summary>Telefon takvimi / Outlook için .ics (kurslarda tüm dersler).</summary>
-    [HttpGet("takvim/{kind:regex(^(atolye|kurs|etkinlik)$)}/{slug}.ics")]
+    [HttpGet("ekle/{kind:regex(^(atolye|kurs|etkinlik)$)}/{slug}.ics")]
     public async Task<IActionResult> Ics(string kind, string slug)
     {
         var siteUrl = $"{Request.Scheme}://{Request.Host}{Request.PathBase}";
@@ -55,4 +55,12 @@ public class ProgramController : Controller
 
         return File(Encoding.UTF8.GetBytes(ics.Value.Content), "text/calendar; charset=utf-8", ics.Value.FileName);
     }
+
+    // ---- Eski adresler (paylaşılmış bağlantılar boşa çıkmasın) ----
+
+    [HttpGet("~/program")]
+    public IActionResult OldIndex() => RedirectPermanent("/takvim" + Request.QueryString);
+
+    [HttpGet("~/program/takvim/{kind:regex(^(atolye|kurs|etkinlik)$)}/{slug}.ics")]
+    public IActionResult OldIcs(string kind, string slug) => RedirectPermanent($"/takvim/ekle/{kind}/{Uri.EscapeDataString(slug)}.ics");
 }
