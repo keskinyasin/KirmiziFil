@@ -14,4 +14,7 @@ public class AppUser : IdentityUser<int>
 
     /// <summary>Editörün izinleri (yöneticide dikkate alınmaz).</summary>
     public EditorPermissions Permissions { get; set; } = EditorPermissionSets.Default;
+
+    /// <summary>Kişiye özel takvim aboneliği bağlantısının anahtarı (Google Takvim vb.). Boşsa abonelik yok.</summary>
+    public string? CalendarFeedToken { get; set; }
 }

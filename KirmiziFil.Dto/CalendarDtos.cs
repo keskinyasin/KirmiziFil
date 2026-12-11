@@ -88,6 +88,24 @@ public class CalendarEntryDto
     }
 }
 
+/// <summary>Kaydedilmek üzere olan buluşmayla aynı saatteki başka bir buluşma.</summary>
+public class CalendarConflictDto
+{
+    public CalendarKind Kind { get; set; }
+    public string Title { get; set; } = "";
+    public DateTime Start { get; set; }
+    public DateTime End { get; set; }
+    public string? Location { get; set; }
+
+    /// <summary>Panelde düzenleme sayfası.</summary>
+    public string AdminPath { get; set; } = "";
+
+    public bool IsPublished { get; set; }
+
+    /// <summary>Kaydedilen buluşmanın hangi oturumu/dersiyle çakışıyor (birden çok oturumda).</summary>
+    public int? OwnLesson { get; set; }
+}
+
 public static class CalendarKinds
 {
     public static readonly CalendarKind[] All = [CalendarKind.Workshop, CalendarKind.Course, CalendarKind.Event, CalendarKind.Repair];

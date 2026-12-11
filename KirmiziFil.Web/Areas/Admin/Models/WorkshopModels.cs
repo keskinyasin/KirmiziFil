@@ -30,10 +30,19 @@ public class WorkshopEditViewModel
     public string? LiveUrl { get; set; }
     public int Confirmed { get; set; }
     public int Waitlisted { get; set; }
+
+    /// <summary>Aynı saatte başka buluşma varsa uyarı.</summary>
+    public ConflictPanelViewModel? Conflicts { get; set; }
 }
 
 public class WorkshopFormModel
 {
+    /// <summary>
+    /// Çakışma uyarısında "yine de kaydet" işaretlenen çakışmalar (anahtarları, virgülle).
+    /// Tarih değişip yeni bir çakışma çıkarsa yeniden sorulur.
+    /// </summary>
+    public string? AcknowledgedConflicts { get; set; }
+
     [Display(Name = "Ad")]
     [Required(ErrorMessage = "Adını yaz.")]
     [StringLength(150, ErrorMessage = "En fazla {1} karakter.")]

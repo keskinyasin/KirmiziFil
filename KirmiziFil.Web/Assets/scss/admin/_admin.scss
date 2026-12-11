@@ -3335,3 +3335,73 @@ $admin-tabbar-height: 64px;
     font-size: $text-sm;
     font-weight: $font-semibold;
 }
+
+/* ---------- Aynı saatte başka buluşma uyarısı ---------- */
+
+.admin-conflicts {
+    max-width: 960px;
+    margin-bottom: $space-24;
+    padding: $space-16 $space-24;
+    border: 1px solid $mustard-300;
+    border-left: 6px solid $mustard-500;
+    border-radius: 0 $radius-sm $radius-sm 0;
+    background-color: $mustard-100;
+    color: $mustard-900;
+    font-size: $text-sm;
+
+    &.is-blocking {
+        border-color: $red-300;
+        border-left-color: $red-500;
+        background-color: $red-50;
+        color: $red-900;
+    }
+}
+
+.admin-conflicts__title {
+    margin: 0 0 $space-8;
+
+    strong {
+        display: block;
+        font-size: $text-md;
+    }
+}
+
+.admin-conflicts__list {
+    display: grid;
+    gap: $space-8;
+    margin: 0 0 $space-12;
+    padding: 0;
+    list-style: none;
+
+    a {
+        color: inherit;
+        font-weight: $font-bold;
+    }
+}
+
+.admin-conflicts__kind {
+    margin-right: $space-4;
+    font-size: $text-xs;
+    font-weight: $font-bold;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.admin-conflicts__when {
+    display: block;
+    color: $neutral-700;
+}
+
+.admin-conflicts__ok {
+    display: flex;
+    align-items: center;
+    gap: $space-8;
+    font-weight: $font-semibold;
+    cursor: pointer;
+
+    input {
+        width: 18px;
+        height: 18px;
+        accent-color: $red-500;
+    }
+}

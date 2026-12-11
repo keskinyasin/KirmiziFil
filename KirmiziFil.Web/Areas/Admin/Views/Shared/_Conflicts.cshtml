@@ -1,0 +1,49 @@
+﻿@model ConflictPanelViewModel?
+@*
+    Aynı saatte başka bir atölye / kurs / etkinlik varsa uyarı. Kaydetmeyi engellemez:
+    kutu işaretlenince "yine de kaydet" olur (farklı katlarda aynı anda iki iş olabilir).
+*@
+@if (Model is not null && Model.Items.Count > 0)
+{
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var boxClass = Model.Blocking ? "admin-conflicts is-blocking" : "admin-conflicts";
+
+    <div class="@boxClass" role="@(Model.Blocking ? "alert" : "status")">
+        <p class="admin-conflicts__title">
+            <strong>⚠ Aynı saatte başka @(Model.Items.Count == 1 ? "bir buluşma" : $"{Model.Items.Count} buluşma") var</strong>
+            @if (Model.Blocking)
+            {
+                <span>Kaydetmedim. Sorun yoksa aşağıdaki kutuyu işaretleyip yeniden kaydet.</span>
+            }
+        </p>
+        <ul class="admin-conflicts__list">
+            @foreach (var c in Model.Items)
+            {
+                var when = c.Start.ToString("d MMMM dddd, HH:mm", tr) + "–" + c.End.ToString("HH:mm", tr);
+                <li>
+                    <span class="admin-conflicts__kind">@CalendarKinds.Name(c.Kind)</span>
+                    <a href="@c.AdminPath" target="_blank" rel="noopener">@c.Title</a>
+                    @if (!c.IsPublished)
+                    {
+                        <span class="admin-badge admin-badge--muted">taslak</span>
+                    }
+                    <span class="admin-conflicts__when">
+                        @when
+                        @if (!string.IsNullOrWhiteSpace(c.Location))
+                        {
+                            <text> · @c.Location</text>
+                        }
+                        @if (c.OwnLesson is int n)
+                        {
+                            <text> · senin @n. @Model.LessonNoun ile</text>
+                        }
+                    </span>
+                </li>
+            }
+        </ul>
+        <label class="admin-conflicts__ok">
+            <input type="checkbox" name="Form.AcknowledgedConflicts" value="@Model.Keys" checked="@(!Model.Blocking)" />
+            Çakışmayı gördüm, yine de kaydet (örneğin farklı katlarda)
+        </label>
+    </div>
+}

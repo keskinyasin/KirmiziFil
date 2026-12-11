@@ -1,9 +1,12 @@
 ﻿using System.Globalization;
+using System.Security.Cryptography;
 using System.Text;
 using KirmiziFil.Business.Content;
 using KirmiziFil.DataAccess.Repositories;
 using KirmiziFil.Dto;
 using KirmiziFil.Entities;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace KirmiziFil.Business.Services;
 
@@ -13,8 +16,25 @@ public interface ICalendarService
     /// <summary>[from, to) aralığındaki buluşmalar, tarihe göre sıralı. includeUnpublished: panel (taslaklar dahil).</summary>
     Task<List<CalendarEntryDto>> GetEntriesAsync(DateTime from, DateTime to, bool includeUnpublished);
 
+    /// <summary>
+    /// Verilen saatlerle çakışan başka atölye/kurs/etkinlik oturumları (taslaklar dahil, iptaller hariç).
+    /// exclude: kaydedilen içeriğin kendisi. Bitişi olmayanlar 2 saat sayılır.
+    /// </summary>
+    Task<List<CalendarConflictDto>> FindConflictsAsync(IReadOnlyList<(DateTime Start, DateTime? End)> slots, RegistrationTarget? excludeTarget, int? excludeId);
+
     /// <summary>"Takvime ekle" için iCalendar (.ics) dosyası; kurslarda tüm dersler. kind: atolye, kurs, etkinlik.</summary>
     Task<(string FileName, string Content)?> GetIcsAsync(string kind, string slug, string siteUrl);
+
+    /// <summary>Sitenin takvimine abonelik (yayındaki tüm buluşmalar; Google Takvim, Apple, Outlook).</summary>
+    Task<string> GetFeedAsync(string siteUrl);
+
+    /// <summary>Panel kullanıcısına özel abonelik: taslaklar ve kayıt sayılarıyla, izinli türler. Bağlantı geçersizse null.</summary>
+    Task<string?> GetTeamFeedAsync(string token, string siteUrl);
+
+    /// <summary>Kullanıcının abonelik anahtarı; yoksa ya da reset istenirse yenisi üretilir (eski bağlantı çalışmaz).</summary>
+    Task<string> GetFeedTokenAsync(int userId, bool reset);
+
+    Task<string?> FindFeedTokenAsync(int userId);
 }
 
 public class CalendarService : ICalendarService
@@ -24,12 +44,14 @@ public class CalendarService : ICalendarService
     private readonly ICalendarRepository _calendar;
     private readonly IWorkshopRepository _workshops;
     private readonly IEventRepository _events;
+    private readonly UserManager<AppUser> _users;
 
-    public CalendarService(ICalendarRepository calendar, IWorkshopRepository workshops, IEventRepository events)
+    public CalendarService(ICalendarRepository calendar, IWorkshopRepository workshops, IEventRepository events, UserManager<AppUser> users)
     {
         _calendar = calendar;
         _workshops = workshops;
         _events = events;
+        _users = users;
     }
 
     public async Task<List<CalendarEntryDto>> GetEntriesAsync(DateTime from, DateTime to, bool includeUnpublished)
@@ -116,11 +138,61 @@ public class CalendarService : ICalendarService
         return entries.OrderBy(x => x.Start).ThenBy(x => x.Title).ToList();
     }
 
+    public async Task<List<CalendarConflictDto>> FindConflictsAsync(
+        IReadOnlyList<(DateTime Start, DateTime? End)> slots, RegistrationTarget? excludeTarget, int? excludeId)
+    {
+        var ranges = slots
+            .Select(s => (Start: s.Start, End: s.End is DateTime e && e > s.Start ? e : s.Start.AddHours(2)))
+            .ToList();
+
+        if (ranges.Count == 0)
+        {
+            return new List<CalendarConflictDto>();
+        }
+
+        // Etkinliğin bitişi boş olabilir: aramayı bir gün genişlet
+        var from = ranges.Min(r => r.Start).AddDays(-1);
+        var to = ranges.Max(r => r.End).AddDays(1);
+        var entries = await GetEntriesAsync(from, to, includeUnpublished: true);
+        var conflicts = new List<CalendarConflictDto>();
+
+        foreach (var e in entries.Where(e => !e.IsCancelled))
+        {
+            if (e.Target == excludeTarget && e.ActivityId == excludeId)
+            {
+                continue;
+            }
+
+            var end = e.End is DateTime x && x > e.Start ? x : e.Start.AddHours(2);
+
+            for (var i = 0; i < ranges.Count; i++)
+            {
+                if (e.Start < ranges[i].End && ranges[i].Start < end)
+                {
+                    conflicts.Add(new CalendarConflictDto
+                    {
+                        Kind = e.Kind,
+                        Title = e.DisplayTitle,
+                        Start = e.Start,
+                        End = end,
+                        Location = e.Location,
+                        AdminPath = $"/admin/{e.AdminSlug}/{e.ActivityId}",
+                        IsPublished = e.IsPublished,
+                        OwnLesson = ranges.Count > 1 ? i + 1 : null
+                    });
+                    break;
+                }
+            }
+        }
+
+        return conflicts.OrderBy(c => c.Start).ToList();
+    }
+
     public async Task<(string FileName, string Content)?> GetIcsAsync(string kind, string slug, string siteUrl)
     {
         siteUrl = siteUrl.TrimEnd('/');
         var host = new Uri(siteUrl).Host;
-        var items = new List<(string Uid, string Title, DateTime Start, DateTime? End, string? Location, string Description, string Url, bool Cancelled)>();
+        var items = new List<IcsItem>();
         string fileName;
 
         if (kind == "etkinlik")
@@ -133,7 +205,7 @@ public class CalendarService : ICalendarService
             }
 
             var url = $"{siteUrl}/etkinlikler/{e.Slug}";
-            items.Add(($"event-{e.Id}@{host}", e.Title, e.StartDate, e.EndDate, e.Location, e.Summary, url, e.CancelledAt is not null));
+            items.Add(new IcsItem($"event-{e.Id}@{host}", e.Title, e.StartDate, e.EndDate, e.Location, e.Summary, url, e.CancelledAt is not null));
             fileName = e.Slug;
         }
         else
@@ -154,18 +226,135 @@ public class CalendarService : ICalendarService
                 var s = sessions[i];
                 var title = sessions.Count > 1 ? $"{w.Title} · {i + 1}. {(w.Kind == WorkshopKind.Course ? "ders" : "buluşma")}" : w.Title;
                 var description = string.IsNullOrWhiteSpace(s.Topic) ? w.Summary : $"{s.Topic}\n\n{w.Summary}";
-                items.Add(($"session-{s.Id}@{host}", title, s.StartDate, s.EndDate, w.Location, description, url, w.CancelledAt is not null));
+                items.Add(new IcsItem($"session-{s.Id}@{host}", title, s.StartDate, s.EndDate, w.Location, description, url, w.CancelledAt is not null));
             }
 
             fileName = w.Slug;
         }
 
+        return ($"kirmizifil-{fileName}.ics", BuildIcs(items, null, alarms: true));
+    }
+
+    // ---------------- Takvim aboneliği (Google Takvim, Apple, Outlook) ----------------
+
+    public async Task<string> GetFeedAsync(string siteUrl)
+    {
+        siteUrl = siteUrl.TrimEnd('/');
+        var host = new Uri(siteUrl).Host;
+        var entries = await GetEntriesAsync(DateTime.Today.AddDays(-60), DateTime.Today.AddYears(1), includeUnpublished: false);
+
+        var items = entries.Select(e => new IcsItem(
+            Uid(e, host),
+            e.DisplayTitle,
+            e.Start,
+            e.End,
+            e.Location,
+            e.Kind == CalendarKind.Course && !string.IsNullOrWhiteSpace(e.Topic) ? $"{e.KindName} · {e.Topic}" : e.KindName,
+            siteUrl + e.PublicPath,
+            e.IsCancelled));
+
+        return BuildIcs(items, "Kırmızı Fil", alarms: false);
+    }
+
+    public async Task<string?> GetTeamFeedAsync(string token, string siteUrl)
+    {
+        if (string.IsNullOrWhiteSpace(token) || token.Length > 64)
+        {
+            return null;
+        }
+
+        var user = await _users.Users.FirstOrDefaultAsync(u => u.CalendarFeedToken == token);
+
+        if (user is null || (user.LockoutEnd is DateTimeOffset end && end > DateTimeOffset.Now))
+        {
+            return null;
+        }
+
+        var isAdmin = await _users.IsInRoleAsync(user, AppRoles.Admin);
+        bool Allowed(EditorPermissions p) => isAdmin || (user.Permissions & p) != 0;
+
+        var kinds = new List<CalendarKind>();
+        if (Allowed(EditorPermissions.Workshops)) kinds.Add(CalendarKind.Workshop);
+        if (Allowed(EditorPermissions.Courses)) kinds.Add(CalendarKind.Course);
+        if (Allowed(EditorPermissions.Events)) { kinds.Add(CalendarKind.Event); kinds.Add(CalendarKind.Repair); }
+
+        siteUrl = siteUrl.TrimEnd('/');
+        var host = new Uri(siteUrl).Host;
+        var entries = (await GetEntriesAsync(DateTime.Today.AddDays(-60), DateTime.Today.AddYears(1), includeUnpublished: true))
+            .Where(e => kinds.Contains(e.Kind));
+
+        var items = entries.Select(e =>
+        {
+            var state = e.State switch
+            {
+                ContentState.Draft => "[Taslak] ",
+                ContentState.PendingReview => "[Onay bekliyor] ",
+                ContentState.ChangesRequested => "[Düzeltme] ",
+                _ => ""
+            };
+
+            var counts = !e.HasRegistration ? "" : e.Capacity is int c ? $"{e.Confirmed}/{c} kayıt" : $"{e.Confirmed} kayıt";
+            if (e.Waitlisted > 0) counts += $", {e.Waitlisted} bekliyor";
+            if (e.NeedsDecision) counts += " · asgari katılımcıya ulaşılmadı";
+
+            return new IcsItem(
+                "team-" + Uid(e, host),
+                state + e.DisplayTitle,
+                e.Start,
+                e.End,
+                e.Location,
+                string.Join("\n", new[] { e.KindName, counts }.Where(x => x.Length > 0)),
+                $"{siteUrl}/admin/{e.AdminSlug}/{e.ActivityId}",
+                e.IsCancelled);
+        });
+
+        return BuildIcs(items, "Kırmızı Fil · Ekip", alarms: false);
+    }
+
+    public async Task<string> GetFeedTokenAsync(int userId, bool reset)
+    {
+        var user = await _users.FindByIdAsync(userId.ToString())
+                   ?? throw new InvalidOperationException("Kullanıcı bulunamadı.");
+
+        if (reset || string.IsNullOrEmpty(user.CalendarFeedToken))
+        {
+            user.CalendarFeedToken = RandomNumberGenerator.GetHexString(40, lowercase: true);
+            await _users.UpdateAsync(user);
+        }
+
+        return user.CalendarFeedToken!;
+    }
+
+    public async Task<string?> FindFeedTokenAsync(int userId)
+    {
+        return (await _users.FindByIdAsync(userId.ToString()))?.CalendarFeedToken;
+    }
+
+    private static string Uid(CalendarEntryDto e, string host) =>
+        e.Target == RegistrationTarget.Event ? $"event-{e.ActivityId}@{host}" : $"session-{e.SessionId}@{host}";
+
+    private sealed record IcsItem(string Uid, string Title, DateTime Start, DateTime? End, string? Location, string Description, string Url, bool Cancelled);
+
+    /// <param name="calendarName">Abonelikte takvimin adı (tek dosya indirmede boş).</param>
+    /// <param name="alarms">Tek dosyada her buluşmaya 1 saat önce alarm; abonelikte kişinin kendi ayarı geçerli.</param>
+    private static string BuildIcs(IEnumerable<IcsItem> items, string? calendarName, bool alarms)
+    {
         var ics = new StringBuilder();
         Line(ics, "BEGIN:VCALENDAR");
         Line(ics, "VERSION:2.0");
         Line(ics, "PRODID:-//Kirmizi Fil//Takvim//TR");
         Line(ics, "CALSCALE:GREGORIAN");
         Line(ics, "METHOD:PUBLISH");
+
+        if (calendarName is not null)
+        {
+            Line(ics, "X-WR-CALNAME:" + Escape(calendarName));
+            Line(ics, "X-WR-TIMEZONE:Europe/Istanbul");
+
+            // Takvim uygulamalarına "6 saatte bir yenile" önerisi (Google kendi aralığını kullanır)
+            Line(ics, "REFRESH-INTERVAL;VALUE=DURATION:PT6H");
+            Line(ics, "X-PUBLISHED-TTL:PT6H");
+        }
 
         // Türkiye 2016'dan beri yıl boyu UTC+3
         Line(ics, "BEGIN:VTIMEZONE");
@@ -204,19 +393,21 @@ public class CalendarService : ICalendarService
                 Line(ics, "STATUS:CANCELLED");
             }
 
-            // Başlamadan bir saat önce hatırlat
-            Line(ics, "BEGIN:VALARM");
-            Line(ics, "ACTION:DISPLAY");
-            Line(ics, "DESCRIPTION:" + Escape(item.Title));
-            Line(ics, "TRIGGER:-PT1H");
-            Line(ics, "END:VALARM");
+            if (alarms)
+            {
+                // Başlamadan bir saat önce hatırlat
+                Line(ics, "BEGIN:VALARM");
+                Line(ics, "ACTION:DISPLAY");
+                Line(ics, "DESCRIPTION:" + Escape(item.Title));
+                Line(ics, "TRIGGER:-PT1H");
+                Line(ics, "END:VALARM");
+            }
 
             Line(ics, "END:VEVENT");
         }
 
         Line(ics, "END:VCALENDAR");
-
-        return ($"kirmizifil-{fileName}.ics", ics.ToString());
+        return ics.ToString();
     }
 
     private static string Local(DateTime value) => value.ToString("yyyyMMdd'T'HHmmss", CultureInfo.InvariantCulture);
