@@ -254,7 +254,6 @@ $cal-colors: (
         width: 28px;
         height: 28px;
         font-size: $text-xs;
-        pointer-events: none;
     }
 }
 
@@ -402,10 +401,30 @@ $cal-colors: (
     scroll-margin-top: 80px;
 }
 
-// Bilgisayarda ay görünümünde liste gizli (etiketler kutularda)
+// Bilgisayarda ay görünümünde liste gizli (etiketler kutularda); bir gün seçilince altta açılır
 @include md {
-    .cal:not(.cal--list) .cal__agenda {
+    .cal:not(.cal--list) .cal__agenda:not(.is-filtered) {
         display: none;
+    }
+
+    .cal:not(.cal--list) .cal__agenda.is-filtered {
+        margin-top: $space-24;
+        padding: $space-16;
+        border: 1px solid var(--cal-line);
+        border-radius: $radius-sm;
+        background-color: $neutral-50;
+    }
+
+    .cal__day {
+        cursor: pointer;
+
+        &:hover {
+            background-color: $neutral-50;
+        }
+
+        &.is-selected {
+            box-shadow: inset 0 0 0 2px $neutral-900;
+        }
     }
 }
 
@@ -611,4 +630,63 @@ $cal-colors: (
 // Panelde boş günler de seçilip eklenebilir: seçilince görünür
 .cal--admin .cal__agenda.is-filtered .cal__agenda-day.is-empty.is-selected {
     display: block;
+}
+
+// ---------- Takvime abone ol ----------
+
+.cal-subscribe {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-16 $space-24;
+    margin-top: $space-32;
+    padding: $space-24;
+    border-radius: $radius-md;
+    background-color: $color-surface;
+    border: 1px solid var(--cal-line, #{$neutral-200});
+}
+
+.cal-subscribe__title {
+    margin: 0 0 $space-4;
+    font-family: $font-heading;
+    font-size: $text-xl;
+    font-weight: 800;
+}
+
+.cal-subscribe__text {
+    max-width: 52ch;
+    margin: 0;
+    color: $color-text-muted;
+    line-height: 1.6;
+}
+
+.cal-subscribe__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-8;
+}
+
+// Panel: kişiye özel bağlantı
+.admin-feed {
+    display: flex;
+    gap: $space-8;
+    margin: $space-12 0;
+
+    .form__input {
+        flex: 1;
+        min-width: 0;
+        font-size: $text-sm;
+    }
+}
+
+.admin-feed__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-8;
+
+    form {
+        margin: 0;
+    }
 }

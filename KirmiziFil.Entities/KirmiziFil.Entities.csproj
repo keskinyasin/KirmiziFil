@@ -8,7 +8,7 @@
 
   <ItemGroup>
     <!-- IdentityUser<TKey> taban sınıfı (admin paneli kullanıcıları) -->
-    <PackageReference Include="Microsoft.Extensions.Identity.Stores" Version="10.0.10" />
+    <PackageReference Include="Microsoft.Extensions.Identity.Stores" Version="10.0.16" />
   </ItemGroup>
 
 </Project>

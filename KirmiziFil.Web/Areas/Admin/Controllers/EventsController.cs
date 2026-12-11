@@ -50,13 +50,21 @@ public class EventsController : AdminControllerBase
     }
 
     [HttpPost("yeni")]
-    public async Task<IActionResult> Create([Bind(Prefix = "Form")] EventFormModel form, ContentSaveAction saveAction)
+    public async Task<IActionResult> Create([Bind(Prefix = "Form")] EventFormModel form, ContentSaveAction saveAction,
+        [FromServices] ICalendarService calendar)
     {
         ValidateCapacity(form);
 
         if (!ModelState.IsValid)
         {
             return View("Edit", await BuildNewViewModelAsync(form));
+        }
+
+        if (await ConflictsAsync(calendar, form, null, blocking: true) is { } conflicts)
+        {
+            var vm = await BuildNewViewModelAsync(form);
+            vm.Conflicts = conflicts;
+            return View("Edit", vm);
         }
 
         var result = await _events.CreateAsync(form.ToDto(), saveAction, ContentActor);
@@ -75,7 +83,7 @@ public class EventsController : AdminControllerBase
     }
 
     [HttpGet("{id:int}")]
-    public async Task<IActionResult> Edit(int id)
+    public async Task<IActionResult> Edit(int id, [FromServices] ICalendarService calendar)
     {
         var editor = await _events.GetForEditAsync(id, ContentActor);
 
@@ -90,7 +98,11 @@ public class EventsController : AdminControllerBase
             return RedirectToAction(nameof(Index));
         }
 
-        return View(await BuildViewModelAsync(editor, EventFormModel.FromDto(editor.Item), null));
+        var model = await BuildViewModelAsync(editor, EventFormModel.FromDto(editor.Item), null);
+
+        // Bilinen çakışma: bilgi olarak göster, kutu işaretli gelir
+        model.Conflicts = await ConflictsAsync(calendar, model.Form, id, blocking: false);
+        return View(model);
     }
 
     [HttpPost("{id:int}")]
@@ -98,7 +110,8 @@ public class EventsController : AdminControllerBase
         int id,
         [Bind(Prefix = "Form")] EventFormModel form,
         ContentSaveAction saveAction,
-        string? reviewNote)
+        string? reviewNote,
+        [FromServices] ICalendarService calendar)
     {
         var editor = await _events.GetForEditAsync(id, ContentActor);
 
@@ -112,6 +125,14 @@ public class EventsController : AdminControllerBase
         if (!ModelState.IsValid)
         {
             return View(await BuildViewModelAsync(editor, form, reviewNote));
+        }
+
+        if (saveAction != ContentSaveAction.RequestChanges
+            && await ConflictsAsync(calendar, form, id, blocking: true) is { } conflicts)
+        {
+            var vm = await BuildViewModelAsync(editor, form, reviewNote);
+            vm.Conflicts = conflicts;
+            return View(vm);
         }
 
         var result = await _events.UpdateAsync(id, form.ToDto(), saveAction, reviewNote, ContentActor);
@@ -154,6 +175,18 @@ public class EventsController : AdminControllerBase
         {
             ModelState.Remove("Form.Capacity");
         }
+    }
+
+    /// <summary>Aynı saatte başka buluşma varsa uyarı (kaydederken onaylanmamışsa kaydetmeyi durdurur).</summary>
+    private static async Task<ConflictPanelViewModel?> ConflictsAsync(ICalendarService calendar, EventFormModel form, int? id, bool blocking)
+    {
+        if (form.StartDate is not DateTime start)
+        {
+            return null;
+        }
+
+        var items = await calendar.FindConflictsAsync(new[] { (start, form.EndDate) }, RegistrationTarget.Event, id);
+        return ConflictPanelViewModel.For(items, form.AcknowledgedConflicts, blocking, "buluşma");
     }
 
     private async Task<EventEditViewModel> BuildNewViewModelAsync(EventFormModel form)

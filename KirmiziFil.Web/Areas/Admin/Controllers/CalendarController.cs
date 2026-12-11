@@ -56,8 +56,11 @@ public class CalendarController : AdminControllerBase
             .Where(e => filter is null || e.Kind == filter)
             .ToList();
 
+        var token = await _calendar.FindFeedTokenAsync(CurrentUserId);
+
         return View(new CalendarMonthViewModel
         {
+            FeedUrl = token is null ? null : $"{Request.Scheme}://{Request.Host}{Request.PathBase}/takvim/ekip/{token}.ics",
             Year = year,
             Month = month,
             View = gorunum == "liste" ? "liste" : "ay",
@@ -68,5 +71,16 @@ public class CalendarController : AdminControllerBase
             NewLinks = newLinks,
             Weeks = CalendarMonthViewModel.BuildWeeks(year, month, entries)
         });
+    }
+
+    /// <summary>Kişiye özel abonelik bağlantısı oluşturur; reset ile yenisini verir (eskisi çalışmaz olur).</summary>
+    [HttpPost("baglanti")]
+    public async Task<IActionResult> FeedLink(bool reset = false)
+    {
+        await _calendar.GetFeedTokenAsync(CurrentUserId, reset);
+        Flash(reset
+            ? "Yeni bağlantı oluşturuldu. Eski bağlantıyla eklenen takvim artık güncellenmez; yenisini ekle."
+            : "Takvim bağlantın hazır.");
+        return Redirect("/admin/takvim#abonelik");
     }
 }

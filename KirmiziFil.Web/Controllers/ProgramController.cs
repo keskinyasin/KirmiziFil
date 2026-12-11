@@ -37,6 +37,7 @@ public class ProgramController : Controller
             View = gorunum == "liste" ? "liste" : "ay",
             Filter = filter,
             BasePath = "/takvim",
+            FeedUrl = $"{Request.Scheme}://{Request.Host}{Request.PathBase}/takvim/abone.ics",
             Weeks = CalendarMonthViewModel.BuildWeeks(year, month, entries)
         });
     }
@@ -54,6 +55,32 @@ public class ProgramController : Controller
         }
 
         return File(Encoding.UTF8.GetBytes(ics.Value.Content), "text/calendar; charset=utf-8", ics.Value.FileName);
+    }
+
+    /// <summary>Takvim aboneliği: Google Takvim / Apple / Outlook bu adresi birkaç saatte bir yeniler.</summary>
+    [HttpGet("abone.ics")]
+    public async Task<IActionResult> Feed()
+    {
+        var siteUrl = $"{Request.Scheme}://{Request.Host}{Request.PathBase}";
+        var ics = await _calendar.GetFeedAsync(siteUrl);
+        return File(Encoding.UTF8.GetBytes(ics), "text/calendar; charset=utf-8");
+    }
+
+    /// <summary>Panel kullanıcısına özel abonelik (taslaklar dahil). Bağlantıdaki anahtar şifre gibidir.</summary>
+    [HttpGet("ekip/{token:length(40)}.ics")]
+    public async Task<IActionResult> TeamFeed(string token)
+    {
+        var siteUrl = $"{Request.Scheme}://{Request.Host}{Request.PathBase}";
+        var ics = await _calendar.GetTeamFeedAsync(token, siteUrl);
+
+        if (ics is null)
+        {
+            return NotFound();
+        }
+
+        Response.Headers.CacheControl = "private, no-store";
+        Response.Headers["X-Robots-Tag"] = "noindex";
+        return File(Encoding.UTF8.GetBytes(ics), "text/calendar; charset=utf-8");
     }
 
     // ---- Eski adresler (paylaşılmış bağlantılar boşa çıkmasın) ----

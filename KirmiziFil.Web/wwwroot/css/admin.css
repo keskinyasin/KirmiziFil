@@ -723,7 +723,6 @@ table {
     width: 28px;
     height: 28px;
     font-size: 0.75rem;
-    pointer-events: none;
   }
 }
 
@@ -859,8 +858,24 @@ table {
 }
 
 @media (min-width: 768px) {
-  .cal:not(.cal--list) .cal__agenda {
+  .cal:not(.cal--list) .cal__agenda:not(.is-filtered) {
     display: none;
+  }
+  .cal:not(.cal--list) .cal__agenda.is-filtered {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    border: 1px solid var(--cal-line);
+    border-radius: 0.5rem;
+    background-color: #FAFAF9;
+  }
+  .cal__day {
+    cursor: pointer;
+  }
+  .cal__day:hover {
+    background-color: #FAFAF9;
+  }
+  .cal__day.is-selected {
+    box-shadow: inset 0 0 0 2px #1C1B18;
   }
 }
 .cal__agenda-head {
@@ -1049,6 +1064,60 @@ table {
 
 .cal--admin .cal__agenda.is-filtered .cal__agenda-day.is-empty.is-selected {
   display: block;
+}
+
+.cal-subscribe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin-top: 2rem;
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  background-color: #FFFFFF;
+  border: 1px solid var(--cal-line, #E6E4DF);
+}
+
+.cal-subscribe__title {
+  margin: 0 0 0.25rem;
+  font-family: "League Spartan", sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.cal-subscribe__text {
+  max-width: 52ch;
+  margin: 0;
+  color: #605C54;
+  line-height: 1.6;
+}
+
+.cal-subscribe__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.admin-feed {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+.admin-feed .form__input {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+.admin-feed__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.admin-feed__actions form {
+  margin: 0;
 }
 
 /* ==========================================
@@ -4361,4 +4430,69 @@ table {
   margin: 0.75rem 0 0;
   font-size: 0.875rem;
   font-weight: 600;
+}
+
+/* ---------- Aynı saatte başka buluşma uyarısı ---------- */
+.admin-conflicts {
+  max-width: 960px;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.5rem;
+  border: 1px solid #F2C85C;
+  border-left: 6px solid #C9971F;
+  border-radius: 0 0.5rem 0.5rem 0;
+  background-color: #FDF0CC;
+  color: #46350B;
+  font-size: 0.875rem;
+}
+.admin-conflicts.is-blocking {
+  border-color: #E89C8D;
+  border-left-color: #C94F3D;
+  background-color: #FDF4F2;
+  color: #4D1B14;
+}
+
+.admin-conflicts__title {
+  margin: 0 0 0.5rem;
+}
+.admin-conflicts__title strong {
+  display: block;
+  font-size: 1rem;
+}
+
+.admin-conflicts__list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+.admin-conflicts__list a {
+  color: inherit;
+  font-weight: 700;
+}
+
+.admin-conflicts__kind {
+  margin-right: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.admin-conflicts__when {
+  display: block;
+  color: #46433D;
+}
+
+.admin-conflicts__ok {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.admin-conflicts__ok input {
+  width: 18px;
+  height: 18px;
+  accent-color: #C94F3D;
 }

@@ -22,10 +22,19 @@ public class EventEditViewModel
     public string? LiveUrl { get; set; }
     public int Confirmed { get; set; }
     public int Waitlisted { get; set; }
+
+    /// <summary>Aynı saatte başka buluşma varsa uyarı.</summary>
+    public ConflictPanelViewModel? Conflicts { get; set; }
 }
 
 public class EventFormModel
 {
+    /// <summary>
+    /// Çakışma uyarısında "yine de kaydet" işaretlenen çakışmalar (anahtarları, virgülle).
+    /// Tarih değişip yeni bir çakışma çıkarsa yeniden sorulur.
+    /// </summary>
+    public string? AcknowledgedConflicts { get; set; }
+
     [Display(Name = "Etkinlik adı")]
     [Required(ErrorMessage = "Etkinliğin adını yaz.")]
     [StringLength(150, ErrorMessage = "En fazla {1} karakter.")]

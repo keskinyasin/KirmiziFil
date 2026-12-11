@@ -88,13 +88,21 @@ public abstract class WorkshopKindControllerBase : AdminControllerBase
     }
 
     [HttpPost("yeni")]
-    public async Task<IActionResult> Create([Bind(Prefix = "Form")] WorkshopFormModel form, ContentSaveAction saveAction)
+    public async Task<IActionResult> Create([Bind(Prefix = "Form")] WorkshopFormModel form, ContentSaveAction saveAction,
+        [FromServices] ICalendarService calendar)
     {
         ValidateCapacity(form);
 
         if (!ModelState.IsValid)
         {
             return View(EditView, BuildNewViewModel(form));
+        }
+
+        if (await ConflictsAsync(calendar, form, null, blocking: true) is { } conflicts)
+        {
+            var vm = BuildNewViewModel(form);
+            vm.Conflicts = conflicts;
+            return View(EditView, vm);
         }
 
         var dto = form.ToDto();
@@ -115,7 +123,7 @@ public abstract class WorkshopKindControllerBase : AdminControllerBase
     }
 
     [HttpGet("{id:int}")]
-    public async Task<IActionResult> Edit(int id)
+    public async Task<IActionResult> Edit(int id, [FromServices] ICalendarService calendar)
     {
         var editor = await _workshops.GetForEditAsync(id, ContentActor);
 
@@ -136,7 +144,11 @@ public abstract class WorkshopKindControllerBase : AdminControllerBase
             return RedirectToAction(nameof(Index));
         }
 
-        return View(EditView, BuildViewModel(editor, WorkshopFormModel.FromDto(editor.Item), null));
+        var model = BuildViewModel(editor, WorkshopFormModel.FromDto(editor.Item), null);
+
+        // Bilinen çakışma: bilgi olarak göster, kutu işaretli gelir (her kayıtta yeniden sorulmaz)
+        model.Conflicts = await ConflictsAsync(calendar, model.Form, id, blocking: false);
+        return View(EditView, model);
     }
 
     [HttpPost("{id:int}")]
@@ -144,7 +156,8 @@ public abstract class WorkshopKindControllerBase : AdminControllerBase
         int id,
         [Bind(Prefix = "Form")] WorkshopFormModel form,
         ContentSaveAction saveAction,
-        string? reviewNote)
+        string? reviewNote,
+        [FromServices] ICalendarService calendar)
     {
         var editor = await _workshops.GetForEditAsync(id, ContentActor);
 
@@ -158,6 +171,14 @@ public abstract class WorkshopKindControllerBase : AdminControllerBase
         if (!ModelState.IsValid)
         {
             return View(EditView, BuildViewModel(editor, form, reviewNote));
+        }
+
+        if (saveAction != ContentSaveAction.RequestChanges
+            && await ConflictsAsync(calendar, form, id, blocking: true) is { } conflicts)
+        {
+            var vm = BuildViewModel(editor, form, reviewNote);
+            vm.Conflicts = conflicts;
+            return View(EditView, vm);
         }
 
         var dto = form.ToDto();
@@ -200,6 +221,18 @@ public abstract class WorkshopKindControllerBase : AdminControllerBase
         {
             ModelState.Remove("Form.Capacity");
         }
+    }
+
+    /// <summary>Aynı saatte başka buluşma varsa uyarı (kaydederken onaylanmamışsa kaydetmeyi durdurur).</summary>
+    private async Task<ConflictPanelViewModel?> ConflictsAsync(ICalendarService calendar, WorkshopFormModel form, int? id, bool blocking)
+    {
+        var slots = form.Sessions
+            .Where(s => s.StartDate is not null)
+            .Select(s => (s.StartDate!.Value, s.EndDate))
+            .ToList();
+
+        var items = await calendar.FindConflictsAsync(slots, RegistrationTarget.Workshop, id);
+        return ConflictPanelViewModel.For(items, form.AcknowledgedConflicts, blocking, IsCourse ? "ders" : "buluşma");
     }
 
     private WorkshopEditViewModel BuildNewViewModel(WorkshopFormModel form)

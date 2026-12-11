@@ -18,6 +18,37 @@
     <partial name="_Calendar" model="Model" />
 </div>
 
+<section class="admin-card" id="abonelik" aria-labelledby="feed-title">
+    <h2 class="admin-card__title" id="feed-title">Kendi Google Takvim'ine bağla</h2>
+    <p class="admin-hint">
+        Bu bağlantı sana özel: taslaklar, onay bekleyenler ve kayıt sayıları da görünür (yalnızca izinli olduğun türler).
+        Google değişiklikleri birkaç saatte bir yeniler. Bağlantıyı kimseyle paylaşma; paylaştıysan yenile.
+    </p>
+
+    @if (Model.FeedUrl is null)
+    {
+        <form method="post" action="/admin/takvim/baglanti" asp-antiforgery="true">
+            <button type="submit" class="btn btn--primary btn--sm">Bağlantımı oluştur</button>
+        </form>
+    }
+    else
+    {
+        <div class="admin-feed">
+            <input class="form__input" value="@Model.FeedUrl" readonly aria-label="Takvim bağlantın" />
+            <button type="button" class="btn btn--outline btn--sm" data-copy-text="@Model.FeedUrl">Kopyala</button>
+        </div>
+        <div class="admin-feed__actions">
+            <a href="@Model.GoogleSubscribeUrl" target="_blank" rel="noopener" class="btn btn--primary btn--sm">Google Takvim'e ekle</a>
+            <a href="@Model.WebcalUrl" class="btn btn--outline btn--sm">iPhone / Outlook</a>
+            <form method="post" action="/admin/takvim/baglanti" asp-antiforgery="true"
+                  onsubmit="return confirm('Yeni bağlantı oluşturulsun mu? Eski bağlantıyla eklediğin takvim artık güncellenmez.')">
+                <input type="hidden" name="reset" value="true" />
+                <button type="submit" class="btn btn--text btn--sm">Bağlantıyı yenile</button>
+            </form>
+        </div>
+    }
+</section>
+
 @section Scripts {
     <script src="~/js/calendar.js" asp-append-version="true"></script>
 }

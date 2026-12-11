@@ -1,7 +1,8 @@
 /* ==========================================
    TAKVİM (sitede /takvim, panelde /admin/takvim)
-   Telefonda ay görünümünde bir güne dokununca altındaki listede yalnızca o gün görünür.
-   JavaScript yoksa liste ayın bütün günlerini gösterir; gün bağlantıları o güne kaydırır.
+   Bir güne tıklayınca/dokununca altta o günün buluşmaları saat sırasıyla açılır
+   (bilgisayarda ay görünümünde de). "Tüm ay" seçimi kaldırır.
+   JavaScript yoksa: telefonda ve liste görünümünde ayın bütün günleri görünür.
 ========================================== */
 
 (function () {
@@ -18,14 +19,11 @@
             return;
         }
 
-        // Liste yalnızca görünür olduğunda (telefonda ay görünümü ya da liste görünümü) gün seçimi çalışır
-        function agendaVisible() {
-            return agenda.offsetParent !== null;
-        }
-
         function select(date) {
             cal.querySelectorAll("[data-cal-day]").forEach(function (a) {
-                a.classList.toggle("is-selected", a.getAttribute("data-cal-day") === date);
+                var match = a.getAttribute("data-cal-day") === date;
+                a.classList.toggle("is-selected", match);
+                a.closest(".cal__day").classList.toggle("is-selected", match);
             });
 
             var shown = null;
@@ -49,15 +47,29 @@
             }
         }
 
+        function open(date) {
+            select(date);
+            agenda.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
         cal.querySelectorAll("[data-cal-day]").forEach(function (link) {
+            var date = link.getAttribute("data-cal-day");
+            var cell = link.closest(".cal__day");
+
             link.addEventListener("click", function (e) {
-                if (!agendaVisible()) {
-                    return; // bilgisayarda ay görünümü: etiketler zaten kutuda
-                }
                 e.preventDefault();
-                select(link.getAttribute("data-cal-day"));
-                agenda.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                open(date);
             });
+
+            // Bilgisayarda kutunun boş yerine tıklamak da günü açar (etiketler ve + menüsü kendi işini yapar)
+            if (cell) {
+                cell.addEventListener("click", function (e) {
+                    if (e.target.closest("a, summary, .cal__add")) {
+                        return;
+                    }
+                    open(date);
+                });
+            }
         });
 
         if (showAll) {
@@ -65,5 +77,27 @@
                 select(null);
             });
         }
+    });
+})();
+
+/* Bağlantıyı panoya kopyala (takvim aboneliği) */
+(function () {
+    "use strict";
+
+    document.querySelectorAll("[data-copy-text]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            var text = button.getAttribute("data-copy-text");
+            var label = button.textContent;
+            var done = function () {
+                button.textContent = "Kopyalandı ✓";
+                setTimeout(function () { button.textContent = label; }, 1600);
+            };
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(done, function () { window.prompt("Bağlantıyı kopyala:", text); });
+            } else {
+                window.prompt("Bağlantıyı kopyala:", text);
+            }
+        });
     });
 })();

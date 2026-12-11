@@ -29,6 +29,15 @@ public class CalendarMonthViewModel
 
     public List<CalendarWeek> Weeks { get; init; } = new();
 
+    /// <summary>Takvim aboneliği adresi (https). Panelde kişiye özel; yoksa boş.</summary>
+    public string? FeedUrl { get; init; }
+
+    /// <summary>Apple Takvim / Outlook için webcal:// adresi.</summary>
+    public string? WebcalUrl => FeedUrl is null ? null : "webcal://" + FeedUrl[(FeedUrl.IndexOf("://", StringComparison.Ordinal) + 3)..];
+
+    /// <summary>Google Takvim'de "bu takvime abone ol" sayfası.</summary>
+    public string? GoogleSubscribeUrl => WebcalUrl is null ? null : "https://calendar.google.com/calendar/render?cid=" + Uri.EscapeDataString(WebcalUrl);
+
     /// <summary>Ayın günleri (gün listesi için), boş günler dahil.</summary>
     public List<CalendarDay> Days => Weeks.SelectMany(w => w.Days).Where(d => d.InMonth).ToList();
 
