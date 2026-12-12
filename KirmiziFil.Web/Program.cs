@@ -33,6 +33,9 @@ builder.Services.PostConfigure<KirmiziFil.Business.Notifications.PushOptions>(op
     }
 });
 
+// Sitedeki sabit yazıların İngilizcesi (Resources/en.json); dil TR/EN düğmesiyle seçilir
+builder.Services.AddSingleton<KirmiziFil.Web.Localization.Lang>();
+
 // Panelden yüklenen görseller (wwwroot/uploads)
 builder.Services.AddSingleton<KirmiziFil.Web.Services.ImageStorage>();
 
@@ -66,6 +69,23 @@ app.UseHttpsRedirection();
 
 // Derleme sırasında bilinen dosyalar MapStaticAssets ile, sonradan yüklenen görseller (uploads) bununla sunulur.
 app.UseStaticFiles();
+
+// Dil: tarih/sayı biçimi hep Türkçe (₺, virgül); yazılar Türkçe ya da İngilizce.
+// Sıra: panel hep Türkçe → ?lang=en → çerez (TR/EN düğmesi) → Türkçe.
+var supportedUiCultures = new[] { new System.Globalization.CultureInfo("tr-TR"), new System.Globalization.CultureInfo("en") };
+app.UseRequestLocalization(new Microsoft.AspNetCore.Builder.RequestLocalizationOptions
+{
+    DefaultRequestCulture = new Microsoft.AspNetCore.Localization.RequestCulture("tr-TR", "tr-TR"),
+    SupportedCultures = new[] { new System.Globalization.CultureInfo("tr-TR") },
+    SupportedUICultures = supportedUiCultures,
+    RequestCultureProviders = new List<Microsoft.AspNetCore.Localization.IRequestCultureProvider>
+    {
+        new KirmiziFil.Web.Localization.AdminTurkishCultureProvider(),
+        new Microsoft.AspNetCore.Localization.QueryStringRequestCultureProvider { QueryStringKey = "lang", UIQueryStringKey = "lang" },
+        new Microsoft.AspNetCore.Localization.CookieRequestCultureProvider()
+    }
+});
+
 app.UseRouting();
 
 app.UseAuthentication();

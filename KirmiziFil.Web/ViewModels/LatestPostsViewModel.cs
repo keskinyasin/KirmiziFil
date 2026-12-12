@@ -11,7 +11,7 @@ public class LatestPostsViewModel
 
 public class BlogPostItem
 {
-    private static readonly CultureInfo Turkish = new("tr-TR");
+    private static CultureInfo Turkish => KirmiziFil.Web.Localization.SiteCulture.Dates;
 
     private static readonly Dictionary<string, string> CategoryColors = new()
     {

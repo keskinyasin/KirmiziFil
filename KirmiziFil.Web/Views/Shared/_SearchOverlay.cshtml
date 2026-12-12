@@ -1,35 +1,39 @@
 ﻿@*
     Navbardaki büyüteçle açılan arama kutusu. Yazdıkça ilk sonuçlar gelir (/ara/oneri), Enter tüm sonuçları açar (/ara).
-    Kısayol: "/" ya da Ctrl+K. Davranış: site-search.js.
+    Kısayol: "/" ya da Ctrl+K. Davranış: site-search.js (yazılar data-text-* ile dile göre gelir).
 *@
-<div class="site-search" data-search hidden>
+<div class="site-search" data-search hidden
+     data-text-all="@L["Tüm sonuçları gör →"]"
+     data-text-none="@L["“{0}” için sonuç yok. Arama sayfasında dene →"]"
+     data-text-count="@L["{0} öneri"]"
+     data-text-empty="@L["Sonuç bulunamadı"]">
     <div class="site-search__backdrop" data-search-close></div>
 
     <div class="site-search__panel" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
-        <h2 class="visually-hidden" id="site-search-title">Sitede ara</h2>
+        <h2 class="visually-hidden" id="site-search-title">@L["Sitede ara"]</h2>
 
         <form class="site-search__form" method="get" action="/ara" role="search" data-search-form>
             <svg class="site-search__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
             <input class="site-search__input" type="search" name="q" maxlength="100"
-                   placeholder="Atölye, kurs, etkinlik, yemek ara…" autocomplete="off" spellcheck="false"
-                   aria-label="Aranacak kelime" aria-autocomplete="list" aria-controls="site-search-list" aria-expanded="false"
+                   placeholder="@L["Atölye, kurs, etkinlik, yemek ara…"]" autocomplete="off" spellcheck="false"
+                   aria-label="@L["Aranacak kelime"]" aria-autocomplete="list" aria-controls="site-search-list" aria-expanded="false"
                    role="combobox" data-search-input />
-            <button type="button" class="site-search__close" data-search-close aria-label="Aramayı kapat">Esc</button>
+            <button type="button" class="site-search__close" data-search-close aria-label="@L["Aramayı kapat"]">Esc</button>
         </form>
 
         <div class="site-search__body">
-            <ul class="site-search__list" id="site-search-list" role="listbox" aria-label="Öneriler" data-search-list></ul>
+            <ul class="site-search__list" id="site-search-list" role="listbox" aria-label="@L["Öneriler"]" data-search-list></ul>
 
             <p class="site-search__status" data-search-status aria-live="polite"></p>
 
             <div class="site-search__quick" data-search-quick>
-                <span>Hızlı erişim:</span>
-                <a href="/takvim">Takvim</a>
-                <a href="/atolyeler">Atölyeler</a>
-                <a href="/kurslar">Kurslar</a>
-                <a href="/etkinlikler">Etkinlikler</a>
-                <a href="/menu">Vegan menü</a>
-                <a href="/tamir">Tamir</a>
+                <span>@L["Hızlı erişim:"]</span>
+                <a href="/takvim">@L["Takvim"]</a>
+                <a href="/atolyeler">@L["Atölyeler"]</a>
+                <a href="/kurslar">@L["Kurslar"]</a>
+                <a href="/etkinlikler">@L["Etkinlikler"]</a>
+                <a href="/menu">@L["Vegan menü"]</a>
+                <a href="/tamir">@L["Tamir"]</a>
             </div>
         </div>
     </div>

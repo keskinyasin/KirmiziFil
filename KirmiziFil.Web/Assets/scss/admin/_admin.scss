@@ -4423,3 +4423,38 @@ ol.meeting-decision-list > li {
 .admin-header__buttons form {
     margin: 0;
 }
+
+/* ---------- Sayfa metinleri: dil seçimi ---------- */
+
+.admin-lang {
+    display: inline-flex;
+    margin: 0 0 $space-12;
+    padding: 3px;
+    border-radius: $radius-pill;
+    background-color: $neutral-200;
+}
+
+.admin-lang__tab {
+    padding: $space-4 $space-16;
+    border-radius: $radius-pill;
+    color: $color-text;
+    font-size: $text-sm;
+    font-weight: $font-semibold;
+    text-decoration: none;
+
+    &[aria-current="page"] {
+        background-color: $color-surface;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+}
+
+.admin-field__reference {
+    margin: $space-4 0 0;
+    font-size: $text-xs;
+    color: $color-text-muted;
+    white-space: pre-line;
+
+    span {
+        font-weight: $font-bold;
+    }
+}

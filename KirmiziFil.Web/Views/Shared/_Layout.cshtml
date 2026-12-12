@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="tr">
+<html lang="@L.Code">
 <head>
     @{
         // Sosyal medya kartları (Facebook, X, WhatsApp, LinkedIn) için mutlak adresler
@@ -9,7 +9,7 @@
         var metaDescription = ViewData["Description"] as string;
         if (string.IsNullOrWhiteSpace(metaDescription))
         {
-            metaDescription = "Kırmızı Fil - Tamir, İkinci El, Atölye, Vegan Food ve Topluluk Platformu";
+            metaDescription = L["Kırmızı Fil - Tamir, İkinci El, Atölye, Vegan Food ve Topluluk Platformu"];
         }
         var canonicalUrl = siteRoot + Context.Request.PathBase + Context.Request.Path;
         var ogImage = ViewData["OgImage"] as string;
@@ -43,7 +43,7 @@
     <meta property="og:description" content="@metaDescription" />
     <meta property="og:image" content="@ogImage" />
     <meta property="og:site_name" content="Kırmızı Fil" />
-    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:locale" content="@(L.IsEnglish ? "en_GB" : "tr_TR")" />
     
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />

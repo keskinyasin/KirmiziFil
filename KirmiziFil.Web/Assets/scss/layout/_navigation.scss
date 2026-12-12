@@ -254,3 +254,96 @@
         display: none;
     }
 }
+
+// TR / EN dil seçimi (her ekranda görünür)
+.nav__lang {
+    display: inline-flex;
+    padding: 2px;
+    border: 1px solid rgba($paper-highlight, 0.35);
+    border-radius: 999px;
+}
+
+.nav__lang-link {
+    padding: 3px 9px;
+    border-radius: 999px;
+    color: $color-header-text;
+    font-size: 0.75rem;
+    font-weight: $font-bold;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+    text-decoration: none;
+
+    &:hover {
+        color: $color-primary;
+    }
+
+    &[aria-current="true"] {
+        background-color: $color-header-text;
+        color: $petrol-700;
+    }
+}
+
+// Yazılar kırılmasın (İngilizcede "Second Hand", logoda "Kırmızı Fil")
+.nav__logo-text,
+.nav__link,
+.nav__eyebrow {
+    white-space: nowrap;
+}
+
+// Dar telefonlarda logo ve araçlar biraz küçülsün; logonun altındaki küçük yazı gizlenir
+@media (max-width: 480px) {
+    .nav__eyebrow {
+        display: none;
+    }
+}
+
+@media (max-width: 420px) {
+    .nav .nav__logo-text {
+        font-size: 1.2rem;
+    }
+
+    .nav .nav__logo-icon {
+        width: 32px;
+        height: 32px;
+    }
+
+    .nav__tools {
+        gap: 6px;
+    }
+
+    .nav__lang-link {
+        padding: 3px 7px;
+    }
+}
+
+// 992–1200 px: İngilizce bağlantılar daha uzun, biraz daha sıkı
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .nav__menu {
+        gap: 0.7rem;
+    }
+
+    .nav__link {
+        font-size: 0.85rem;
+    }
+}
+
+// Çok dar telefonlar (320 px)
+@media (max-width: 359.98px) {
+    .nav .nav__logo-text {
+        font-size: 1.05rem;
+    }
+
+    .nav__search {
+        width: 30px;
+        height: 30px;
+    }
+
+    .nav__lang-link {
+        padding: 2px 5px;
+        font-size: 0.7rem;
+    }
+
+    .nav__toggle {
+        width: 32px;
+    }
+}

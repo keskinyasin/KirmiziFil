@@ -1,4 +1,8 @@
-﻿<nav class="nav">
+﻿@{
+    // Dil değişince aynı sayfaya dönülsün
+    var back = Uri.EscapeDataString(Context.Request.Path + Context.Request.QueryString);
+}
+<nav class="nav">
 
     <a asp-controller="Home"
        asp-action="Index"
@@ -12,32 +16,32 @@
         </div>
 
         <span class="nav__eyebrow">
-            TAMİR • 2. EL • ATÖLYE • VEGAN FOOD
+            @L["TAMİR • 2. EL • ATÖLYE • VEGAN FOOD"]
         </span>
 
     </a>
 
     <ul class="nav__menu" id="navMenu">
 
-        <li><a asp-controller="Repair" asp-action="Index" class="nav__link">Tamir</a></li>
+        <li><a asp-controller="Repair" asp-action="Index" class="nav__link">@L["Tamir"]</a></li>
 
-        <li><a href="#" class="nav__link">İkinci El</a></li>
+        <li><a href="#" class="nav__link">@L["İkinci El"]</a></li>
 
-        <li><a asp-controller="Workshop" asp-action="Index" class="nav__link">Atölyeler</a></li>
+        <li><a asp-controller="Workshop" asp-action="Index" class="nav__link">@L["Atölyeler"]</a></li>
 
-        <li><a href="/kurslar" class="nav__link">Kurslar</a></li>
+        <li><a href="/kurslar" class="nav__link">@L["Kurslar"]</a></li>
 
-        <li><a href="/takvim" class="nav__link">Takvim</a></li>
+        <li><a href="/takvim" class="nav__link">@L["Takvim"]</a></li>
 
-        <li><a href="/menu" class="nav__link">Menü</a></li>
+        <li><a href="/menu" class="nav__link">@L["Menü"]</a></li>
 
-        <li><a asp-controller="Events" asp-action="Index" class="nav__link">Etkinlikler</a></li>
+        <li><a asp-controller="Events" asp-action="Index" class="nav__link">@L["Etkinlikler"]</a></li>
 
-        <li><a asp-controller="Blog" asp-action="Index" class="nav__link">Blog</a></li>
+        <li><a asp-controller="Blog" asp-action="Index" class="nav__link">@L["Blog"]</a></li>
 
         <li class="nav__mobile-actions">
             <a href="#" class="btn btn--primary btn--md" data-track="nav-community">
-                Topluluğa Katıl
+                @L["Topluluğa Katıl"]
             </a>
         </li>
 
@@ -45,27 +49,28 @@
 
     <div class="nav__tools">
 
-    <button type="button" class="nav__search" data-search-open aria-label="Sitede ara" aria-haspopup="dialog" data-track="nav-search">
+    <button type="button" class="nav__search" data-search-open aria-label="@L["Sitede ara"]" aria-haspopup="dialog" data-track="nav-search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
     </button>
 
-    <div class="nav__actions">
+    <div class="nav__lang" role="group" aria-label="@L["Dil"]">
+        <a href="@("/dil/tr?donus=" + back)" class="nav__lang-link" lang="tr" aria-current="@(L.IsEnglish ? null : "true")" title="Türkçe" data-track="lang-tr">TR</a>
+        <a href="@("/dil/en?donus=" + back)" class="nav__lang-link" lang="en" aria-current="@(L.IsEnglish ? "true" : null)" title="English" data-track="lang-en">EN</a>
+    </div>
 
-        <button class="btn btn--text btn--sm">
-            TR
-        </button>
+    <div class="nav__actions">
 
         <a href="#"
            class="btn btn--primary btn--md nav__cta"
            data-track="nav-community">
 
-            Topluluğa Katıl
+            @L["Topluluğa Katıl"]
 
         </a>
 
     </div>
 
-    <button class="nav__toggle" id="navToggle" aria-label="Menüyü aç/kapat" aria-expanded="false" aria-controls="navMenu">
+    <button class="nav__toggle" id="navToggle" aria-label="@L["Menüyü aç/kapat"]" aria-expanded="false" aria-controls="navMenu">
         <span class="nav__toggle-bar"></span>
         <span class="nav__toggle-bar"></span>
         <span class="nav__toggle-bar"></span>

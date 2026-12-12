@@ -11,10 +11,21 @@
     </p>
 </div>
 
+<nav class="admin-lang" aria-label="Dil">
+    <a asp-action="Index" asp-route-grup="@Model.SelectedGroup" class="admin-lang__tab" aria-current="@(Model.English ? null : "page")">Türkçe</a>
+    <a asp-action="Index" asp-route-grup="@Model.SelectedGroup" asp-route-dil="en" class="admin-lang__tab" aria-current="@(Model.English ? "page" : null)">English</a>
+</nav>
+@if (Model.English)
+{
+    <p class="admin-hint admin-hint--box">
+        Sitede dil <strong>EN</strong> seçildiğinde görünen metinler. Boş bırakılan alanda hazır İngilizce metin kullanılır; hazır metni olmayanlarda Türkçesi görünür.
+    </p>
+}
+
 <nav class="admin-tabs" aria-label="Metin grupları">
     @foreach (var group in Model.Groups)
     {
-        <a asp-action="Index" asp-route-grup="@group.Name"
+        <a asp-action="Index" asp-route-grup="@group.Name" asp-route-dil="@Model.Lang"
            class="admin-tabs__tab @(group.Name == Model.SelectedGroup ? "admin-tabs__tab--active" : "")">
             @group.Name
             @if (group.CustomizedCount > 0)
@@ -31,7 +42,7 @@
     Bir alanı boş bırakırsan varsayılan metin kullanılır.
 </p>
 
-<form asp-action="Save" asp-route-grup="@Model.SelectedGroup" method="post" class="admin-card admin-fields">
+<form asp-action="Save" asp-route-grup="@Model.SelectedGroup" asp-route-dil="@Model.Lang" method="post" class="admin-card admin-fields">
 
     @for (var i = 0; i < Model.Items.Count; i++)
     {
@@ -68,6 +79,11 @@
                        maxlength="@SiteContentEditModel.MaxLength" />
             }
 
+            @if (item.Reference is not null)
+            {
+                <p class="admin-field__reference"><span>Türkçesi:</span> @item.Reference</p>
+            }
+
             @if (item.IsCustomized)
             {
                 <details class="admin-field__default">
@@ -85,4 +101,4 @@
 
 </form>
 
-<form id="reset-form" asp-action="Reset" asp-route-grup="@Model.SelectedGroup" method="post" hidden></form>
+<form id="reset-form" asp-action="Reset" asp-route-grup="@Model.SelectedGroup" asp-route-dil="@Model.Lang" method="post" hidden></form>
