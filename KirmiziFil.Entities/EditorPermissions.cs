@@ -23,7 +23,10 @@ public enum EditorPermissions
     Courses = 256,
 
     /// <summary>Repair başvurularını görür ve durumunu günceller (kişisel veri içerir).</summary>
-    Repair = 512
+    Repair = 512,
+
+    /// <summary>Kafedeki vegan menüyü düzenler (başlıklar, yemekler, fiyatlar, "bugün yok").</summary>
+    Menu = 1024
 }
 
 public static class EditorPermissionSets
@@ -34,5 +37,6 @@ public static class EditorPermissionSets
         EditorPermissions.SiteContent | EditorPermissions.Suggestions | EditorPermissions.Analytics;
 
     public const EditorPermissions All =
-        Default | EditorPermissions.Courses | EditorPermissions.Repair | EditorPermissions.ShareEdit | EditorPermissions.SharePublish;
+        Default | EditorPermissions.Courses | EditorPermissions.Repair | EditorPermissions.ShareEdit | EditorPermissions.SharePublish
+        | EditorPermissions.Menu;
 }

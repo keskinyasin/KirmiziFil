@@ -4496,3 +4496,230 @@ table {
   height: 18px;
   accent-color: #C94F3D;
 }
+
+/* ---------- Vegan menü (panel) ---------- */
+.menu-admin {
+  border-top: 6px solid var(--menu-color, #4F8065);
+  scroll-margin-top: 80px;
+}
+
+.menu-admin__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.5rem;
+}
+.menu-admin__head .admin-hint {
+  margin: 0.25rem 0 0;
+}
+
+.menu-admin__title {
+  display: inline;
+  margin: 0 0.5rem 0 0;
+  font-family: "League Spartan", sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.menu-admin__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+.menu-admin__actions form {
+  margin: 0;
+}
+.menu-admin__actions button[disabled] {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.menu-admin__items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-admin__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid #E6E4DF;
+  scroll-margin-top: 80px;
+}
+.menu-admin__item.is-out .menu-admin__body {
+  opacity: 0.55;
+}
+
+.menu-admin__body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 0.5rem;
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.menu-admin__price {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.menu-admin__desc,
+.menu-admin__tags {
+  flex-basis: 100%;
+  font-size: 0.875rem;
+  color: #605C54;
+}
+
+.menu-admin__tags {
+  font-size: 0.75rem;
+}
+
+.menu-admin__empty {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.menu-form {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.menu-form__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9rem;
+  gap: 0.75rem;
+}
+
+.menu-form__colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  border: 0;
+  padding: 0;
+}
+
+.menu-form__swatch {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+.menu-form__swatch span {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+.menu-form__swatch input:checked + span {
+  box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 5px #1C1B18;
+}
+
+.menu-form__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  border: 0;
+  padding: 0;
+}
+.menu-form__tags legend {
+  width: 100%;
+}
+
+.menu-form__buttons {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.menu-card {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  width: 105mm;
+  max-width: 100%;
+  margin: 0 auto 1rem;
+  padding: 10mm 8mm;
+  border: 1px dashed #D2CFC7;
+  border-radius: 0.75rem;
+  background-color: #FFFFFF;
+  text-align: center;
+}
+
+.menu-card__logo {
+  width: 52px;
+  height: 52px;
+}
+
+.menu-card__brand {
+  margin: 0;
+  font-family: "League Spartan", sans-serif;
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: #C94F3D;
+}
+
+.menu-card__title {
+  margin: 0 0 0.5rem;
+  font-family: "League Spartan", sans-serif;
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #355545;
+}
+
+.menu-card__qr {
+  width: 60mm;
+  max-width: 100%;
+}
+.menu-card__qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.menu-card__hint {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  color: #46433D;
+}
+
+.menu-card__url {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.menu-card__note {
+  text-align: center;
+}
+
+@media print {
+  @page {
+    size: A6;
+    margin: 0;
+  }
+  .admin * {
+    visibility: hidden;
+  }
+  .admin .menu-card,
+  .admin .menu-card * {
+    visibility: visible;
+  }
+  .admin .menu-card {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    margin: 0;
+    border: 0;
+    align-content: center;
+  }
+}

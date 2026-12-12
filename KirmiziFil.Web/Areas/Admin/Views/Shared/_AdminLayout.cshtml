@@ -38,6 +38,7 @@
     if (Allowed(EditorPermissions.Workshops)) newLinks.Add(("/admin/atolyeler/yeni", "Yeni atölye"));
     if (Allowed(EditorPermissions.Courses)) newLinks.Add(("/admin/kurslar/yeni", "Yeni kurs"));
     if (Allowed(EditorPermissions.Events)) newLinks.Add(("/admin/etkinlikler/yeni", "Yeni etkinlik"));
+    if (Allowed(EditorPermissions.Menu)) newLinks.Add(("/admin/menu/yemek/yeni", "Menüye yemek"));
     if (Allowed(EditorPermissions.Workshops) || Allowed(EditorPermissions.Courses) || Allowed(EditorPermissions.Events))
     {
         newLinks.Add(("/admin/takvim", "📅 Takvimde gün seçerek"));
@@ -176,6 +177,11 @@
                         <span class="admin-nav__count" title="Onay bekleyen etkinlik">@pendingEvents</span>
                     }
                 </a>
+                }
+
+                @if (Allowed(EditorPermissions.Menu))
+                {
+                    <a href="/admin/menu" class="admin-nav__link @Active("Menu")">Vegan menü</a>
                 }
 
                 @if (Allowed(EditorPermissions.Suggestions) || Allowed(EditorPermissions.Repair))

@@ -1,0 +1,89 @@
+﻿@model MenuItemEditViewModel
+
+@{
+    var isNew = Model.Id is null;
+    ViewData["Title"] = isNew ? "Yeni yemek" : "Yemeği düzenle";
+    var action = isNew ? "/admin/menu/yemek/yeni" : $"/admin/menu/yemek/{Model.Id}";
+}
+
+<div class="admin-header">
+    <p><a href="/admin/menu" class="admin-back">← Menü</a></p>
+    <h1 class="admin-header__title">@(isNew ? "Yeni yemek" : Model.Form.Name)</h1>
+</div>
+
+<form method="post" action="@action" asp-antiforgery="true" class="admin-card menu-form" novalidate>
+    <div asp-validation-summary="ModelOnly" class="form-alert form-alert--error"></div>
+
+    <div class="menu-form__row">
+        <div class="form__group">
+            <label class="form__label" for="i-name">Ad</label>
+            <input class="form__input" id="i-name" name="Form.Name" value="@Model.Form.Name" maxlength="100" placeholder="Mercimek çorbası" required />
+            <span asp-validation-for="Form.Name" class="form__error"></span>
+        </div>
+        <div class="form__group">
+            <label class="form__label" for="i-price">Fiyat (₺)</label>
+            <input class="form__input" id="i-price" name="Form.Price" value="@Model.Form.Price" inputmode="decimal" maxlength="12" placeholder="85" />
+            <span asp-validation-for="Form.Price" class="form__error"></span>
+        </div>
+    </div>
+
+    <div class="form__group">
+        <label class="form__label" for="i-cat">Başlık</label>
+        <select class="form__select" id="i-cat" name="Form.CategoryId">
+            @foreach (var c in Model.Categories)
+            {
+                <option value="@c.Id" selected="@(c.Id == Model.Form.CategoryId)">@c.Name</option>
+            }
+        </select>
+        <span asp-validation-for="Form.CategoryId" class="form__error"></span>
+    </div>
+
+    <div class="form__group">
+        <label class="form__label" for="i-desc">Kısa açıklama <small>(isteğe bağlı)</small></label>
+        <textarea class="form__textarea" id="i-desc" name="Form.Description" rows="2" maxlength="300" placeholder="Limon ve kırmızı biberli, ev usulü">@Model.Form.Description</textarea>
+    </div>
+
+    <div class="form__group">
+        <label class="form__label" for="i-ing">İçindekiler <small>(isteğe bağlı)</small></label>
+        <textarea class="form__textarea" id="i-ing" name="Form.Ingredients" rows="2" maxlength="300" placeholder="Kırmızı mercimek, havuç, soğan, kimyon">@Model.Form.Ingredients</textarea>
+    </div>
+
+    <fieldset class="form__group menu-form__tags">
+        <legend class="form__label">Özellikler</legend>
+        @foreach (var t in MenuTagInfo.All.Where(t => !t.IsAllergen))
+        {
+            <label class="form__check">
+                <input type="checkbox" name="Form.Tags" value="@t.Tag" checked="@Model.Form.Tags.Contains(t.Tag)" /> @t.Name
+            </label>
+        }
+    </fieldset>
+
+    <fieldset class="form__group menu-form__tags">
+        <legend class="form__label">Alerjenler</legend>
+        @foreach (var t in MenuTagInfo.All.Where(t => t.IsAllergen))
+        {
+            <label class="form__check">
+                <input type="checkbox" name="Form.Tags" value="@t.Tag" checked="@Model.Form.Tags.Contains(t.Tag)" /> @t.Name
+            </label>
+        }
+    </fieldset>
+
+    <label class="form__check">
+        <input type="checkbox" name="Form.IsAvailable" value="true" checked="@Model.Form.IsAvailable" />
+        <input type="hidden" name="Form.IsAvailable" value="false" />
+        Bugün var (işaretsizse sitede “bugün yok” görünür)
+    </label>
+
+    <div class="menu-form__buttons">
+        <button type="submit" class="btn btn--primary btn--sm">Kaydet</button>
+        <a href="/admin/menu" class="btn btn--text btn--sm">Vazgeç</a>
+    </div>
+</form>
+
+@if (!isNew)
+{
+    <form method="post" action="/admin/menu/yemek/@(Model.Id)/sil" asp-antiforgery="true" class="admin-danger"
+          onsubmit="return confirm('Bu yemek silinsin mi? Yalnızca bugünlük yoksa “Bugün yok” demen yeterli.')">
+        <button type="submit" class="btn btn--text btn--sm">Yemeği sil</button>
+    </form>
+}
