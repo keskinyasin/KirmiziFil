@@ -1,0 +1,109 @@
+﻿@model List<KirmiziFil.Dto.MenuCategoryDto>
+@using KirmiziFil.Dto
+
+@{
+    ViewData["Title"] = "Vegan Menü";
+    ViewData["Description"] = "Kırmızı Fil kafenin vegan menüsü: çorbalar, salatalar, ana yemekler, tatlılar ve içecekler.";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    string Price(decimal? p) => p is decimal v ? v.ToString(v % 1 == 0 ? "C0" : "C2", tr) : "";
+    string ColorClass(string key) => "menu-section--" + (MenuColors.IsValid(key) ? key : "green");
+}
+
+<section class="menu-hero">
+    <div class="container menu-hero__inner">
+        <p class="menu-hero__eyebrow">Kırmızı Fil Kafe</p>
+        <h1 class="menu-hero__title">Vegan menü</h1>
+        <p class="menu-hero__text">Menümüzün tamamı bitkisel. Alerjin varsa yemeklerin altındaki etiketlere bak ya da bize sor.</p>
+    </div>
+</section>
+
+@if (Model.Count == 0)
+{
+    <section class="menu">
+        <div class="container">
+            <p class="menu__empty">Menümüz çok yakında burada. Bu arada kafeye uğrayıp bugünün yemeklerini sorabilirsin.</p>
+        </div>
+    </section>
+}
+else
+{
+    <nav class="menu-nav" aria-label="Menü başlıkları">
+        <div class="container menu-nav__inner">
+            @foreach (var c in Model)
+            {
+                <a href="@("#" + c.Anchor)" class="menu-nav__link @ColorClass(c.Color)">@c.Name</a>
+            }
+        </div>
+    </nav>
+
+    <div class="menu">
+        <div class="container menu__inner">
+            @foreach (var c in Model)
+            {
+                <section class="menu-section @ColorClass(c.Color)" id="@c.Anchor" aria-labelledby="@("t-" + c.Anchor)">
+                    <header class="menu-section__head">
+                        <h2 class="menu-section__title" id="@("t-" + c.Anchor)">@c.Name</h2>
+                        @if (!string.IsNullOrWhiteSpace(c.Note))
+                        {
+                            <p class="menu-section__note">@c.Note</p>
+                        }
+                    </header>
+
+                    <ul class="menu-section__items">
+                        @foreach (var item in c.Items)
+                        {
+                            var itemClass = item.IsAvailable ? "menu-item" : "menu-item is-out";
+                            <li class="@itemClass">
+                                <div class="menu-item__line">
+                                    <h3 class="menu-item__name">@item.Name</h3>
+                                    <span class="menu-item__dots" aria-hidden="true"></span>
+                                    @if (!item.IsAvailable)
+                                    {
+                                        <span class="menu-item__out">Bugün yok</span>
+                                    }
+                                    else if (item.Price is not null)
+                                    {
+                                        <span class="menu-item__price">@Price(item.Price)</span>
+                                    }
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(item.Description))
+                                {
+                                    <p class="menu-item__desc">@item.Description</p>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(item.Ingredients))
+                                {
+                                    <p class="menu-item__ingredients"><span>İçindekiler:</span> @item.Ingredients</p>
+                                }
+                                @if (item.Tags != KirmiziFil.Entities.MenuTags.None)
+                                {
+                                    <ul class="menu-item__tags">
+                                        @foreach (var t in item.TagInfos)
+                                        {
+                                            <li class="@(t.IsAllergen ? "menu-tag menu-tag--allergen" : "menu-tag")">@t.Name</li>
+                                        }
+                                    </ul>
+                                }
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
+
+            <p class="menu__footnote">Bir alerjenden emin değilsen lütfen siparişten önce bize sor.</p>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        // Başlık şeridi sitenin üst çubuğunun hemen altında dursun
+        (function () {
+            var header = document.querySelector(".header");
+            function set() {
+                document.documentElement.style.setProperty("--header-h", (header ? header.offsetHeight : 0) + "px");
+            }
+            set();
+            window.addEventListener("resize", set);
+        })();
+    </script>
+}

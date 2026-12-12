@@ -1,0 +1,59 @@
+﻿@model MenuCategoryEditViewModel
+
+@{
+    var isNew = Model.Id is null;
+    ViewData["Title"] = isNew ? "Yeni başlık" : "Başlığı düzenle";
+    var action = isNew ? "/admin/menu/baslik/yeni" : $"/admin/menu/baslik/{Model.Id}";
+}
+
+<div class="admin-header">
+    <p><a href="/admin/menu" class="admin-back">← Menü</a></p>
+    <h1 class="admin-header__title">@(isNew ? "Yeni başlık" : Model.Form.Name)</h1>
+</div>
+
+<form method="post" action="@action" asp-antiforgery="true" class="admin-card menu-form" novalidate>
+    <div asp-validation-summary="ModelOnly" class="form-alert form-alert--error"></div>
+
+    <div class="form__group">
+        <label class="form__label" for="c-name">Başlık</label>
+        <input class="form__input" id="c-name" name="Form.Name" value="@Model.Form.Name" maxlength="60" placeholder="Çorbalar" required />
+        <span asp-validation-for="Form.Name" class="form__error"></span>
+    </div>
+
+    <div class="form__group">
+        <label class="form__label" for="c-note">Kısa not <small>(isteğe bağlı)</small></label>
+        <input class="form__input" id="c-note" name="Form.Note" value="@Model.Form.Note" maxlength="200" placeholder="Her gün taze, mevsim sebzeleriyle" />
+    </div>
+
+    <fieldset class="form__group menu-form__colors">
+        <legend class="form__label">Renk</legend>
+        @foreach (var (key, name, hex) in MenuColors.All)
+        {
+            var id = "color-" + key;
+            <label class="menu-form__swatch" for="@id" title="@name">
+                <input type="radio" id="@id" name="Form.Color" value="@key" checked="@(Model.Form.Color == key)" />
+                <span style="@("background-color: " + hex)"></span>
+                @name
+            </label>
+        }
+    </fieldset>
+
+    <label class="form__check">
+        <input type="checkbox" name="Form.IsVisible" value="true" checked="@Model.Form.IsVisible" />
+        <input type="hidden" name="Form.IsVisible" value="false" />
+        Sitede görünsün
+    </label>
+
+    <div class="menu-form__buttons">
+        <button type="submit" class="btn btn--primary btn--sm">Kaydet</button>
+        <a href="/admin/menu" class="btn btn--text btn--sm">Vazgeç</a>
+    </div>
+</form>
+
+@if (!isNew)
+{
+    <form method="post" action="/admin/menu/baslik/@(Model.Id)/sil" asp-antiforgery="true" class="admin-danger"
+          onsubmit="return confirm('Bu başlık ve içindeki tüm yemekler silinsin mi? Geri alınamaz.')">
+        <button type="submit" class="btn btn--text btn--sm">Başlığı sil (@Model.ItemCount yemekle birlikte)</button>
+    </form>
+}

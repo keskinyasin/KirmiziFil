@@ -1,0 +1,118 @@
+﻿@model List<MenuCategoryDto>
+
+@{
+    ViewData["Title"] = "Vegan menü";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    string Hex(string key) => MenuColors.All.FirstOrDefault(c => c.Key == key).Hex ?? "#4F8065";
+    string Price(decimal? p) => p is decimal v ? v.ToString(v % 1 == 0 ? "C0" : "C2", tr) : "";
+}
+
+<div class="admin-header admin-header--actions">
+    <div>
+        <h1 class="admin-header__title">Vegan menü</h1>
+        <p class="admin-header__text">Sitedeki <a href="/menu" target="_blank" rel="noopener">/menu</a> sayfası. Tükenen yemeği silme: <strong>Bugün yok</strong> de, sitede soluk görünsün.</p>
+    </div>
+    <div class="admin-header__buttons">
+        <a href="/admin/menu/yemek/yeni" class="btn btn--primary btn--sm">+ Yemek</a>
+        <a href="/admin/menu/baslik/yeni" class="btn btn--outline btn--sm">+ Başlık</a>
+        <a href="/admin/menu/qr" class="btn btn--outline btn--sm">QR kodu</a>
+    </div>
+</div>
+
+@if (Model.Count == 0)
+{
+    <section class="admin-card">
+        <h2 class="admin-card__title">Menü henüz boş</h2>
+        <p class="admin-hint">Önce başlıkları ekle. Önerilenlerle başlayıp sonra adlarını ve renklerini değiştirebilirsin.</p>
+        <form method="post" action="/admin/menu/onerilen" asp-antiforgery="true" class="menu-admin__empty">
+            <button type="submit" class="btn btn--primary btn--sm">Çorbalar, Salatalar, Ana yemekler, Tatlılar, İçecekler ekle</button>
+            <a href="/admin/menu/baslik/yeni" class="btn btn--text btn--sm">Kendim yazayım</a>
+        </form>
+    </section>
+}
+
+@for (var ci = 0; ci < Model.Count; ci++)
+{
+    var c = Model[ci];
+    var bandStyle = $"--menu-color: {Hex(c.Color)}";
+
+    <section class="admin-card menu-admin" id="@("baslik-" + c.Id)" style="@bandStyle">
+        <header class="menu-admin__head">
+            <div>
+                <h2 class="menu-admin__title">@c.Name</h2>
+                @if (!c.IsVisible)
+                {
+                    <span class="admin-badge admin-badge--muted">sitede gizli</span>
+                }
+                @if (!string.IsNullOrWhiteSpace(c.Note))
+                {
+                    <p class="admin-hint">@c.Note</p>
+                }
+            </div>
+            <div class="menu-admin__actions">
+                <form method="post" action="/admin/menu/baslik/@(c.Id)/tasi" asp-antiforgery="true">
+                    <input type="hidden" name="yon" value="-1" />
+                    <button type="submit" class="btn btn--text btn--sm" aria-label="Yukarı taşı" disabled="@(ci == 0)">↑</button>
+                </form>
+                <form method="post" action="/admin/menu/baslik/@(c.Id)/tasi" asp-antiforgery="true">
+                    <input type="hidden" name="yon" value="1" />
+                    <button type="submit" class="btn btn--text btn--sm" aria-label="Aşağı taşı" disabled="@(ci == Model.Count - 1)">↓</button>
+                </form>
+                <a href="/admin/menu/baslik/@c.Id" class="btn btn--text btn--sm">Düzenle</a>
+                <a href="/admin/menu/yemek/yeni?baslik=@c.Id" class="btn btn--outline btn--sm">+ Yemek</a>
+            </div>
+        </header>
+
+        @if (c.Items.Count == 0)
+        {
+            <p class="admin-hint">Bu başlıkta henüz yemek yok; yemeği olmayan başlık sitede görünmez.</p>
+        }
+        else
+        {
+            <ul class="menu-admin__items">
+                @for (var ii = 0; ii < c.Items.Count; ii++)
+                {
+                    var item = c.Items[ii];
+                    var rowClass = item.IsAvailable ? "menu-admin__item" : "menu-admin__item is-out";
+
+                    <li class="@rowClass" id="@("yemek-" + item.Id)">
+                        <div class="menu-admin__body">
+                            <strong>@item.Name</strong>
+                            @if (item.Price is not null)
+                            {
+                                <span class="menu-admin__price">@Price(item.Price)</span>
+                            }
+                            @if (!item.IsAvailable)
+                            {
+                                <span class="admin-badge admin-badge--danger">bugün yok</span>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(item.Description))
+                            {
+                                <span class="menu-admin__desc">@item.Description</span>
+                            }
+                            @if (item.Tags != MenuTags.None)
+                            {
+                                <span class="menu-admin__tags">@string.Join(" · ", item.TagInfos.Select(t => t.Name))</span>
+                            }
+                        </div>
+                        <div class="menu-admin__actions">
+                            <form method="post" action="/admin/menu/yemek/@(item.Id)/durum" asp-antiforgery="true">
+                                <input type="hidden" name="available" value="@(item.IsAvailable ? "false" : "true")" />
+                                <button type="submit" class="btn btn--sm @(item.IsAvailable ? "btn--outline" : "btn--primary")">@(item.IsAvailable ? "Bugün yok" : "Menüye geri al")</button>
+                            </form>
+                            <form method="post" action="/admin/menu/yemek/@(item.Id)/tasi" asp-antiforgery="true">
+                                <input type="hidden" name="yon" value="-1" />
+                                <button type="submit" class="btn btn--text btn--sm" aria-label="Yukarı taşı" disabled="@(ii == 0)">↑</button>
+                            </form>
+                            <form method="post" action="/admin/menu/yemek/@(item.Id)/tasi" asp-antiforgery="true">
+                                <input type="hidden" name="yon" value="1" />
+                                <button type="submit" class="btn btn--text btn--sm" aria-label="Aşağı taşı" disabled="@(ii == c.Items.Count - 1)">↓</button>
+                            </form>
+                            <a href="/admin/menu/yemek/@item.Id" class="btn btn--text btn--sm">Düzenle</a>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+}

@@ -48,6 +48,10 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<int>, int>
 
     public DbSet<ReminderLog> ReminderLogs => Set<ReminderLog>();
 
+    public DbSet<MenuCategory> MenuCategories => Set<MenuCategory>();
+
+    public DbSet<MenuItem> MenuItems => Set<MenuItem>();
+
     public DbSet<AppNotification> AppNotifications => Set<AppNotification>();
 
     public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();

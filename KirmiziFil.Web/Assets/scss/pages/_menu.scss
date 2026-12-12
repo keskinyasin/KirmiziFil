@@ -1,0 +1,280 @@
+/* ==========================================
+   VEGAN MENÜ (/menu)
+   Telefonda önce: başlık şeridi üstte kalır, her başlığın kendi rengi var.
+========================================== */
+
+@use "sass:list";
+@use "../abstracts/colors" as *;
+@use "../abstracts/spacing" as *;
+@use "../abstracts/typography" as *;
+@use "../abstracts/radius" as *;
+@use "../abstracts/mixins" as *;
+
+// Başlık rengi: (ana renk, açık zemin, yazı rengi)
+$menu-colors: (
+    "green": ($green-500, $green-50, $green-800),
+    "yellow": ($mustard-500, $mustard-100, $mustard-900),
+    "red": ($red-500, $red-50, $red-800),
+    "blue": ($blue-500, $blue-50, $blue-800),
+    "petrol": ($petrol-700, $petrol-50, $petrol-800),
+    "cream": ($paper-shadow, $paper-highlight, $neutral-800)
+);
+
+@each $name, $c in $menu-colors {
+    .menu-section--#{$name} {
+        --menu-main: #{list.nth($c, 1)};
+        --menu-soft: #{list.nth($c, 2)};
+        --menu-ink: #{list.nth($c, 3)};
+    }
+}
+
+.menu-hero {
+    padding-block: $space-48 $space-32;
+    background-color: $green-800;
+    color: #FFFFFF;
+
+    @include md {
+        padding-block: $space-64 $space-48;
+    }
+}
+
+.menu-hero__inner {
+    max-width: 760px;
+}
+
+.menu-hero__eyebrow {
+    margin: 0 0 $space-8;
+    font-size: $text-sm;
+    font-weight: $font-bold;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $paper-base;
+}
+
+.menu-hero__title {
+    margin: 0 0 $space-12;
+    font-family: $font-heading;
+    font-size: clamp(2.5rem, 8vw, 4rem);
+    font-weight: 800;
+    line-height: 1;
+}
+
+.menu-hero__text {
+    max-width: 52ch;
+    margin: 0;
+    font-size: $text-lg;
+    line-height: 1.6;
+    opacity: 0.9;
+}
+
+// Başlıklara atlama şeridi (kaydırınca üstte kalır)
+.menu-nav {
+    position: sticky;
+    top: var(--header-h, 0px);
+    z-index: 20;
+    background-color: $color-surface;
+    border-bottom: 1px solid $color-border;
+}
+
+.menu-nav__inner {
+    display: flex;
+    gap: $space-8;
+    padding-block: $space-12;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+.menu-nav__link {
+    flex-shrink: 0;
+    padding: $space-8 $space-16;
+    border-radius: $radius-pill;
+    background-color: var(--menu-soft);
+    color: var(--menu-ink);
+    font-weight: $font-bold;
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover,
+    &:focus-visible {
+        background-color: var(--menu-main);
+        color: #FFFFFF;
+    }
+}
+
+.menu {
+    padding-block: $space-32 $space-80;
+}
+
+.menu__inner {
+    display: grid;
+    gap: $space-32;
+    max-width: 760px;
+}
+
+.menu__empty,
+.menu__footnote {
+    margin: 0;
+    color: $color-text-muted;
+    line-height: 1.7;
+}
+
+.menu__footnote {
+    font-size: $text-sm;
+    text-align: center;
+}
+
+.menu-section {
+    scroll-margin-top: calc(var(--header-h, 0px) + 72px);
+    overflow: hidden;
+    border-radius: $radius-lg;
+    background-color: $color-surface;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.menu-section__head {
+    padding: $space-16 $space-24;
+    background-color: var(--menu-main);
+    color: #FFFFFF;
+
+    @include md {
+        padding: $space-24 $space-32;
+    }
+}
+
+.menu-section--cream .menu-section__head {
+    color: $neutral-900;
+}
+
+.menu-section__title {
+    margin: 0;
+    font-family: $font-heading;
+    font-size: $text-2xl;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+
+    @include md {
+        font-size: 2rem;
+    }
+}
+
+.menu-section__note {
+    margin: $space-4 0 0;
+    font-size: $text-sm;
+    opacity: 0.9;
+}
+
+.menu-section__items {
+    margin: 0;
+    padding: $space-8 $space-24 $space-16;
+    list-style: none;
+
+    @include md {
+        padding: $space-12 $space-32 $space-24;
+    }
+}
+
+.menu-item {
+    padding-block: $space-16;
+
+    & + & {
+        border-top: 1px dashed $neutral-200;
+    }
+
+    &.is-out {
+        .menu-item__name,
+        .menu-item__desc,
+        .menu-item__ingredients,
+        .menu-item__tags {
+            opacity: 0.45;
+        }
+
+        .menu-item__name {
+            text-decoration: line-through;
+        }
+    }
+}
+
+// Ad ............ fiyat
+.menu-item__line {
+    display: flex;
+    align-items: baseline;
+    gap: $space-8;
+}
+
+.menu-item__name {
+    margin: 0;
+    font-family: $font-heading;
+    font-size: $text-lg;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.menu-item__dots {
+    flex: 1;
+    min-width: $space-16;
+    border-bottom: 2px dotted $neutral-300;
+    transform: translateY(-4px);
+}
+
+.menu-item__price {
+    flex-shrink: 0;
+    font-size: $text-lg;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--menu-ink);
+}
+
+.menu-item__out {
+    flex-shrink: 0;
+    padding: 2px $space-8;
+    border-radius: $radius-pill;
+    background-color: $neutral-800;
+    color: #FFFFFF;
+    font-size: $text-xs;
+    font-weight: $font-bold;
+}
+
+.menu-item__desc,
+.menu-item__ingredients {
+    margin: $space-4 0 0;
+    font-size: $text-sm;
+    line-height: 1.6;
+    color: $color-text-muted;
+}
+
+.menu-item__ingredients span {
+    font-weight: $font-semibold;
+    color: $color-text;
+}
+
+.menu-item__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-4;
+    margin: $space-8 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.menu-tag {
+    padding: 2px $space-8;
+    border-radius: $radius-pill;
+    background-color: var(--menu-soft);
+    color: var(--menu-ink);
+    font-size: $text-xs;
+    font-weight: $font-semibold;
+}
+
+.menu-tag--allergen {
+    background-color: transparent;
+    border: 1px solid $red-300;
+    color: $red-700;
+
+    &::before {
+        content: "⚠ ";
+    }
+}

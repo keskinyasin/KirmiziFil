@@ -3405,3 +3405,244 @@ $admin-tabbar-height: 64px;
         accent-color: $red-500;
     }
 }
+
+/* ---------- Vegan menü (panel) ---------- */
+
+.menu-admin {
+    border-top: 6px solid var(--menu-color, #{$green-500});
+    scroll-margin-top: 80px;
+}
+
+.menu-admin__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $space-8 $space-16;
+    margin-bottom: $space-8;
+
+    .admin-hint {
+        margin: $space-4 0 0;
+    }
+}
+
+.menu-admin__title {
+    display: inline;
+    margin: 0 $space-8 0 0;
+    font-family: $font-heading;
+    font-size: $text-xl;
+    font-weight: 800;
+}
+
+.menu-admin__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-4;
+
+    form {
+        margin: 0;
+    }
+
+    button[disabled] {
+        opacity: 0.3;
+        cursor: default;
+    }
+}
+
+.menu-admin__items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.menu-admin__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-8 $space-16;
+    padding: $space-12 0;
+    border-top: 1px solid $color-border;
+    scroll-margin-top: 80px;
+
+    &.is-out .menu-admin__body {
+        opacity: 0.55;
+    }
+}
+
+.menu-admin__body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px $space-8;
+    flex: 1 1 260px;
+    min-width: 0;
+}
+
+.menu-admin__price {
+    font-weight: $font-bold;
+    font-variant-numeric: tabular-nums;
+}
+
+.menu-admin__desc,
+.menu-admin__tags {
+    flex-basis: 100%;
+    font-size: $text-sm;
+    color: $color-text-muted;
+}
+
+.menu-admin__tags {
+    font-size: $text-xs;
+}
+
+.menu-admin__empty {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-8;
+}
+
+.menu-form {
+    display: grid;
+    gap: $space-4;
+}
+
+.menu-form__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 9rem;
+    gap: $space-12;
+}
+
+.menu-form__colors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-8 $space-16;
+    border: 0;
+    padding: 0;
+}
+
+.menu-form__swatch {
+    display: flex;
+    align-items: center;
+    gap: $space-8;
+    cursor: pointer;
+
+    span {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+    }
+
+    input:checked + span {
+        box-shadow: 0 0 0 3px $color-surface, 0 0 0 5px $neutral-900;
+    }
+}
+
+.menu-form__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-4 $space-16;
+    border: 0;
+    padding: 0;
+
+    legend {
+        width: 100%;
+    }
+}
+
+.menu-form__buttons {
+    display: flex;
+    gap: $space-8;
+    margin-top: $space-12;
+}
+
+// Masa kartı (QR)
+.menu-card {
+    display: grid;
+    justify-items: center;
+    gap: $space-4;
+    width: 105mm;
+    max-width: 100%;
+    margin: 0 auto $space-16;
+    padding: 10mm 8mm;
+    border: 1px dashed $neutral-300;
+    border-radius: $radius-md;
+    background-color: #FFFFFF;
+    text-align: center;
+}
+
+.menu-card__logo {
+    width: 52px;
+    height: 52px;
+}
+
+.menu-card__brand {
+    margin: 0;
+    font-family: $font-heading;
+    font-size: $text-lg;
+    font-weight: 800;
+    color: $red-500;
+}
+
+.menu-card__title {
+    margin: 0 0 $space-8;
+    font-family: $font-heading;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: $green-700;
+}
+
+.menu-card__qr {
+    width: 60mm;
+    max-width: 100%;
+
+    svg {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+}
+
+.menu-card__hint {
+    margin: $space-8 0 0;
+    font-size: $text-sm;
+    color: $neutral-700;
+}
+
+.menu-card__url {
+    margin: 0;
+    font-size: $text-md;
+    font-weight: $font-bold;
+    letter-spacing: 0.02em;
+}
+
+.menu-card__note {
+    text-align: center;
+}
+
+// Yazdırırken yalnızca masa kartı
+@media print {
+    @page {
+        size: A6;
+        margin: 0;
+    }
+
+    .admin * {
+        visibility: hidden;
+    }
+
+    .admin .menu-card,
+    .admin .menu-card * {
+        visibility: visible;
+    }
+
+    .admin .menu-card {
+        position: absolute;
+        inset: 0;
+        width: auto;
+        margin: 0;
+        border: 0;
+        align-content: center;
+    }
+}

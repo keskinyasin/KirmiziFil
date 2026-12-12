@@ -1,0 +1,38 @@
+﻿@model MenuQrViewModel
+
+@{
+    ViewData["Title"] = "Menü QR kodu";
+}
+
+<div class="admin-header admin-header--actions">
+    <div>
+        <p><a href="/admin/menu" class="admin-back">← Menü</a></p>
+        <h1 class="admin-header__title">Menü QR kodu</h1>
+        <p class="admin-header__text">
+            Kod her zaman <strong>@Model.DisplayUrl</strong> adresini açar; menüyü değiştirdiğinde yeniden basman gerekmez.
+        </p>
+    </div>
+    <div class="admin-header__buttons">
+        <button type="button" class="btn btn--primary btn--sm" onclick="window.print()">Masa kartını yazdır</button>
+        <a href="/admin/menu/qr.png" class="btn btn--outline btn--sm" download>PNG indir</a>
+        <a href="/admin/menu/qr.svg" class="btn btn--outline btn--sm" download>SVG indir</a>
+    </div>
+</div>
+
+@if (Model.MenuUrl.Contains("localhost"))
+{
+    <div class="form-alert form-alert--error admin-flash">
+        Bu kod şu an bilgisayarındaki adresi (localhost) açıyor. Masalara basacağın kodu site yayına çıktıktan sonra buradan al.
+    </div>
+}
+
+<div class="menu-card" aria-label="Masa kartı önizlemesi">
+    <svg class="menu-card__logo" viewBox="0 0 80 80" aria-hidden="true"><use href="#icon-elephant" /></svg>
+    <p class="menu-card__brand">Kırmızı Fil</p>
+    <h2 class="menu-card__title">Vegan menümüz</h2>
+    <div class="menu-card__qr">@Html.Raw(Model.SvgMarkup)</div>
+    <p class="menu-card__hint">Telefonunun kamerasını koda tut</p>
+    <p class="menu-card__url">@Model.DisplayUrl</p>
+</div>
+
+<p class="admin-hint menu-card__note">Yazdırırken kâğıt boyutunu A6 ya da A5 seç. Kart ortalanır; kesip masa standına koyabilirsin.</p>
