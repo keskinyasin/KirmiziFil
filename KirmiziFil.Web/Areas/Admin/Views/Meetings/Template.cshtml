@@ -1,0 +1,78 @@
+﻿@model MeetingTemplateEditViewModel
+
+@{
+    var isNew = Model.Id is null;
+    var f = Model.Form;
+    ViewData["Title"] = isNew ? "Yeni şablon" : "Şablonu düzenle";
+    var action = isNew ? "/admin/toplantilar/sablonlar/yeni" : $"/admin/toplantilar/sablonlar/{Model.Id}";
+}
+
+<div class="admin-header">
+    <p><a href="/admin/toplantilar/sablonlar" class="admin-back">← Şablonlar</a></p>
+    <h1 class="admin-header__title">@(isNew ? "Yeni şablon" : f.Name)</h1>
+</div>
+
+<form method="post" action="@action" asp-antiforgery="true" class="meeting-form" data-meeting-form novalidate>
+    <div asp-validation-summary="ModelOnly" class="form-alert form-alert--error"></div>
+
+    <section class="admin-card">
+        <div class="form__group">
+            <label class="form__label" for="t-name">Şablonun adı</label>
+            <input class="form__input" id="t-name" name="Form.Name" value="@f.Name" maxlength="100" placeholder="Aylık gönüllü toplantısı" required />
+            <span asp-validation-for="Form.Name" class="form__error"></span>
+        </div>
+
+        <fieldset class="meeting-form__kinds">
+            <legend class="form__label">Tür</legend>
+            @foreach (var k in MeetingKinds.All)
+            {
+                <label class="meeting-kind">
+                    <input type="radio" name="Form.Kind" value="@k" checked="@(f.Kind == k)" data-kind-radio />
+                    <span class="meeting-kind__box meeting-kind__box--@MeetingKinds.Slug(k)"><strong>@MeetingKinds.Name(k)</strong></span>
+                </label>
+            }
+        </fieldset>
+
+        <div class="meeting-form__row">
+            <div class="form__group">
+                <label class="form__label" for="t-title">Notun başlığı <small>(isteğe bağlı)</small></label>
+                <input class="form__input" id="t-title" name="Form.Title" value="@f.Title" maxlength="150" placeholder="Gönüllü toplantısı" />
+            </div>
+            <div class="form__group">
+                <label class="form__label" for="t-location">Yer <small>(isteğe bağlı)</small></label>
+                <input class="form__input" id="t-location" name="Form.Location" value="@f.Location" maxlength="150" placeholder="Kırmızı Fil, 2. kat" />
+            </div>
+        </div>
+
+        <div class="form__group">
+            <label class="form__label" for="t-agenda">Gündem <small>(her satıra bir madde)</small></label>
+            <textarea class="form__textarea" id="t-agenda" name="Form.Agenda" rows="5" maxlength="4000">@f.Agenda</textarea>
+        </div>
+
+        <div class="form__group">
+            <label class="form__label" for="t-outline">Not başlıkları <small>(notlar alanına hazır gelir)</small></label>
+            <textarea class="form__textarea" id="t-outline" name="Form.NotesOutline" rows="7" maxlength="4000" placeholder="Geçen kararlar:&#10;&#10;Program:&#10;&#10;Bütçe:">@f.NotesOutline</textarea>
+        </div>
+    </section>
+
+    <section class="admin-card">
+        <partial name="_Participants" model="@(new MeetingParticipantsEditor(f.Participants, Model.People, ShowPresence: false))" />
+    </section>
+
+    <div class="meeting-form__buttons">
+        <button type="submit" class="btn btn--primary">Kaydet</button>
+        <a href="/admin/toplantilar/sablonlar" class="btn btn--text">Vazgeç</a>
+    </div>
+</form>
+
+@if (!isNew)
+{
+    <form method="post" action="/admin/toplantilar/sablonlar/@(Model.Id)/sil" asp-antiforgery="true" class="admin-danger"
+          onsubmit="return confirm('Bu şablon silinsin mi? Daha önce yazılmış notlar etkilenmez.')">
+        <button type="submit" class="btn btn--text btn--sm">Şablonu sil</button>
+    </form>
+}
+
+@section Scripts {
+    <script src="~/js/admin/meetings.js" asp-append-version="true"></script>
+}

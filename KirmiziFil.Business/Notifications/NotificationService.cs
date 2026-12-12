@@ -174,9 +174,19 @@ public class NotificationService : INotificationService
             "Bu e-postayı Kırmızı Fil yönetim panelindeki bildirim tercihlerin nedeniyle aldın. Panelde Bildirimler → Ayarlar'dan değiştirebilirsin.");
     }
 
+    public Task<bool> MeetingNotesAsync(string to, string? toName, string subject, string intro, string notes, string? panelPath)
+    {
+        return SendAsync(to, toName, subject,
+            string.IsNullOrWhiteSpace(toName) ? null : $"Merhaba {toName},",
+            new[] { intro, notes },
+            null,
+            panelPath is null ? null : (Url(panelPath), "Panelde aç"),
+            "Bu e-postayı Kırmızı Fil'deki bu toplantıya katılımcı olarak eklendiğin için aldın.");
+    }
+
     private async Task<bool> SendAsync(
         string to, string? toName, string subject, string? greeting, IEnumerable<string> paragraphs,
-        ActivityInfo? activity, (string Url, string Text) button, string? footer = null, (string Url, string Text)? secondary = null)
+        ActivityInfo? activity, (string Url, string Text)? button, string? footer = null, (string Url, string Text)? secondary = null)
     {
         var lines = paragraphs.Select(p => p.Trim()).Where(p => p.Length > 0).ToList();
         var details = activity is null ? new List<string>() : Details(activity);
@@ -206,7 +216,10 @@ public class NotificationService : INotificationService
             html.Append("</td></tr></table>");
         }
 
-        html.Append($"<p style=\"margin:0 0 8px\"><a href=\"{Encode(button.Url)}\" style=\"display:inline-block;background:#C94F3D;color:#FFFFFF;text-decoration:none;padding:10px 18px;border-radius:4px;font-weight:bold\">{Encode(button.Text)}</a></p>");
+        if (button is { } main)
+        {
+            html.Append($"<p style=\"margin:0 0 8px\"><a href=\"{Encode(main.Url)}\" style=\"display:inline-block;background:#C94F3D;color:#FFFFFF;text-decoration:none;padding:10px 18px;border-radius:4px;font-weight:bold\">{Encode(main.Text)}</a></p>");
+        }
 
         if (secondary is { } link)
         {
@@ -235,7 +248,10 @@ public class NotificationService : INotificationService
             text.AppendLine();
         }
 
-        text.AppendLine($"{button.Text}: {button.Url}").AppendLine();
+        if (button is { } mainText)
+        {
+            text.AppendLine($"{mainText.Text}: {mainText.Url}").AppendLine();
+        }
 
         if (secondary is { } textLink)
         {

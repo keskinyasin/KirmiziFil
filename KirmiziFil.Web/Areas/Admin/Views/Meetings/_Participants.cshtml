@@ -1,0 +1,76 @@
+﻿@model MeetingParticipantsEditor
+@*
+    Katılımcı satırları (not ve şablon formu). Satır ekleme/silme: meetings.js.
+*@
+<div class="meeting-form__head">
+    <h2 class="admin-card__title">Katılımcılar</h2>
+    <div class="meeting-form__head-actions">
+        @if (Model.People.Count > 0)
+        {
+            <select class="form__select" data-add-person aria-label="Panel kullanıcısı ekle">
+                <option value="">+ Ekipten ekle…</option>
+                @foreach (var p in Model.People)
+                {
+                    <option value="@p.UserId" data-name="@p.Name" data-email="@p.Email">@p.Name</option>
+                }
+            </select>
+        }
+        <button type="button" class="btn btn--outline btn--sm" data-add-row="participants">+ Kişi</button>
+    </div>
+</div>
+<p class="admin-hint">
+    @(Model.ShowPresence
+        ? "E-postası olanlara notu tek tıkla gönderebilirsin. Katılamayanların işaretini kaldır; notta ayrıca yazılır."
+        : "Bu şablonla açılan her notta bu kişiler hazır gelir.")
+</p>
+
+<div class="@(Model.ShowPresence ? "meeting-rows meeting-rows--people" : "meeting-rows meeting-rows--people meeting-rows--no-presence")" data-rows="participants">
+    <div class="meeting-rows__labels" aria-hidden="true">
+        <span>Ad</span><span>E-posta</span><span>Görevi / kurumu</span>
+        @if (Model.ShowPresence)
+        {
+            <span>Katıldı</span>
+        }
+        <span></span>
+    </div>
+    @for (var i = 0; i < Model.Rows.Count; i++)
+    {
+        var p = Model.Rows[i];
+        var prefix = $"Form.Participants[{i}]";
+        <div class="meeting-row" data-row>
+            <input type="hidden" name="Form.Participants.Index" value="@i" />
+            <input type="hidden" name="@(prefix).UserId" value="@p.UserId" data-person-id />
+            <input class="form__input" name="@(prefix).Name" value="@p.Name" maxlength="100" placeholder="Ad Soyad" aria-label="Ad" data-person-name />
+            <input class="form__input" type="email" name="@(prefix).Email" value="@p.Email" maxlength="256" placeholder="E-posta" aria-label="E-posta" data-person-email />
+            <input class="form__input" name="@(prefix).Role" value="@p.Role" maxlength="100" placeholder="Gönüllü" aria-label="Görevi ya da kurumu" />
+            @if (Model.ShowPresence)
+            {
+                <label class="meeting-row__check">
+                    <input type="checkbox" name="@(prefix).IsPresent" value="true" checked="@p.IsPresent" />
+                    <input type="hidden" name="@(prefix).IsPresent" value="false" />
+                    <span>Katıldı</span>
+                </label>
+            }
+            <button type="button" class="meeting-row__remove" data-remove-row aria-label="Satırı sil">✕</button>
+        </div>
+    }
+</div>
+
+<template data-template="participants">
+    <div class="meeting-row" data-row>
+        <input type="hidden" name="Form.Participants.Index" value="__i__" />
+        <input type="hidden" name="Form.Participants[__i__].UserId" value="" data-person-id />
+        <input class="form__input" name="Form.Participants[__i__].Name" maxlength="100" placeholder="Ad Soyad" aria-label="Ad" data-person-name />
+        <input class="form__input" type="email" name="Form.Participants[__i__].Email" maxlength="256" placeholder="E-posta" aria-label="E-posta" data-person-email />
+        <input class="form__input" name="Form.Participants[__i__].Role" maxlength="100" placeholder="Gönüllü" aria-label="Görevi ya da kurumu" />
+        @if (Model.ShowPresence)
+        {
+            <label class="meeting-row__check">
+                <input type="checkbox" name="Form.Participants[__i__].IsPresent" value="true" checked />
+                <input type="hidden" name="Form.Participants[__i__].IsPresent" value="false" />
+                <span>Katıldı</span>
+            </label>
+        }
+        <button type="button" class="meeting-row__remove" data-remove-row aria-label="Satırı sil">✕</button>
+    </div>
+</template>

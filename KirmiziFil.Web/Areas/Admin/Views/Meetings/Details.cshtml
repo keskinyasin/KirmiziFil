@@ -1,0 +1,224 @@
+﻿@model MeetingDetailViewModel
+
+@{
+    var m = Model.Meeting;
+    ViewData["Title"] = m.Title;
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var self = $"/admin/toplantilar/{m.Id}";
+    string Due(MeetingDecisionDto d) => d.DueDate is DateTime x ? x.ToString("d MMMM yyyy", tr) : "";
+    string DecisionClass(MeetingDecisionDto d) => $"meeting-decision meeting-decision--{d.StatusSlug}" + (d.IsUnclear ? " is-unclear" : "");
+    string EmailConfirm() => $"return confirm('Not {m.EmailCount} kişiye e-postayla gönderilsin mi?')";
+    string Counts()
+    {
+        var parts = new List<string>();
+        if (m.RegisteredCount is int r) parts.Add($"{r} onaylı kayıt");
+        parts.Add(m.AttendedCount is int a ? $"{a} kişi geldi" : "yoklama alınmamış");
+        return string.Join(" · ", parts);
+    }
+}
+
+<div class="admin-header admin-header--actions">
+    <div>
+        <p><a href="/admin/toplantilar" class="admin-back">← Toplantılar</a></p>
+        <p class="meeting-meta">
+            <span class="meeting-badge meeting-badge--@m.KindSlug">@m.KindName</span>
+            <span>@MeetingText.When(m)</span>
+            @if (!string.IsNullOrWhiteSpace(m.Location))
+            {
+                <span>· @m.Location</span>
+            }
+        </p>
+        <h1 class="admin-header__title">@m.Title</h1>
+        @if (!string.IsNullOrWhiteSpace(m.Organization))
+        {
+            <p class="admin-header__text">Görüşülen: <strong>@m.Organization</strong></p>
+        }
+    </div>
+    <div class="admin-header__buttons">
+        <a href="@(self)/duzenle" class="btn btn--primary btn--sm">Düzenle</a>
+        <a href="@(self)/yazdir" target="_blank" rel="noopener" class="btn btn--outline btn--sm">PDF / Yazdır</a>
+        <form method="post" action="@(self)/sablon" asp-antiforgery="true">
+            <button type="submit" class="btn btn--text btn--sm" title="Bu notun türü, gündemi ve katılımcılarıyla şablon oluşturur">Şablon olarak kaydet</button>
+        </form>
+    </div>
+</div>
+
+<div class="meeting-layout">
+    <div class="meeting-layout__main">
+
+        @if (m.Kind == MeetingKind.ActivityReport && m.ActivityTitle is not null)
+        {
+            <section class="admin-card meeting-activity">
+                <h2 class="admin-card__title">Etkinlik</h2>
+                <p>
+                    @if (m.ActivityAdminPath is not null)
+                    {
+                        <a href="@m.ActivityAdminPath">@m.ActivityTitle</a>
+                    }
+                    else
+                    {
+                        @m.ActivityTitle
+                    }
+                </p>
+                <p class="meeting-activity__counts">@Counts()</p>
+            </section>
+        }
+
+        <section class="admin-card">
+            <h2 class="admin-card__title">Katılımcılar <small>(@m.Present.Count)</small></h2>
+            @if (m.Participants.Count == 0)
+            {
+                <p class="admin-hint">Katılımcı eklenmemiş.</p>
+            }
+            else
+            {
+                <ul class="meeting-people">
+                    @foreach (var p in m.Present)
+                    {
+                        <li>
+                            <strong>@p.Name</strong>
+                            @if (!string.IsNullOrWhiteSpace(p.Role))
+                            {
+                                <span>@p.Role</span>
+                            }
+                        </li>
+                    }
+                </ul>
+                if (m.Absent.Count > 0)
+                {
+                    <p class="admin-hint">Katılamayanlar: @string.Join(", ", m.Absent.Select(p => p.Name))</p>
+                }
+            }
+        </section>
+
+        <section class="admin-card">
+            <h2 class="admin-card__title">Gündem</h2>
+            @if (m.AgendaItems.Count == 0)
+            {
+                <p class="meeting-empty">Gündem yazılmamış.</p>
+            }
+            else
+            {
+                <ol class="meeting-list">
+                    @foreach (var item in m.AgendaItems)
+                    {
+                        <li>@item</li>
+                    }
+                </ol>
+            }
+        </section>
+
+        <section class="admin-card">
+            <h2 class="admin-card__title">Notlar</h2>
+            @if (string.IsNullOrWhiteSpace(m.Notes))
+            {
+                <p class="meeting-empty">Not yazılmamış.</p>
+            }
+            else
+            {
+                <div class="meeting-notes">@m.Notes</div>
+            }
+        </section>
+
+        <section class="admin-card meeting-decisions" id="kararlar">
+            <div class="meeting-form__head">
+                <h2 class="admin-card__title">Kararlar</h2>
+                @if (m.Decisions.Count > 0)
+                {
+                    <span class="meeting-progress">@m.DoneCount / @m.Decisions.Count yapıldı</span>
+                }
+            </div>
+            @if (m.UnclearCount > 0)
+            {
+                <p class="meeting-warning">⚠ @m.UnclearCount kararın durumu belli değil. Yapıldı mı, sürüyor mu? Aşağıdan işaretle.</p>
+            }
+            @if (m.Decisions.Count == 0)
+            {
+                <p class="meeting-empty">Karar alınmamış. <a href="@(self)/duzenle#kararlar">Karar ekle</a></p>
+            }
+            else
+            {
+                <ol class="meeting-decision-list">
+                    @foreach (var d in m.Decisions)
+                    {
+                        <li class="@DecisionClass(d)" id="@("karar-" + d.Id)">
+                            <div class="meeting-decision__head">
+                                <span class="meeting-decision__text">@d.Text</span>
+                                <span class="decision-badge decision-badge--@d.StatusSlug">@d.StatusName</span>
+                            </div>
+                            <p class="meeting-decision__meta">
+                                @if (!string.IsNullOrWhiteSpace(d.Owner))
+                                {
+                                    <span>Sorumlu: <strong>@d.Owner</strong></span>
+                                }
+                                @if (d.DueDate is not null)
+                                {
+                                    <span class="meeting-decision__due">Son tarih: @Due(d)</span>
+                                }
+                                @if (d.IsUnclear)
+                                {
+                                    <span class="meeting-decision__flag">⚠ Durumu belli değil</span>
+                                }
+                            </p>
+                            <partial name="_DecisionStatus" model="@(new MeetingDecisionStatusForm(d, self + "#karar-" + d.Id))" />
+                        </li>
+                    }
+                </ol>
+            }
+        </section>
+    </div>
+
+    <aside class="meeting-layout__side">
+        <section class="admin-card meeting-share" id="paylas">
+            <h2 class="admin-card__title">Paylaş</h2>
+
+            <label class="form__label" for="share-text">WhatsApp / mesaj metni</label>
+            <textarea class="form__textarea meeting-share__text" id="share-text" rows="9" readonly>@Model.WhatsAppText</textarea>
+
+            <div class="meeting-share__buttons">
+                <button type="button" class="btn btn--primary btn--sm" data-copy-target="#share-text">Metni kopyala</button>
+                <a href="@Model.WhatsAppUrl" target="_blank" rel="noopener" class="btn btn--outline btn--sm">WhatsApp'ta aç</a>
+                <a href="@Model.MailtoUrl" class="btn btn--outline btn--sm">E-postada aç</a>
+            </div>
+
+            <hr class="meeting-share__sep" />
+
+            <h3 class="meeting-share__title">Katılımcılara e-posta</h3>
+            @if (m.EmailCount == 0)
+            {
+                <p class="admin-hint">Katılımcıların e-posta adresi yok. <a href="@(self)/duzenle">Düzenle</a>'den ekleyebilirsin.</p>
+            }
+            else
+            {
+                <form method="post" action="@(self)/eposta" asp-antiforgery="true" onsubmit="@EmailConfirm()">
+                    <button type="submit" class="btn btn--outline btn--sm">@m.EmailCount kişiye gönder</button>
+                </form>
+                <p class="admin-hint">Katılamayanlara da gider. Panel kullanıcıları e-postada “Panelde aç” bağlantısını da görür.</p>
+            }
+            @if (m.EmailedAt is DateTime sent)
+            {
+                <p class="admin-hint">Son gönderim: @sent.ToString("d MMMM HH:mm", tr)</p>
+            }
+
+            <hr class="meeting-share__sep" />
+
+            <h3 class="meeting-share__title">Panel bağlantısı</h3>
+            <p class="admin-hint">Yalnızca panele girebilen ve Toplantılar izni olanlar açabilir.</p>
+            <div class="meeting-share__link">
+                <input class="form__input" id="panel-link" value="@Model.PanelUrl" readonly aria-label="Panel bağlantısı" />
+                <button type="button" class="btn btn--text btn--sm" data-copy-target="#panel-link">Kopyala</button>
+            </div>
+        </section>
+
+        <p class="admin-hint meeting-updated">Son güncelleme: @m.UpdatedAt.ToString("d MMMM yyyy HH:mm", tr)</p>
+
+        <form method="post" action="@(self)/sil" asp-antiforgery="true" class="admin-danger"
+              onsubmit="return confirm('Bu toplantı notu ve görevleri silinsin mi? Geri alınamaz.')">
+            <button type="submit" class="btn btn--text btn--sm">Notu sil</button>
+        </form>
+    </aside>
+</div>
+
+@section Scripts {
+    <script src="~/js/admin/meetings.js" asp-append-version="true"></script>
+}

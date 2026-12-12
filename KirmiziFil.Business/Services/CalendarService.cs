@@ -35,6 +35,9 @@ public interface ICalendarService
     Task<string> GetFeedTokenAsync(int userId, bool reset);
 
     Task<string?> FindFeedTokenAsync(int userId);
+
+    /// <summary>Panel takvimi için [from, to) aralığındaki toplantılar.</summary>
+    Task<List<CalendarEntryDto>> GetMeetingEntriesAsync(DateTime from, DateTime to);
 }
 
 public class CalendarService : ICalendarService
@@ -45,9 +48,11 @@ public class CalendarService : ICalendarService
     private readonly IWorkshopRepository _workshops;
     private readonly IEventRepository _events;
     private readonly UserManager<AppUser> _users;
+    private readonly IMeetingRepository _meetings;
 
-    public CalendarService(ICalendarRepository calendar, IWorkshopRepository workshops, IEventRepository events, UserManager<AppUser> users)
+    public CalendarService(ICalendarRepository calendar, IWorkshopRepository workshops, IEventRepository events, UserManager<AppUser> users, IMeetingRepository meetings)
     {
+        _meetings = meetings;
         _calendar = calendar;
         _workshops = workshops;
         _events = events;
@@ -306,7 +311,15 @@ public class CalendarService : ICalendarService
                 string.Join("\n", new[] { e.KindName, counts }.Where(x => x.Length > 0)),
                 $"{siteUrl}/admin/{e.AdminSlug}/{e.ActivityId}",
                 e.IsCancelled);
-        });
+        }).ToList();
+
+        if (Allowed(EditorPermissions.Meetings))
+        {
+            var meetings = await GetMeetingEntriesAsync(DateTime.Today.AddDays(-60), DateTime.Today.AddYears(1));
+            items.AddRange(meetings.Select(m => new IcsItem(
+                $"team-meeting-{m.ActivityId}@{host}", m.Title, m.Start, m.End, m.Location, m.Topic ?? "Toplantı",
+                siteUrl + m.AdminPath, false)));
+        }
 
         return BuildIcs(items, "Kırmızı Fil · Ekip", alarms: false);
     }
@@ -323,6 +336,22 @@ public class CalendarService : ICalendarService
         }
 
         return user.CalendarFeedToken!;
+    }
+
+    public async Task<List<CalendarEntryDto>> GetMeetingEntriesAsync(DateTime from, DateTime to)
+    {
+        return (await _meetings.GetBetweenAsync(from, to)).Select(m => new CalendarEntryDto
+        {
+            Kind = CalendarKind.Meeting,
+            ActivityId = m.Id,
+            Title = m.Title,
+            Start = m.StartsAt,
+            End = m.EndsAt,
+            Location = m.Location,
+            Topic = MeetingKinds.Name(m.Kind),
+            State = ContentState.Published,
+            AdminPath = $"/admin/toplantilar/{m.Id}"
+        }).ToList();
     }
 
     public async Task<string?> FindFeedTokenAsync(int userId)

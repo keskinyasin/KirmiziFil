@@ -52,6 +52,14 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<int>, int>
 
     public DbSet<MenuItem> MenuItems => Set<MenuItem>();
 
+    public DbSet<Meeting> Meetings => Set<Meeting>();
+
+    public DbSet<MeetingParticipant> MeetingParticipants => Set<MeetingParticipant>();
+
+    public DbSet<MeetingDecision> MeetingDecisions => Set<MeetingDecision>();
+
+    public DbSet<MeetingTemplate> MeetingTemplates => Set<MeetingTemplate>();
+
     public DbSet<AppNotification> AppNotifications => Set<AppNotification>();
 
     public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();

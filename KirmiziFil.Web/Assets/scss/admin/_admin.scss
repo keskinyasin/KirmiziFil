@@ -2,6 +2,7 @@
    ADMIN
 ========================================== */
 
+@use "sass:list";
 @use "../abstracts/colors" as *;
 @use "../abstracts/spacing" as *;
 @use "../abstracts/typography" as *;
@@ -3645,4 +3646,780 @@ $admin-tabbar-height: 64px;
         border: 0;
         align-content: center;
     }
+}
+
+/* ---------- Toplantılar ---------- */
+
+$meeting-kinds: (
+    "ekip": ($petrol-700, $petrol-50),
+    "rapor": ($mustard-700, $mustard-100),
+    "dis": ($blue-700, $blue-50)
+);
+
+.meeting-badge {
+    display: inline-block;
+    padding: 2px $space-8;
+    border-radius: $radius-pill;
+    font-size: $text-xs;
+    font-weight: $font-bold;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+@each $name, $c in $meeting-kinds {
+    .meeting-badge--#{$name} {
+        background-color: list.nth($c, 2);
+        color: list.nth($c, 1);
+    }
+
+    .meeting-kind__box--#{$name} {
+        --meeting-color: #{list.nth($c, 1)};
+        --meeting-soft: #{list.nth($c, 2)};
+    }
+}
+
+.meeting-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-4 $space-8;
+    margin: $space-8 0 $space-4;
+    font-size: $text-sm;
+    color: $color-text-muted;
+}
+
+// Liste
+.meeting-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-12;
+    margin: $space-16 0 $space-12;
+}
+
+.meeting-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-4;
+}
+
+.meeting-filter {
+    padding: $space-4 $space-12;
+    border: 1px solid $color-border;
+    border-radius: $radius-pill;
+    background-color: $color-surface;
+    color: $color-text;
+    font-size: $text-sm;
+    font-weight: $font-semibold;
+    text-decoration: none;
+
+    &[aria-current="page"] {
+        border-color: $petrol-700;
+        background-color: $petrol-700;
+        color: #FFFFFF;
+    }
+}
+
+.meeting-search {
+    display: flex;
+    gap: $space-8;
+    flex: 1 1 260px;
+    max-width: 380px;
+
+    .form__input {
+        min-height: 36px;
+        padding-block: $space-4;
+    }
+}
+
+.meeting-cards {
+    display: grid;
+    gap: $space-8;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.meeting-card {
+    display: flex;
+    gap: $space-16;
+    align-items: center;
+    padding: $space-12 $space-16;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    background-color: $color-surface;
+    color: $color-text;
+    text-decoration: none;
+    transition: border-color $transition-fast, box-shadow $transition-fast;
+
+    &:hover,
+    &:focus-visible {
+        border-color: $petrol-500;
+        box-shadow: $shadow-sm;
+    }
+}
+
+.meeting-card__date {
+    display: grid;
+    flex-shrink: 0;
+    width: 64px;
+    justify-items: center;
+    padding: $space-4 0;
+    border-radius: $radius-sm;
+    background-color: $neutral-100;
+    line-height: 1.1;
+
+    b {
+        font-family: $font-heading;
+        font-size: $text-2xl;
+    }
+
+    small {
+        font-size: $text-xs;
+        color: $color-text-muted;
+    }
+}
+
+.meeting-card__body {
+    display: grid;
+    gap: 2px;
+    justify-items: start;
+    min-width: 0;
+}
+
+.meeting-card__title {
+    font-size: $text-md;
+}
+
+.meeting-card__meta {
+    font-size: $text-sm;
+    color: $color-text-muted;
+}
+
+.meeting-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: $space-12;
+    margin-top: $space-16;
+    font-size: $text-sm;
+}
+
+// Not sayfası
+.meeting-layout {
+    display: grid;
+    gap: $space-16;
+    align-items: start;
+
+    @include lg {
+        grid-template-columns: minmax(0, 1fr) 340px;
+    }
+}
+
+.meeting-layout__main {
+    display: grid;
+    gap: $space-16;
+
+    .admin-card {
+        margin: 0;
+    }
+}
+
+.meeting-layout__side {
+    display: grid;
+    gap: $space-12;
+
+    @include lg {
+        position: sticky;
+        top: $space-16;
+    }
+
+    .admin-card {
+        margin: 0;
+    }
+}
+
+.meeting-activity p {
+    margin: 0;
+}
+
+.meeting-activity__counts {
+    margin-top: $space-4 !important;
+    font-weight: $font-bold;
+}
+
+.meeting-people {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: $space-8 $space-16;
+    margin: 0 0 $space-8;
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: grid;
+    }
+
+    span {
+        font-size: $text-sm;
+        color: $color-text-muted;
+    }
+}
+
+.meeting-list {
+    margin: 0;
+    padding-left: $space-24;
+
+    li + li {
+        margin-top: $space-4;
+    }
+}
+
+
+.meeting-notes {
+    white-space: pre-wrap;
+    line-height: 1.7;
+}
+
+.meeting-share__text {
+    font-size: $text-sm;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.meeting-share__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-8;
+    margin-top: $space-8;
+}
+
+.meeting-share__sep {
+    margin: $space-16 0;
+    border: 0;
+    border-top: 1px solid $color-border;
+}
+
+.meeting-share__title {
+    margin: 0 0 $space-4;
+    font-size: $text-md;
+}
+
+.meeting-share__link {
+    display: flex;
+    gap: $space-4;
+
+    .form__input {
+        min-width: 0;
+        font-size: $text-xs;
+    }
+}
+
+.meeting-updated {
+    margin: 0;
+}
+
+// Form
+.meeting-form {
+    display: grid;
+    gap: $space-16;
+
+    .admin-card {
+        margin: 0;
+    }
+}
+
+.meeting-form__kinds {
+    display: grid;
+    gap: $space-8;
+    margin: 0 0 $space-16;
+    padding: 0;
+    border: 0;
+
+    @include md {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    legend {
+        margin-bottom: $space-8;
+    }
+}
+
+.meeting-kind {
+    cursor: pointer;
+
+    input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+}
+
+.meeting-kind__box {
+    display: grid;
+    gap: 2px;
+    height: 100%;
+    padding: $space-12;
+    border: 2px solid $color-border;
+    border-radius: $radius-md;
+    background-color: $color-surface;
+
+    small {
+        font-size: $text-xs;
+        color: $color-text-muted;
+        line-height: 1.4;
+    }
+
+    input:checked + & {
+        border-color: var(--meeting-color);
+        background-color: var(--meeting-soft);
+    }
+
+    input:focus-visible + & {
+        outline: 3px solid $blue-300;
+        outline-offset: 2px;
+    }
+}
+
+.meeting-form__row {
+    display: grid;
+    gap: 0 $space-16;
+
+    @include md {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.meeting-form__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-8;
+
+    .admin-card__title {
+        margin: 0;
+    }
+}
+
+.meeting-form__head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-8;
+
+    .form__select {
+        width: auto;
+        min-height: 34px;
+        padding-block: $space-4;
+        font-size: $text-sm;
+    }
+}
+
+.meeting-form__notes {
+    min-height: 220px;
+}
+
+.meeting-form__buttons {
+    display: flex;
+    gap: $space-8;
+}
+
+// Katılımcı ve görev satırları: telefonda kart, geniş ekranda tablo gibi
+.meeting-rows {
+    display: grid;
+    gap: $space-8;
+    margin-top: $space-12;
+}
+
+.meeting-rows__labels {
+    display: none;
+    font-size: $text-xs;
+    font-weight: $font-bold;
+    color: $color-text-muted;
+}
+
+.meeting-row {
+    position: relative;
+    display: grid;
+    gap: $space-8;
+    padding: $space-12 $space-40 $space-12 $space-12;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    background-color: $neutral-50;
+
+    .form__input {
+        min-height: 38px;
+        padding-block: $space-4;
+    }
+}
+
+.meeting-row__check {
+    display: flex;
+    align-items: center;
+    gap: $space-8;
+    font-size: $text-sm;
+    cursor: pointer;
+
+    input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+    }
+}
+
+.meeting-row__remove {
+    position: absolute;
+    top: $space-8;
+    right: $space-8;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: $neutral-500;
+    cursor: pointer;
+
+    &:hover {
+        background-color: $red-50;
+        color: $red-700;
+    }
+}
+
+@include lg {
+    .meeting-rows--people {
+        .meeting-rows__labels,
+        .meeting-row {
+            grid-template-columns: 1.2fr 1.4fr 1fr 90px 28px;
+        }
+    }
+
+    .meeting-rows--decisions {
+        .meeting-rows__labels,
+        .meeting-row {
+            grid-template-columns: 2.4fr 1fr 150px 130px 28px;
+        }
+    }
+
+    .meeting-rows--no-presence {
+        .meeting-rows__labels,
+        .meeting-row {
+            grid-template-columns: 1.2fr 1.4fr 1fr 28px;
+        }
+    }
+
+    .meeting-rows__labels {
+        display: grid;
+        gap: $space-8;
+    }
+
+    .meeting-row {
+        align-items: center;
+        padding: 0;
+        border: 0;
+        background: transparent;
+    }
+
+    .meeting-row__check span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+
+    .meeting-row__remove {
+        position: static;
+    }
+}
+
+// Kararlar ve durumları
+$decision-status: (
+    "bekliyor": ($neutral-600, $neutral-100),
+    "suruyor": ($mustard-800, $mustard-100),
+    "yapildi": ($green-700, $green-100),
+    "yapilmadi": ($red-700, $red-50)
+);
+
+@each $name, $c in $decision-status {
+    .decision-badge--#{$name} {
+        background-color: list.nth($c, 2);
+        color: list.nth($c, 1);
+    }
+
+    .decision-status__btn--#{$name}[aria-pressed="true"] {
+        border-color: list.nth($c, 1);
+        background-color: list.nth($c, 1);
+        color: #FFFFFF;
+    }
+
+    .meeting-decision--#{$name} {
+        --decision-color: #{list.nth($c, 1)};
+    }
+}
+
+.decision-badge {
+    flex-shrink: 0;
+    padding: 2px $space-8;
+    border-radius: $radius-pill;
+    font-size: $text-xs;
+    font-weight: $font-bold;
+    white-space: nowrap;
+}
+
+.meeting-badge--warn {
+    background-color: $mustard-100;
+    color: $mustard-900;
+}
+
+.meeting-decision-list {
+    display: grid;
+    gap: $space-8;
+    margin: $space-8 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: decision;
+}
+
+ol.meeting-decision-list > li {
+    counter-increment: decision;
+
+    .meeting-decision__text::before {
+        content: counter(decision) ". ";
+        font-weight: $font-bold;
+        color: var(--decision-color);
+    }
+}
+
+.meeting-decision {
+    padding: $space-12;
+    border: 1px solid $color-border;
+    border-left: 4px solid var(--decision-color, #{$neutral-400});
+    border-radius: $radius-md;
+    background-color: $color-surface;
+    scroll-margin-top: 80px;
+
+    &.is-unclear {
+        border-color: $mustard-500;
+        border-left-color: $mustard-500;
+        background-color: $mustard-50;
+    }
+
+    &--yapildi .meeting-decision__text {
+        color: $color-text-muted;
+    }
+
+    &--yapilmadi .meeting-decision__text {
+        color: $color-text-muted;
+        text-decoration: line-through;
+    }
+}
+
+.meeting-decision__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $space-12;
+}
+
+.meeting-decision__text {
+    font-weight: $font-semibold;
+    line-height: 1.45;
+}
+
+.meeting-decision__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-4 $space-12;
+    margin: $space-4 0 0;
+    font-size: $text-sm;
+    color: $color-text-muted;
+}
+
+.meeting-decision__flag {
+    color: $mustard-900;
+    font-weight: $font-bold;
+}
+
+.decision-status {
+    margin: $space-8 0 0;
+}
+
+.decision-status__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-4;
+}
+
+.decision-status__btn {
+    padding: 4px $space-12;
+    border: 1px solid $color-border;
+    border-radius: $radius-pill;
+    background-color: $color-surface;
+    color: $color-text;
+    font: inherit;
+    font-size: $text-xs;
+    font-weight: $font-semibold;
+    cursor: pointer;
+
+    &:hover {
+        border-color: $neutral-500;
+    }
+}
+
+.decision-status__note {
+    margin-top: $space-4;
+    font-size: $text-sm;
+
+    summary {
+        display: inline-block;
+        color: $color-text-muted;
+        cursor: pointer;
+    }
+}
+
+.decision-status__note-row {
+    display: flex;
+    gap: $space-4;
+    margin-top: $space-4;
+
+    .form__input {
+        min-height: 34px;
+        padding-block: $space-4;
+        font-size: $text-sm;
+    }
+}
+
+.meeting-progress {
+    font-size: $text-sm;
+    font-weight: $font-bold;
+    color: $green-700;
+}
+
+.meeting-warning {
+    margin: $space-8 0 0;
+    padding: $space-8 $space-12;
+    border-radius: $radius-sm;
+    background-color: $mustard-100;
+    color: $mustard-900;
+    font-size: $text-sm;
+    font-weight: $font-semibold;
+}
+
+.meeting-empty {
+    margin: 0;
+    color: $color-text-muted;
+    font-style: italic;
+}
+
+.meeting-unclear {
+    border-top: 4px solid $mustard-500;
+}
+
+// Liste: yıl/tür seçimi, ay başlıkları, şablon kısayolları
+.meeting-filterbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: $space-8 $space-12;
+    flex: 1 1 auto;
+
+    .form__label {
+        margin-bottom: 2px;
+        font-size: $text-xs;
+    }
+
+    .form__select,
+    .form__input {
+        min-height: 36px;
+        padding-block: $space-4;
+    }
+}
+
+.meeting-filterbar__field {
+    display: grid;
+    min-width: 120px;
+}
+
+.meeting-filterbar__field--grow {
+    flex: 1 1 220px;
+    max-width: 360px;
+}
+
+.meeting-heading {
+    margin: $space-16 0 0;
+    font-size: $text-xl;
+
+    small {
+        font-size: $text-sm;
+        font-weight: 400;
+        color: $color-text-muted;
+    }
+}
+
+.meeting-month {
+    margin: $space-16 0 $space-8;
+    font-size: $text-sm;
+    font-weight: $font-bold;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: $color-text-muted;
+}
+
+.meeting-card__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-4;
+}
+
+.meeting-quick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-8;
+    margin: 0 0 $space-16;
+    font-size: $text-sm;
+    color: $color-text-muted;
+}
+
+.meeting-quick__link {
+    padding: $space-4 $space-12;
+    border: 1px dashed $petrol-500;
+    border-radius: $radius-pill;
+    color: $petrol-700;
+    font-weight: $font-semibold;
+    text-decoration: none;
+
+    &:hover {
+        background-color: $petrol-50;
+    }
+}
+
+.meeting-template-pick {
+    margin-bottom: $space-16;
+
+    .form__hint {
+        margin: $space-8 0 0;
+    }
+}
+
+.meeting-template-pick__row {
+    display: flex;
+    gap: $space-8;
+    max-width: 480px;
+}
+
+.meeting-template {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-8;
+
+    .meeting-card {
+        flex: 1 1 320px;
+    }
+}
+
+.admin-header__buttons form {
+    margin: 0;
 }

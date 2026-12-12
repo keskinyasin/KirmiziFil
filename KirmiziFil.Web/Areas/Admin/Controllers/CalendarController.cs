@@ -11,7 +11,7 @@ namespace KirmiziFil.Web.Areas.Admin.Controllers;
 /// Panel takvimi: taslaklar dahil tüm atölye, kurs ve etkinlikler; doluluk, karar uyarısı, iptaller.
 /// Bir güne tıklayınca o tarihle yeni içerik eklenir. Her editör yalnızca izinli türleri görür.
 /// </summary>
-[RequirePermission(EditorPermissions.Workshops | EditorPermissions.Courses | EditorPermissions.Events)]
+[RequirePermission(EditorPermissions.Workshops | EditorPermissions.Courses | EditorPermissions.Events | EditorPermissions.Meetings)]
 [Route("admin/takvim")]
 public class CalendarController : AdminControllerBase
 {
@@ -50,10 +50,24 @@ public class CalendarController : AdminControllerBase
             newLinks.Add(("Etkinlik", "/admin/etkinlikler/yeni"));
         }
 
-        var filter = CalendarKinds.FromSlug(tur);
-        var entries = (await _calendar.GetEntriesAsync(from, to, includeUnpublished: true))
+        if (User.Can(EditorPermissions.Meetings))
+        {
+            kinds.Add(CalendarKind.Meeting);
+            newLinks.Add(("Toplantı", "/admin/toplantilar/yeni"));
+        }
+
+        var filter = CalendarKinds.FromPanelSlug(tur);
+        var all = await _calendar.GetEntriesAsync(from, to, includeUnpublished: true);
+
+        if (kinds.Contains(CalendarKind.Meeting))
+        {
+            all.AddRange(await _calendar.GetMeetingEntriesAsync(from, to));
+        }
+
+        var entries = all
             .Where(e => kinds.Contains(e.Kind))
             .Where(e => filter is null || e.Kind == filter)
+            .OrderBy(e => e.Start)
             .ToList();
 
         var token = await _calendar.FindFeedTokenAsync(CurrentUserId);

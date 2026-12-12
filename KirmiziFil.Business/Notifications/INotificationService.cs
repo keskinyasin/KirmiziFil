@@ -29,6 +29,9 @@ public interface INotificationService
     /// <summary>Panel kullanıcısına bildirim e-postası (bildirim merkezinin e-posta kanalı).</summary>
     Task<bool> PanelAsync(string to, string? toName, string subject, string body, string path);
 
+    /// <summary>Toplantı notunu katılımcıya gönderir. panelPath yalnızca panel kullanıcılarına (null: bağlantı yok).</summary>
+    Task<bool> MeetingNotesAsync(string to, string? toName, string subject, string intro, string notes, string? panelPath);
+
     /// <summary>Yöneticilere: asgari katılımcıya ulaşılmadı, karar zamanı geldi.</summary>
     Task DecisionDueAsync(ActivityInfo activity, int confirmed, int minimum, IEnumerable<string> adminEmails);
 }

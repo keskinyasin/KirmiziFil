@@ -1,0 +1,96 @@
+﻿@model MeetingDecisionsViewModel
+
+@{
+    ViewData["Title"] = "Toplantı kararları";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var paged = Model.Page;
+    var here = Model.Url(page: paged.Page);
+    string Due(MeetingDecisionDto d) => d.DueDate is DateTime x ? "son tarih " + x.ToString("d MMM yyyy", tr) : "tarihsiz";
+    string Item(MeetingDecisionDto d) => $"meeting-decision meeting-decision--{d.StatusSlug}" + (d.IsUnclear ? " is-unclear" : "");
+    string YearValue(int y) => y.ToString(System.Globalization.CultureInfo.InvariantCulture);
+}
+
+<div class="admin-header">
+    <p><a href="/admin/toplantilar" class="admin-back">← Toplantılar</a></p>
+    <h1 class="admin-header__title">Toplantı kararları</h1>
+    <p class="admin-header__text">Toplantılarda alınan kararlar yapıldı mı? Durumu belli olmayanlar için hatırlatma gider (her karar için haftada en fazla bir).</p>
+</div>
+
+<div class="meeting-toolbar">
+    <nav class="meeting-filters" aria-label="Duruma göre süz">
+        @foreach (var (slug, name) in MeetingDecisionsViewModel.Filters)
+        {
+            <a href="@Model.Url(filter: slug)" class="meeting-filter" aria-current="@(Model.Filter == slug ? "page" : null)">@name</a>
+        }
+    </nav>
+    <form method="get" action="/admin/toplantilar/kararlar" class="meeting-filterbar">
+        <input type="hidden" name="durum" value="@Model.Filter" />
+        <div class="meeting-filterbar__field">
+            <label class="form__label" for="d-year">Yıl</label>
+            <select class="form__select" id="d-year" name="yil" data-autosubmit>
+                <option value="">Tümü</option>
+                @foreach (var y in Model.Years)
+                {
+                    <option value="@YearValue(y)" selected="@(Model.Year == y)">@y</option>
+                }
+            </select>
+        </div>
+        <noscript><button type="submit" class="btn btn--outline btn--sm">Göster</button></noscript>
+    </form>
+</div>
+
+@if (paged.Items.Count == 0)
+{
+    <section class="admin-card">
+        <p class="admin-hint">@(Model.Filter == "belirsiz" ? "Durumu belli olmayan karar yok. 👏" : "Bu seçimde karar yok.")</p>
+    </section>
+}
+else
+{
+    <section class="admin-card">
+        <p class="admin-hint">@paged.TotalCount karar</p>
+        <ul class="meeting-decision-list">
+            @foreach (var d in paged.Items)
+            {
+                <li class="@Item(d)" id="@("karar-" + d.Id)">
+                    <div class="meeting-decision__head">
+                        <span class="meeting-decision__text">@d.Text</span>
+                        <span class="decision-badge decision-badge--@d.StatusSlug">@d.StatusName</span>
+                    </div>
+                    <p class="meeting-decision__meta">
+                        @if (!string.IsNullOrWhiteSpace(d.Owner))
+                        {
+                            <span>Sorumlu: <strong>@d.Owner</strong></span>
+                        }
+                        <span class="meeting-decision__due">@Due(d)</span>
+                        <a href="/admin/toplantilar/@d.MeetingId">@d.MeetingTitle · @d.MeetingDate.ToString("d MMM yyyy", tr)</a>
+                        @if (d.IsUnclear)
+                        {
+                            <span class="meeting-decision__flag">⚠ Durumu belli değil</span>
+                        }
+                    </p>
+                    <partial name="_DecisionStatus" model="@(new MeetingDecisionStatusForm(d, here))" />
+                </li>
+            }
+        </ul>
+    </section>
+
+    if (paged.TotalPages > 1)
+    {
+        <nav class="meeting-pager" aria-label="Sayfalar">
+            @if (paged.Page > 1)
+            {
+                <a href="@Model.Url(page: paged.Page - 1)" class="btn btn--text btn--sm">← Önceki</a>
+            }
+            <span>@paged.Page / @paged.TotalPages</span>
+            @if (paged.Page < paged.TotalPages)
+            {
+                <a href="@Model.Url(page: paged.Page + 1)" class="btn btn--text btn--sm">Sonraki →</a>
+            }
+        </nav>
+    }
+}
+
+@section Scripts {
+    <script src="~/js/admin/meetings.js" asp-append-version="true"></script>
+}

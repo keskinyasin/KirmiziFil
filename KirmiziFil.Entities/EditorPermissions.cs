@@ -26,7 +26,10 @@ public enum EditorPermissions
     Repair = 512,
 
     /// <summary>Kafedeki vegan menüyü düzenler (başlıklar, yemekler, fiyatlar, "bugün yok").</summary>
-    Menu = 1024
+    Menu = 1024,
+
+    /// <summary>Toplantı notlarını yazar, katılımcılara gönderir, görevleri takip eder.</summary>
+    Meetings = 2048
 }
 
 public static class EditorPermissionSets
@@ -38,5 +41,5 @@ public static class EditorPermissionSets
 
     public const EditorPermissions All =
         Default | EditorPermissions.Courses | EditorPermissions.Repair | EditorPermissions.ShareEdit | EditorPermissions.SharePublish
-        | EditorPermissions.Menu;
+        | EditorPermissions.Menu | EditorPermissions.Meetings;
 }
