@@ -2,6 +2,14 @@
 
 public static class EventCategories
 {
-    public const string Repair = "Repair";
-    public const string Kafe = "Kafe";
+    /// <summary>Tamir buluşmaları (eski adı "Repair"); Tamir sayfasında da listelenir.</summary>
+    public const string Repair = "Tamir";
+
+    /// <summary>Vegan Food (eski adı "Kafe").</summary>
+    public const string Kafe = "Vegan Food";
+
+    /// <summary>Tamir kategorisi mi? Eski "Repair" yazımını da tanır.</summary>
+    public static bool IsRepair(string? category) =>
+        !string.IsNullOrWhiteSpace(category)
+        && (category.Contains("tamir", StringComparison.OrdinalIgnoreCase) || category.Contains("repair", StringComparison.OrdinalIgnoreCase));
 }

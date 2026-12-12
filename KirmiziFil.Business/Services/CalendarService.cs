@@ -119,7 +119,7 @@ public class CalendarService : ICalendarService
 
             entries.Add(new CalendarEntryDto
             {
-                Kind = (e.Category ?? "").Contains("repair", StringComparison.OrdinalIgnoreCase) ? CalendarKind.Repair : CalendarKind.Event,
+                Kind = EventCategories.IsRepair(e.Category) ? CalendarKind.Repair : CalendarKind.Event,
                 Target = RegistrationTarget.Event,
                 ActivityId = e.Id,
                 Title = e.Title,

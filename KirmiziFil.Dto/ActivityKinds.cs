@@ -18,7 +18,7 @@ public static class ActivityKinds
 
     /// <summary>Sitedeki sayfa, örn. "/kurslar/seramik-101".</summary>
     public static string PublicPath(WorkshopKind kind, string slug) =>
-        (kind == WorkshopKind.Course ? "/kurslar/" : "/workshop/") + slug;
+        (kind == WorkshopKind.Course ? "/kurslar/" : "/atolyeler/") + slug;
 
     /// <summary>Küçük harfle ad: "atölye", "kurs", "etkinlik".</summary>
     public static string Noun(RegistrationTarget target, bool isCourse) =>

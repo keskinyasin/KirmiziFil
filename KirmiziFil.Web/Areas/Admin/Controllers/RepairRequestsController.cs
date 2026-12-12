@@ -10,7 +10,7 @@ namespace KirmiziFil.Web.Areas.Admin.Controllers;
 /// Kişisel veri içerdiği için yalnızca yöneticiler ve "Repair başvuruları" izni olan editörler görür.
 /// </summary>
 [RequirePermission(EditorPermissions.Repair)]
-[Route("admin/repair")]
+[Route("admin/tamir")]
 public class RepairRequestsController : AdminControllerBase
 {
     private readonly IRepairAdminService _repair;

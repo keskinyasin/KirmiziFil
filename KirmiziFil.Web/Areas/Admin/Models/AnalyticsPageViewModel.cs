@@ -7,6 +7,9 @@ public class AnalyticsPageViewModel
     public AnalyticsReportDto Traffic { get; set; } = new();
     public ActivityStatsDto Stats { get; set; } = new();
 
+    /// <summary>Sitede aranan kelimeler.</summary>
+    public SearchStatsDto Searches { get; set; } = new();
+
     /// <summary>"genel", "etkinlikler", "topluluk" ya da "trafik".</summary>
     public string Section { get; set; } = "genel";
 

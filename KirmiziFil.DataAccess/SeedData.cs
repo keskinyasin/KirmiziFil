@@ -11,13 +11,13 @@ public static class SeedData
         new Event
         {
             Id = 1,
-            Title = "Repair Cafe: Elektronik Onarım Günü",
+            Title = "Tamir Günü: Elektronik Onarım Günü",
             Slug = "repair-cafe-elektronik-onarim-gunu",
             Category = EventCategories.Repair,
-            Summary = "Bozulan elektronik eşyanı getir, gönüllü tamircilerimizle birlikte onaralım. Kayıt için Repair sayfasındaki formu kullanabilirsin.",
+            Summary = "Bozulan elektronik eşyanı getir, gönüllü tamircilerimizle birlikte onaralım. Kayıt için Tamir sayfasındaki formu kullanabilirsin.",
             StartDate = new DateTime(2026, 12, 11, 14, 0, 0),
             EndDate = new DateTime(2026, 12, 11, 17, 0, 0),
-            Location = "Kırmızı Fil Kafe",
+            Location = "Kırmızı Fil",
             Price = 0,
             Participation = ParticipationType.None,
             IsPublished = true,
@@ -32,7 +32,7 @@ public static class SeedData
             Summary = "Söküğü olan, düğmesi kopmuş kıyafetlerini getir; birlikte onaralım, sohbet edelim, deneyimlerimizi paylaşalım.",
             StartDate = new DateTime(2026, 12, 26, 14, 0, 0),
             EndDate = new DateTime(2026, 12, 26, 17, 0, 0),
-            Location = "Kırmızı Fil Kafe",
+            Location = "Kırmızı Fil",
             Price = 0,
             Participation = ParticipationType.Rsvp,
             IsPublished = true,
@@ -41,7 +41,7 @@ public static class SeedData
         new Event
         {
             Id = 3,
-            Title = "Repair Cafe: Mobilya Yenileme Günü",
+            Title = "Tamir Günü: Mobilya Yenileme Günü",
             Slug = "repair-cafe-mobilya-yenileme-gunu",
             Category = EventCategories.Repair,
             Summary = "Sallanan sandalyeni, çizilmiş sehpanı getir; gönüllülerimizle birlikte elden geçirelim.",
@@ -62,7 +62,7 @@ public static class SeedData
             Summary = "Mevsim ürünleriyle hazırlanan vegan brunch sofrasında buluşuyoruz. Yer sınırlı, kayıt gerekli.",
             StartDate = new DateTime(2027, 1, 3, 11, 0, 0),
             EndDate = new DateTime(2027, 1, 3, 14, 0, 0),
-            Location = "Kırmızı Fil Kafe",
+            Location = "Kırmızı Fil",
             Price = 350,
             Participation = ParticipationType.Registration,
             Capacity = 25,
@@ -72,7 +72,7 @@ public static class SeedData
         new Event
         {
             Id = 5,
-            Title = "Repair Cafe: Bisiklet Tamir Günü",
+            Title = "Tamir Günü: Bisiklet Tamir Günü",
             Slug = "repair-cafe-bisiklet-tamir-gunu",
             Category = EventCategories.Repair,
             Summary = "Patlak lastik, gevşek fren, paslı zincir... Bisikletini getir, birlikte bakımını yapalım.",
@@ -87,13 +87,13 @@ public static class SeedData
         new Event
         {
             Id = 6,
-            Title = "Repair Cafe: Küçük Ev Aletleri",
+            Title = "Tamir Günü: Küçük Ev Aletleri",
             Slug = "repair-cafe-kucuk-ev-aletleri",
             Category = EventCategories.Repair,
             Summary = "Tost makinesi, saç kurutma makinesi, mikser... Çalışmayan küçük ev aletlerini birlikte onarıyoruz.",
             StartDate = new DateTime(2027, 1, 23, 14, 0, 0),
             EndDate = new DateTime(2027, 1, 23, 17, 0, 0),
-            Location = "Kırmızı Fil Kafe",
+            Location = "Kırmızı Fil",
             Price = 0,
             Participation = ParticipationType.None,
             IsPublished = true,
@@ -108,7 +108,7 @@ public static class SeedData
             Summary = "Ayın kitabını kahve eşliğinde birlikte konuşuyoruz. Kitabı bitirmemiş olsan da gel.",
             StartDate = new DateTime(2026, 12, 17, 19, 0, 0),
             EndDate = new DateTime(2026, 12, 17, 21, 0, 0),
-            Location = "Kırmızı Fil Kafe",
+            Location = "Kırmızı Fil",
             Price = 0,
             Participation = ParticipationType.Rsvp,
             IsPublished = true,
@@ -123,7 +123,7 @@ public static class SeedData
             Summary = "Tüketim ve onarım üzerine bir belgesel izliyor, ardından sohbet ediyoruz.",
             StartDate = new DateTime(2026, 12, 20, 19, 30, 0),
             EndDate = new DateTime(2026, 12, 20, 22, 0, 0),
-            Location = "Kırmızı Fil Kafe",
+            Location = "Kırmızı Fil",
             Price = 0,
             Participation = ParticipationType.None,
             IsPublished = true,
@@ -138,7 +138,7 @@ public static class SeedData
             Summary = "Mahallede onarım, paylaşım ve yeniden kullanım nasıl yaygınlaşır? Konuklarımızla birlikte tartışıyoruz.",
             StartDate = new DateTime(2027, 1, 14, 19, 0, 0),
             EndDate = new DateTime(2027, 1, 14, 21, 0, 0),
-            Location = "Kırmızı Fil Kafe",
+            Location = "Kırmızı Fil",
             Price = 0,
             Participation = ParticipationType.Rsvp,
             IsPublished = true,
@@ -153,7 +153,7 @@ public static class SeedData
             Summary = "Kullanmadığın kıyafet, kitap ve eşyaları getir, ihtiyacın olanı al. Para yok, paylaşım var.",
             StartDate = new DateTime(2027, 1, 24, 12, 0, 0),
             EndDate = new DateTime(2027, 1, 24, 17, 0, 0),
-            Location = "Kırmızı Fil Kafe",
+            Location = "Kırmızı Fil",
             Price = 0,
             Participation = ParticipationType.None,
             IsPublished = true,
@@ -168,9 +168,9 @@ public static class SeedData
             Id = 1,
             Title = "Bozuk Tost Makinesi Neden Çöpe Gitmemeli?",
             Slug = "bozuk-tost-makinesi-neden-cope-gitmemeli",
-            Summary = "Küçük ev aletlerinin çoğu basit bir sigorta ya da kablo arızası yüzünden atılıyor. Repair Cafe'de neler öğrendik?",
+            Summary = "Küçük ev aletlerinin çoğu basit bir sigorta ya da kablo arızası yüzünden atılıyor. tamir buluşmalarında neler öğrendik?",
             Content = """
-                <p>Repair Cafe'ye en sık gelen eşyaların başında <strong>tost makineleri</strong> geliyor. Çoğu zaman sahipleri cihazın "bittiğini" düşünüyor; oysa arızaların büyük kısmı birkaç liralık bir parçayla çözülüyor.</p>
+                <p>Tamir buluşmalarına en sık gelen eşyaların başında <strong>tost makineleri</strong> geliyor. Çoğu zaman sahipleri cihazın "bittiğini" düşünüyor; oysa arızaların büyük kısmı birkaç liralık bir parçayla çözülüyor.</p>
                 <h2>En sık karşılaştığımız arızalar</h2>
                 <ul>
                 <li><strong>Kopmuş ya da ezilmiş kablo:</strong> Fişe yakın kısımda kırılan kablo, cihazın hiç çalışmamasına neden olur.</li>
@@ -180,10 +180,10 @@ public static class SeedData
                 <h2>Neden önemli?</h2>
                 <p>Bir tost makinesini onarmak, yenisini almaya göre hem cebinizi hem de doğayı korur. Elektronik atık, <em>en hızlı büyüyen</em> atık türlerinden biri.</p>
                 <blockquote>Her onarılan eşya, çöpe gitmeyen bir hikâyedir.</blockquote>
-                <p style="text-align: center;"><strong>Bir sonraki Repair Cafe'de görüşmek üzere!</strong></p>
+                <p style="text-align: center;"><strong>Bir sonraki tamir buluşmasında görüşmek üzere!</strong></p>
                 <p><small>Not: Elektrikli cihazları onarmadan önce mutlaka fişten çekin; gönüllülerimiz güvenlik kontrolünü birlikte yapar.</small></p>
                 """,
-            Category = "Repair",
+            Category = "Tamir",
             Author = "Kırmızı Fil",
             PublishedAt = new DateTime(2026, 11, 20),
             IsPublished = true,
@@ -202,7 +202,7 @@ public static class SeedData
                 <h2>2. Parçaları eksiksiz mi?</h2>
                 <p>Şarj aleti, kapak, vida gibi küçük parçalar sonradan bulunması en zor olanlardır.</p>
                 <h2>3. Onarım payını hesaba katın</h2>
-                <p>Küçük bir kusur pazarlıkta avantajdır; Repair Cafe'de birlikte giderebiliriz.</p>
+                <p>Küçük bir kusur pazarlıkta avantajdır; tamir buluşmalarında birlikte giderebiliriz.</p>
                 <h2>4. Malzemeye bakın</h2>
                 <p>Masif ahşap bir mobilya, sunta bir mobilyadan çok daha uzun ömürlüdür ve yenilenebilir.</p>
                 <h2>5. Hikâyesini sorun</h2>
@@ -219,7 +219,7 @@ public static class SeedData
             Id = 3,
             Title = "Askıda Kahve: Bir Fincanla Başlayan Dayanışma",
             Slug = "askida-kahve-bir-fincanla-baslayan-dayanisma",
-            Summary = "Kafemizdeki askıda kahve uygulaması nasıl çalışıyor ve sen de nasıl katkı verebilirsin?",
+            Summary = "Vegan Food'daki askıda kahve uygulaması nasıl çalışıyor ve sen de nasıl katkı verebilirsin?",
             Content = """
                 <p>Askıda kahve, Napoli'den dünyaya yayılmış bir dayanışma geleneği: Bir kahve içerken bir tane de "askıya" bırakırsınız; ihtiyacı olan biri gelip onu içer.</p>
                 <h2>Kırmızı Fil'de nasıl işliyor?</h2>
@@ -231,7 +231,7 @@ public static class SeedData
                 <blockquote>Bir fincan kahve küçük bir şey; ama paylaşıldığında bir mahalleyi ısıtabilir.</blockquote>
                 <p>Kahvenin yanında <em>askıda kitap</em> ve <em>askıda yemek</em> uygulamalarımızı da yakında başlatıyoruz.</p>
                 """,
-            Category = "Kafe",
+            Category = "Vegan Food",
             Author = "Kırmızı Fil",
             PublishedAt = new DateTime(2026, 12, 1),
             IsPublished = true,
@@ -242,17 +242,17 @@ public static class SeedData
             Id = 4,
             Title = "Bir Masa Lambasının İkinci Hayatı",
             Slug = "bir-masa-lambasinin-ikinci-hayati",
-            Summary = "Annesinden kalan lambayı Repair Cafe'ye getiren Ayşe Hanım'ın hikâyesi: yeni bir kablo, bir duy ve bolca sabır.",
+            Summary = "Annesinden kalan lambayı tamir buluşmasına getiren Ayşe Hanım'ın hikâyesi: yeni bir kablo, bir duy ve bolca sabır.",
             Content = """
-                <p>Ayşe Hanım, annesinden kalan masa lambasını bir kasım akşamı Repair Cafe'ye getirdi. Lamba yıllardır yanmıyordu ama atmaya da kıyamamıştı.</p>
+                <p>Ayşe Hanım, annesinden kalan masa lambasını bir kasım akşamı tamir buluşmasına getirdi. Lamba yıllardır yanmıyordu ama atmaya da kıyamamıştı.</p>
                 <h2>Ne bulduk?</h2>
                 <p>Gönüllümüz Mehmet ile lambayı birlikte açtıklarında sorunun <strong>eskimiş bir kablo</strong> ve <strong>çatlamış bir duy</strong> olduğunu gördüler. Toplam parça maliyeti bir kahve parasından azdı.</p>
                 <blockquote>"Annemin masasında yanan ışığı yeniden görmek, sanki onu biraz geri getirdi."</blockquote>
                 <h2>Birlikte onarmak</h2>
-                <p>Ayşe Hanım kabloyu kendisi bağladı; artık bir sonraki arızada ne yapacağını biliyor. Repair Cafe'nin amacı da tam olarak bu: <em>onarımı birlikte öğrenmek.</em></p>
+                <p>Ayşe Hanım kabloyu kendisi bağladı; artık bir sonraki arızada ne yapacağını biliyor. Tamir buluşmalarının amacı da tam olarak bu: <em>onarımı birlikte öğrenmek.</em></p>
                 <p style="text-align: right;"><small>Fotoğraflar, Ayşe Hanım'ın izniyle yakında eklenecektir.</small></p>
                 """,
-            Category = "Repair",
+            Category = "Tamir",
             Author = "Kırmızı Fil",
             PublishedAt = new DateTime(2026, 10, 30),
             IsPublished = true,
@@ -295,7 +295,7 @@ public static class SeedData
             Slug = "vegan-peynir-yapim-atolyesi",
             Summary = "Kaju ve fermantasyonla evde vegan peynir yapmayı öğreniyoruz; yaptığın peyniri evine götürüyorsun.",
             Description = "Bu atölyenin detaylı açıklaması yakında eklenecek.",
-            Location = "Kırmızı Fil Kafe",
+            Location = "Kırmızı Fil",
             Price = 350,
             Capacity = 10,
             IsPublished = true,

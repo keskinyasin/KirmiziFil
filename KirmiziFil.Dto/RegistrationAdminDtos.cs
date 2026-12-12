@@ -18,7 +18,7 @@ public class RegistrationListDto
     /// <summary>Atölye altyapısındaki bir kurs mu?</summary>
     public bool IsCourse { get; set; }
 
-    /// <summary>Sitedeki sayfası, örn. "/workshop/linol-baski".</summary>
+    /// <summary>Sitedeki sayfası, örn. "/atolyeler/linol-baski".</summary>
     public string PublicPath { get; set; } = "";
 
     public DateTime? StartsAt { get; set; }

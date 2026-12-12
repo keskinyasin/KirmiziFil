@@ -149,7 +149,7 @@
                     <input type="hidden" name="Form.Decisions.Index" value="@i" />
                     <input type="hidden" name="@(prefix).Id" value="@d.Id" />
                     <input type="hidden" name="@(prefix).StatusNote" value="@d.StatusNote" />
-                    <input class="form__input" name="@(prefix).Text" value="@d.Text" maxlength="500" placeholder="Pazar günleri kafe 10:00'da açılacak" aria-label="Karar" />
+                    <input class="form__input" name="@(prefix).Text" value="@d.Text" maxlength="500" placeholder="Pazar günleri Vegan Food 10:00'da açılacak" aria-label="Karar" />
                     <input class="form__input" name="@(prefix).Owner" value="@d.Owner" maxlength="100" placeholder="Sorumlu" aria-label="Sorumlu" list="meeting-people" />
                     <input class="form__input" type="date" name="@(prefix).DueDate" value="@MeetingFormModel.DateValue(d.DueDate)" aria-label="Son tarih" />
                     <select class="form__select" name="@(prefix).Status" aria-label="Durum">
@@ -166,7 +166,7 @@
         <template data-template="decisions">
             <div class="meeting-row" data-row>
                 <input type="hidden" name="Form.Decisions.Index" value="__i__" />
-                <input class="form__input" name="Form.Decisions[__i__].Text" maxlength="500" placeholder="Pazar günleri kafe 10:00'da açılacak" aria-label="Karar" />
+                <input class="form__input" name="Form.Decisions[__i__].Text" maxlength="500" placeholder="Pazar günleri Vegan Food 10:00'da açılacak" aria-label="Karar" />
                 <input class="form__input" name="Form.Decisions[__i__].Owner" maxlength="100" placeholder="Sorumlu" aria-label="Sorumlu" list="meeting-people" />
                 <input class="form__input" type="date" name="Form.Decisions[__i__].DueDate" aria-label="Son tarih" />
                 <select class="form__select" name="Form.Decisions[__i__].Status" aria-label="Durum">

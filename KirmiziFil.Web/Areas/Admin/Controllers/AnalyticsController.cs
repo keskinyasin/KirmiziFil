@@ -13,11 +13,13 @@ public class AnalyticsController : AdminControllerBase
 
     private readonly IAnalyticsService _analytics;
     private readonly IStatsService _stats;
+    private readonly ISearchService _search;
 
-    public AnalyticsController(IAnalyticsService analytics, IStatsService stats)
+    public AnalyticsController(IAnalyticsService analytics, IStatsService stats, ISearchService search)
     {
         _analytics = analytics;
         _stats = stats;
+        _search = search;
     }
 
     [HttpGet("")]
@@ -30,6 +32,7 @@ public class AnalyticsController : AdminControllerBase
         {
             Traffic = await _analytics.GetReportAsync(days),
             Stats = await _stats.GetAsync(days),
+            Searches = section == "trafik" ? await _search.GetStatsAsync(days) : new(),
             Section = section
         });
     }

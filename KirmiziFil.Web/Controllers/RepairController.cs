@@ -7,6 +7,8 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace KirmiziFil.Web.Controllers;
 
+/// <summary>Tamir sayfası (/tamir): yaklaşan tamir buluşmaları ve başvuru formu.</summary>
+[Route("tamir")]
 public class RepairController : Controller
 {
     private const int StoryCount = 3;
@@ -33,7 +35,7 @@ public class RepairController : Controller
         _siteContent = siteContent;
     }
 
-    [HttpGet]
+    [HttpGet("")]
     public async Task<IActionResult> Index()
     {
         var vm = await BuildViewModelAsync(new RepairRequestFormModel());
@@ -43,7 +45,7 @@ public class RepairController : Controller
         return View(vm);
     }
 
-    [HttpPost]
+    [HttpPost("")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Index([Bind(Prefix = "Form")] RepairRequestFormModel form)
     {
@@ -76,7 +78,7 @@ public class RepairController : Controller
     private async Task<RepairPageViewModel> BuildViewModelAsync(RepairRequestFormModel form)
     {
         var events = await _eventService.GetUpcomingEventsAsync(UpcomingEventCount, EventCategories.Repair);
-        var stories = await _blogService.GetLatestPostsAsync(StoryCount, "Repair");
+        var stories = await _blogService.GetLatestPostsAsync(StoryCount, EventCategories.Repair);
         var texts = await _siteContent.GetTextsAsync();
 
         return new RepairPageViewModel
@@ -97,8 +99,8 @@ public class RepairController : Controller
 
             Events = new EventsViewModel
             {
-                Title = "Yaklaşan Repair Etkinlikleri",
-                EmptyMessage = "Şu an planlanmış bir Repair etkinliği yok. Formu doldurursan yeni etkinlikte sana haber veririz.",
+                Title = "Yaklaşan Tamir Buluşmaları",
+                EmptyMessage = "Şu an planlanmış bir tamir buluşması yok. Formu doldurursan yeni etkinlikte sana haber veririz.",
                 AllEventsUrl = "/etkinlikler",
                 Events = events.Select(EventItem.FromDto).ToList()
             },

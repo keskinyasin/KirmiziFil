@@ -9,7 +9,7 @@
         var metaDescription = ViewData["Description"] as string;
         if (string.IsNullOrWhiteSpace(metaDescription))
         {
-            metaDescription = "Kırmızı Fil - Repair Cafe, Döngüsel Ekonomi, İkinci El ve Topluluk Platformu";
+            metaDescription = "Kırmızı Fil - Tamir, İkinci El, Atölye, Vegan Food ve Topluluk Platformu";
         }
         var canonicalUrl = siteRoot + Context.Request.PathBase + Context.Request.Path;
         var ogImage = ViewData["OgImage"] as string;
@@ -31,9 +31,9 @@
     <meta name="title" content="@fullTitle" />
     <meta name="description" content="@metaDescription" />
     <link rel="canonical" href="@canonicalUrl" />
-    <meta name="keywords" content="repair cafe, döngüsel ekonomi, ikinci el, topluluk, kırmızı fil" />
+    <meta name="keywords" content="tamir, onarım, döngüsel ekonomi, ikinci el, atölye, vegan food, topluluk, kırmızı fil" />
     <meta name="author" content="Kırmızı Fil" />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content="@(ViewData["Robots"] as string ?? "index, follow")" />
     <meta name="theme-color" content="#C94F3D" />
     
     <!-- Open Graph / Facebook -->
@@ -77,6 +77,9 @@
     <partial name="_Icons" />
 
     <partial name="_Header" />
+
+    @* Üst çubuğun dışında: header'daki blur, içindeki sabit konumlu öğeleri kırpar *@
+    <partial name="_SearchOverlay" />
 
     <main>
         @RenderBody()

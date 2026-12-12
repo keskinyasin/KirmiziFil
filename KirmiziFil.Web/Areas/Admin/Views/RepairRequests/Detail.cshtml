@@ -1,10 +1,10 @@
 ﻿@model RepairDetailViewModel
 
 @{
-    ViewData["Title"] = "Repair başvurusu";
+    ViewData["Title"] = "Tamir başvurusu";
     var r = Model.Request;
     var tr = new System.Globalization.CultureInfo("tr-TR");
-    var subject = Uri.EscapeDataString($"Kırmızı Fil Repair – {r.ItemName}");
+    var subject = Uri.EscapeDataString($"Kırmızı Fil Tamir – {r.ItemName}");
     var phoneDigits = new string((r.Phone ?? "").Where(char.IsDigit).ToArray());
 
     // WhatsApp için uluslararası biçim: 05xx… → 905xx…

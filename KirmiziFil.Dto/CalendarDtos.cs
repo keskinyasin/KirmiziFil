@@ -7,7 +7,7 @@ public enum CalendarKind
     Course,
     Event,
 
-    /// <summary>Kategorisi Repair olan etkinlik.</summary>
+    /// <summary>Kategorisi Tamir olan etkinlik.</summary>
     Repair,
 
     /// <summary>Toplantı notu (yalnızca panel takviminde).</summary>
@@ -64,7 +64,7 @@ public class CalendarEntryDto
     public bool IsPublished => State == ContentState.Published;
     public bool IsPast => (End ?? Start) < DateTime.Now;
 
-    /// <summary>Filtre ve renk için: "atolye", "kurs", "etkinlik", "repair".</summary>
+    /// <summary>Filtre ve renk için: "atolye", "kurs", "etkinlik", "tamir".</summary>
     public string KindSlug => CalendarKinds.Slug(Kind);
 
     public string KindName => CalendarKinds.Name(Kind);
@@ -126,7 +126,7 @@ public static class CalendarKinds
     {
         CalendarKind.Workshop => "atolye",
         CalendarKind.Course => "kurs",
-        CalendarKind.Repair => "repair",
+        CalendarKind.Repair => "tamir",
         CalendarKind.Meeting => "toplanti",
         _ => "etkinlik"
     };
@@ -135,7 +135,7 @@ public static class CalendarKinds
     {
         CalendarKind.Workshop => "Atölye",
         CalendarKind.Course => "Kurs",
-        CalendarKind.Repair => "Repair",
+        CalendarKind.Repair => "Tamir",
         CalendarKind.Meeting => "Toplantı",
         _ => "Etkinlik"
     };

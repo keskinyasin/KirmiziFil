@@ -290,7 +290,7 @@
             <div class="form__group">
                 <label asp-for="Form.Slug" class="form__label"></label>
                 <input asp-for="Form.Slug" class="form__input" placeholder="Boş bırakırsan addan oluşur" />
-                <span class="admin-hint">Sitede: @(c ? "/kurslar/" : "/workshop/")<strong>@(string.IsNullOrEmpty(Model.Form.Slug) ? "…" : Model.Form.Slug)</strong></span>
+                <span class="admin-hint">Sitede: @(c ? "/kurslar/" : "/atolyeler/")<strong>@(string.IsNullOrEmpty(Model.Form.Slug) ? "…" : Model.Form.Slug)</strong></span>
                 <span asp-validation-for="Form.Slug" class="form__error"></span>
             </div>
 

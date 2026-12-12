@@ -60,6 +60,8 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<int>, int>
 
     public DbSet<MeetingTemplate> MeetingTemplates => Set<MeetingTemplate>();
 
+    public DbSet<SearchLog> SearchLogs => Set<SearchLog>();
+
     public DbSet<AppNotification> AppNotifications => Set<AppNotification>();
 
     public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();

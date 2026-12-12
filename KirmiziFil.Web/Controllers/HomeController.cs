@@ -62,7 +62,7 @@ public class HomeController : Controller
             {
                 Title = texts["home.workshops.title"],
                 EmptyMessage = texts["home.workshops.empty"],
-                AllEventsUrl = "/workshop",
+                AllEventsUrl = "/atolyeler",
 
                 Events = upcomingWorkshops
                     .Take(UpcomingWorkshopCount)

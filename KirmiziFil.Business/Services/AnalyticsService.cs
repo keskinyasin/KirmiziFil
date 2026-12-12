@@ -14,9 +14,11 @@ public partial class AnalyticsService : IAnalyticsService
     {
         ["/"] = "Ana Sayfa",
         ["/blog"] = "Blog",
-        ["/workshop"] = "Atölyeler",
+        ["/workshop"] = "Atölyeler (eski adres)",
         ["/etkinlikler"] = "Etkinlikler",
-        ["/repair"] = "Repair Cafe",
+        ["/repair"] = "Tamir (eski adres)",
+        ["/tamir"] = "Tamir",
+        ["/atolyeler"] = "Atölyeler",
         ["/oneriler"] = "Dilek ve Öneriler"
     };
 
