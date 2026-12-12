@@ -27,10 +27,10 @@
                 <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
 
                 <div class="newsletter__row">
-                    <label for="Newsletter_Email" class="visually-hidden">E-posta</label>
+                    <label for="Newsletter_Email" class="visually-hidden">@L["E-posta"]</label>
                     <input id="Newsletter_Email" name="Form.Email" type="email" class="form__input"
-                           placeholder="E-posta adresin" autocomplete="email" maxlength="150" required />
-                    <button type="submit" class="btn btn--primary btn--md" data-track="newsletter-submit">Kaydol</button>
+                           placeholder="@L["E-posta adresin"]" autocomplete="email" maxlength="150" required />
+                    <button type="submit" class="btn btn--primary btn--md" data-track="newsletter-submit">@L["Kaydol"]</button>
                 </div>
 
                 <div class="form__honeypot" aria-hidden="true">
@@ -41,8 +41,14 @@
                 <label class="form__check newsletter__consent">
                     <input type="checkbox" name="Form.ConsentAccepted" value="true" class="form__checkbox" required />
                     <span>
-                        Bülten gönderimi için e-posta adresimin işlenmesine ilişkin
-                        <a href="/kvkk" target="_blank" rel="noopener">Aydınlatma Metni</a>'ni okudum ve onaylıyorum.
+                        @if (L.IsEnglish)
+                        {
+                            <text>I have read and accept the <a href="/kvkk" target="_blank" rel="noopener">privacy notice</a> on processing my e-mail address for the newsletter.</text>
+                        }
+                        else
+                        {
+                            <text>Bülten gönderimi için e-posta adresimin işlenmesine ilişkin <a href="/kvkk" target="_blank" rel="noopener">Aydınlatma Metni</a>'ni okudum ve onaylıyorum.</text>
+                        }
                     </span>
                 </label>
 

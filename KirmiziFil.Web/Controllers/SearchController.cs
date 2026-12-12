@@ -1,4 +1,6 @@
 ﻿using KirmiziFil.Business.Services;
+using KirmiziFil.Dto;
+using KirmiziFil.Web.Localization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace KirmiziFil.Web.Controllers;
@@ -8,10 +10,12 @@ namespace KirmiziFil.Web.Controllers;
 public class SearchController : Controller
 {
     private readonly ISearchService _search;
+    private readonly Lang _lang;
 
-    public SearchController(ISearchService search)
+    public SearchController(ISearchService search, Lang lang)
     {
         _search = search;
+        _lang = lang;
     }
 
     [HttpGet("")]
@@ -46,6 +50,11 @@ public class SearchController : Controller
             return Json(Array.Empty<object>());
         }
 
-        return Json(await _search.SuggestAsync(query));
+        // Tür etiketi ("Atölye", "Kurs"…) seçili dilde
+        var suggestions = (await _search.SuggestAsync(query))
+            .Select(s => s with { Kind = _lang[s.Kind] })
+            .ToList();
+
+        return Json(suggestions);
     }
 }

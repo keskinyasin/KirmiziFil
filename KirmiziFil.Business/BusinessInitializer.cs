@@ -87,7 +87,7 @@ public static class BusinessInitializer
             {
                 count += await db.Events.Where(e => e.Category == from).ExecuteUpdateAsync(u => u.SetProperty(e => e.Category, to));
                 count += await db.BlogPosts.Where(b => b.Category == from).ExecuteUpdateAsync(u => u.SetProperty(b => b.Category, to));
-                count += await db.SiteContents.Where(c => c.Value == from).ExecuteUpdateAsync(u => u.SetProperty(c => c.Value, to));
+                count += await db.SiteContents.Where(c => c.Value == from && !c.Key.EndsWith(":en")).ExecuteUpdateAsync(u => u.SetProperty(c => c.Value, to));
             }
 
             if (count > 0)

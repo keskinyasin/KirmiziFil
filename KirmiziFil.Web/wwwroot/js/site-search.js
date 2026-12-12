@@ -12,6 +12,11 @@
     var quick = root.querySelector("[data-search-quick]");
     var openers = document.querySelectorAll("[data-search-open]");
 
+    function text(name, value) {
+        var t = root.getAttribute("data-text-" + name) || "";
+        return value === undefined ? t : t.replace("{0}", value);
+    }
+
     var timer = null;
     var controller = null;
     var active = -1;
@@ -119,14 +124,14 @@
             var link = document.createElement("a");
             link.href = "/ara?q=" + encodeURIComponent(query);
             link.className = "site-search__item site-search__item--all";
-            link.textContent = results.length ? "Tüm sonuçları gör →" : "“" + query + "” için sonuç yok. Arama sayfasında dene →";
+            link.textContent = results.length ? text("all") : text("none", query);
             all.appendChild(link);
             list.appendChild(all);
         }
 
         input.setAttribute("aria-expanded", list.children.length ? "true" : "false");
         quick.hidden = !!query;
-        status.textContent = query ? (results.length ? results.length + " öneri" : "Sonuç bulunamadı") : "";
+        status.textContent = query ? (results.length ? text("count", results.length) : text("empty")) : "";
     }
 
     function load(query) {

@@ -12,4 +12,7 @@ public class SiteContentItemDto
 
     /// <summary>Varsayılandan farklı bir değer kaydedilmiş mi?</summary>
     public bool IsCustomized { get; set; }
+
+    /// <summary>İngilizce düzenlerken Türkçe metin (karşılaştırmak için); Türkçede boş.</summary>
+    public string? Reference { get; set; }
 }

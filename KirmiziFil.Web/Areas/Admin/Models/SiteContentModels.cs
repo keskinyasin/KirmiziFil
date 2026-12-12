@@ -6,6 +6,11 @@ public class SiteContentPageViewModel
 {
     public List<SiteContentGroupTab> Groups { get; set; } = new();
     public string SelectedGroup { get; set; } = "";
+
+    /// <summary>İngilizce metinler düzenleniyor.</summary>
+    public bool English { get; set; }
+
+    public string? Lang => English ? "en" : null;
     public List<SiteContentItemDto> Items { get; set; } = new();
 }
 

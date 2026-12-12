@@ -13,7 +13,7 @@ public class EventsViewModel
 
 public class EventItem
 {
-    private static readonly CultureInfo Turkish = new("tr-TR");
+    private static CultureInfo Turkish => KirmiziFil.Web.Localization.SiteCulture.Dates;
 
     public string Day { get; set; } = "";
     public string Month { get; set; } = "";
