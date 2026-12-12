@@ -5,7 +5,7 @@ namespace KirmiziFil.Web.ViewModels;
 
 public class WorkshopIndexViewModel
 {
-    private static readonly CultureInfo Turkish = new("tr-TR");
+    private static CultureInfo Turkish => KirmiziFil.Web.Localization.SiteCulture.Dates;
 
     /// <summary>Aynı görünüm kurslar sayfasında da kullanılır.</summary>
     public bool IsCourse { get; set; }
@@ -19,7 +19,7 @@ public class WorkshopIndexViewModel
         .OrderBy(g => g.Key)
         .Select(g => new WorkshopMonthGroup
         {
-            Title = g.Key == DateTime.MaxValue.Date ? "Tarihi yakında" : g.Key.ToString("MMMM yyyy", Turkish),
+            Title = g.Key == DateTime.MaxValue.Date ? KirmiziFil.Web.Localization.SiteCulture.T("Tarihi yakında") : g.Key.ToString("MMMM yyyy", Turkish),
             Workshops = g.ToList()
         })
         .ToList();
@@ -49,7 +49,10 @@ public class WorkshopDetailViewModel
 /// <summary>Kart ve detay sayfası için atölyenin biçimlendirilmiş hâli.</summary>
 public class WorkshopInfo
 {
-    private static readonly CultureInfo Turkish = new("tr-TR");
+    private static CultureInfo Turkish => KirmiziFil.Web.Localization.SiteCulture.Dates;
+    private static CultureInfo Money => KirmiziFil.Web.Localization.SiteCulture.Money;
+    private static string T(string text) => KirmiziFil.Web.Localization.SiteCulture.T(text);
+    private static string F(string text, params object?[] args) => KirmiziFil.Web.Localization.SiteCulture.F(text, args);
     private static readonly string[] Colors = ["red", "green", "yellow", "blue"];
 
     public int Id { get; set; }
@@ -96,12 +99,12 @@ public class WorkshopInfo
 
     public bool IsFull => SpotsLeft is <= 0;
 
-    public string SpotsText => IsCancelled ? "İptal edildi" : SpotsLeft switch
+    public string SpotsText => IsCancelled ? T("İptal edildi") : SpotsLeft switch
     {
-        null => "Kontenjan sınırsız",
-        <= 0 => "Dolu · bekleme listesi açık",
-        <= 3 => $"Son {SpotsLeft} yer",
-        _ => $"{SpotsLeft} yer var"
+        null => T("Kontenjan sınırsız"),
+        <= 0 => T("Dolu · bekleme listesi açık"),
+        <= 3 => F("Son {0} yer", SpotsLeft),
+        _ => F("{0} yer var", SpotsLeft)
     };
 
     public static WorkshopInfo FromDto(WorkshopDto entity)
@@ -118,10 +121,10 @@ public class WorkshopInfo
             Slug = entity.Slug,
             Url = ActivityKinds.PublicPath(entity.Kind, entity.Slug),
             IsCourse = isCourse,
-            LevelText = isCourse ? KirmiziFil.Entities.CourseLevels.Name(entity.Level ?? KirmiziFil.Entities.CourseLevel.AllLevels) : null,
+            LevelText = isCourse ? T(KirmiziFil.Entities.CourseLevels.Name(entity.Level ?? KirmiziFil.Entities.CourseLevel.AllLevels)) : null,
             AgeGroup = entity.AgeGroup,
             Prerequisites = entity.Prerequisites,
-            InstallmentText = isCourse ? ActivityKinds.InstallmentText(entity.Price, entity.InstallmentCount, Turkish) : null,
+            InstallmentText = isCourse ? Installments(ActivityKinds.InstallmentText(entity.Price, entity.InstallmentCount, Money)) : null,
             PricingNote = entity.PricingNote,
             Lessons = sessions.Select(s => (FormatSession(s), string.IsNullOrWhiteSpace(s.Topic) ? null : s.Topic)).ToList(),
             Color = ColorFor(entity.Id),
@@ -130,10 +133,10 @@ public class WorkshopInfo
             Instructor = entity.Instructor,
             Location = entity.Location,
             IsFree = entity.Price <= 0,
-            PriceText = entity.Price <= 0 ? "Ücretsiz" : entity.Price.ToString("C0", Turkish),
-            DateText = first is null ? "Tarih yakında" : FormatSession(first),
+            PriceText = entity.Price <= 0 ? T("Ücretsiz") : entity.Price.ToString("C0", Money),
+            DateText = first is null ? T("Tarih yakında") : FormatSession(first),
             FirstStart = first?.StartDate,
-            SessionCountText = sessions.Count > 1 ? $"{sessions.Count} {(isCourse ? "ders" : "oturum")}" : null,
+            SessionCountText = sessions.Count > 1 ? F(isCourse ? "{0} ders" : "{0} oturum", sessions.Count) : null,
             Sessions = sessions.Select(FormatSession).ToList(),
             Cover = CoverImageViewModel.From(entity.ImageUrl, entity.ImageContain, entity.ImageFocus, entity.Title),
             IsCancelled = entity.IsCancelled,
@@ -141,6 +144,10 @@ public class WorkshopInfo
             SpotsLeft = entity.Capacity is null ? null : Math.Max(0, entity.Capacity.Value - confirmedCount)
         };
     }
+
+    /// <summary>"3 taksit × ₺1.500" → İngilizcede "3 instalments × ₺1.500".</summary>
+    private static string? Installments(string? text) =>
+        text is null || !KirmiziFil.Web.Localization.SiteCulture.IsEnglish ? text : text.Replace(" taksit", " instalments");
 
     private static string FormatSession(WorkshopSessionDto s)
     {

@@ -1,4 +1,5 @@
-﻿using KirmiziFil.Business.Services;
+﻿using KirmiziFil.Web.Localization;
+using KirmiziFil.Business.Services;
 using KirmiziFil.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 
@@ -59,7 +60,7 @@ public class SuggestionsController : Controller
                 Title = texts["suggestions.hero.title"],
                 Description = texts["suggestions.hero.description"],
                 Color = "green",
-                PrimaryButtonText = "Hemen Yaz",
+                PrimaryButtonText = SiteCulture.T("Hemen Yaz"),
                 PrimaryButtonUrl = "#" + FormFragment
             },
             Form = form

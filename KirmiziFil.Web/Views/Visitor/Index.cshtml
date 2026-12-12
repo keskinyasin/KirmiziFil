@@ -3,24 +3,24 @@
 @using KirmiziFil.Entities
 
 @{
-    ViewData["Title"] = "Kayıtlarım";
-    ViewData["Description"] = "Kırmızı Fil'deki atölye, kurs ve etkinlik kayıtlarını gör, iptal et ve hatırlatmaları telefonuna al.";
-    var tr = new System.Globalization.CultureInfo("tr-TR");
+    ViewData["Title"] = L["Kayıtlarım"];
+    ViewData["Description"] = L["Kırmızı Fil'deki atölye, kurs ve etkinlik kayıtlarını gör, iptal et ve hatırlatmaları telefonuna al."];
+    var tr = L.Culture;
     var list = Model.Registrations;
     var hero = new KirmiziFil.Web.ViewModels.PageHeroViewModel
     {
-        Title = "Kayıtlarım",
-        Description = "Atölye, kurs ve etkinlik kayıtlarını gör, gerekirse iptal et, hatırlatmaları telefonuna al.",
+        Title = L["Kayıtlarım"],
+        Description = L["Atölye, kurs ve etkinlik kayıtlarını gör, gerekirse iptal et, hatırlatmaları telefonuna al."],
         Color = "red"
     };
 
     string StatusText(VisitorRegistrationDto r) => r.ActivityCancelled
-        ? $"{char.ToUpper(r.Noun[0], tr)}{r.Noun[1..]} iptal edildi"
+        ? L[r.Noun switch { "kurs" => "Kurs iptal edildi", "etkinlik" => "Etkinlik iptal edildi", _ => "Atölye iptal edildi" }]
         : r.Status switch
         {
-            RegistrationStatus.Confirmed => "Kaydın onaylı",
-            RegistrationStatus.Waitlisted => "Bekleme listesindesin",
-            _ => "Kaydı iptal ettin"
+            RegistrationStatus.Confirmed => L["Kaydın onaylı"],
+            RegistrationStatus.Waitlisted => L["Bekleme listesindesin"],
+            _ => L["Kaydı iptal ettin"]
         };
 
     string StatusClass(VisitorRegistrationDto r) => r.ActivityCancelled || r.Status == RegistrationStatus.Cancelled
@@ -41,20 +41,19 @@
         @if (list is null)
         {
             <div class="visitor__login">
-                <h2 id="visitor-title" class="visitor__title">E-postanla gir</h2>
+                <h2 id="visitor-title" class="visitor__title">@L["E-postanla gir"]</h2>
                 <p class="visitor__lead">
-                    Kayıt olurken yazdığın e-posta adresine 6 haneli bir kod gönderelim. Şifre yok.
-                    Kayıt e-postalarındaki <strong>Kayıtlarım</strong> bağlantısıyla da doğrudan açabilirsin.
+                    @L["Kayıt olurken yazdığın e-posta adresine 6 haneli bir kod gönderelim. Şifre yok. Kayıt e-postalarındaki"] <strong>@L["Kayıtlarım"]</strong> @L["bağlantısıyla da doğrudan açabilirsin."]
                 </p>
 
                 @if (Model.CodeEmail is null)
                 {
                     <form asp-action="SendCode" method="post" class="form visitor__form">
                         <div class="form__group">
-                            <label for="visitor-email" class="form__label">E-posta</label>
+                            <label for="visitor-email" class="form__label">@L["E-posta"]</label>
                             <input id="visitor-email" name="email" type="email" class="form__input" autocomplete="email" inputmode="email" maxlength="256" required />
                         </div>
-                        <button type="submit" class="btn btn--primary btn--md">Kod gönder</button>
+                        <button type="submit" class="btn btn--primary btn--md">@L["Kod gönder"]</button>
                     </form>
                 }
                 else
@@ -66,12 +65,12 @@
                             <input id="visitor-code" name="code" class="form__input visitor__code" inputmode="numeric" autocomplete="one-time-code"
                                    pattern="[0-9]{6}" maxlength="6" placeholder="••••••" required autofocus />
                         </div>
-                        <button type="submit" class="btn btn--primary btn--md">Giriş yap</button>
+                        <button type="submit" class="btn btn--primary btn--md">@L["Giriş yap"]</button>
                     </form>
                     <form asp-action="SendCode" method="post" class="visitor__resend">
                         <input type="hidden" name="email" value="@Model.CodeEmail" />
-                        <button type="submit" class="btn btn--text btn--sm">Kodu yeniden gönder</button>
-                        <a asp-action="Index" class="btn btn--text btn--sm">Başka e-posta</a>
+                        <button type="submit" class="btn btn--text btn--sm">@L["Kodu yeniden gönder"]</button>
+                        <a asp-action="Index" class="btn btn--text btn--sm">@L["Başka e-posta"]</a>
                     </form>
                 }
             </div>
@@ -80,26 +79,42 @@
         {
             <div class="visitor__head">
                 <div>
-                    <h2 id="visitor-title" class="visitor__title">Kayıtların</h2>
-                    <p class="visitor__lead"><strong>@list.Email</strong> adresiyle yapılan kayıtlar.</p>
+                    <h2 id="visitor-title" class="visitor__title">@L["Kayıtların"]</h2>
+                    <p class="visitor__lead">
+                        @if (L.IsEnglish)
+                        {
+                            <text>Bookings made with <strong>@list.Email</strong>.</text>
+                        }
+                        else
+                        {
+                            <text><strong>@list.Email</strong> adresiyle yapılan kayıtlar.</text>
+                        }
+                    </p>
                 </div>
                 <form asp-action="Leave" method="post">
-                    <button type="submit" class="btn btn--text btn--sm">Bu cihazda çıkış yap</button>
+                    <button type="submit" class="btn btn--text btn--sm">@L["Bu cihazda çıkış yap"]</button>
                 </form>
             </div>
 
             <partial name="_ReminderPrompt" model="(string?)null" />
 
             <div class="visitor__install" data-install hidden>
-                <p><strong>Kırmızı Fil'i telefonuna ekle.</strong> Bir dokunuşla aç, hatırlatmaları kaçırma.</p>
-                <button type="button" class="btn btn--outline btn--sm" data-install-button>Uygulamayı yükle</button>
+                <p><strong>@L["Kırmızı Fil'i telefonuna ekle."]</strong> @L["Bir dokunuşla aç, hatırlatmaları kaçırma."]</p>
+                <button type="button" class="btn btn--outline btn--sm" data-install-button>@L["Uygulamayı yükle"]</button>
             </div>
 
             @if (list.Upcoming.Count == 0)
             {
                 <p class="visitor__empty">
-                    Yaklaşan bir kaydın yok. <a asp-controller="Workshop" asp-action="Index">Atölyelere</a>,
-                    <a href="/kurslar">kurslara</a> ya da <a asp-controller="Events" asp-action="Index">etkinliklere</a> göz at.
+                    @L["Yaklaşan bir kaydın yok."]
+                    @if (L.IsEnglish)
+                    {
+                        <text>Have a look at <a asp-controller="Workshop" asp-action="Index">workshops</a>, <a href="/kurslar">courses</a> or <a asp-controller="Events" asp-action="Index">events</a>.</text>
+                    }
+                    else
+                    {
+                        <text><a asp-controller="Workshop" asp-action="Index">Atölyelere</a>, <a href="/kurslar">kurslara</a> ya da <a asp-controller="Events" asp-action="Index">etkinliklere</a> göz at.</text>
+                    }
                 </p>
             }
             else
@@ -110,19 +125,19 @@
                         var next = r.NextSessionAt ?? r.StartsAt;
                         <li class="visitor-card @StatusClass(r)">
                             <div class="visitor-card__body">
-                                <span class="visitor-card__kind">@r.Noun</span>
+                                <span class="visitor-card__kind">@L[r.Noun]</span>
                                 <h3 class="visitor-card__title"><a href="@r.PublicPath">@r.Title</a></h3>
                                 @if (next is DateTime when)
                                 {
                                     <p class="visitor-card__when">
                                         @if (r.SessionCount > 1 && r.StartsAt < DateTime.Now)
                                         {
-                                            <text>Sıradaki @(r.IsCourse ? "ders" : "buluşma"): </text>
+                                            <text>@L[r.IsCourse ? "Sıradaki ders:" : "Sıradaki buluşma:"] </text>
                                         }
                                         @when.ToString("d MMMM dddd, HH:mm", tr)
                                         @if (r.SessionCount > 1)
                                         {
-                                            <span class="visitor-card__count"> · @r.SessionCount @(r.IsCourse ? "ders" : "buluşma")</span>
+                                            <span class="visitor-card__count"> · @L.F(r.IsCourse ? "{0} ders" : "{0} buluşma", r.SessionCount)</span>
                                         }
                                     </p>
                                 }
@@ -135,10 +150,10 @@
                             @if (r.CanCancel)
                             {
                                 <form asp-action="Cancel" method="post" class="visitor-card__cancel"
-                                      onsubmit="return confirm('Bu kayıt iptal edilsin mi? Yerin bekleme listesindeki birine verilebilir.')">
+                                      onsubmit="@("return confirm('" + L["Bu kayıt iptal edilsin mi? Yerin bekleme listesindeki birine verilebilir."].Replace("'", "\\'") + "')")">
                                     <input type="hidden" name="target" value="@r.Target" />
                                     <input type="hidden" name="registrationId" value="@r.RegistrationId" />
-                                    <button type="submit" class="btn btn--outline btn--sm">Kaydı iptal et</button>
+                                    <button type="submit" class="btn btn--outline btn--sm">@L["Kaydı iptal et"]</button>
                                 </form>
                             }
                         </li>
@@ -149,13 +164,13 @@
             @if (list.Past.Count > 0)
             {
                 <details class="visitor__past">
-                    <summary>Geçmiş kayıtlar (@list.Past.Count)</summary>
+                    <summary>@L.F("Geçmiş kayıtlar ({0})", list.Past.Count)</summary>
                     <ul class="visitor__list">
                         @foreach (var r in list.Past)
                         {
                             <li class="visitor-card is-past">
                                 <div class="visitor-card__body">
-                                    <span class="visitor-card__kind">@r.Noun</span>
+                                    <span class="visitor-card__kind">@L[r.Noun]</span>
                                     <h3 class="visitor-card__title"><a href="@r.PublicPath">@r.Title</a></h3>
                                     <p class="visitor-card__when">@r.StartsAt?.ToString("d MMMM yyyy", tr)</p>
                                 </div>

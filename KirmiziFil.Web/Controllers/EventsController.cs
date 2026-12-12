@@ -1,3 +1,4 @@
+using KirmiziFil.Web.Localization;
 using System.Globalization;
 using KirmiziFil.Business.Services;
 using KirmiziFil.Business.Visitors;
@@ -14,7 +15,7 @@ public class EventsController : Controller
     private const string ResultKey = "EventRegistrationResult";
     private const string FormFragment = "kayit";
 
-    private static readonly CultureInfo Turkish = new("tr-TR");
+    private static CultureInfo Turkish => SiteCulture.Dates;
 
     private readonly IEventService _eventService;
     private readonly ISiteContentService _siteContent;
@@ -38,7 +39,7 @@ public class EventsController : Controller
                 Title = texts["events.hero.title"],
                 Description = texts["events.hero.description"],
                 Color = "green",
-                PrimaryButtonText = "Etkinlikleri Gör",
+                PrimaryButtonText = SiteCulture.T("Etkinlikleri Gör"),
                 PrimaryButtonUrl = "#etkinlikler"
             },
 
@@ -103,11 +104,11 @@ public class EventsController : Controller
                     return RedirectToAction(nameof(Detail), null, new { slug }, FormFragment);
 
                 case RegistrationResult.AlreadyRegistered:
-                    ModelState.AddModelError("Form.Email", "Bu e-posta adresiyle bu etkinliğe zaten kayıt olunmuş.");
+                    ModelState.AddModelError("Form.Email", SiteCulture.T("Bu e-posta adresiyle bu etkinliğe zaten kayıt olunmuş."));
                     break;
 
                 case RegistrationResult.Closed:
-                    ModelState.AddModelError(string.Empty, "Bu etkinlik için kayıt kapandı.");
+                    ModelState.AddModelError(string.Empty, SiteCulture.T("Bu etkinlik için kayıt kapandı."));
                     break;
             }
         }

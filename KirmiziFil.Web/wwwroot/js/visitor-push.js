@@ -9,6 +9,8 @@
 (function () {
     "use strict";
 
+    function T(text) { return window.kfT ? window.kfT(text) : text; }
+
     if (!("serviceWorker" in navigator) || location.pathname.indexOf("/admin") === 0) {
         return;
     }
@@ -116,7 +118,7 @@
         function done() {
             show(enableBtn, false);
             show(disableBtn, canDisable);
-            setStatus("✓ Hatırlatmalar bu cihaza bildirim olarak gelecek.");
+            setStatus(T("✓ Hatırlatmalar bu cihaza bildirim olarak gelecek."));
         }
 
         box.hidden = false;
@@ -126,14 +128,14 @@
             if (isIos && !isStandalone) {
                 show(iosHelp, true);
             } else {
-                setStatus("Bu tarayıcı bildirimleri desteklemiyor; hatırlatmalar e-postayla gelecek.");
+                setStatus(T("Bu tarayıcı bildirimleri desteklemiyor; hatırlatmalar e-postayla gelecek."));
             }
             return;
         }
 
         if (Notification.permission === "denied") {
             show(enableBtn, false);
-            setStatus("Bu tarayıcıda bildirimler engellenmiş; hatırlatmalar e-postayla gelecek. İstersen tarayıcı ayarlarından izin verebilirsin.");
+            setStatus(T("Bu tarayıcıda bildirimler engellenmiş; hatırlatmalar e-postayla gelecek. İstersen tarayıcı ayarlarından izin verebilirsin."));
             return;
         }
 
@@ -148,7 +150,7 @@
 
         enableBtn.addEventListener("click", function () {
             enableBtn.disabled = true;
-            setStatus("İzin isteniyor…");
+            setStatus(T("İzin isteniyor…"));
 
             Notification.requestPermission().then(function (permission) {
                 if (permission !== "granted") {
@@ -165,8 +167,8 @@
             }).then(save).then(done).catch(function (error) {
                 enableBtn.disabled = false;
                 setStatus(error && error.message === "denied"
-                    ? "İzin verilmedi; hatırlatmalar e-postayla gelecek."
-                    : "Bildirim açılamadı (" + (error && error.message) + "). Hatırlatmalar e-postayla gelecek.");
+                    ? T("İzin verilmedi; hatırlatmalar e-postayla gelecek.")
+                    : T("Bildirim açılamadı ({0}). Hatırlatmalar e-postayla gelecek.").replace("{0}", error && error.message));
             });
         });
 
@@ -187,10 +189,10 @@
                     show(disableBtn, false);
                     show(enableBtn, true);
                     enableBtn.disabled = false;
-                    setStatus("Bu cihazda bildirimler kapatıldı; hatırlatmalar e-postayla gelecek.");
+                    setStatus(T("Bu cihazda bildirimler kapatıldı; hatırlatmalar e-postayla gelecek."));
                 }).catch(function () {
                     disableBtn.disabled = false;
-                    setStatus("Kapatılamadı, tekrar dene.");
+                    setStatus(T("Kapatılamadı, tekrar dene."));
                 });
             });
         }

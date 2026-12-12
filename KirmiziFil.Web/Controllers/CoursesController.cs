@@ -1,4 +1,5 @@
-﻿using KirmiziFil.Business.Services;
+﻿using KirmiziFil.Web.Localization;
+using KirmiziFil.Business.Services;
 using KirmiziFil.Business.Visitors;
 using KirmiziFil.Dto;
 using KirmiziFil.Entities;
@@ -42,7 +43,7 @@ public class CoursesController : Controller
                 Title = texts["courses.hero.title"],
                 Description = texts["courses.hero.description"],
                 Color = "blue",
-                PrimaryButtonText = "Kursları Gör",
+                PrimaryButtonText = SiteCulture.T("Kursları Gör"),
                 PrimaryButtonUrl = "#atolyeler"
             },
             Workshops = courses.Select(WorkshopInfo.FromDto).ToList()
@@ -99,11 +100,11 @@ public class CoursesController : Controller
                     return RedirectToAction(nameof(Detail), null, new { slug }, FormFragment);
 
                 case RegistrationResult.AlreadyRegistered:
-                    ModelState.AddModelError("Form.Email", "Bu e-posta adresiyle bu kursa zaten kayıt olunmuş.");
+                    ModelState.AddModelError("Form.Email", SiteCulture.T("Bu e-posta adresiyle bu kursa zaten kayıt olunmuş."));
                     break;
 
                 case RegistrationResult.Closed:
-                    ModelState.AddModelError(string.Empty, "Bu kursun kaydı kapandı.");
+                    ModelState.AddModelError(string.Empty, SiteCulture.T("Bu kursun kaydı kapandı."));
                     break;
             }
         }

@@ -2,6 +2,24 @@
      MAIN JAVASCRIPT
 ========================================== -->
 
+@{
+    // Betiklerdeki yazıların seçili dildeki hâli (window.kfT("Türkçe metin"))
+    var scriptTexts = new[]
+    {
+        "Kopyalandı ✓", "Bağlantıyı kopyala:",
+        "✓ Hatırlatmalar bu cihaza bildirim olarak gelecek.",
+        "Bu tarayıcı bildirimleri desteklemiyor; hatırlatmalar e-postayla gelecek.",
+        "Bu tarayıcıda bildirimler engellenmiş; hatırlatmalar e-postayla gelecek. İstersen tarayıcı ayarlarından izin verebilirsin.",
+        "İzin isteniyor…", "İzin verilmedi; hatırlatmalar e-postayla gelecek.",
+        "Bildirim açılamadı ({0}). Hatırlatmalar e-postayla gelecek.",
+        "Bu cihazda bildirimler kapatıldı; hatırlatmalar e-postayla gelecek.", "Kapatılamadı, tekrar dene."
+    };
+    var scriptDictionary = L.IsEnglish ? scriptTexts.ToDictionary(t => t, t => L[t]) : new Dictionary<string, string>();
+}
+<script>
+    window.kfT = (function (d) { return function (t) { return d[t] || t; }; })(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(scriptDictionary)));
+</script>
+
 <script src="~/js/main.js" asp-append-version="true"></script>
 
 <script src="~/js/navigation.js" asp-append-version="true"></script>

@@ -33,7 +33,10 @@ public class EventDetailViewModel
 /// <summary>Kart ve detay sayfası için etkinliğin biçimlendirilmiş hâli.</summary>
 public class EventInfo
 {
-    private static readonly CultureInfo Turkish = new("tr-TR");
+    private static CultureInfo Turkish => KirmiziFil.Web.Localization.SiteCulture.Dates;
+    private static CultureInfo Money => KirmiziFil.Web.Localization.SiteCulture.Money;
+    private static string T(string text) => KirmiziFil.Web.Localization.SiteCulture.T(text);
+    private static string F(string text, params object?[] args) => KirmiziFil.Web.Localization.SiteCulture.F(text, args);
 
     public int Id { get; set; }
     public string Title { get; set; } = "";
@@ -54,15 +57,15 @@ public class EventInfo
     public bool IsCancelled { get; set; }
 
     /// <summary>Kartta ve detayda gösterilen katılım bilgisi.</summary>
-    public string ParticipationText => IsCancelled ? "İptal edildi" : Participation switch
+    public string ParticipationText => IsCancelled ? T("İptal edildi") : Participation switch
     {
-        ParticipationType.None => "Kayıt gerekmez",
-        ParticipationType.Rsvp => "Kontenjan sınırsız",
+        ParticipationType.None => T("Kayıt gerekmez"),
+        ParticipationType.Rsvp => T("Kontenjan sınırsız"),
         _ => SpotsLeft switch
         {
-            <= 0 => "Dolu · bekleme listesi açık",
-            <= 3 => $"Son {SpotsLeft} yer",
-            _ => $"{SpotsLeft} yer var"
+            <= 0 => T("Dolu · bekleme listesi açık"),
+            <= 3 => F("Son {0} yer", SpotsLeft),
+            _ => F("{0} yer var", SpotsLeft)
         }
     };
 
@@ -91,7 +94,7 @@ public class EventInfo
             Location = entity.Location,
             DateText = dateText,
             IsFree = entity.Price <= 0,
-            PriceText = entity.Price <= 0 ? "Ücretsiz" : entity.Price.ToString("C0", Turkish),
+            PriceText = entity.Price <= 0 ? T("Ücretsiz") : entity.Price.ToString("C0", Money),
             Participation = entity.Participation,
             Capacity = hasCapacity ? entity.Capacity : null,
             SpotsLeft = hasCapacity ? Math.Max(0, entity.Capacity!.Value - confirmedCount) : null,

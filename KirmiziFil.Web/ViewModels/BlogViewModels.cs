@@ -57,7 +57,7 @@ public class BlogDetailViewModel
 
 public class BlogArticle
 {
-    private static readonly CultureInfo Turkish = new("tr-TR");
+    private static CultureInfo Turkish => KirmiziFil.Web.Localization.SiteCulture.Dates;
 
     public string Title { get; set; } = "";
     public string Summary { get; set; } = "";

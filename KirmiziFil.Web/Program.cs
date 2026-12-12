@@ -3,7 +3,12 @@ using KirmiziFil.Business;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+// Form doğrulama mesajları seçili dile çevrilir (Türkçe mesaj anahtar, Resources/en.json)
+builder.Services.AddSingleton<KirmiziFil.Web.Localization.Lang>();
+builder.Services.AddSingleton<Microsoft.Extensions.Localization.IStringLocalizerFactory, KirmiziFil.Web.Localization.LangStringLocalizerFactory>();
+builder.Services.AddControllersWithViews()
+    .AddDataAnnotationsLocalization(options =>
+        options.DataAnnotationLocalizerProvider = (type, factory) => factory.Create(type));
 
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
 
@@ -33,9 +38,6 @@ builder.Services.PostConfigure<KirmiziFil.Business.Notifications.PushOptions>(op
     }
 });
 
-// Sitedeki sabit yazıların İngilizcesi (Resources/en.json); dil TR/EN düğmesiyle seçilir
-builder.Services.AddSingleton<KirmiziFil.Web.Localization.Lang>();
-
 // Panelden yüklenen görseller (wwwroot/uploads)
 builder.Services.AddSingleton<KirmiziFil.Web.Services.ImageStorage>();
 
@@ -53,6 +55,9 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 var app = builder.Build();
+
+// Çeviri sözlüğü açılışta yüklensin (görünüm modelleri SiteCulture.T ile kullanır)
+app.Services.GetRequiredService<KirmiziFil.Web.Localization.Lang>();
 
 // Roller ve (User Secrets'ta tanımlıysa) ilk yönetici
 await app.Services.InitializeBusinessLayerAsync(app.Configuration);

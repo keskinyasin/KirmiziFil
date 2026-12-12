@@ -1,7 +1,7 @@
 ﻿@model KirmiziFil.Web.ViewModels.BlogIndexViewModel
 
 @{
-    ViewData["Title"] = "Blog";
+    ViewData["Title"] = L["Blog"];
 }
 
 <partial name="_PageHero" model="Model.Hero" />
@@ -10,7 +10,7 @@
 
     <div class="container">
 
-        <h2 id="blog-list-title" class="visually-hidden">Yazılar</h2>
+        <h2 id="blog-list-title" class="visually-hidden">@L["Yazılar"]</h2>
 
         <form method="get" action="/blog#yazilar" class="blog-toolbar" role="search">
 
@@ -20,17 +20,17 @@
             }
 
             <div class="blog-toolbar__search">
-                <label for="blog-search" class="visually-hidden">Yazılarda ara</label>
+                <label for="blog-search" class="visually-hidden">@L["Yazılarda ara"]</label>
                 <input id="blog-search" type="search" name="q" value="@Model.Search"
-                       class="form__input" placeholder="Yazılarda ara…" maxlength="100" />
+                       class="form__input" placeholder="@L["Yazılarda ara…"]" maxlength="100" />
             </div>
 
             @if (Model.ArchiveMonths.Count > 0)
             {
                 <div class="blog-toolbar__archive">
-                    <label for="blog-archive" class="visually-hidden">Arşiv</label>
+                    <label for="blog-archive" class="visually-hidden">@L["Arşiv"]</label>
                     <select id="blog-archive" name="ay" class="form__select">
-                        <option value="">Tüm tarihler</option>
+                        <option value="">@L["Tüm tarihler"]</option>
                         @foreach (var month in Model.ArchiveMonths)
                         {
                             <option value="@month.Value" selected="@(month.Value == Model.SelectedMonth)">@month.Label</option>
@@ -39,13 +39,13 @@
                 </div>
             }
 
-            <button type="submit" class="btn btn--primary btn--md">Ara</button>
+            <button type="submit" class="btn btn--primary btn--md">@L["Ara"]</button>
 
         </form>
 
         @if (Model.Categories.Count > 2)
         {
-            <nav class="blog-categories" aria-label="Kategoriler">
+            <nav class="blog-categories" aria-label="@L["Kategoriler"]">
                 @foreach (var category in Model.Categories)
                 {
                     <a href="@category.Url"
@@ -58,14 +58,14 @@
         @if (Model.IsFiltered)
         {
             <p class="blog-list__info">
-                @Model.TotalCount yazı bulundu ·
-                <a href="@Model.ClearFiltersUrl">Filtreleri temizle</a>
+                @L.F("{0} yazı bulundu", Model.TotalCount) ·
+                <a href="@Model.ClearFiltersUrl">@L["Filtreleri temizle"]</a>
             </p>
         }
 
         @if (Model.Posts.Count == 0)
         {
-            <p class="events__empty">Aradığın kriterlere uyan bir yazı bulamadık. Farklı bir arama deneyebilirsin.</p>
+            <p class="events__empty">@L["Aradığın kriterlere uyan bir yazı bulamadık. Farklı bir arama deneyebilirsin."]</p>
         }
         else
         {
@@ -79,11 +79,11 @@
 
         @if (Model.Pages.Count > 1)
         {
-            <nav class="pagination" aria-label="Sayfalar">
+            <nav class="pagination" aria-label="@L["Sayfalar"]">
 
                 @if (Model.PreviousPageUrl is not null)
                 {
-                    <a href="@Model.PreviousPageUrl" class="pagination__link" rel="prev">← Önceki</a>
+                    <a href="@Model.PreviousPageUrl" class="pagination__link" rel="prev">@L["← Önceki"]</a>
                 }
 
                 @foreach (var pageLink in Model.Pages)
@@ -95,7 +95,7 @@
 
                 @if (Model.NextPageUrl is not null)
                 {
-                    <a href="@Model.NextPageUrl" class="pagination__link" rel="next">Sonraki →</a>
+                    <a href="@Model.NextPageUrl" class="pagination__link" rel="next">@L["Sonraki →"]</a>
                 }
 
             </nav>
