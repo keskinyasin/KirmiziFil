@@ -8,7 +8,10 @@ public enum CalendarKind
     Event,
 
     /// <summary>Kategorisi Repair olan etkinlik.</summary>
-    Repair
+    Repair,
+
+    /// <summary>Toplantı notu (yalnızca panel takviminde).</summary>
+    Meeting
 }
 
 /// <summary>Takvimdeki tek bir buluşma: atölye/kurs oturumu ya da etkinlik.</summary>
@@ -32,6 +35,11 @@ public class CalendarEntryDto
 
     /// <summary>Paneldeki tür: "atolyeler", "kurslar", "etkinlikler".</summary>
     public string AdminSlug { get; set; } = "";
+
+    /// <summary>Toplantılarda paneldeki sayfa, örn. "/admin/toplantilar/12".</summary>
+    public string? AdminPath { get; set; }
+
+    public bool IsMeeting => Kind == CalendarKind.Meeting;
 
     /// <summary>Çok oturumluysa kaçıncı buluşma/ders.</summary>
     public int? Lesson { get; set; }
@@ -108,13 +116,18 @@ public class CalendarConflictDto
 
 public static class CalendarKinds
 {
+    /// <summary>Sitedeki türler.</summary>
     public static readonly CalendarKind[] All = [CalendarKind.Workshop, CalendarKind.Course, CalendarKind.Event, CalendarKind.Repair];
+
+    /// <summary>Panel takvimindeki türler (toplantılar dahil).</summary>
+    public static readonly CalendarKind[] Panel = [.. All, CalendarKind.Meeting];
 
     public static string Slug(CalendarKind kind) => kind switch
     {
         CalendarKind.Workshop => "atolye",
         CalendarKind.Course => "kurs",
         CalendarKind.Repair => "repair",
+        CalendarKind.Meeting => "toplanti",
         _ => "etkinlik"
     };
 
@@ -123,8 +136,11 @@ public static class CalendarKinds
         CalendarKind.Workshop => "Atölye",
         CalendarKind.Course => "Kurs",
         CalendarKind.Repair => "Repair",
+        CalendarKind.Meeting => "Toplantı",
         _ => "Etkinlik"
     };
 
     public static CalendarKind? FromSlug(string? slug) => All.Cast<CalendarKind?>().FirstOrDefault(k => Slug(k!.Value) == slug);
+
+    public static CalendarKind? FromPanelSlug(string? slug) => Panel.Cast<CalendarKind?>().FirstOrDefault(k => Slug(k!.Value) == slug);
 }

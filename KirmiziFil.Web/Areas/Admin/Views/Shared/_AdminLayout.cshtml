@@ -6,6 +6,7 @@
 @inject KirmiziFil.Business.Services.IReviewQueueService ReviewQueue
 @inject KirmiziFil.Business.Notifications.INotificationCenter NotificationCenter
 @inject KirmiziFil.Business.Services.IRepairAdminService RepairAdmin
+@inject KirmiziFil.Business.Services.IMeetingService MeetingService
 
 @{
     var suggestionCounts = await SuggestionService.CountByStatusAsync();
@@ -14,6 +15,7 @@
         ? (await RepairAdmin.CountByStatusAsync()).GetValueOrDefault(RepairRequestStatus.New)
         : 0;
     var isAdminUser = User.IsInRole(AppRoles.Admin);
+    var unclearDecisions = User.Can(EditorPermissions.Meetings) ? await MeetingService.CountUnclearAsync() : 0;
     var currentUserId = int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var uid) ? uid : 0;
     var unreadNotifications = currentUserId > 0 ? await NotificationCenter.CountUnreadAsync(currentUserId) : 0;
     var bellLabel = unreadNotifications > 0 ? $"Bildirimler ({unreadNotifications} okunmamış)" : "Bildirimler";
@@ -39,7 +41,8 @@
     if (Allowed(EditorPermissions.Courses)) newLinks.Add(("/admin/kurslar/yeni", "Yeni kurs"));
     if (Allowed(EditorPermissions.Events)) newLinks.Add(("/admin/etkinlikler/yeni", "Yeni etkinlik"));
     if (Allowed(EditorPermissions.Menu)) newLinks.Add(("/admin/menu/yemek/yeni", "Menüye yemek"));
-    if (Allowed(EditorPermissions.Workshops) || Allowed(EditorPermissions.Courses) || Allowed(EditorPermissions.Events))
+    if (Allowed(EditorPermissions.Meetings)) newLinks.Add(("/admin/toplantilar/yeni", "Toplantı notu"));
+    if (Allowed(EditorPermissions.Workshops) || Allowed(EditorPermissions.Courses) || Allowed(EditorPermissions.Events) || Allowed(EditorPermissions.Meetings))
     {
         newLinks.Add(("/admin/takvim", "📅 Takvimde gün seçerek"));
     }
@@ -109,9 +112,19 @@
                         <span class="admin-nav__count admin-nav__count--danger" title="Karar bekleyen atölye/etkinlik">@dueDecisions</span>
                     }
                 </a>
-                @if (Allowed(EditorPermissions.Workshops) || Allowed(EditorPermissions.Courses) || Allowed(EditorPermissions.Events))
+                @if (Allowed(EditorPermissions.Workshops) || Allowed(EditorPermissions.Courses) || Allowed(EditorPermissions.Events) || Allowed(EditorPermissions.Meetings))
                 {
                     <a href="/admin/takvim" class="admin-nav__link @Active("Calendar")">Takvim</a>
+                }
+                @if (Allowed(EditorPermissions.Meetings))
+                {
+                    <a href="/admin/toplantilar" class="admin-nav__link @Active("Meetings")">
+                        Toplantılar
+                        @if (unclearDecisions > 0)
+                        {
+                            <span class="admin-nav__count admin-nav__count--danger" title="Durumu belli olmayan karar">@unclearDecisions</span>
+                        }
+                    </a>
                 }
                 @if (isAdmin)
                 {

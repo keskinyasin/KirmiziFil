@@ -1,0 +1,25 @@
+﻿@model MeetingDecisionStatusForm
+@*
+    Karar durumunu tek tıkla değiştirme: Yapıldı / Sürüyor / Yapılmadı / Bekliyor ve kısa not.
+*@
+@{
+    var d = Model.Decision;
+    var noteId = $"karar-not-{d.Id}";
+}
+<form method="post" action="/admin/toplantilar/karar/@(d.Id)/durum" asp-antiforgery="true" class="decision-status">
+    <input type="hidden" name="donus" value="@Model.Back" />
+    <div class="decision-status__buttons" role="group" aria-label="Durum">
+        @foreach (var s in DecisionStatuses.All)
+        {
+            <button type="submit" name="status" value="@s" class="@($"decision-status__btn decision-status__btn--{DecisionStatuses.Slug(s)}")"
+                    aria-pressed="@(d.Status == s ? "true" : "false")">@DecisionStatuses.Name(s)</button>
+        }
+    </div>
+    <details class="decision-status__note" open="@(!string.IsNullOrEmpty(d.StatusNote))">
+        <summary>@(string.IsNullOrEmpty(d.StatusNote) ? "Not ekle" : "Not")</summary>
+        <div class="decision-status__note-row">
+            <input class="form__input" id="@noteId" name="note" value="@d.StatusNote" maxlength="300" placeholder="Örn. Bütçe çıkmadı, Mart'a kaldı" aria-label="Durum notu" />
+            <button type="submit" name="status" value="@d.Status" class="btn btn--text btn--sm">Kaydet</button>
+        </div>
+    </details>
+</form>

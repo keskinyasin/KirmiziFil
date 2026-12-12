@@ -1,0 +1,45 @@
+﻿@model List<MeetingTemplateDto>
+
+@{
+    ViewData["Title"] = "Toplantı şablonları";
+}
+
+<div class="admin-header admin-header--actions">
+    <div>
+        <p><a href="/admin/toplantilar" class="admin-back">← Toplantılar</a></p>
+        <h1 class="admin-header__title">Toplantı şablonları</h1>
+        <p class="admin-header__text">Her toplantının notu aynı düzende olsun: şablon; türü, gündemi, not başlıklarını ve katılımcıları hazır getirir.</p>
+    </div>
+    <div class="admin-header__buttons">
+        <a href="/admin/toplantilar/sablonlar/yeni" class="btn btn--primary btn--sm">+ Şablon</a>
+    </div>
+</div>
+
+@if (Model.Count == 0)
+{
+    <section class="admin-card">
+        <h2 class="admin-card__title">Henüz şablon yok</h2>
+        <p class="admin-hint">Önerilenlerle başla: Aylık ekip toplantısı, Gönüllü toplantısı, Etkinlik sonrası değerlendirme, Dış görüşme. Sonra istediğin gibi değiştirirsin.</p>
+        <form method="post" action="/admin/toplantilar/sablonlar/onerilen" asp-antiforgery="true">
+            <button type="submit" class="btn btn--primary btn--sm">Önerilen şablonları ekle</button>
+        </form>
+    </section>
+}
+else
+{
+    <ul class="meeting-cards">
+        @foreach (var t in Model)
+        {
+            <li class="meeting-template">
+                <a href="/admin/toplantilar/sablonlar/@t.Id" class="meeting-card">
+                    <span class="meeting-card__body">
+                        <span class="meeting-badge meeting-badge--@MeetingKinds.Slug(t.Kind)">@t.KindName</span>
+                        <strong class="meeting-card__title">@t.Name</strong>
+                        <span class="meeting-card__meta">@MeetingKinds.Lines(t.Agenda).Count gündem maddesi · @t.Participants.Count katılımcı</span>
+                    </span>
+                </a>
+                <a href="/admin/toplantilar/yeni?sablon=@t.Id" class="btn btn--outline btn--sm meeting-template__use">Bu şablonla not yaz</a>
+            </li>
+        }
+    </ul>
+}

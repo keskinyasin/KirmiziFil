@@ -1,0 +1,191 @@
+﻿@model MeetingEditViewModel
+
+@{
+    var isNew = Model.Id is null;
+    var f = Model.Form;
+    ViewData["Title"] = isNew ? "Yeni toplantı notu" : "Toplantı notunu düzenle";
+    var action = isNew ? "/admin/toplantilar/yeni" : $"/admin/toplantilar/{Model.Id}/duzenle";
+    var back = isNew ? "/admin/toplantilar" : $"/admin/toplantilar/{Model.Id}";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+
+    string KindHint(MeetingKind k) => k switch
+    {
+        MeetingKind.ActivityReport => "Atölye, kurs ya da etkinlikten sonra: nasıl geçti, ne öğrendik",
+        MeetingKind.External => "Kurum, sponsor, belediye, başka bir ekiple görüşme",
+        _ => "Ekip ya da gönüllü toplantısı"
+    };
+
+    string OptionText(MeetingActivityOptionDto a) => $"{a.Start.ToString("d MMM yyyy", tr)} · {a.KindName} · {a.Title}";
+    string TemplateText(MeetingTemplateDto t) => $"{t.Name} ({t.KindName})";
+}
+
+<div class="admin-header">
+    <p><a href="@back" class="admin-back">← @(isNew ? "Toplantılar" : "Nota dön")</a></p>
+    <h1 class="admin-header__title">@(isNew ? "Yeni toplantı notu" : f.Title)</h1>
+</div>
+
+@if (isNew)
+{
+    <form method="get" action="/admin/toplantilar/yeni" class="admin-card meeting-template-pick">
+        <label class="form__label" for="m-template">Şablondan başla</label>
+        <div class="meeting-template-pick__row">
+            <select class="form__select" id="m-template" name="sablon" data-autosubmit>
+                <option value="">Boş not</option>
+                @foreach (var t in Model.Templates)
+                {
+                    <option value="@t.Id" selected="@(t.Id == Model.TemplateId)">@TemplateText(t)</option>
+                }
+            </select>
+            <noscript><button type="submit" class="btn btn--outline btn--sm">Uygula</button></noscript>
+        </div>
+        <p class="form__hint">
+            Şablon; türü, gündemi, not başlıklarını ve katılımcıları hazır getirir. Böylece her toplantının notu aynı düzende olur.
+            <a href="/admin/toplantilar/sablonlar">Şablonları yönet</a>
+        </p>
+    </form>
+}
+
+<form method="post" action="@action" asp-antiforgery="true" class="meeting-form" data-meeting-form novalidate>
+    <div asp-validation-summary="ModelOnly" class="form-alert form-alert--error"></div>
+
+    <section class="admin-card">
+        <h2 class="admin-card__title">Toplantı</h2>
+
+        <fieldset class="meeting-form__kinds">
+            <legend class="form__label">Tür</legend>
+            @foreach (var k in MeetingKinds.All)
+            {
+                <label class="meeting-kind">
+                    <input type="radio" name="Form.Kind" value="@k" checked="@(f.Kind == k)" data-kind-radio />
+                    <span class="meeting-kind__box meeting-kind__box--@MeetingKinds.Slug(k)">
+                        <strong>@MeetingKinds.Name(k)</strong>
+                        <small>@KindHint(k)</small>
+                    </span>
+                </label>
+            }
+        </fieldset>
+
+        <div class="form__group" data-show-kind="ActivityReport">
+            <label class="form__label" for="m-activity">Hangi etkinliğin raporu?</label>
+            <select class="form__select" id="m-activity" name="Form.ActivityKey" data-activity-select>
+                <option value="">Seç (isteğe bağlı)</option>
+                @foreach (var a in Model.Activities)
+                {
+                    <option value="@a.Key" selected="@(a.Key == f.ActivityKey)" data-title="@a.Title">@OptionText(a)</option>
+                }
+            </select>
+            <p class="form__hint">Kayıt ve yoklama sayıları rapora otomatik eklenir (kaydettiğin anki sayılar; yoklamayı sonradan alırsan raporu yeniden kaydet).</p>
+        </div>
+
+        <div class="form__group">
+            <label class="form__label" for="m-title">Başlık</label>
+            <input class="form__input" id="m-title" name="Form.Title" value="@f.Title" maxlength="150" placeholder="Aralık gönüllü toplantısı" data-title-input />
+            <span asp-validation-for="Form.Title" class="form__error"></span>
+        </div>
+
+        <div class="meeting-form__row">
+            <div class="form__group">
+                <label class="form__label" for="m-start">Başlangıç</label>
+                <input class="form__input" id="m-start" type="datetime-local" step="60" name="Form.StartsAt" value="@MeetingFormModel.Local(f.StartsAt)" required />
+                <span asp-validation-for="Form.StartsAt" class="form__error"></span>
+            </div>
+            <div class="form__group">
+                <label class="form__label" for="m-end">Bitiş <small>(isteğe bağlı)</small></label>
+                <input class="form__input" id="m-end" type="datetime-local" step="60" name="Form.EndsAt" value="@MeetingFormModel.Local(f.EndsAt)" />
+            </div>
+        </div>
+
+        <div class="meeting-form__row">
+            <div class="form__group">
+                <label class="form__label" for="m-location">Yer</label>
+                <input class="form__input" id="m-location" name="Form.Location" value="@f.Location" maxlength="150" placeholder="Kırmızı Fil, 2. kat · ya da Zoom" />
+            </div>
+            <div class="form__group" data-show-kind="External">
+                <label class="form__label" for="m-org">Görüşülen kurum / kişi</label>
+                <input class="form__input" id="m-org" name="Form.Organization" value="@f.Organization" maxlength="150" placeholder="Belediye Kültür Müdürlüğü" />
+            </div>
+        </div>
+    </section>
+
+    <section class="admin-card">
+        <partial name="_Participants" model="@(new MeetingParticipantsEditor(f.Participants, Model.People, ShowPresence: true))" />
+    </section>
+
+    <section class="admin-card">
+        <h2 class="admin-card__title">Konuşulanlar</h2>
+
+        <div class="form__group">
+            <label class="form__label" for="m-agenda">Gündem <small>(her satıra bir madde)</small></label>
+            <textarea class="form__textarea" id="m-agenda" name="Form.Agenda" rows="4" maxlength="4000" placeholder="Ocak programı&#10;Gönüllü vardiyaları&#10;Tasarım pazarı hazırlığı">@f.Agenda</textarea>
+        </div>
+
+        <div class="form__group">
+            <label class="form__label" for="m-notes">Notlar</label>
+            <textarea class="form__textarea meeting-form__notes" id="m-notes" name="Form.Notes" rows="10" maxlength="20000" placeholder="Toplantıda konuşulanlar, öneriler, geri bildirimler…">@f.Notes</textarea>
+        </div>
+    </section>
+
+    <section class="admin-card" id="kararlar">
+        <div class="meeting-form__head">
+            <h2 class="admin-card__title">Kararlar</h2>
+            <button type="button" class="btn btn--outline btn--sm" data-add-row="decisions">+ Karar</button>
+        </div>
+        <p class="admin-hint">
+            Her karar takip edilir: yapıldı mı, sürüyor mu? Sorumluyu ve son tarihi yazarsan, son tarih geçip durumu güncellenmeyen kararlar için
+            yöneticilere, Toplantılar izni olan editörlere ve (panel kullanıcısıysa) sorumluya hatırlatma gider. Tarihsiz kararlar @DecisionStatuses.UnclearAfterDays gün sonra hatırlatılır.
+        </p>
+
+        <datalist id="meeting-people"></datalist>
+
+        <div class="meeting-rows meeting-rows--decisions" data-rows="decisions">
+            <div class="meeting-rows__labels" aria-hidden="true">
+                <span>Karar</span><span>Sorumlu</span><span>Son tarih</span><span>Durum</span><span></span>
+            </div>
+            @for (var i = 0; i < f.Decisions.Count; i++)
+            {
+                var d = f.Decisions[i];
+                var prefix = $"Form.Decisions[{i}]";
+                <div class="meeting-row" data-row>
+                    <input type="hidden" name="Form.Decisions.Index" value="@i" />
+                    <input type="hidden" name="@(prefix).Id" value="@d.Id" />
+                    <input type="hidden" name="@(prefix).StatusNote" value="@d.StatusNote" />
+                    <input class="form__input" name="@(prefix).Text" value="@d.Text" maxlength="500" placeholder="Pazar günleri kafe 10:00'da açılacak" aria-label="Karar" />
+                    <input class="form__input" name="@(prefix).Owner" value="@d.Owner" maxlength="100" placeholder="Sorumlu" aria-label="Sorumlu" list="meeting-people" />
+                    <input class="form__input" type="date" name="@(prefix).DueDate" value="@MeetingFormModel.DateValue(d.DueDate)" aria-label="Son tarih" />
+                    <select class="form__select" name="@(prefix).Status" aria-label="Durum">
+                        @foreach (var s in DecisionStatuses.All)
+                        {
+                            <option value="@s" selected="@(d.Status == s)">@DecisionStatuses.Name(s)</option>
+                        }
+                    </select>
+                    <button type="button" class="meeting-row__remove" data-remove-row aria-label="Satırı sil">✕</button>
+                </div>
+            }
+        </div>
+
+        <template data-template="decisions">
+            <div class="meeting-row" data-row>
+                <input type="hidden" name="Form.Decisions.Index" value="__i__" />
+                <input class="form__input" name="Form.Decisions[__i__].Text" maxlength="500" placeholder="Pazar günleri kafe 10:00'da açılacak" aria-label="Karar" />
+                <input class="form__input" name="Form.Decisions[__i__].Owner" maxlength="100" placeholder="Sorumlu" aria-label="Sorumlu" list="meeting-people" />
+                <input class="form__input" type="date" name="Form.Decisions[__i__].DueDate" aria-label="Son tarih" />
+                <select class="form__select" name="Form.Decisions[__i__].Status" aria-label="Durum">
+                    @foreach (var s in DecisionStatuses.All)
+                    {
+                        <option value="@s">@DecisionStatuses.Name(s)</option>
+                    }
+                </select>
+                <button type="button" class="meeting-row__remove" data-remove-row aria-label="Satırı sil">✕</button>
+            </div>
+        </template>
+    </section>
+
+    <div class="meeting-form__buttons">
+        <button type="submit" class="btn btn--primary">Kaydet</button>
+        <a href="@back" class="btn btn--text">Vazgeç</a>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="~/js/admin/meetings.js" asp-append-version="true"></script>
+}

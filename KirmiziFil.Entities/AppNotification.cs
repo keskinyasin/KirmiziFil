@@ -60,7 +60,10 @@ public enum NotificationType
     RepairRequestNew,
 
     /// <summary>Ziyaretçi "Kayıtlarım"dan kaydını iptal etti (yöneticilere).</summary>
-    RegistrationCancelled
+    RegistrationCancelled,
+
+    /// <summary>Toplantı kararının durumu belli değil (yöneticiler, Toplantılar izni olan editörler ve sorumlu).</summary>
+    MeetingFollowUp
 }
 
 [Flags]

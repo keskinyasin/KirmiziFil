@@ -62,6 +62,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICalendarRepository, CalendarRepository>();
         services.AddScoped<IStatsRepository, StatsRepository>();
         services.AddScoped<IMenuRepository, MenuRepository>();
+        services.AddScoped<IMeetingRepository, MeetingRepository>();
 
         services.AddScoped<IEventService, EventService>();
         services.AddScoped<IBlogService, BlogService>();
@@ -85,6 +86,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICalendarService, CalendarService>();
         services.AddScoped<IStatsService, StatsService>();
         services.AddScoped<IMenuService, MenuService>();
+        services.AddScoped<IMeetingService, MeetingService>();
 
         // Bildirimler (ayarlar: appsettings.json → "Email")
         services.AddScoped<IEmailSender, SmtpEmailSender>();
@@ -98,6 +100,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IReviewNotifier, ReviewNotifier>();
         services.AddScoped<INotificationCenter, NotificationCenter>();
         services.AddHostedService<DecisionReminderService>();
+        services.AddHostedService<MeetingFollowUpService>();
 
         // Ziyaretçiler: "Kayıtlarım", hatırlatma bildirimleri ve e-postaları
         services.AddSingleton<IVisitorTokenService, VisitorTokenService>();

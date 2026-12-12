@@ -24,6 +24,7 @@
 
     string ChipUrl(CalendarEntryDto e) => !m.IsAdmin
         ? e.PublicPath
+        : e.AdminPath is string adminPath ? adminPath
         : e.IsPublished && e.HasRegistration ? $"/admin/{e.AdminSlug}/{e.ActivityId}/kayitlar" : $"/admin/{e.AdminSlug}/{e.ActivityId}";
 
     var rootClass = "cal" + (isList ? " cal--list" : "") + (m.IsAdmin ? " cal--admin" : "");
@@ -177,7 +178,7 @@
                                     <span class="cal-item__badge cal-item__badge--warn">⚠ Karar bekliyor</span>
                                 }
                                 <h4 class="cal-item__title"><a href="@ChipUrl(e)">@e.DisplayTitle</a></h4>
-                                @if (!string.IsNullOrWhiteSpace(e.Topic) && e.Kind == CalendarKind.Course)
+                                @if (!string.IsNullOrWhiteSpace(e.Topic) && (e.Kind == CalendarKind.Course || e.IsMeeting))
                                 {
                                     <p class="cal-item__meta">@e.Topic</p>
                                 }
@@ -186,7 +187,11 @@
                                     <p class="cal-item__meta">@e.Location</p>
                                 }
 
-                                @if (m.IsAdmin)
+                                @if (m.IsAdmin && e.IsMeeting)
+                                {
+                                    <p class="cal-item__links"><a href="@e.AdminPath">Notu aç</a></p>
+                                }
+                                else if (m.IsAdmin)
                                 {
                                     if (e.HasRegistration)
                                     {

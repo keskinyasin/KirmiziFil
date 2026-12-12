@@ -1,0 +1,168 @@
+﻿@model MeetingIndexViewModel
+
+@{
+    ViewData["Title"] = "Toplantılar";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var paged = Model.Page;
+    var here = Model.Url(page: paged.Page);
+    string Due(MeetingDecisionDto d) => d.DueDate is DateTime x ? "son tarih " + x.ToString("d MMM", tr) : "tarihsiz";
+    string Meta(MeetingListItemDto m)
+    {
+        var parts = new List<string>();
+        if (!string.IsNullOrWhiteSpace(m.Organization)) parts.Add(m.Organization!);
+        if (!string.IsNullOrWhiteSpace(m.Location)) parts.Add(m.Location!);
+        parts.Add($"{m.PresentCount} kişi");
+        if (m.DecisionCount > 0) parts.Add($"{m.DoneCount}/{m.DecisionCount} karar yapıldı");
+        return string.Join(" · ", parts);
+    }
+    string Month(DateTime d) => d.ToString("MMMM yyyy", tr);
+    string YearValue(int y) => y.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    var heading = Model.Year is int yy ? $"{yy} toplantıları" : "Tüm toplantılar";
+}
+
+<div class="admin-header admin-header--actions">
+    <div>
+        <h1 class="admin-header__title">Toplantılar</h1>
+        <p class="admin-header__text">Toplantı notları, etkinlik sonrası raporlar ve dış görüşmeler; alınan kararlar yapıldı mı?</p>
+    </div>
+    <div class="admin-header__buttons">
+        <a href="/admin/toplantilar/yeni" class="btn btn--primary btn--sm">+ Toplantı notu</a>
+        <a href="/admin/toplantilar/kararlar" class="btn btn--outline btn--sm">Kararlar</a>
+        <a href="/admin/toplantilar/sablonlar" class="btn btn--outline btn--sm">Şablonlar</a>
+    </div>
+</div>
+
+@if (Model.Templates.Count > 0)
+{
+    <nav class="meeting-quick" aria-label="Şablonla yeni not">
+        <span>Şablonla yaz:</span>
+        @foreach (var t in Model.Templates.Take(6))
+        {
+            <a href="/admin/toplantilar/yeni?sablon=@t.Id" class="meeting-quick__link">+ @t.Name</a>
+        }
+    </nav>
+}
+
+@if (Model.UnclearTotal > 0)
+{
+    <section class="admin-card meeting-unclear">
+        <div class="meeting-form__head">
+            <h2 class="admin-card__title">⚠ Durumu belli olmayan kararlar <small>(@Model.UnclearTotal)</small></h2>
+            <a href="/admin/toplantilar/kararlar?durum=belirsiz" class="btn btn--text btn--sm">Tümünü gör →</a>
+        </div>
+        <p class="admin-hint">Son tarihi geçmiş ya da @DecisionStatuses.UnclearAfterDays günden uzun süredir “Bekliyor”da kalan kararlar. Yapıldı mı, sürüyor mu, vazgeçildi mi? İşaretle.</p>
+        <ul class="meeting-decision-list">
+            @foreach (var d in Model.Unclear)
+            {
+                <li class="@($"meeting-decision meeting-decision--{d.StatusSlug} is-unclear")" id="@("karar-" + d.Id)">
+                    <div class="meeting-decision__head">
+                        <span class="meeting-decision__text">@d.Text</span>
+                        <span class="decision-badge decision-badge--@d.StatusSlug">@d.StatusName</span>
+                    </div>
+                    <p class="meeting-decision__meta">
+                        @if (!string.IsNullOrWhiteSpace(d.Owner))
+                        {
+                            <span>Sorumlu: <strong>@d.Owner</strong></span>
+                        }
+                        <span class="meeting-decision__due">@Due(d)</span>
+                        <a href="/admin/toplantilar/@d.MeetingId">@d.MeetingTitle</a>
+                    </p>
+                    <partial name="_DecisionStatus" model="@(new MeetingDecisionStatusForm(d, here))" />
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+<div class="meeting-toolbar">
+    <form method="get" action="/admin/toplantilar" class="meeting-filterbar" role="search">
+        <div class="meeting-filterbar__field">
+            <label class="form__label" for="f-year">Yıl</label>
+            <select class="form__select" id="f-year" name="yil" data-autosubmit>
+                <option value="">Tümü</option>
+                @foreach (var y in Model.Years)
+                {
+                    <option value="@YearValue(y)" selected="@(Model.Year == y)">@y</option>
+                }
+            </select>
+        </div>
+        <div class="meeting-filterbar__field">
+            <label class="form__label" for="f-kind">Tür</label>
+            <select class="form__select" id="f-kind" name="tur" data-autosubmit>
+                <option value="">Tümü</option>
+                @foreach (var k in MeetingKinds.All)
+                {
+                    <option value="@MeetingKinds.Slug(k)" selected="@(Model.Kind == k)">@MeetingKinds.Name(k)</option>
+                }
+            </select>
+        </div>
+        <div class="meeting-filterbar__field meeting-filterbar__field--grow">
+            <label class="form__label" for="f-q">Ara</label>
+            <input class="form__input" id="f-q" type="search" name="q" value="@Model.Search" placeholder="Başlık, kişi, not, karar" />
+        </div>
+        <button type="submit" class="btn btn--outline btn--sm">Göster</button>
+    </form>
+</div>
+
+<h2 class="meeting-heading">@heading <small>(@paged.TotalCount)</small></h2>
+
+@if (paged.Items.Count == 0)
+{
+    <section class="admin-card">
+        <p class="admin-hint">
+            @(Model.Search is not null || Model.Year is not null || Model.Kind is not null
+                ? "Seçimine uyan not bulunamadı."
+                : "Henüz toplantı notu yok. İlk toplantının notunu yazarak başla.")
+        </p>
+    </section>
+}
+else
+{
+    foreach (var group in paged.Items.GroupBy(m => new DateTime(m.StartsAt.Year, m.StartsAt.Month, 1)))
+    {
+        <h3 class="meeting-month">@Month(group.Key)</h3>
+        <ul class="meeting-cards">
+            @foreach (var m in group)
+            {
+                <li>
+                    <a href="/admin/toplantilar/@m.Id" class="meeting-card">
+                        <span class="meeting-card__date">
+                            <b>@m.StartsAt.Day</b>
+                            <small>@m.StartsAt.ToString("ddd", tr)</small>
+                        </span>
+                        <span class="meeting-card__body">
+                            <span class="meeting-card__badges">
+                                <span class="meeting-badge meeting-badge--@m.KindSlug">@m.KindName</span>
+                                @if (m.UnclearCount > 0)
+                                {
+                                    <span class="meeting-badge meeting-badge--warn">⚠ @m.UnclearCount karar belirsiz</span>
+                                }
+                            </span>
+                            <strong class="meeting-card__title">@m.Title</strong>
+                            <span class="meeting-card__meta">@Meta(m)</span>
+                        </span>
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+
+    if (paged.TotalPages > 1)
+    {
+        <nav class="meeting-pager" aria-label="Sayfalar">
+            @if (paged.Page > 1)
+            {
+                <a href="@Model.Url(page: paged.Page - 1)" class="btn btn--text btn--sm">← Daha yeni</a>
+            }
+            <span>@paged.Page / @paged.TotalPages</span>
+            @if (paged.Page < paged.TotalPages)
+            {
+                <a href="@Model.Url(page: paged.Page + 1)" class="btn btn--text btn--sm">Daha eski →</a>
+            }
+        </nav>
+    }
+}
+
+@section Scripts {
+    <script src="~/js/admin/meetings.js" asp-append-version="true"></script>
+}

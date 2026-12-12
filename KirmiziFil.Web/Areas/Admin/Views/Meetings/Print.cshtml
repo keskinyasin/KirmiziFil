@@ -1,0 +1,183 @@
+﻿@model MeetingDto
+
+@{
+    Layout = null;
+    var m = Model;
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    string Due(MeetingDecisionDto d) => d.DueDate is DateTime x ? x.ToString("d MMMM yyyy", tr) : "—";
+    string Counts()
+    {
+        var parts = new List<string>();
+        if (m.RegisteredCount is int r) parts.Add($"{r} onaylı kayıt");
+        parts.Add(m.AttendedCount is int a ? $"{a} kişi geldi" : "yoklama alınmamış");
+        return string.Join(" · ", parts);
+    }
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>@m.KindName – @m.Title</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=League+Spartan:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        @@page { size: A4; margin: 16mm 16mm 18mm; }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #e9e6df; font-family: "Inter", Arial, sans-serif; font-size: 10.5pt; line-height: 1.55; color: #1C1B18; }
+        .toolbar { position: sticky; top: 0; z-index: 2; display: flex; gap: 12px; align-items: center; justify-content: center; padding: 12px; background: #1C403D; color: #fff; font-size: 14px; }
+        .toolbar button { padding: 8px 18px; border: 0; border-radius: 6px; background: #C94F3D; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+        .sheet { width: 210mm; min-height: 297mm; margin: 16px auto; padding: 16mm; background: #fff; box-shadow: 0 4px 24px rgba(0,0,0,.12); }
+        .head { display: flex; align-items: center; gap: 5mm; padding-bottom: 5mm; border-bottom: 3px solid #C94F3D; }
+        .head img { width: 18mm; height: auto; }
+        .brand { font-family: "League Spartan", Arial, sans-serif; font-size: 15pt; font-weight: 700; color: #C94F3D; line-height: 1; }
+        .kind { margin-top: 1mm; font-size: 9pt; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #46433D; }
+        h1 { margin: 7mm 0 3mm; font-family: "League Spartan", Arial, sans-serif; font-size: 20pt; line-height: 1.15; }
+        .facts { display: grid; grid-template-columns: 30mm 1fr; gap: 1.5mm 4mm; margin: 0 0 6mm; }
+        .facts dt { font-weight: 600; color: #46433D; }
+        .facts dd { margin: 0; }
+        h2 { margin: 6mm 0 2mm; padding-bottom: 1mm; border-bottom: 1px solid #E6E4DF; font-family: "League Spartan", Arial, sans-serif; font-size: 12.5pt; color: #1C403D; break-after: avoid; }
+        ul, ol { margin: 0; padding-left: 6mm; }
+        li { margin: .8mm 0; }
+        .notes { white-space: pre-wrap; }
+        .decisions li::marker { color: #C94F3D; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 1.8mm 2mm; border-bottom: 1px solid #E6E4DF; text-align: left; vertical-align: top; }
+        th { font-size: 9pt; font-weight: 600; color: #46433D; }
+        .status { font-weight: 600; white-space: nowrap; }
+        .status--yapildi { color: #2F6B4A; }
+        .status--yapilmadi { color: #953729; }
+        .status--suruyor { color: #8A6512; }
+        .status--bekliyor { color: #605C54; }
+        .people { columns: 2; column-gap: 8mm; padding-left: 5mm; }
+        .muted { color: #605C54; }
+        .foot { margin-top: 10mm; padding-top: 3mm; border-top: 1px solid #E6E4DF; font-size: 8.5pt; color: #807B71; }
+        @@media print {
+            body { background: #fff; }
+            .toolbar { display: none; }
+            .sheet { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="toolbar">
+        <span>A4 dikey</span>
+        <button type="button" onclick="window.print()">Yazdır / PDF olarak kaydet</button>
+    </div>
+
+    <article class="sheet">
+        <header class="head">
+            <img src="~/images/hero/elephant.png" alt="" />
+            <div>
+                <div class="brand">Kırmızı Fil</div>
+                <div class="kind">@m.KindName</div>
+            </div>
+        </header>
+
+        <h1>@m.Title</h1>
+
+        <dl class="facts">
+            <dt>Tarih</dt>
+            <dd>@MeetingText.When(m)</dd>
+            @if (!string.IsNullOrWhiteSpace(m.Location))
+            {
+                <dt>Yer</dt>
+                <dd>@m.Location</dd>
+            }
+            @if (!string.IsNullOrWhiteSpace(m.Organization))
+            {
+                <dt>Görüşülen</dt>
+                <dd>@m.Organization</dd>
+            }
+            @if (m.Kind == MeetingKind.ActivityReport && m.ActivityTitle is not null)
+            {
+                <dt>Etkinlik</dt>
+                <dd>@m.ActivityTitle <span class="muted">(@Counts())</span></dd>
+            }
+        </dl>
+
+        <h2>Katılanlar (@m.Present.Count)</h2>
+        @if (m.Present.Count == 0)
+        {
+            <p class="muted">—</p>
+        }
+        else
+        {
+            <ul class="people">
+                @foreach (var p in m.Present)
+                {
+                    <li>@MeetingText.Person(p)</li>
+                }
+            </ul>
+        }
+        @if (m.Absent.Count > 0)
+        {
+            <p class="muted">Katılamayanlar: @string.Join(", ", m.Absent.Select(p => p.Name))</p>
+        }
+
+        <h2>Gündem</h2>
+        @if (m.AgendaItems.Count == 0)
+        {
+            <p class="muted">—</p>
+        }
+        else
+        {
+            <ol>
+                @foreach (var item in m.AgendaItems)
+                {
+                    <li>@item</li>
+                }
+            </ol>
+        }
+
+        <h2>Notlar</h2>
+        @if (string.IsNullOrWhiteSpace(m.Notes))
+        {
+            <p class="muted">—</p>
+        }
+        else
+        {
+            <div class="notes">@m.Notes</div>
+        }
+
+        <h2>Kararlar @(m.Decisions.Count > 0 ? $"({m.DoneCount}/{m.Decisions.Count} yapıldı)" : "")</h2>
+        @if (m.Decisions.Count == 0)
+        {
+            <p class="muted">—</p>
+        }
+        else
+        {
+            <table>
+                <thead>
+                    <tr><th>#</th><th>Karar</th><th>Sorumlu</th><th>Son tarih</th><th>Durum</th></tr>
+                </thead>
+                <tbody>
+                    @for (var i = 0; i < m.Decisions.Count; i++)
+                    {
+                        var d = m.Decisions[i];
+                        <tr>
+                            <td>@(i + 1)</td>
+                            <td>
+                                @d.Text
+                                @if (!string.IsNullOrWhiteSpace(d.StatusNote))
+                                {
+                                    <div class="muted">@d.StatusNote</div>
+                                }
+                            </td>
+                            <td>@d.Owner</td>
+                            <td>@Due(d)</td>
+                            <td class="@("status status--" + d.StatusSlug)">@d.StatusName</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <p class="foot">Kırmızı Fil · @m.KindName · Son güncelleme @m.UpdatedAt.ToString("d MMMM yyyy HH:mm", tr)</p>
+    </article>
+
+</body>
+</html>
