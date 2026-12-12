@@ -3,7 +3,7 @@
 
 @{
     ViewData["Title"] = "Vegan Menü";
-    ViewData["Description"] = "Kırmızı Fil kafenin vegan menüsü: çorbalar, salatalar, ana yemekler, tatlılar ve içecekler.";
+    ViewData["Description"] = "Kırmızı Fil Vegan Food menüsü: çorbalar, salatalar, ana yemekler, tatlılar ve içecekler.";
     var tr = new System.Globalization.CultureInfo("tr-TR");
     string Price(decimal? p) => p is decimal v ? v.ToString(v % 1 == 0 ? "C0" : "C2", tr) : "";
     string ColorClass(string key) => "menu-section--" + (MenuColors.IsValid(key) ? key : "green");
@@ -11,7 +11,7 @@
 
 <section class="menu-hero">
     <div class="container menu-hero__inner">
-        <p class="menu-hero__eyebrow">Kırmızı Fil Kafe</p>
+        <p class="menu-hero__eyebrow">Kırmızı Fil Vegan Food</p>
         <h1 class="menu-hero__title">Vegan menü</h1>
         <p class="menu-hero__text">Menümüzün tamamı bitkisel. Alerjin varsa yemeklerin altındaki etiketlere bak ya da bize sor.</p>
     </div>
@@ -21,7 +21,7 @@
 {
     <section class="menu">
         <div class="container">
-            <p class="menu__empty">Menümüz çok yakında burada. Bu arada kafeye uğrayıp bugünün yemeklerini sorabilirsin.</p>
+            <p class="menu__empty">Menümüz çok yakında burada. Bu arada Vegan Food'a uğrayıp bugünün yemeklerini sorabilirsin.</p>
         </div>
     </section>
 }

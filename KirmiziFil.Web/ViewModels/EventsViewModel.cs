@@ -34,7 +34,7 @@ public class EventItem
             ? workshop.Sessions.Min(s => s.StartDate)
             : DateTime.MinValue;
 
-        return Create(workshop.Title, start, $"/workshop/{workshop.Slug}");
+        return Create(workshop.Title, start, $"/atolyeler/{workshop.Slug}");
     }
 
     private static EventItem Create(string title, DateTime start, string url)

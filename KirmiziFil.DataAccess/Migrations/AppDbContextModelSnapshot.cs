@@ -248,15 +248,15 @@ namespace KirmiziFil.DataAccess.Migrations
                         {
                             Id = 1,
                             Author = "Kırmızı Fil",
-                            Category = "Repair",
-                            Content = "<p>Repair Cafe'ye en sık gelen eşyaların başında <strong>tost makineleri</strong> geliyor. Çoğu zaman sahipleri cihazın \"bittiğini\" düşünüyor; oysa arızaların büyük kısmı birkaç liralık bir parçayla çözülüyor.</p>\r\n<h2>En sık karşılaştığımız arızalar</h2>\r\n<ul>\r\n<li><strong>Kopmuş ya da ezilmiş kablo:</strong> Fişe yakın kısımda kırılan kablo, cihazın hiç çalışmamasına neden olur.</li>\r\n<li><strong>Termal sigorta:</strong> Aşırı ısınmada kendini koruyan küçük bir parça; değiştirmesi kolaydır.</li>\r\n<li><strong>Gevşemiş bağlantılar:</strong> Isınıp soğumayla zamanla gevşeyen vidalar.</li>\r\n</ul>\r\n<h2>Neden önemli?</h2>\r\n<p>Bir tost makinesini onarmak, yenisini almaya göre hem cebinizi hem de doğayı korur. Elektronik atık, <em>en hızlı büyüyen</em> atık türlerinden biri.</p>\r\n<blockquote>Her onarılan eşya, çöpe gitmeyen bir hikâyedir.</blockquote>\r\n<p style=\"text-align: center;\"><strong>Bir sonraki Repair Cafe'de görüşmek üzere!</strong></p>\r\n<p><small>Not: Elektrikli cihazları onarmadan önce mutlaka fişten çekin; gönüllülerimiz güvenlik kontrolünü birlikte yapar.</small></p>",
+                            Category = "Tamir",
+                            Content = "<p>Tamir buluşmalarına en sık gelen eşyaların başında <strong>tost makineleri</strong> geliyor. Çoğu zaman sahipleri cihazın \"bittiğini\" düşünüyor; oysa arızaların büyük kısmı birkaç liralık bir parçayla çözülüyor.</p>\r\n<h2>En sık karşılaştığımız arızalar</h2>\r\n<ul>\r\n<li><strong>Kopmuş ya da ezilmiş kablo:</strong> Fişe yakın kısımda kırılan kablo, cihazın hiç çalışmamasına neden olur.</li>\r\n<li><strong>Termal sigorta:</strong> Aşırı ısınmada kendini koruyan küçük bir parça; değiştirmesi kolaydır.</li>\r\n<li><strong>Gevşemiş bağlantılar:</strong> Isınıp soğumayla zamanla gevşeyen vidalar.</li>\r\n</ul>\r\n<h2>Neden önemli?</h2>\r\n<p>Bir tost makinesini onarmak, yenisini almaya göre hem cebinizi hem de doğayı korur. Elektronik atık, <em>en hızlı büyüyen</em> atık türlerinden biri.</p>\r\n<blockquote>Her onarılan eşya, çöpe gitmeyen bir hikâyedir.</blockquote>\r\n<p style=\"text-align: center;\"><strong>Bir sonraki tamir buluşmasında görüşmek üzere!</strong></p>\r\n<p><small>Not: Elektrikli cihazları onarmadan önce mutlaka fişten çekin; gönüllülerimiz güvenlik kontrolünü birlikte yapar.</small></p>",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             ImageContain = false,
                             IsPublished = true,
                             PublishedAt = new DateTime(2026, 11, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             ReviewStatus = "Draft",
                             Slug = "bozuk-tost-makinesi-neden-cope-gitmemeli",
-                            Summary = "Küçük ev aletlerinin çoğu basit bir sigorta ya da kablo arızası yüzünden atılıyor. Repair Cafe'de neler öğrendik?",
+                            Summary = "Küçük ev aletlerinin çoğu basit bir sigorta ya da kablo arızası yüzünden atılıyor. tamir buluşmalarında neler öğrendik?",
                             Title = "Bozuk Tost Makinesi Neden Çöpe Gitmemeli?"
                         },
                         new
@@ -264,7 +264,7 @@ namespace KirmiziFil.DataAccess.Migrations
                             Id = 2,
                             Author = "Kırmızı Fil",
                             Category = "İkinci El",
-                            Content = "<p>İkinci el alışveriş, hem bütçe hem de gezegen için akıllıca bir tercih. Ama birkaç noktaya dikkat etmek, pişmanlığı önler.</p>\r\n<h2>1. Önce çalıştığını görün</h2>\r\n<p>Elektronik bir eşya alıyorsanız mutlaka <strong>çalışır hâlde</strong> görmek isteyin.</p>\r\n<h2>2. Parçaları eksiksiz mi?</h2>\r\n<p>Şarj aleti, kapak, vida gibi küçük parçalar sonradan bulunması en zor olanlardır.</p>\r\n<h2>3. Onarım payını hesaba katın</h2>\r\n<p>Küçük bir kusur pazarlıkta avantajdır; Repair Cafe'de birlikte giderebiliriz.</p>\r\n<h2>4. Malzemeye bakın</h2>\r\n<p>Masif ahşap bir mobilya, sunta bir mobilyadan çok daha uzun ömürlüdür ve yenilenebilir.</p>\r\n<h2>5. Hikâyesini sorun</h2>\r\n<p><em>Eşyanın nereden geldiğini bilmek</em>, ona ikinci bir hayat verirken bağ kurmayı da kolaylaştırır.</p>",
+                            Content = "<p>İkinci el alışveriş, hem bütçe hem de gezegen için akıllıca bir tercih. Ama birkaç noktaya dikkat etmek, pişmanlığı önler.</p>\r\n<h2>1. Önce çalıştığını görün</h2>\r\n<p>Elektronik bir eşya alıyorsanız mutlaka <strong>çalışır hâlde</strong> görmek isteyin.</p>\r\n<h2>2. Parçaları eksiksiz mi?</h2>\r\n<p>Şarj aleti, kapak, vida gibi küçük parçalar sonradan bulunması en zor olanlardır.</p>\r\n<h2>3. Onarım payını hesaba katın</h2>\r\n<p>Küçük bir kusur pazarlıkta avantajdır; tamir buluşmalarında birlikte giderebiliriz.</p>\r\n<h2>4. Malzemeye bakın</h2>\r\n<p>Masif ahşap bir mobilya, sunta bir mobilyadan çok daha uzun ömürlüdür ve yenilenebilir.</p>\r\n<h2>5. Hikâyesini sorun</h2>\r\n<p><em>Eşyanın nereden geldiğini bilmek</em>, ona ikinci bir hayat verirken bağ kurmayı da kolaylaştırır.</p>",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             ImageContain = false,
                             IsPublished = true,
@@ -278,7 +278,7 @@ namespace KirmiziFil.DataAccess.Migrations
                         {
                             Id = 3,
                             Author = "Kırmızı Fil",
-                            Category = "Kafe",
+                            Category = "Vegan Food",
                             Content = "<p>Askıda kahve, Napoli'den dünyaya yayılmış bir dayanışma geleneği: Bir kahve içerken bir tane de \"askıya\" bırakırsınız; ihtiyacı olan biri gelip onu içer.</p>\r\n<h2>Kırmızı Fil'de nasıl işliyor?</h2>\r\n<ol>\r\n<li>Kasada <strong>askıda kahve</strong> için ödeme yaparsınız.</li>\r\n<li>Askıdaki kahve sayısı panoya işlenir.</li>\r\n<li>İhtiyacı olan herkes, soru sorulmadan kahvesini alabilir.</li>\r\n</ol>\r\n<blockquote>Bir fincan kahve küçük bir şey; ama paylaşıldığında bir mahalleyi ısıtabilir.</blockquote>\r\n<p>Kahvenin yanında <em>askıda kitap</em> ve <em>askıda yemek</em> uygulamalarımızı da yakında başlatıyoruz.</p>",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             ImageContain = false,
@@ -286,22 +286,22 @@ namespace KirmiziFil.DataAccess.Migrations
                             PublishedAt = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             ReviewStatus = "Draft",
                             Slug = "askida-kahve-bir-fincanla-baslayan-dayanisma",
-                            Summary = "Kafemizdeki askıda kahve uygulaması nasıl çalışıyor ve sen de nasıl katkı verebilirsin?",
+                            Summary = "Vegan Food'daki askıda kahve uygulaması nasıl çalışıyor ve sen de nasıl katkı verebilirsin?",
                             Title = "Askıda Kahve: Bir Fincanla Başlayan Dayanışma"
                         },
                         new
                         {
                             Id = 4,
                             Author = "Kırmızı Fil",
-                            Category = "Repair",
-                            Content = "<p>Ayşe Hanım, annesinden kalan masa lambasını bir kasım akşamı Repair Cafe'ye getirdi. Lamba yıllardır yanmıyordu ama atmaya da kıyamamıştı.</p>\r\n<h2>Ne bulduk?</h2>\r\n<p>Gönüllümüz Mehmet ile lambayı birlikte açtıklarında sorunun <strong>eskimiş bir kablo</strong> ve <strong>çatlamış bir duy</strong> olduğunu gördüler. Toplam parça maliyeti bir kahve parasından azdı.</p>\r\n<blockquote>\"Annemin masasında yanan ışığı yeniden görmek, sanki onu biraz geri getirdi.\"</blockquote>\r\n<h2>Birlikte onarmak</h2>\r\n<p>Ayşe Hanım kabloyu kendisi bağladı; artık bir sonraki arızada ne yapacağını biliyor. Repair Cafe'nin amacı da tam olarak bu: <em>onarımı birlikte öğrenmek.</em></p>\r\n<p style=\"text-align: right;\"><small>Fotoğraflar, Ayşe Hanım'ın izniyle yakında eklenecektir.</small></p>",
+                            Category = "Tamir",
+                            Content = "<p>Ayşe Hanım, annesinden kalan masa lambasını bir kasım akşamı tamir buluşmasına getirdi. Lamba yıllardır yanmıyordu ama atmaya da kıyamamıştı.</p>\r\n<h2>Ne bulduk?</h2>\r\n<p>Gönüllümüz Mehmet ile lambayı birlikte açtıklarında sorunun <strong>eskimiş bir kablo</strong> ve <strong>çatlamış bir duy</strong> olduğunu gördüler. Toplam parça maliyeti bir kahve parasından azdı.</p>\r\n<blockquote>\"Annemin masasında yanan ışığı yeniden görmek, sanki onu biraz geri getirdi.\"</blockquote>\r\n<h2>Birlikte onarmak</h2>\r\n<p>Ayşe Hanım kabloyu kendisi bağladı; artık bir sonraki arızada ne yapacağını biliyor. Tamir buluşmalarının amacı da tam olarak bu: <em>onarımı birlikte öğrenmek.</em></p>\r\n<p style=\"text-align: right;\"><small>Fotoğraflar, Ayşe Hanım'ın izniyle yakında eklenecektir.</small></p>",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             ImageContain = false,
                             IsPublished = true,
                             PublishedAt = new DateTime(2026, 10, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             ReviewStatus = "Draft",
                             Slug = "bir-masa-lambasinin-ikinci-hayati",
-                            Summary = "Annesinden kalan lambayı Repair Cafe'ye getiren Ayşe Hanım'ın hikâyesi: yeni bir kablo, bir duy ve bolca sabır.",
+                            Summary = "Annesinden kalan lambayı tamir buluşmasına getiren Ayşe Hanım'ın hikâyesi: yeni bir kablo, bir duy ve bolca sabır.",
                             Title = "Bir Masa Lambasının İkinci Hayatı"
                         });
                 });
@@ -460,29 +460,29 @@ namespace KirmiziFil.DataAccess.Migrations
                         new
                         {
                             Id = 1,
-                            Category = "Repair",
+                            Category = "Tamir",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             EndDate = new DateTime(2026, 12, 11, 17, 0, 0, 0, DateTimeKind.Unspecified),
                             ImageContain = false,
                             IsPublished = true,
-                            Location = "Kırmızı Fil Kafe",
+                            Location = "Kırmızı Fil",
                             Participation = "None",
                             Price = 0m,
                             ReviewStatus = "Draft",
                             Slug = "repair-cafe-elektronik-onarim-gunu",
                             StartDate = new DateTime(2026, 12, 11, 14, 0, 0, 0, DateTimeKind.Unspecified),
-                            Summary = "Bozulan elektronik eşyanı getir, gönüllü tamircilerimizle birlikte onaralım. Kayıt için Repair sayfasındaki formu kullanabilirsin.",
-                            Title = "Repair Cafe: Elektronik Onarım Günü"
+                            Summary = "Bozulan elektronik eşyanı getir, gönüllü tamircilerimizle birlikte onaralım. Kayıt için Tamir sayfasındaki formu kullanabilirsin.",
+                            Title = "Tamir Günü: Elektronik Onarım Günü"
                         },
                         new
                         {
                             Id = 2,
-                            Category = "Repair",
+                            Category = "Tamir",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             EndDate = new DateTime(2026, 12, 26, 17, 0, 0, 0, DateTimeKind.Unspecified),
                             ImageContain = false,
                             IsPublished = true,
-                            Location = "Kırmızı Fil Kafe",
+                            Location = "Kırmızı Fil",
                             Participation = "Rsvp",
                             Price = 0m,
                             ReviewStatus = "Draft",
@@ -494,7 +494,7 @@ namespace KirmiziFil.DataAccess.Migrations
                         new
                         {
                             Id = 3,
-                            Category = "Repair",
+                            Category = "Tamir",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             EndDate = new DateTime(2026, 12, 27, 17, 0, 0, 0, DateTimeKind.Unspecified),
                             ImageContain = false,
@@ -506,18 +506,18 @@ namespace KirmiziFil.DataAccess.Migrations
                             Slug = "repair-cafe-mobilya-yenileme-gunu",
                             StartDate = new DateTime(2026, 12, 27, 14, 0, 0, 0, DateTimeKind.Unspecified),
                             Summary = "Sallanan sandalyeni, çizilmiş sehpanı getir; gönüllülerimizle birlikte elden geçirelim.",
-                            Title = "Repair Cafe: Mobilya Yenileme Günü"
+                            Title = "Tamir Günü: Mobilya Yenileme Günü"
                         },
                         new
                         {
                             Id = 4,
                             Capacity = 25,
-                            Category = "Kafe",
+                            Category = "Vegan Food",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             EndDate = new DateTime(2027, 1, 3, 14, 0, 0, 0, DateTimeKind.Unspecified),
                             ImageContain = false,
                             IsPublished = true,
-                            Location = "Kırmızı Fil Kafe",
+                            Location = "Kırmızı Fil",
                             Participation = "Registration",
                             Price = 350m,
                             ReviewStatus = "Draft",
@@ -529,7 +529,7 @@ namespace KirmiziFil.DataAccess.Migrations
                         new
                         {
                             Id = 5,
-                            Category = "Repair",
+                            Category = "Tamir",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             EndDate = new DateTime(2027, 1, 16, 15, 0, 0, 0, DateTimeKind.Unspecified),
                             ImageContain = false,
@@ -541,24 +541,24 @@ namespace KirmiziFil.DataAccess.Migrations
                             Slug = "repair-cafe-bisiklet-tamir-gunu",
                             StartDate = new DateTime(2027, 1, 16, 11, 0, 0, 0, DateTimeKind.Unspecified),
                             Summary = "Patlak lastik, gevşek fren, paslı zincir... Bisikletini getir, birlikte bakımını yapalım.",
-                            Title = "Repair Cafe: Bisiklet Tamir Günü"
+                            Title = "Tamir Günü: Bisiklet Tamir Günü"
                         },
                         new
                         {
                             Id = 6,
-                            Category = "Repair",
+                            Category = "Tamir",
                             CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             EndDate = new DateTime(2027, 1, 23, 17, 0, 0, 0, DateTimeKind.Unspecified),
                             ImageContain = false,
                             IsPublished = true,
-                            Location = "Kırmızı Fil Kafe",
+                            Location = "Kırmızı Fil",
                             Participation = "None",
                             Price = 0m,
                             ReviewStatus = "Draft",
                             Slug = "repair-cafe-kucuk-ev-aletleri",
                             StartDate = new DateTime(2027, 1, 23, 14, 0, 0, 0, DateTimeKind.Unspecified),
                             Summary = "Tost makinesi, saç kurutma makinesi, mikser... Çalışmayan küçük ev aletlerini birlikte onarıyoruz.",
-                            Title = "Repair Cafe: Küçük Ev Aletleri"
+                            Title = "Tamir Günü: Küçük Ev Aletleri"
                         },
                         new
                         {
@@ -568,7 +568,7 @@ namespace KirmiziFil.DataAccess.Migrations
                             EndDate = new DateTime(2026, 12, 17, 21, 0, 0, 0, DateTimeKind.Unspecified),
                             ImageContain = false,
                             IsPublished = true,
-                            Location = "Kırmızı Fil Kafe",
+                            Location = "Kırmızı Fil",
                             Participation = "Rsvp",
                             Price = 0m,
                             ReviewStatus = "Draft",
@@ -585,7 +585,7 @@ namespace KirmiziFil.DataAccess.Migrations
                             EndDate = new DateTime(2026, 12, 20, 22, 0, 0, 0, DateTimeKind.Unspecified),
                             ImageContain = false,
                             IsPublished = true,
-                            Location = "Kırmızı Fil Kafe",
+                            Location = "Kırmızı Fil",
                             Participation = "None",
                             Price = 0m,
                             ReviewStatus = "Draft",
@@ -602,7 +602,7 @@ namespace KirmiziFil.DataAccess.Migrations
                             EndDate = new DateTime(2027, 1, 14, 21, 0, 0, 0, DateTimeKind.Unspecified),
                             ImageContain = false,
                             IsPublished = true,
-                            Location = "Kırmızı Fil Kafe",
+                            Location = "Kırmızı Fil",
                             Participation = "Rsvp",
                             Price = 0m,
                             ReviewStatus = "Draft",
@@ -619,7 +619,7 @@ namespace KirmiziFil.DataAccess.Migrations
                             EndDate = new DateTime(2027, 1, 24, 17, 0, 0, 0, DateTimeKind.Unspecified),
                             ImageContain = false,
                             IsPublished = true,
-                            Location = "Kırmızı Fil Kafe",
+                            Location = "Kırmızı Fil",
                             Participation = "None",
                             Price = 0m,
                             ReviewStatus = "Draft",
@@ -695,6 +695,218 @@ namespace KirmiziFil.DataAccess.Migrations
                         .HasFilter("[Status] <> 'Cancelled' AND [Email] IS NOT NULL");
 
                     b.ToTable("EventRegistrations");
+                });
+
+            modelBuilder.Entity("KirmiziFil.Entities.Meeting", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Agenda")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<int?>("AttendedCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("CreatedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("EmailedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("EndsAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("EventId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Location")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Organization")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<int?>("RegisteredCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("StartsAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("WorkshopId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EventId");
+
+                    b.HasIndex("StartsAt");
+
+                    b.HasIndex("WorkshopId");
+
+                    b.ToTable("Meetings");
+                });
+
+            modelBuilder.Entity("KirmiziFil.Entities.MeetingDecision", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("DueDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("LastReminderAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("MeetingId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Owner")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("OwnerUserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("StatusChangedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("StatusChangedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("StatusNote")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MeetingId");
+
+                    b.HasIndex("Status", "DueDate");
+
+                    b.ToTable("MeetingDecisions");
+                });
+
+            modelBuilder.Entity("KirmiziFil.Entities.MeetingParticipant", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<bool>("IsPresent")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("MeetingId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Role")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MeetingId");
+
+                    b.ToTable("MeetingParticipants");
+                });
+
+            modelBuilder.Entity("KirmiziFil.Entities.MeetingTemplate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Agenda")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Location")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("NotesOutline")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<string>("ParticipantsJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MeetingTemplates");
                 });
 
             modelBuilder.Entity("KirmiziFil.Entities.MenuCategory", b =>
@@ -1035,6 +1247,32 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.HasIndex("Status");
 
                     b.ToTable("RepairRequests");
+                });
+
+            modelBuilder.Entity("KirmiziFil.Entities.SearchLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ResultCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Term")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.ToTable("SearchLogs");
                 });
 
             modelBuilder.Entity("KirmiziFil.Entities.SessionAttendance", b =>
@@ -1532,7 +1770,7 @@ namespace KirmiziFil.DataAccess.Migrations
                             ImageContain = false,
                             IsPublished = true,
                             Kind = 0,
-                            Location = "Kırmızı Fil Kafe",
+                            Location = "Kırmızı Fil",
                             Price = 350m,
                             ReviewStatus = "Draft",
                             Slug = "vegan-peynir-yapim-atolyesi",
@@ -1907,6 +2145,43 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.Navigation("Event");
                 });
 
+            modelBuilder.Entity("KirmiziFil.Entities.Meeting", b =>
+                {
+                    b.HasOne("KirmiziFil.Entities.Event", "Event")
+                        .WithMany()
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("KirmiziFil.Entities.Workshop", "Workshop")
+                        .WithMany()
+                        .HasForeignKey("WorkshopId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Event");
+
+                    b.Navigation("Workshop");
+                });
+
+            modelBuilder.Entity("KirmiziFil.Entities.MeetingDecision", b =>
+                {
+                    b.HasOne("KirmiziFil.Entities.Meeting", "Meeting")
+                        .WithMany("Decisions")
+                        .HasForeignKey("MeetingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Meeting");
+                });
+
+            modelBuilder.Entity("KirmiziFil.Entities.MeetingParticipant", b =>
+                {
+                    b.HasOne("KirmiziFil.Entities.Meeting", null)
+                        .WithMany("Participants")
+                        .HasForeignKey("MeetingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("KirmiziFil.Entities.MenuItem", b =>
                 {
                     b.HasOne("KirmiziFil.Entities.MenuCategory", "Category")
@@ -2048,6 +2323,13 @@ namespace KirmiziFil.DataAccess.Migrations
             modelBuilder.Entity("KirmiziFil.Entities.Event", b =>
                 {
                     b.Navigation("Registrations");
+                });
+
+            modelBuilder.Entity("KirmiziFil.Entities.Meeting", b =>
+                {
+                    b.Navigation("Decisions");
+
+                    b.Navigation("Participants");
                 });
 
             modelBuilder.Entity("KirmiziFil.Entities.MenuCategory", b =>

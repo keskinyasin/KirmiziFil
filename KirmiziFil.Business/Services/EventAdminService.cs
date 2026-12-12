@@ -93,7 +93,7 @@ public class EventAdminService : IEventAdminService
     {
         var categories = await _repository.GetAllCategoriesAsync();
 
-        // "Repair" ve "Kafe" sitede özel sayfalarda listelendiği için hep önerilsin.
+        // "Tamir" ve "Vegan Food" sitede özel sayfalarda listelendiği için hep önerilsin.
         return categories
             .Concat(new[] { EventCategories.Repair, EventCategories.Kafe })
             .Distinct(StringComparer.OrdinalIgnoreCase)

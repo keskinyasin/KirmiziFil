@@ -1,14 +1,14 @@
 ﻿@model KirmiziFil.Web.ViewModels.RepairPageViewModel
 
 @{
-    ViewData["Title"] = "Repair Cafe";
+    ViewData["Title"] = "Tamir";
     var texts = await SiteContent.GetTextsAsync();
 }
 
 <partial name="_PageHero" model="Model.Hero" />
 
 <!-- ==========================================
-     REPAIR NEDİR?
+     TAMİR NEDİR?
 ========================================== -->
 
 <section class="repair-intro" id="nedir" aria-labelledby="repair-intro-title">
@@ -71,7 +71,7 @@
 </section>
 
 <!-- ==========================================
-     REPAIR HİKAYELERİ
+     TAMİR HİKAYELERİ
 ========================================== -->
 
 @if (Model.Stories.Count > 0)
@@ -98,7 +98,7 @@
 }
 
 <!-- ==========================================
-     YAKLAŞAN REPAIR ETKİNLİKLERİ
+     YAKLAŞAN TAMİR BULUŞMALARI
 ========================================== -->
 
 <partial name="~/Views/Home/_Events.cshtml" model="Model.Events" />

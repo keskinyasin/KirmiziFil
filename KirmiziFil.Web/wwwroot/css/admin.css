@@ -409,7 +409,7 @@ table {
 ========================================== */
 /* ==========================================
    TAKVİM (sitede /takvim, panelde /admin/takvim)
-   Renk türü anlatır: atölye hardal, kurs mavi, etkinlik yeşil, Repair kırmızı.
+   Renk türü anlatır: atölye hardal, kurs mavi, etkinlik yeşil, tamir kırmızı.
 ========================================== */
 .cal [hidden] {
   display: none !important;
@@ -614,7 +614,7 @@ table {
   color: #4F8065;
 }
 
-.cal__filter--repair::before {
+.cal__filter--tamir::before {
   content: "";
   width: 10px;
   height: 10px;
@@ -622,24 +622,24 @@ table {
   background-color: #C94F3D;
 }
 
-.cal__dot--repair {
+.cal__dot--tamir {
   background-color: #C94F3D;
 }
 
-.cal .cal-chip--repair {
+.cal .cal-chip--tamir {
   border-color: #C94F3D;
   background-color: #C94F3D;
   color: #FFFFFF;
 }
-.cal .cal-chip--repair.is-draft {
+.cal .cal-chip--tamir.is-draft {
   background-color: #FFFFFF;
   color: #1C1B18;
 }
 
-.cal .cal-item--repair {
+.cal .cal-item--tamir {
   border-left-color: #C94F3D;
 }
-.cal .cal-item--repair .cal-item__kind {
+.cal .cal-item--tamir .cal-item__kind {
   color: #C94F3D;
 }
 

@@ -21,6 +21,9 @@ public class ShareKitService : IShareKitService
     private static readonly Dictionary<string, string> BlogColors = new(StringComparer.OrdinalIgnoreCase)
     {
         ["Repair"] = "red",
+        ["Tamir"] = "red",
+        ["Atölye"] = "yellow",
+        ["Vegan Food"] = "blue",
         ["İkinci El"] = "green",
         ["Workshop"] = "yellow",
         ["Kafe"] = "blue"
@@ -305,7 +308,7 @@ public class ShareKitService : IShareKitService
     /// <summary>Sitede ve paylaşım kitinde aynı renk: türü anlatır.</summary>
     private static string TypeColor(ShareKitDto k)
     {
-        if ((k.Category ?? "").Contains("repair", StringComparison.OrdinalIgnoreCase))
+        if (EventCategories.IsRepair(k.Category))
         {
             return "red";
         }
@@ -641,7 +644,7 @@ public class ShareKitService : IShareKitService
         var category = (k.Category ?? "").Trim();
         var lower = category.ToLower(Turkish);
 
-        if (lower.Contains("repair")) { tags.Add("#repaircafe"); tags.Add("#onarım"); }
+        if (lower.Contains("repair") || lower.Contains("tamir")) { tags.Add("#tamir"); tags.Add("#onarım"); tags.Add("#repaircafe"); }
         if (lower.Contains("ikinci el")) { tags.Add("#ikinciel"); tags.Add("#döngüselekonomi"); }
 
         // Kategori adını da etikete çevir (örn. "Film Gösterimi" → #filmgösterimi)

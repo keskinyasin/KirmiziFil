@@ -1,6 +1,6 @@
 /* ==========================================
    TAKVİM (sitede /takvim, panelde /admin/takvim)
-   Renk türü anlatır: atölye hardal, kurs mavi, etkinlik yeşil, Repair kırmızı.
+   Renk türü anlatır: atölye hardal, kurs mavi, etkinlik yeşil, tamir kırmızı.
 ========================================== */
 
 @use "sass:list";
@@ -14,7 +14,7 @@ $cal-colors: (
     "atolye": ($mustard-500, $neutral-900),
     "kurs": ($blue-500, #FFFFFF),
     "etkinlik": ($green-500, #FFFFFF),
-    "repair": ($red-500, #FFFFFF),
+    "tamir": ($red-500, #FFFFFF),
     "toplanti": ($petrol-700, #FFFFFF)
 );
 

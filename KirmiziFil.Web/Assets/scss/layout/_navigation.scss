@@ -172,3 +172,85 @@
         display: none !important;
     }
 }
+
+// Arama düğmesi, eylemler ve menü düğmesi sağda yan yana
+.nav__tools {
+    display: flex;
+    align-items: center;
+    gap: $space-8;
+
+    @include lg {
+        gap: $space-16;
+    }
+}
+
+.nav__search {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid rgba($paper-highlight, 0.35);
+    border-radius: 50%;
+    background: transparent;
+    color: $color-header-text;
+    cursor: pointer;
+    transition: background-color $transition-normal, border-color $transition-normal;
+
+    svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+    }
+
+    &:hover,
+    &:focus-visible,
+    &[aria-expanded="true"] {
+        border-color: $color-primary;
+        background-color: $color-primary;
+        color: #FFFFFF;
+    }
+}
+
+
+// 992–1200 px arası (ölçeklendirilmiş laptop ekranları): bağlantılar biraz sıkışık, 1200 px üstünde ferah
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .nav__link {
+        font-size: 0.9rem;
+    }
+
+    .nav__logo-text {
+        font-size: 1.3rem;
+    }
+}
+
+@include xl {
+    .nav__menu {
+        gap: 1.25rem;
+    }
+}
+
+// Geniş ekranda menü bağlantıları biraz daha ferah
+@include xxl {
+    .nav__menu {
+        gap: $space-32;
+    }
+}
+
+// "Topluluğa Katıl" büyük düğmesi yalnızca çok geniş ekranda üst çubukta; dar ekranda menünün içinde
+.nav__actions .nav__cta {
+    display: none;
+
+    @include xxl {
+        display: inline-flex;
+    }
+}
+
+.nav__mobile-actions {
+    @include lg {
+        display: none;
+    }
+}

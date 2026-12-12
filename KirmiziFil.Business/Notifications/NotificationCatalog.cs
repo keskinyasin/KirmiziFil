@@ -16,7 +16,7 @@ public static class NotificationCatalog
         /// <summary>Yöneticiler ve "Dilek ve öneriler" izni olan editörler.</summary>
         SuggestionReaders,
 
-        /// <summary>Yöneticiler ve "Repair başvuruları" izni olan editörler.</summary>
+        /// <summary>Yöneticiler ve "Tamir başvuruları" izni olan editörler.</summary>
         RepairReaders,
 
         /// <summary>Yöneticiler ve "Toplantılar" izni olan editörler.</summary>
@@ -45,8 +45,8 @@ public static class NotificationCatalog
             "Ziyaretçi \u201cKayıtlarım\u201d sayfasından kaydını iptal ettiğinde (kişisel veri; yalnızca yöneticiler)", Audience.Admins, NotificationChannels.Panel),
         new Item(NotificationType.SuggestionNew, "Yeni dilek ve öneri",
             "Ziyaretçiler /oneriler sayfasından mesaj gönderdiğinde", Audience.SuggestionReaders, PanelPush),
-        new Item(NotificationType.RepairRequestNew, "Yeni Repair başvurusu",
-            "Sitedeki Repair formundan onarım başvurusu geldiğinde", Audience.RepairReaders, PanelPush),
+        new Item(NotificationType.RepairRequestNew, "Yeni Tamir başvurusu",
+            "Sitedeki Tamir formundan onarım başvurusu geldiğinde", Audience.RepairReaders, PanelPush),
         new Item(NotificationType.MeetingFollowUp, "Durumu belli olmayan toplantı kararı",
             "Toplantıda alınan bir kararın son tarihi geçtiğinde ya da uzun süre \u201cBekliyor\u201dda kaldığında (sorumluysan sana da gelir)", Audience.MeetingReaders, All),
         new Item(NotificationType.ReviewDecided, "İçeriğimin onay sonucu",

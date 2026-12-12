@@ -63,6 +63,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IStatsRepository, StatsRepository>();
         services.AddScoped<IMenuRepository, MenuRepository>();
         services.AddScoped<IMeetingRepository, MeetingRepository>();
+        services.AddScoped<ISearchRepository, SearchRepository>();
 
         services.AddScoped<IEventService, EventService>();
         services.AddScoped<IBlogService, BlogService>();
@@ -87,6 +88,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IStatsService, StatsService>();
         services.AddScoped<IMenuService, MenuService>();
         services.AddScoped<IMeetingService, MeetingService>();
+        services.AddScoped<ISearchService, SearchService>();
 
         // Bildirimler (ayarlar: appsettings.json → "Email")
         services.AddScoped<IEmailSender, SmtpEmailSender>();

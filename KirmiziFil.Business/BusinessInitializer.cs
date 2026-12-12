@@ -1,4 +1,5 @@
-﻿using KirmiziFil.Entities;
+﻿using KirmiziFil.DataAccess;
+using KirmiziFil.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -28,6 +29,8 @@ public static class BusinessInitializer
                 await roleManager.CreateAsync(new IdentityRole<int>(role));
             }
         }
+
+        await RenameLegacyCategoriesAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), logger);
 
         if (await userManager.Users.AnyAsync())
         {
@@ -67,4 +70,35 @@ public static class BusinessInitializer
         await userManager.AddToRoleAsync(admin, AppRoles.Admin);
         logger.LogInformation("İlk yönetici oluşturuldu: {Email}", email);
     }
+    /// <summary>
+    /// Eski İngilizce adları Türkçeye çevirir (her açılışta çalışır, değişecek kayıt yoksa bir şey yapmaz):
+    /// etkinlik ve blog kategorileri "Repair" → "Tamir", "Kafe" → "Vegan Food", "Workshop" → "Atölye";
+    /// panelde değiştirilmemiş kart başlıkları da aynı şekilde.
+    /// </summary>
+    private static async Task RenameLegacyCategoriesAsync(AppDbContext db, ILogger logger)
+    {
+        var renames = new (string From, string To)[] { ("Repair", "Tamir"), ("Repair Cafe", "Tamir"), ("Kafe", "Vegan Food"), ("Workshop", "Atölye") };
+
+        try
+        {
+            var count = 0;
+
+            foreach (var (from, to) in renames)
+            {
+                count += await db.Events.Where(e => e.Category == from).ExecuteUpdateAsync(u => u.SetProperty(e => e.Category, to));
+                count += await db.BlogPosts.Where(b => b.Category == from).ExecuteUpdateAsync(u => u.SetProperty(b => b.Category, to));
+                count += await db.SiteContents.Where(c => c.Value == from).ExecuteUpdateAsync(u => u.SetProperty(c => c.Value, to));
+            }
+
+            if (count > 0)
+            {
+                logger.LogInformation("{Count} kayıtta eski ad (Repair/Kafe/Workshop) Türkçeye çevrildi.", count);
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Eski kategori adları çevrilemedi.");
+        }
+    }
+
 }

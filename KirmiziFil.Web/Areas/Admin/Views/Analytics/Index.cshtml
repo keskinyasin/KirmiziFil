@@ -270,7 +270,7 @@
         <section class="admin-card">
             <h2 class="admin-card__title">Topluluk</h2>
             <dl class="stat-list">
-                <div><dt>Repair başvurusu</dt><dd>@S.RepairRequests</dd></div>
+                <div><dt>Tamir başvurusu</dt><dd>@S.RepairRequests</dd></div>
                 <div><dt>Bülten aboneleri</dt><dd>@S.NewsletterTotal <small>+@S.NewsletterNew.Value bu dönem</small></dd></div>
                 <div><dt>Hatırlatma (bildirim / e-posta)</dt><dd>@S.RemindersPush / @S.RemindersEmail</dd></div>
                 <div><dt>Sayfa görüntüleme</dt><dd>@T.PageViews.ToString("N0", tr)</dd></div>
@@ -335,7 +335,7 @@
             <span class="stat-card__text">@(S.SuggestionsUnread > 0 ? $"{S.SuggestionsUnread} okunmamış" : "hepsi okundu")</span>
         </div>
         <div class="stat-card">
-            <span class="stat-card__title">Repair başvurusu</span>
+            <span class="stat-card__title">Tamir başvurusu</span>
             <span class="stat-card__value">@S.RepairRequests</span>
             <span class="stat-card__text">@(S.RepairStatuses.FirstOrDefault(x => x.Status == RepairRequestStatus.Completed).Count) tamamlandı</span>
         </div>
@@ -366,7 +366,7 @@
         </section>
 
         <section class="admin-card">
-            <h2 class="admin-card__title">Repair başvuruları (kategoriye göre)</h2>
+            <h2 class="admin-card__title">Tamir başvuruları (kategoriye göre)</h2>
             <partial name="_Bars" model="repairRows" />
             <p class="stat-inline">
                 @foreach (var (status, count) in S.RepairStatuses)
@@ -374,7 +374,7 @@
                     <span>@RepairLabels.Status(status) <strong>@count</strong></span>
                 }
             </p>
-            <p class="stat-more"><a href="/admin/repair">Başvurulara git →</a></p>
+            <p class="stat-more"><a href="/admin/tamir">Başvurulara git →</a></p>
         </section>
 
         <section class="admin-card">
@@ -456,4 +456,16 @@
     </div>
 
     <partial name="_RankedList" model="clicksList" />
+
+    <div class="stat-grid">
+        <section class="admin-card">
+            <h2 class="admin-card__title">Sitede en çok arananlar <small class="admin-hint">(@Model.Searches.Total arama)</small></h2>
+            <partial name="_Bars" model="@(Model.Searches.Top.Select(t => new BarRow(t.Term, t.Count, null, "/ara?q=" + Uri.EscapeDataString(t.Term))).ToList())" />
+        </section>
+        <section class="admin-card">
+            <h2 class="admin-card__title">Sonuç bulunamayan aramalar</h2>
+            <p class="admin-hint">Ziyaretçiler bunları aradı ama sitede bulamadı: yeni bir atölye, menü ya da yazı fikri olabilir.</p>
+            <partial name="_Bars" model="@(Model.Searches.NoResult.Select(t => new BarRow(t.Term, t.Count, "#C9971F")).ToList())" />
+        </section>
+    </div>
 }

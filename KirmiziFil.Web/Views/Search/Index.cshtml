@@ -1,0 +1,105 @@
+﻿@using KirmiziFil.Web.ViewModels
+@model KirmiziFil.Dto.SearchResultDto
+@using KirmiziFil.Dto
+
+@{
+    var q = Model.Query;
+    var hasQuery = q.Length >= 2;
+    ViewData["Title"] = hasQuery ? $"“{q}” için arama" : "Sitede ara";
+    ViewData["Description"] = "Kırmızı Fil'de atölye, kurs, etkinlik, blog yazısı ve menüde ara.";
+    ViewData["Robots"] = "noindex, follow";
+    string Summary() => Model.Total == 0 ? "sonuç bulunamadı" : $"{Model.Total} sonuç";
+    string HitClass(SearchHitDto h) => "search-hit search-hit--" + h.KindSlug + (h.IsPast || h.IsCancelled ? " is-past" : "");
+}
+
+<section class="search-page">
+    <div class="container search-page__inner">
+
+        <form class="search-page__form" method="get" action="/ara" role="search">
+            <label class="visually-hidden" for="search-page-q">Aranacak kelime</label>
+            <svg class="search-page__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+            <input class="search-page__input" id="search-page-q" type="search" name="q" value="@q" maxlength="100"
+                   placeholder="Atölye, kurs, etkinlik, yemek ara…" autocomplete="off" autofocus="@(!hasQuery)" />
+            <button type="submit" class="btn btn--primary btn--md">Ara</button>
+        </form>
+
+        @if (!hasQuery)
+        {
+            <p class="search-page__summary">Ne arıyorsun? Örneğin <a href="/ara?q=seramik">seramik</a>, <a href="/ara?q=onar%C4%B1m">onarım</a>, <a href="/ara?q=%C3%A7orba">çorba</a>.</p>
+        }
+        else
+        {
+            <p class="search-page__summary" role="status">
+                <strong>“@q”</strong> için @Summary()
+            </p>
+
+            if (Model.Groups.Count > 1)
+            {
+                <nav class="search-page__jump" aria-label="Sonuç türleri">
+                    @foreach (var g in Model.Groups)
+                    {
+                        <a href="@("#" + g.Slug)" class="search-chip search-chip--@g.Slug">@g.Name <small>@g.Hits.Count</small></a>
+                    }
+                </nav>
+            }
+        }
+
+        @if (hasQuery && Model.Total == 0)
+        {
+            <div class="search-empty">
+                <p>Farklı ya da daha kısa bir kelime dene (örneğin “seramik atölyesi” yerine “seramik”). Yazım hatası da olabilir.</p>
+                <p>Ya da şunlara göz at:</p>
+                <div class="search-empty__links">
+                    <a href="/takvim" class="btn btn--outline btn--sm">Takvim</a>
+                    <a href="/atolyeler" class="btn btn--outline btn--sm">Atölyeler</a>
+                    <a href="/kurslar" class="btn btn--outline btn--sm">Kurslar</a>
+                    <a href="/etkinlikler" class="btn btn--outline btn--sm">Etkinlikler</a>
+                    <a href="/menu" class="btn btn--outline btn--sm">Vegan menü</a>
+                    <a href="/oneriler" class="btn btn--outline btn--sm">Bize sor</a>
+                </div>
+            </div>
+        }
+
+        @foreach (var g in Model.Groups)
+        {
+            <section class="search-group" id="@g.Slug" aria-labelledby="@("baslik-" + g.Slug)">
+                <h2 class="search-group__title" id="@("baslik-" + g.Slug)">@g.Name <small>@g.Hits.Count</small></h2>
+                <ul class="search-group__list">
+                    @foreach (var h in g.Hits)
+                    {
+                        <li class="@HitClass(h)">
+                            <a href="@h.Url" class="search-hit__link">
+                                @if (!string.IsNullOrEmpty(h.ImageUrl))
+                                {
+                                    <img class="search-hit__image" src="@h.ImageUrl" alt="" loading="lazy" />
+                                }
+                                <span class="search-hit__body">
+                                    <span class="search-hit__top">
+                                        <span class="search-hit__kind">@h.KindLabel</span>
+                                        @if (h.IsCancelled)
+                                        {
+                                            <span class="search-hit__badge">İptal edildi</span>
+                                        }
+                                        else if (h.IsPast)
+                                        {
+                                            <span class="search-hit__badge">Geçmiş</span>
+                                        }
+                                    </span>
+                                    <span class="search-hit__title">@SearchHtml.Render(h.TitleParts)</span>
+                                    @if (!string.IsNullOrEmpty(h.Meta))
+                                    {
+                                        <span class="search-hit__meta">@h.Meta</span>
+                                    }
+                                    @if (h.Snippet.Count > 0)
+                                    {
+                                        <span class="search-hit__text">@SearchHtml.Render(h.Snippet)</span>
+                                    }
+                                </span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    </div>
+</section>

@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace KirmiziFil.Web.Controllers;
 
+/// <summary>Atölyeler (/atolyeler ve /atolyeler/{slug}).</summary>
 public class WorkshopController : Controller
 {
     private const string ResultKey = "WorkshopRegistrationResult";
@@ -20,7 +21,7 @@ public class WorkshopController : Controller
         _siteContent = siteContent;
     }
 
-    [HttpGet]
+    [HttpGet("atolyeler")]
     public async Task<IActionResult> Index()
     {
         var workshops = await _workshopService.GetOpenWorkshopsAsync();
@@ -45,7 +46,7 @@ public class WorkshopController : Controller
         return View(vm);
     }
 
-    [HttpGet("workshop/{slug}")]
+    [HttpGet("atolyeler/{slug}")]
     public async Task<IActionResult> Detail(string slug)
     {
         var workshop = await _workshopService.GetBySlugAsync(slug);
@@ -62,7 +63,7 @@ public class WorkshopController : Controller
         return View(vm);
     }
 
-    [HttpPost("workshop/{slug}")]
+    [HttpPost("atolyeler/{slug}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Detail(string slug, [Bind(Prefix = "Form")] RegistrationFormModel form, [FromServices] IVisitorTokenService tokens)
     {

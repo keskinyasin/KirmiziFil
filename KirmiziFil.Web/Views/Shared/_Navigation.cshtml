@@ -12,14 +12,14 @@
         </div>
 
         <span class="nav__eyebrow">
-            REPAIR • 2. EL • WORKSHOP • KAFE
+            TAMİR • 2. EL • ATÖLYE • VEGAN FOOD
         </span>
 
     </a>
 
     <ul class="nav__menu" id="navMenu">
 
-        <li><a asp-controller="Repair" asp-action="Index" class="nav__link">Repair</a></li>
+        <li><a asp-controller="Repair" asp-action="Index" class="nav__link">Tamir</a></li>
 
         <li><a href="#" class="nav__link">İkinci El</a></li>
 
@@ -43,6 +43,12 @@
 
     </ul>
 
+    <div class="nav__tools">
+
+    <button type="button" class="nav__search" data-search-open aria-label="Sitede ara" aria-haspopup="dialog" data-track="nav-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+    </button>
+
     <div class="nav__actions">
 
         <button class="btn btn--text btn--sm">
@@ -50,7 +56,7 @@
         </button>
 
         <a href="#"
-           class="btn btn--primary btn--md"
+           class="btn btn--primary btn--md nav__cta"
            data-track="nav-community">
 
             Topluluğa Katıl
@@ -64,5 +70,7 @@
         <span class="nav__toggle-bar"></span>
         <span class="nav__toggle-bar"></span>
     </button>
+
+    </div>
 
 </nav>

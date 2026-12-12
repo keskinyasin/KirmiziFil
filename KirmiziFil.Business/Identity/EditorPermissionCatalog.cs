@@ -15,7 +15,7 @@ public static class EditorPermissionCatalog
         new Item(EditorPermissions.Courses, "Kurslar", "Kurs ekler, onaya gönderir"),
         new Item(EditorPermissions.SiteContent, "Sayfa metinleri", "Sitedeki sabit metinleri düzenler"),
         new Item(EditorPermissions.Suggestions, "Dilek ve öneriler", "Gelen mesajları okur ve yanıtlar"),
-        new Item(EditorPermissions.Repair, "Repair başvuruları", "Onarım başvurularını görür, başvuranla iletişime geçer, durumunu günceller"),
+        new Item(EditorPermissions.Repair, "Tamir başvuruları", "Onarım başvurularını görür, başvuranla iletişime geçer, durumunu günceller"),
         new Item(EditorPermissions.Menu, "Vegan menü", "Menüdeki başlıkları ve yemekleri düzenler, \u201cbugün yok\u201d işaretler, QR kodunu basar"),
         new Item(EditorPermissions.Meetings, "Toplantılar", "Toplantı notlarını ve etkinlik raporlarını yazar, katılımcılara gönderir, görevleri takip eder"),
         new Item(EditorPermissions.Analytics, "İstatistikler", "Ziyaret ve tıklama sayılarını görür"),

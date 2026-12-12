@@ -14,8 +14,8 @@ public static class SuggestionLabels
         SuggestionTopic.General => "Genel",
         SuggestionTopic.Workshop => "Atölye önerisi",
         SuggestionTopic.Event => "Etkinlik önerisi",
-        SuggestionTopic.Repair => "Repair Cafe",
-        SuggestionTopic.Cafe => "Kafe",
+        SuggestionTopic.Repair => "Tamir",
+        SuggestionTopic.Cafe => "Vegan Food",
         SuggestionTopic.SecondHand => "İkinci El",
         SuggestionTopic.Other => "Diğer",
         _ => topic.ToString()

@@ -16,6 +16,9 @@ public class BlogPostItem
     private static readonly Dictionary<string, string> CategoryColors = new()
     {
         ["Repair"] = "red",
+        ["Tamir"] = "red",
+        ["Atölye"] = "yellow",
+        ["Vegan Food"] = "blue",
         ["İkinci El"] = "green",
         ["Workshop"] = "yellow",
         ["Kafe"] = "blue"

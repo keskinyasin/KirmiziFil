@@ -38,9 +38,9 @@ public static class NotificationRequests
 
         return new NotificationRequest(
             NotificationType.RepairRequestNew,
-            "Yeni Repair başvurusu",
+            "Yeni Tamir başvurusu",
             $"{fullName.Trim()}: {itemName.Trim()} ({category}){when}",
-            $"/admin/repair/{id}",
+            $"/admin/tamir/{id}",
             "repair");
     }
 
