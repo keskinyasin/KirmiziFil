@@ -2,7 +2,7 @@
 
 @{
     var c = Model.IsCourse;
-    ViewData["Title"] = c ? "Kurslar" : "Atölyeler";
+    ViewData["Title"] = c ? L["Kurslar"] : L["Atölyeler"];
 }
 
 <partial name="_PageHero" model="Model.Hero" />
@@ -11,11 +11,11 @@
 
     <div class="container">
 
-        <h2 id="workshops-title" class="listing__title">@(c ? "Kaydı açık kurslar" : "Yaklaşan atölyeler")</h2>
+        <h2 id="workshops-title" class="listing__title">@(c ? L["Kaydı açık kurslar"] : L["Yaklaşan atölyeler"])</h2>
 
         @if (Model.Workshops.Count == 0)
         {
-            <p class="events__empty">Şu an kaydı açık bir @(c ? "kurs" : "atölye") yok. Yenileri çok yakında!</p>
+            <p class="events__empty">@L[c ? "Şu an kaydı açık bir kurs yok. Yenileri çok yakında!" : "Şu an kaydı açık bir atölye yok. Yenileri çok yakında!"]</p>
         }
 
         @foreach (var month in Model.Months)
@@ -77,7 +77,7 @@
                             </ul>
 
                             <a href="@item.Url" class="listing-card__link">
-                                Detaylar ve Kayıt →
+                                @L["Detaylar ve Kayıt →"]
                                 <span class="visually-hidden">: @item.Title</span>
                             </a>
 

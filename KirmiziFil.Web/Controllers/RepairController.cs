@@ -1,3 +1,4 @@
+using KirmiziFil.Web.Localization;
 using System.Globalization;
 using KirmiziFil.Business.Services;
 using KirmiziFil.Entities;
@@ -16,7 +17,7 @@ public class RepairController : Controller
     private const string SuccessKey = "RepairRequestSucceeded";
     private const string FormFragment = "kayit";
 
-    private static readonly CultureInfo Turkish = new("tr-TR");
+    private static CultureInfo Turkish => SiteCulture.Dates;
 
     private readonly IEventService _eventService;
     private readonly IBlogService _blogService;
@@ -59,7 +60,7 @@ public class RepairController : Controller
         if (!string.IsNullOrEmpty(form.ItemCategory) &&
             !_repairService.ItemCategories.Contains(form.ItemCategory))
         {
-            ModelState.AddModelError("Form.ItemCategory", "Lütfen listeden bir eşya türü seç.");
+            ModelState.AddModelError("Form.ItemCategory", SiteCulture.T("Lütfen listeden bir eşya türü seç."));
         }
 
         if (!ModelState.IsValid)
@@ -89,9 +90,9 @@ public class RepairController : Controller
                 Title = texts["repair.hero.title"],
                 Description = texts["repair.hero.description"],
                 Color = "red",
-                PrimaryButtonText = "Kayıt Ol",
+                PrimaryButtonText = SiteCulture.T("Kayıt Ol"),
                 PrimaryButtonUrl = "#" + FormFragment,
-                SecondaryButtonText = "Nasıl Çalışır?",
+                SecondaryButtonText = SiteCulture.T("Nasıl Çalışır?"),
                 SecondaryButtonUrl = "#nasil-calisir"
             },
 
@@ -99,8 +100,8 @@ public class RepairController : Controller
 
             Events = new EventsViewModel
             {
-                Title = "Yaklaşan Tamir Buluşmaları",
-                EmptyMessage = "Şu an planlanmış bir tamir buluşması yok. Formu doldurursan yeni etkinlikte sana haber veririz.",
+                Title = SiteCulture.T("Yaklaşan Tamir Buluşmaları"),
+                EmptyMessage = SiteCulture.T("Şu an planlanmış bir tamir buluşması yok. Formu doldurursan yeni etkinlikte sana haber veririz."),
                 AllEventsUrl = "/etkinlikler",
                 Events = events.Select(EventItem.FromDto).ToList()
             },
@@ -108,7 +109,7 @@ public class RepairController : Controller
             Form = form,
 
             CategoryOptions = _repairService.ItemCategories
-                .Select(c => new SelectListItem(c, c))
+                .Select(c => new SelectListItem(SiteCulture.T(c), c))
                 .ToList(),
 
             EventOptions = events

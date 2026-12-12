@@ -2,7 +2,7 @@
 @using KirmiziFil.Entities
 
 @{
-    ViewData["Title"] = "Etkinlikler";
+    ViewData["Title"] = L["Etkinlikler"];
 }
 
 <partial name="_PageHero" model="Model.Hero" />
@@ -11,11 +11,11 @@
 
     <div class="container">
 
-        <h2 id="events-title" class="listing__title">Yaklaşan etkinlikler</h2>
+        <h2 id="events-title" class="listing__title">@L["Yaklaşan etkinlikler"]</h2>
 
         @if (Model.Months.Count == 0)
         {
-            <p class="events__empty">Şu an planlanmış bir etkinlik yok. Yenileri çok yakında!</p>
+            <p class="events__empty">@L["Şu an planlanmış bir etkinlik yok. Yenileri çok yakında!"]</p>
         }
 
         @foreach (var month in Model.Months)
@@ -58,7 +58,7 @@
                             </ul>
 
                             <a href="@item.Url" class="listing-card__link">
-                                @(item.Participation == ParticipationType.None ? "Detaylar →" : "Detaylar ve Katılım →")
+                                @(item.Participation == ParticipationType.None ? L["Detaylar →"] : L["Detaylar ve Katılım →"])
                                 <span class="visually-hidden">: @item.Title</span>
                             </a>
 

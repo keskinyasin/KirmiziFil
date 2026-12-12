@@ -1,12 +1,12 @@
 ﻿@model KirmiziFil.Web.ViewModels.CalendarMonthViewModel
 
 @{
-    ViewData["Title"] = "Takvim";
-    ViewData["Description"] = "Kırmızı Fil'de bu ay neler var? Atölyeler, kurslar, etkinlikler ve tamir buluşmaları tek takvimde.";
+    ViewData["Title"] = L["Takvim"];
+    ViewData["Description"] = L["Kırmızı Fil'de bu ay neler var? Atölyeler, kurslar, etkinlikler ve tamir buluşmaları tek takvimde."];
     var hero = new KirmiziFil.Web.ViewModels.PageHeroViewModel
     {
         Title = "Takvim",
-        Description = "Atölyeler, kurslar, etkinlikler ve tamir buluşmaları tek takvimde. Bir güne dokun, o günün programını gör.",
+        Description = L["Atölyeler, kurslar, etkinlikler ve tamir buluşmaları tek takvimde. Bir güne dokun, o günün programını gör."],
         Color = "yellow"
     };
 }
@@ -21,13 +21,13 @@
         {
             <div class="cal-subscribe" id="abonelik">
                 <div>
-                    <h2 class="cal-subscribe__title">Takvimine ekle, hiçbirini kaçırma</h2>
-                    <p class="cal-subscribe__text">Bir kez abone ol; yeni atölye, kurs ve etkinlikler kendi takvimine kendiliğinden gelsin. Değişiklikler birkaç saat içinde yansır.</p>
+                    <h2 class="cal-subscribe__title">@L["Takvimine ekle, hiçbirini kaçırma"]</h2>
+                    <p class="cal-subscribe__text">@L["Bir kez abone ol; yeni atölye, kurs ve etkinlikler kendi takvimine kendiliğinden gelsin. Değişiklikler birkaç saat içinde yansır."]</p>
                 </div>
                 <div class="cal-subscribe__actions">
-                    <a href="@Model.GoogleSubscribeUrl" target="_blank" rel="noopener" class="btn btn--primary btn--md">Google Takvim</a>
-                    <a href="@Model.WebcalUrl" class="btn btn--outline btn--md">iPhone / Outlook</a>
-                    <button type="button" class="btn btn--text btn--md" data-copy-text="@Model.FeedUrl">Bağlantıyı kopyala</button>
+                    <a href="@Model.GoogleSubscribeUrl" target="_blank" rel="noopener" class="btn btn--primary btn--md">@L["Google Takvim"]</a>
+                    <a href="@Model.WebcalUrl" class="btn btn--outline btn--md">@L["iPhone / Outlook"]</a>
+                    <button type="button" class="btn btn--text btn--md" data-copy-text="@Model.FeedUrl">@L["Bağlantıyı kopyala"]</button>
                 </div>
             </div>
         }

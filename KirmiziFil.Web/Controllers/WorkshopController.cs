@@ -1,3 +1,4 @@
+using KirmiziFil.Web.Localization;
 using KirmiziFil.Business.Services;
 using KirmiziFil.Business.Visitors;
 using KirmiziFil.Dto;
@@ -34,7 +35,7 @@ public class WorkshopController : Controller
                 Title = texts["workshop.hero.title"],
                 Description = texts["workshop.hero.description"],
                 Color = "yellow",
-                PrimaryButtonText = "Atölyeleri Gör",
+                PrimaryButtonText = SiteCulture.T("Atölyeleri Gör"),
                 PrimaryButtonUrl = "#atolyeler"
             },
 
@@ -94,11 +95,11 @@ public class WorkshopController : Controller
                     return RedirectToAction(nameof(Detail), null, new { slug }, FormFragment);
 
                 case RegistrationResult.AlreadyRegistered:
-                    ModelState.AddModelError("Form.Email", "Bu e-posta adresiyle bu atölyeye zaten kayıt olunmuş.");
+                    ModelState.AddModelError("Form.Email", SiteCulture.T("Bu e-posta adresiyle bu atölyeye zaten kayıt olunmuş."));
                     break;
 
                 case RegistrationResult.Closed:
-                    ModelState.AddModelError(string.Empty, "Bu atölyenin kaydı kapandı.");
+                    ModelState.AddModelError(string.Empty, SiteCulture.T("Bu atölyenin kaydı kapandı."));
                     break;
             }
         }

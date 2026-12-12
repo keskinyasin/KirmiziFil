@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using KirmiziFil.Web.Localization;
+using System.ComponentModel.DataAnnotations;
 using KirmiziFil.Business.Visitors;
 using KirmiziFil.Dto;
 using KirmiziFil.Web.ViewModels;
@@ -39,7 +40,7 @@ public class VisitorController : Controller
 
             if (fromLink is null)
             {
-                TempData[FlashKey] = "Bağlantının süresi dolmuş. E-postanı yazıp kod isteyebilirsin.";
+                TempData[FlashKey] = SiteCulture.T("Bağlantının süresi dolmuş. E-postanı yazıp kod isteyebilirsin.");
             }
             else
             {
@@ -71,7 +72,7 @@ public class VisitorController : Controller
     {
         if (string.IsNullOrWhiteSpace(email) || email.Length > 256 || !new EmailAddressAttribute().IsValid(email.Trim()))
         {
-            TempData[FlashKey] = "Geçerli bir e-posta adresi yaz.";
+            TempData[FlashKey] = SiteCulture.T("Geçerli bir e-posta adresi yaz.");
             return RedirectToAction(nameof(Index));
         }
 
@@ -79,7 +80,7 @@ public class VisitorController : Controller
 
         TempData[CodeEmailKey] = email.Trim();
         TempData[FlashKey] = result.Succeeded
-            ? "Bu adresle kayıt varsa 6 haneli kodu gönderdik. E-postanı (gerekirse gereksiz klasörünü) kontrol et."
+            ? SiteCulture.T("Bu adresle kayıt varsa 6 haneli kodu gönderdik. E-postanı (gerekirse gereksiz klasörünü) kontrol et.")
             : string.Join(" ", result.Errors);
 
         return RedirectToAction(nameof(Index));
@@ -92,7 +93,7 @@ public class VisitorController : Controller
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(code) || !_visitors.VerifyCode(email, code))
         {
             TempData[CodeEmailKey] = email?.Trim();
-            TempData[FlashKey] = "Kod hatalı ya da süresi dolmuş. Yeniden dene ya da yeni kod iste.";
+            TempData[FlashKey] = SiteCulture.T("Kod hatalı ya da süresi dolmuş. Yeniden dene ya da yeni kod iste.");
             return RedirectToAction(nameof(Index));
         }
 
@@ -122,7 +123,7 @@ public class VisitorController : Controller
     public IActionResult Leave()
     {
         Response.Cookies.Delete(CookieName);
-        TempData[FlashKey] = "Bu cihazda Kayıtlarım'dan çıktın. Bildirim izni verdiysen hatırlatmalar gelmeye devam eder.";
+        TempData[FlashKey] = SiteCulture.T("Bu cihazda Kayıtlarım'dan çıktın. Bildirim izni verdiysen hatırlatmalar gelmeye devam eder.");
         return RedirectToAction(nameof(Index));
     }
 

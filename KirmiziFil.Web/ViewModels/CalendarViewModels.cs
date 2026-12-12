@@ -6,7 +6,7 @@ namespace KirmiziFil.Web.ViewModels;
 /// <summary>Aylık takvim (sitede /takvim, panelde /admin/takvim): ızgara, gün listesi, filtre.</summary>
 public class CalendarMonthViewModel
 {
-    private static readonly CultureInfo Turkish = new("tr-TR");
+    private static CultureInfo Turkish => KirmiziFil.Web.Localization.SiteCulture.Dates;
 
     public int Year { get; init; }
     public int Month { get; init; }

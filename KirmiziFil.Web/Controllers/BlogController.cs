@@ -1,3 +1,4 @@
+using KirmiziFil.Web.Localization;
 using System.Globalization;
 using KirmiziFil.Business.Services;
 using KirmiziFil.Dto;
@@ -14,7 +15,7 @@ public class BlogController : Controller
     private const string NewsletterMessageKey = "NewsletterMessage";
     private const string NewsletterErrorKey = "NewsletterError";
 
-    private static readonly CultureInfo Turkish = new("tr-TR");
+    private static CultureInfo Turkish => SiteCulture.Dates;
 
     private readonly IBlogService _blogService;
     private readonly INewsletterService _newsletterService;
@@ -135,7 +136,7 @@ public class BlogController : Controller
         // Gizli alan doluysa büyük olasılıkla bot: kaydetmeden başarılı gibi davran.
         if (!string.IsNullOrEmpty(form.Website))
         {
-            TempData[NewsletterMessageKey] = "Teşekkürler, bültene kaydoldun!";
+            TempData[NewsletterMessageKey] = SiteCulture.T("Teşekkürler, bültene kaydoldun!");
             return LocalRedirect(target);
         }
 
@@ -144,7 +145,7 @@ public class BlogController : Controller
             TempData[NewsletterMessageKey] = ModelState.Values
                 .SelectMany(v => v.Errors)
                 .Select(e => e.ErrorMessage)
-                .FirstOrDefault() ?? "Lütfen bilgileri kontrol et.";
+                .FirstOrDefault() ?? SiteCulture.T("Lütfen bilgileri kontrol et.");
             TempData[NewsletterErrorKey] = true;
             return LocalRedirect(target);
         }
@@ -152,8 +153,8 @@ public class BlogController : Controller
         var result = await _newsletterService.SubscribeAsync(form.Email, "blog");
 
         TempData[NewsletterMessageKey] = result == NewsletterResult.Subscribed
-            ? "Teşekkürler, bültene kaydoldun! Yeni yazılar ve etkinlikler e-postana gelecek."
-            : "Bu e-posta adresi zaten bültenimize kayıtlı.";
+            ? SiteCulture.T("Teşekkürler, bültene kaydoldun! Yeni yazılar ve etkinlikler e-postana gelecek.")
+            : SiteCulture.T("Bu e-posta adresi zaten bültenimize kayıtlı.");
 
         return LocalRedirect(target);
     }

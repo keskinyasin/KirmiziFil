@@ -14,13 +14,13 @@
 
     <div class="container">
 
-        <a asp-action="Index" class="listing-detail__back">← Tüm etkinlikler</a>
+        <a asp-action="Index" class="listing-detail__back">@L["← Tüm etkinlikler"]</a>
 
         @if (e.IsCancelled)
         {
             <div class="form-alert form-alert--error listing-detail__cancelled" role="status">
-                <strong>Bu etkinlik iptal edildi.</strong>
-                Kayıtlı katılımcılara e-postayla haber verildi. Yeni tarihler için sayfamızı takip edebilirsin.
+                <strong>@L["Bu etkinlik iptal edildi."]</strong>
+                @L["Kayıtlı katılımcılara e-postayla haber verildi. Yeni tarihler için sayfamızı takip edebilirsin."]
             </div>
         }
 
@@ -54,15 +54,15 @@
                     </div>
                 }
 
-                <h2 class="listing-detail__subtitle">Tarih</h2>
+                <h2 class="listing-detail__subtitle">@L["Tarih"]</h2>
 
                 <ol class="listing-detail__sessions">
                     <li>@e.DateText</li>
                 </ol>
 
                 <p class="listing-detail__calendar">
-                    <a href="@($"/takvim/ekle/etkinlik/{e.Slug}.ics")" download>📅 Takvimine ekle</a>
-                    · <a href="/takvim">Tüm takvim</a>
+                    <a href="@($"/takvim/ekle/etkinlik/{e.Slug}.ics")" download>@L["📅 Takvimine ekle"]</a>
+                    · <a href="/takvim">@L["Tüm takvim"]</a>
                 </p>
 
             </div>
@@ -72,24 +72,24 @@
                 <dl class="listing-info">
 
                     <div class="listing-info__row">
-                        <dt>Ücret</dt>
+                        <dt>@L["Ücret"]</dt>
                         <dd>@e.PriceText</dd>
                     </div>
 
                     @if (!string.IsNullOrEmpty(e.Location))
                     {
                         <div class="listing-info__row">
-                            <dt>Yer</dt>
+                            <dt>@L["Yer"]</dt>
                             <dd>@e.Location</dd>
                         </div>
                     }
 
                     <div class="listing-info__row">
-                        <dt>Katılım</dt>
+                        <dt>@L["Katılım"]</dt>
                         <dd>
                             @if (e.Capacity is not null)
                             {
-                                @:@e.Capacity kişi ·
+                                @:@L.F("{0} kişi", e.Capacity) ·
                             }
                             <span class="listing-card__spots @(e.IsFull ? "is-full" : "")">@e.ParticipationText</span>
                         </dd>
@@ -101,50 +101,50 @@
 
                     @if (e.Participation == ParticipationType.None)
                     {
-                        <h2 class="listing-detail__subtitle">Katılım</h2>
+                        <h2 class="listing-detail__subtitle">@L["Katılım"]</h2>
                         <p class="listing-register__note">
-                            Bu etkinlik için kayıt gerekmiyor, doğrudan gelebilirsin. Görüşmek üzere!
+                            @L["Bu etkinlik için kayıt gerekmiyor, doğrudan gelebilirsin. Görüşmek üzere!"]
                         </p>
                     }
                     else
                     {
-                        <h2 class="listing-detail__subtitle">@(isRsvp ? "Katılacağım" : "Kayıt ol")</h2>
+                        <h2 class="listing-detail__subtitle">@(isRsvp ? L["Katılacağım"] : L["Kayıt ol"])</h2>
 
                         if (Model.RegistrationResult == "Confirmed")
                         {
                             <div class="form-alert form-alert--success" role="status">
-                                <strong>@(isRsvp ? "Teşekkürler, görüşmek üzere!" : "Kaydın tamam, görüşmek üzere!")</strong>
+                                <strong>@(isRsvp ? L["Teşekkürler, görüşmek üzere!"] : L["Kaydın tamam, görüşmek üzere!"])</strong>
                                 @(e.IsFree
-                                    ? "Onay e-postası yolda."
-                                    : "Ödeme ve detaylar için e-posta ile seninle iletişime geçeceğiz.")
+                                    ? L["Onay e-postası yolda."]
+                                    : L["Ödeme ve detaylar için e-posta ile seninle iletişime geçeceğiz."])
                             </div>
                             <partial name="_ReminderPrompt" model="Model.ReminderToken" />
                         }
                         else if (Model.RegistrationResult == "Waitlisted")
                         {
                             <div class="form-alert form-alert--info" role="status">
-                                <strong>Bekleme listesine alındın.</strong>
-                                Etkinlik şu an dolu. Yer açılırsa sırayla haber veriyoruz.
+                                <strong>@L["Bekleme listesine alındın."]</strong>
+                                @L["Etkinlik şu an dolu. Yer açılırsa sırayla haber veriyoruz."]
                             </div>
                             <partial name="_ReminderPrompt" model="Model.ReminderToken" />
                         }
 
                         if (!Model.IsRegistrationOpen)
                         {
-                            <p class="listing-register__closed">@(e.IsCancelled ? "Bu etkinlik iptal edildi." : "Bu etkinlik için kayıt kapandı.")</p>
+                            <p class="listing-register__closed">@(e.IsCancelled ? L["Bu etkinlik iptal edildi."] : L["Bu etkinlik için kayıt kapandı."])</p>
                         }
                         else
                         {
                             if (isRsvp)
                             {
                                 <p class="listing-register__note">
-                                    Kaç kişinin geleceğini bilmemiz hazırlık için çok işimize yarıyor. Adını ve e-postanı bırakman yeterli.
+                                    @L["Kaç kişinin geleceğini bilmemiz hazırlık için çok işimize yarıyor. Adını ve e-postanı bırakman yeterli."]
                                 </p>
                             }
                             else if (e.IsFull)
                             {
                                 <p class="listing-register__note">
-                                    Kontenjan dolu. Kayıt olursan <strong>bekleme listesine</strong> alınırsın; yer açılırsa sana haber veririz.
+                                    @L["Kontenjan dolu. Kayıt olursan"] <strong>@L["bekleme listesine"]</strong> @L["alınırsın; yer açılırsa sana haber veririz."]
                                 </p>
                             }
 
@@ -157,13 +157,13 @@
                                 <div asp-validation-summary="ModelOnly" class="form-alert form-alert--error"></div>
 
                                 <div class="form__group">
-                                    <label asp-for="Form.FullName" class="form__label">Ad Soyad *</label>
+                                    <label asp-for="Form.FullName" class="form__label">@L["Ad Soyad *"]</label>
                                     <input asp-for="Form.FullName" class="form__input" autocomplete="name" required />
                                     <span asp-validation-for="Form.FullName" class="form__error"></span>
                                 </div>
 
                                 <div class="form__group">
-                                    <label asp-for="Form.Email" class="form__label">E-posta *</label>
+                                    <label asp-for="Form.Email" class="form__label">@L["E-posta *"]</label>
                                     <input asp-for="Form.Email" class="form__input" autocomplete="email" required />
                                     <span asp-validation-for="Form.Email" class="form__error"></span>
                                 </div>
@@ -171,20 +171,20 @@
                                 @if (!isRsvp)
                                 {
                                     <div class="form__group">
-                                        <label asp-for="Form.Phone" class="form__label">Telefon</label>
-                                        <input asp-for="Form.Phone" class="form__input" type="tel" autocomplete="tel" placeholder="05xx xxx xx xx" />
+                                        <label asp-for="Form.Phone" class="form__label">@L["Telefon"]</label>
+                                        <input asp-for="Form.Phone" class="form__input" type="tel" autocomplete="tel" placeholder="@L["05xx xxx xx xx"]" />
                                         <span asp-validation-for="Form.Phone" class="form__error"></span>
                                     </div>
 
                                     <div class="form__group">
-                                        <label asp-for="Form.Note" class="form__label">Eklemek istediğin bir şey var mı?</label>
+                                        <label asp-for="Form.Note" class="form__label">@L["Eklemek istediğin bir şey var mı?"]</label>
                                         <textarea asp-for="Form.Note" class="form__textarea" rows="3" maxlength="500"></textarea>
                                         <span asp-validation-for="Form.Note" class="form__error"></span>
                                     </div>
                                 }
 
                                 <div class="form__honeypot" aria-hidden="true">
-                                    <label for="Form_Website">Web sitesi</label>
+                                    <label for="Form_Website">@L["Web sitesi"]</label>
                                     <input id="Form_Website" name="Form.Website" type="text" tabindex="-1" autocomplete="off" />
                                 </div>
 
@@ -192,15 +192,15 @@
                                     <label class="form__check">
                                         <input asp-for="Form.ConsentAccepted" class="form__checkbox" required />
                                         <span>
-                                            Kişisel verilerimin etkinlik katılımımın yürütülmesi amacıyla işlenmesine ilişkin
-                                            <a href="/kvkk" target="_blank" rel="noopener">Aydınlatma Metni</a>'ni okudum ve onaylıyorum. *
+                                            @L["Kişisel verilerimin etkinlik katılımımın yürütülmesi amacıyla işlenmesine ilişkin"]
+                                            <a href="/kvkk" target="_blank" rel="noopener">@L["Aydınlatma Metni"]</a>@L["'ni okudum ve onaylıyorum. *"]
                                         </span>
                                     </label>
                                     <span asp-validation-for="Form.ConsentAccepted" class="form__error"></span>
                                 </div>
 
                                 <button type="submit" class="btn btn--primary btn--lg form__submit" data-track="event-register">
-                                    @(isRsvp ? "Katılacağımı Bildir" : e.IsFull ? "Bekleme Listesine Katıl" : "Kayıt Ol")
+                                    @(isRsvp ? L["Katılacağımı Bildir"] : e.IsFull ? L["Bekleme Listesine Katıl"] : L["Kayıt Ol"])
                                 </button>
 
                             </form>

@@ -89,14 +89,14 @@
             var text = button.getAttribute("data-copy-text");
             var label = button.textContent;
             var done = function () {
-                button.textContent = "Kopyalandı ✓";
+                button.textContent = (window.kfT ? window.kfT("Kopyalandı ✓") : "Kopyalandı ✓");
                 setTimeout(function () { button.textContent = label; }, 1600);
             };
 
             if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(text).then(done, function () { window.prompt("Bağlantıyı kopyala:", text); });
+                navigator.clipboard.writeText(text).then(done, function () { window.prompt(window.kfT ? window.kfT("Bağlantıyı kopyala:") : "Bağlantıyı kopyala:", text); });
             } else {
-                window.prompt("Bağlantıyı kopyala:", text);
+                window.prompt(window.kfT ? window.kfT("Bağlantıyı kopyala:") : "Bağlantıyı kopyala:", text);
             }
         });
     });

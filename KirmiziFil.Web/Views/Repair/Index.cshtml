@@ -1,7 +1,7 @@
 ﻿@model KirmiziFil.Web.ViewModels.RepairPageViewModel
 
 @{
-    ViewData["Title"] = "Tamir";
+    ViewData["Title"] = L["Tamir"];
     var texts = await SiteContent.GetTextsAsync();
 }
 
@@ -82,7 +82,7 @@
 
             <div class="latest-posts__header">
                 <h2 id="repair-stories-title" class="latest-posts__title">@texts["repair.stories.title"]</h2>
-                <a href="/blog" class="latest-posts__link">Tüm Yazılar →</a>
+                <a href="/blog" class="latest-posts__link">@L["Tüm Yazılar →"]</a>
             </div>
 
             <div class="latest-posts__list">
@@ -118,7 +118,7 @@
             <p>@SiteTextHtml.Format(texts["repair.form.intro"])</p>
 
             <p class="repair-form__note">
-                <strong>*</strong> ile işaretli alanlar zorunludur.
+                <strong>*</strong> @L["ile işaretli alanlar zorunludur."]
             </p>
 
         </div>
@@ -128,8 +128,8 @@
             @if (Model.SubmitSucceeded)
             {
                 <div class="form-alert form-alert--success" role="status">
-                    <strong>Başvurun alındı, teşekkürler!</strong>
-                    En kısa sürede e-posta ile dönüş yapacağız. Başka bir eşya için yeni bir başvuru daha yapabilirsin.
+                    <strong>@L["Başvurun alındı, teşekkürler!"]</strong>
+                    @L["En kısa sürede e-posta ile dönüş yapacağız. Başka bir eşya için yeni bir başvuru daha yapabilirsin."]
                 </div>
             }
 
@@ -142,13 +142,13 @@
                 <div class="form__row">
 
                     <div class="form__group">
-                        <label asp-for="Form.FullName" class="form__label">Ad Soyad *</label>
+                        <label asp-for="Form.FullName" class="form__label">@L["Ad Soyad *"]</label>
                         <input asp-for="Form.FullName" class="form__input" autocomplete="name" required />
                         <span asp-validation-for="Form.FullName" class="form__error"></span>
                     </div>
 
                     <div class="form__group">
-                        <label asp-for="Form.Email" class="form__label">E-posta *</label>
+                        <label asp-for="Form.Email" class="form__label">@L["E-posta *"]</label>
                         <input asp-for="Form.Email" class="form__input" autocomplete="email" required />
                         <span asp-validation-for="Form.Email" class="form__error"></span>
                     </div>
@@ -158,15 +158,15 @@
                 <div class="form__row">
 
                     <div class="form__group">
-                        <label asp-for="Form.Phone" class="form__label">Telefon</label>
-                        <input asp-for="Form.Phone" class="form__input" type="tel" autocomplete="tel" placeholder="05xx xxx xx xx" />
+                        <label asp-for="Form.Phone" class="form__label">@L["Telefon"]</label>
+                        <input asp-for="Form.Phone" class="form__input" type="tel" autocomplete="tel" placeholder="@L["05xx xxx xx xx"]" />
                         <span asp-validation-for="Form.Phone" class="form__error"></span>
                     </div>
 
                     <div class="form__group">
-                        <label asp-for="Form.ItemCategory" class="form__label">Eşya türü *</label>
+                        <label asp-for="Form.ItemCategory" class="form__label">@L["Eşya türü *"]</label>
                         <select asp-for="Form.ItemCategory" asp-items="Model.CategoryOptions" class="form__select" required>
-                            <option value="">Seç…</option>
+                            <option value="">@L["Seç…"]</option>
                         </select>
                         <span asp-validation-for="Form.ItemCategory" class="form__error"></span>
                     </div>
@@ -174,30 +174,30 @@
                 </div>
 
                 <div class="form__group">
-                    <label asp-for="Form.ItemName" class="form__label">Onarılacak eşya *</label>
-                    <input asp-for="Form.ItemName" class="form__input" placeholder="Örn. masa lambası, tost makinesi, kot pantolon" required />
+                    <label asp-for="Form.ItemName" class="form__label">@L["Onarılacak eşya *"]</label>
+                    <input asp-for="Form.ItemName" class="form__input" placeholder="@L["Örn. masa lambası, tost makinesi, kot pantolon"]" required />
                     <span asp-validation-for="Form.ItemName" class="form__error"></span>
                 </div>
 
                 <div class="form__group">
-                    <label asp-for="Form.ProblemDescription" class="form__label">Sorun nedir? *</label>
+                    <label asp-for="Form.ProblemDescription" class="form__label">@L["Sorun nedir? *"]</label>
                     <textarea asp-for="Form.ProblemDescription" class="form__textarea" rows="4" maxlength="1000"
-                              placeholder="Örn. Açılıyor ama birkaç dakika sonra kendiliğinden kapanıyor." required></textarea>
+                              placeholder="@L["Örn. Açılıyor ama birkaç dakika sonra kendiliğinden kapanıyor."]" required></textarea>
                     <span asp-validation-for="Form.ProblemDescription" class="form__error"></span>
                 </div>
 
                 @if (Model.EventOptions.Count > 0)
                 {
                     <div class="form__group">
-                        <label asp-for="Form.EventId" class="form__label">Hangi etkinliğe gelmek istersin?</label>
+                        <label asp-for="Form.EventId" class="form__label">@L["Hangi etkinliğe gelmek istersin?"]</label>
                         <select asp-for="Form.EventId" asp-items="Model.EventOptions" class="form__select">
-                            <option value="">Henüz karar vermedim</option>
+                            <option value="">@L["Henüz karar vermedim"]</option>
                         </select>
                     </div>
                 }
 
                 <div class="form__honeypot" aria-hidden="true">
-                    <label for="Form_Website">Web sitesi</label>
+                    <label for="Form_Website">@L["Web sitesi"]</label>
                     <input id="Form_Website" name="Form.Website" type="text" tabindex="-1" autocomplete="off" />
                 </div>
 
@@ -205,15 +205,15 @@
                     <label class="form__check">
                         <input asp-for="Form.ConsentAccepted" class="form__checkbox" required />
                         <span>
-                            Kişisel verilerimin onarım başvurumun değerlendirilmesi amacıyla işlenmesine ilişkin
-                            <a href="/kvkk" target="_blank" rel="noopener">Aydınlatma Metni</a>'ni okudum ve onaylıyorum. *
+                            @L["Kişisel verilerimin onarım başvurumun değerlendirilmesi amacıyla işlenmesine ilişkin"]
+                            <a href="/kvkk" target="_blank" rel="noopener">@L["Aydınlatma Metni"]</a>@L["'ni okudum ve onaylıyorum. *"]
                         </span>
                     </label>
                     <span asp-validation-for="Form.ConsentAccepted" class="form__error"></span>
                 </div>
 
                 <button type="submit" class="btn btn--primary btn--lg form__submit" data-track="repair-submit">
-                    Başvuruyu Gönder
+                    @L["Başvuruyu Gönder"]
                 </button>
 
             </form>
