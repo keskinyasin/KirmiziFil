@@ -1,7 +1,7 @@
 {
   "name": "Kırmızı Fil",
   "short_name": "Kırmızı Fil",
-  "description": "Repair Cafe, atölyeler, kurslar ve etkinlikler. Kayıtlarını gör, hatırlatmaları telefonuna al.",
+  "description": "Tamir, atölyeler, kurslar, etkinlikler ve Vegan Food. Kayıtlarını gör, hatırlatmaları telefonuna al.",
   "lang": "tr",
   "id": "/",
   "start_url": "/",
@@ -20,7 +20,7 @@
     { "name": "Kayıtlarım", "url": "/kayitlarim", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Takvim", "url": "/takvim" },
     { "name": "Etkinlikler", "url": "/etkinlikler" },
-    { "name": "Atölyeler", "url": "/workshop" },
+    { "name": "Atölyeler", "url": "/atolyeler" },
     { "name": "Kurslar", "url": "/kurslar" }
   ]
 }
