@@ -74,7 +74,7 @@ public class DeepLTranslationService : ITranslationService
             foreach (var piece in pieces)
             {
                 indexes.Add(parts.Count);
-                parts.Add(piece);
+                parts.Add(ProtectedNames.Protect(piece, html));
             }
 
             shape.Add(indexes);
@@ -90,7 +90,9 @@ public class DeepLTranslationService : ITranslationService
                 Text = parts,
                 SourceLang = "TR",
                 TargetLang = "EN-GB",
-                TagHandling = html ? "html" : null,
+                // Çevrilmeyecek adlar <x> ile işaretli (ProtectedNames); düz metin de XML olarak gider
+                TagHandling = html ? "html" : "xml",
+                IgnoreTags = new List<string> { ProtectedNames.Tag },
                 PreserveFormatting = true
             })
         };
@@ -121,7 +123,8 @@ public class DeepLTranslationService : ITranslationService
                 return TranslationResult.Fail("Çeviri beklenmedik bir yanıt döndü.");
             }
 
-            var result = shape.Select(indexes => string.Join("\n\n", indexes.Select(i => translated[i]))).ToList();
+            var restored = translated.Select(t => ProtectedNames.Restore(t, html)).ToList();
+            var result = shape.Select(indexes => string.Join("\n\n", indexes.Select(i => restored[i]))).ToList();
             return new TranslationResult(true, result, null);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
@@ -145,6 +148,9 @@ public class DeepLTranslationService : ITranslationService
         [JsonPropertyName("tag_handling")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? TagHandling { get; set; }
+
+        [JsonPropertyName("ignore_tags")]
+        public List<string> IgnoreTags { get; set; } = new();
 
         [JsonPropertyName("preserve_formatting")]
         public bool PreserveFormatting { get; set; }
