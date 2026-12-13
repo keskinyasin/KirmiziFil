@@ -14,6 +14,22 @@ public class Workshop : BaseEntity, IReviewable, IHasCoverImage, IActivity
 
     public string? Location { get; set; }
 
+    // ---- İngilizce (sitede EN seçilince; boşsa Türkçesi görünür)
+
+    public string? TitleEn { get; set; }
+
+    public string? SummaryEn { get; set; }
+
+    public string? DescriptionEn { get; set; }
+
+    public string? LocationEn { get; set; }
+
+    public string? AgeGroupEn { get; set; }
+
+    public string? PrerequisitesEn { get; set; }
+
+    public string? PricingNoteEn { get; set; }
+
     /// <summary>Atölye ya da kurs (ayrı bölümlerde görünür).</summary>
     public WorkshopKind Kind { get; set; } = WorkshopKind.Workshop;
 

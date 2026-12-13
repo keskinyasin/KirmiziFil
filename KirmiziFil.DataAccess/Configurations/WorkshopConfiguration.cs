@@ -19,6 +19,13 @@ public class WorkshopConfiguration : IEntityTypeConfiguration<Workshop>
         builder.Property(w => w.AgeGroup).HasMaxLength(60);
         builder.Property(w => w.Prerequisites).HasMaxLength(500);
         builder.Property(w => w.PricingNote).HasMaxLength(200);
+
+        builder.Property(w => w.TitleEn).HasMaxLength(150);
+        builder.Property(w => w.SummaryEn).HasMaxLength(300);
+        builder.Property(w => w.LocationEn).HasMaxLength(200);
+        builder.Property(w => w.AgeGroupEn).HasMaxLength(60);
+        builder.Property(w => w.PrerequisitesEn).HasMaxLength(500);
+        builder.Property(w => w.PricingNoteEn).HasMaxLength(200);
         builder.ConfigureCover();
         builder.ConfigureActivity();
         builder.ConfigureReview();

@@ -73,6 +73,9 @@ public class BlogArticle
     /// <summary>Business katmanında temizlenmiş, güvenli HTML.</summary>
     public string ContentHtml { get; set; } = "";
 
+    /// <summary>Sitede EN seçili ama yazının İngilizcesi yok.</summary>
+    public bool IsTurkishOnly { get; set; }
+
     public static BlogArticle FromDto(BlogPostDetailDto dto)
     {
         var card = BlogPostItem.FromDto(dto);
@@ -90,7 +93,8 @@ public class BlogArticle
             DateIso = publishedAt.ToString("yyyy-MM-dd"),
             ReadingMinutes = dto.ReadingMinutes,
             ImageUrl = dto.ImageUrl,
-            ContentHtml = dto.ContentHtml
+            ContentHtml = dto.ContentHtml,
+            IsTurkishOnly = dto.IsTurkishOnly
         };
     }
 }

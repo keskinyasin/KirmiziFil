@@ -1,4 +1,5 @@
-﻿using KirmiziFil.DataAccess.Repositories;
+﻿using KirmiziFil.Business.Localization;
+using KirmiziFil.DataAccess.Repositories;
 using KirmiziFil.Dto;
 using KirmiziFil.Entities;
 
@@ -83,6 +84,8 @@ public class MenuService : IMenuService
 
         category.Name = name.Length > 60 ? name[..60] : name;
         category.Note = Clean(dto.Note, 200);
+        category.NameEn = Clean(dto.NameEn, 60);
+        category.NoteEn = Clean(dto.NoteEn, 200);
         category.Color = MenuColors.IsValid(dto.Color) ? dto.Color : "green";
         category.IsVisible = dto.IsVisible;
 
@@ -155,6 +158,9 @@ public class MenuService : IMenuService
         item.Name = name.Length > 100 ? name[..100] : name;
         item.Description = Clean(dto.Description, 300);
         item.Ingredients = Clean(dto.Ingredients, 300);
+        item.NameEn = Clean(dto.NameEn, 100);
+        item.DescriptionEn = Clean(dto.DescriptionEn, 300);
+        item.IngredientsEn = Clean(dto.IngredientsEn, 300);
         item.Price = dto.Price is decimal p ? Math.Round(p, 2) : null;
         item.Tags = dto.Tags & (MenuTags)MenuTagInfo.All.Aggregate(0, (sum, t) => sum | (int)t.Tag);
         item.IsAvailable = dto.IsAvailable;
@@ -270,8 +276,11 @@ public class MenuService : IMenuService
     private static MenuCategoryDto ToDto(MenuCategory c) => new()
     {
         Id = c.Id,
-        Name = c.Name,
-        Note = c.Note,
+        // Panel her zaman Türkçe çalışır; sitede EN seçiliyse İngilizcesi (yoksa Türkçesi)
+        Name = ContentLang.Pick(c.Name, c.NameEn),
+        Note = ContentLang.PickOptional(c.Note, c.NoteEn),
+        NameEn = c.NameEn,
+        NoteEn = c.NoteEn,
         Color = c.Color,
         IsVisible = c.IsVisible,
         Items = c.Items.OrderBy(i => i.SortOrder).ThenBy(i => i.Id).Select(ToDto).ToList()
@@ -281,9 +290,12 @@ public class MenuService : IMenuService
     {
         Id = i.Id,
         CategoryId = i.CategoryId,
-        Name = i.Name,
-        Description = i.Description,
-        Ingredients = i.Ingredients,
+        Name = ContentLang.Pick(i.Name, i.NameEn),
+        Description = ContentLang.PickOptional(i.Description, i.DescriptionEn),
+        Ingredients = ContentLang.PickOptional(i.Ingredients, i.IngredientsEn),
+        NameEn = i.NameEn,
+        DescriptionEn = i.DescriptionEn,
+        IngredientsEn = i.IngredientsEn,
         Price = i.Price,
         Tags = i.Tags,
         IsAvailable = i.IsAvailable

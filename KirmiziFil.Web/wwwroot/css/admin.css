@@ -5554,3 +5554,53 @@ ol.meeting-decision-list > li .meeting-decision__text::before {
 .admin-field__reference span {
   font-weight: 700;
 }
+
+/* ---------- İngilizce alanlar (_EnglishFields) ---------- */
+.admin-english {
+  border-left: 4px solid #3D6BA3;
+}
+
+.admin-english__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  cursor: pointer;
+  list-style: none;
+}
+.admin-english__summary::-webkit-details-marker {
+  display: none;
+}
+.admin-english__summary::before {
+  content: "▸";
+  color: #27456A;
+  transition: transform 0.15s;
+}
+[open] > .admin-english__summary::before {
+  transform: rotate(90deg);
+}
+
+.admin-english__title {
+  font-family: "League Spartan", sans-serif;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.admin-english__hint {
+  flex-basis: 100%;
+  font-size: 0.875rem;
+  color: #605C54;
+}
+
+.admin-english__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0.75rem 0;
+}
+
+.admin-badge--en-missing {
+  background-color: #F0F5FA;
+  color: #1C324D;
+}

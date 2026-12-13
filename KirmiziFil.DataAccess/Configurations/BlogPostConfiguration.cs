@@ -12,6 +12,9 @@ public class BlogPostConfiguration : IEntityTypeConfiguration<BlogPost>
         builder.Property(b => b.Slug).HasMaxLength(220).IsRequired();
         builder.Property(b => b.Summary).HasMaxLength(500).IsRequired();
         builder.Property(b => b.Content).IsRequired();
+
+        builder.Property(b => b.TitleEn).HasMaxLength(200);
+        builder.Property(b => b.SummaryEn).HasMaxLength(500);
         builder.Property(b => b.Category).HasMaxLength(60).IsRequired();
         builder.Property(b => b.Author).HasMaxLength(100).IsRequired();
         builder.ConfigureCover();

@@ -44,6 +44,18 @@
         Sitede görünsün
     </label>
 
+    @{
+        var englishModel = new EnglishFieldsViewModel
+        {
+            Fields = new List<EnglishField>
+            {
+                new("Form.NameEn", "Heading", "c-name", Model.Form.NameEn, 60, Placeholder: "Soups"),
+                new("Form.NoteEn", "Short note", "c-note", Model.Form.NoteEn, 200)
+            }
+        };
+    }
+    <partial name="_EnglishFields" model="englishModel" />
+
     <div class="menu-form__buttons">
         <button type="submit" class="btn btn--primary btn--sm">Kaydet</button>
         <a href="/admin/menu" class="btn btn--text btn--sm">Vazgeç</a>

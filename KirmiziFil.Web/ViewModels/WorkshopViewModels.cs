@@ -76,6 +76,9 @@ public class WorkshopInfo
 
     public bool IsCancelled { get; set; }
 
+    /// <summary>Sitede EN seçili ama İngilizcesi yazılmamış: Türkçe metin "Türkçe" notuyla gösterilir.</summary>
+    public bool IsTurkishOnly { get; set; }
+
     // ---- Kurslarda
 
     public bool IsCourse { get; set; }
@@ -118,6 +121,7 @@ public class WorkshopInfo
         {
             Id = entity.Id,
             Title = entity.Title,
+            IsTurkishOnly = entity.IsTurkishOnly,
             Slug = entity.Slug,
             Url = ActivityKinds.PublicPath(entity.Kind, entity.Slug),
             IsCourse = isCourse,

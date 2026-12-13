@@ -19,6 +19,17 @@ public class Event : BaseEntity, IReviewable, IHasCoverImage, IActivity
 
     public string? Location { get; set; }
 
+    // ---- İngilizce (sitede EN seçilince; boşsa Türkçesi görünür)
+
+    public string? TitleEn { get; set; }
+
+    public string? SummaryEn { get; set; }
+
+    public string? DescriptionEn { get; set; }
+
+    public string? LocationEn { get; set; }
+
+
     /// <summary>0 = ücretsiz</summary>
     public decimal Price { get; set; }
 

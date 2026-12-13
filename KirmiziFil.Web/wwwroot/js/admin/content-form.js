@@ -98,6 +98,11 @@
                 topic.name = "Form.Sessions[" + i + "].Topic";
             }
 
+            var topicEn = row.querySelector("[data-session-topic-en]");
+            if (topicEn) {
+                topicEn.name = "Form.Sessions[" + i + "].TopicEn";
+            }
+
             // Tek oturum kaldıysa silinemesin
             row.querySelector("[data-session-remove]").hidden = rows.length === 1;
         });

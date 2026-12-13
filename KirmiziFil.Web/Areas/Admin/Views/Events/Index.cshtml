@@ -73,6 +73,10 @@ else
                             {
                                 <span class="admin-table__title">@e.Title</span>
                             }
+                            @if (!e.HasEnglish)
+                            {
+                                <span class="admin-badge admin-badge--en-missing" title="İngilizcesi yazılmamış; sitede EN seçilince Türkçesi görünür">EN eksik</span>
+                            }
                             <small class="admin-table__sub">@(e.IsPast ? e.Category + " · geçti" : e.Category)</small>
                         </td>
                         <td data-label="Tarih">@e.StartDate.ToString("d MMM yyyy, ddd HH:mm", tr)</td>

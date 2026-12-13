@@ -10,6 +10,14 @@ public class BlogPost : BaseEntity, IReviewable, IHasCoverImage
 
     public string Content { get; set; } = "";
 
+    // ---- İngilizce (sitede EN seçilince; boşsa Türkçesi görünür)
+
+    public string? TitleEn { get; set; }
+
+    public string? SummaryEn { get; set; }
+
+    public string? ContentEn { get; set; }
+
     public string Category { get; set; } = "";
 
     public string Author { get; set; } = "";

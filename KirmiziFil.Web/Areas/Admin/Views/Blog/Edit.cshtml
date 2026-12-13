@@ -5,6 +5,16 @@
     var canShare = User.CanAny(EditorPermissions.ShareEdit | EditorPermissions.SharePublish);
     ViewData["Title"] = isNew ? "Yeni yazı" : "Yazıyı düzenle";
     var safeContent = KirmiziFil.Business.Content.BlogContentSanitizer.Sanitize(Model.Form.Content);
+    var englishModel = new EnglishFieldsViewModel
+    {
+        Fields = new List<EnglishField>
+        {
+            new("Form.TitleEn", "Title", "Form_Title", Model.Form.TitleEn, 200),
+            new("Form.SummaryEn", "Summary", "Form_Summary", Model.Form.SummaryEn, 500, Rows: 2)
+        },
+        HasRichContent = true,
+        RichContentHtml = KirmiziFil.Business.Content.BlogContentSanitizer.Sanitize(Model.Form.ContentEn ?? "")
+    };
     var isPending = Model.State == ContentState.PendingReview;
     var isLiveOrScheduled = Model.State is ContentState.Published or ContentState.Scheduled;
     var tr = new System.Globalization.CultureInfo("tr-TR");
@@ -124,6 +134,8 @@
             </div>
 
         </div>
+
+        <partial name="_EnglishFields" model="englishModel" />
 
     </div>
 

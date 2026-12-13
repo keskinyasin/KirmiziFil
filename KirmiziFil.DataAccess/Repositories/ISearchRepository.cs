@@ -3,16 +3,18 @@
 namespace KirmiziFil.DataAccess.Repositories;
 
 public sealed record SearchWorkshopRow(int Id, WorkshopKind Kind, string Title, string Slug, string Summary, string Description,
-    string? Instructor, string? Location, string? ImageUrl, DateTime? FirstStart, DateTime? LastEnd, bool IsCancelled);
+    string? Instructor, string? Location, string? ImageUrl, DateTime? FirstStart, DateTime? LastEnd, bool IsCancelled,
+    string? TitleEn = null, string? SummaryEn = null, string? DescriptionEn = null, string? LocationEn = null);
 
 public sealed record SearchEventRow(int Id, string Title, string Slug, string Category, string Summary, string? Description,
-    string? Location, string? ImageUrl, DateTime Start, DateTime? End, bool IsCancelled);
+    string? Location, string? ImageUrl, DateTime Start, DateTime? End, bool IsCancelled,
+    string? TitleEn = null, string? SummaryEn = null, string? DescriptionEn = null, string? LocationEn = null);
 
 public sealed record SearchPostRow(string Title, string Slug, string Summary, string Content, string Category, string Author,
-    string? ImageUrl, DateTime PublishedAt);
+    string? ImageUrl, DateTime PublishedAt, string? TitleEn = null, string? SummaryEn = null, string? ContentEn = null);
 
 public sealed record SearchMenuRow(int CategoryId, string CategoryName, string Name, string? Description, string? Ingredients,
-    decimal? Price, bool IsAvailable);
+    decimal? Price, bool IsAvailable, string? CategoryNameEn = null, string? NameEn = null, string? DescriptionEn = null, string? IngredientsEn = null);
 
 public sealed record SearchTermRow(string Term, int Count, int NoResultCount);
 

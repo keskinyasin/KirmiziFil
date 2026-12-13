@@ -36,9 +36,13 @@
                         }
 
                         <div class="listing-card__header">
-                            <h4 class="listing-card__title">
+                            <h4 class="listing-card__title" lang="@(item.IsTurkishOnly ? "tr" : null)">
                                 <a href="@item.Url">@item.Title</a>
                             </h4>
+                            @if (item.IsTurkishOnly)
+                            {
+                                <partial name="_TurkishOnlyNote" />
+                            }
                         </div>
 
                         <div class="listing-card__body">

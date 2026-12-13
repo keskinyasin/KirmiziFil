@@ -9,6 +9,10 @@ public class MenuCategoryDto
     public string? Note { get; set; }
     public string Color { get; set; } = "green";
     public bool IsVisible { get; set; }
+
+    /// <summary>Panel için ham İngilizce metinler (sitede Name/Note zaten dile göre seçilir).</summary>
+    public string? NameEn { get; set; }
+    public string? NoteEn { get; set; }
     public List<MenuItemDto> Items { get; set; } = new();
 
     /// <summary>Sayfa içi bağlantı, örn. "ana-yemekler".</summary>
@@ -26,6 +30,11 @@ public class MenuItemDto
     public MenuTags Tags { get; set; }
     public bool IsAvailable { get; set; }
 
+    /// <summary>Panel için ham İngilizce metinler.</summary>
+    public string? NameEn { get; set; }
+    public string? DescriptionEn { get; set; }
+    public string? IngredientsEn { get; set; }
+
     public IEnumerable<MenuTagInfo> TagInfos => MenuTagInfo.All.Where(t => Tags.HasFlag(t.Tag));
 }
 
@@ -35,6 +44,8 @@ public class MenuCategoryEditDto
     public string? Note { get; set; }
     public string Color { get; set; } = "green";
     public bool IsVisible { get; set; } = true;
+    public string? NameEn { get; set; }
+    public string? NoteEn { get; set; }
 }
 
 public class MenuItemEditDto
@@ -46,6 +57,9 @@ public class MenuItemEditDto
     public decimal? Price { get; set; }
     public MenuTags Tags { get; set; }
     public bool IsAvailable { get; set; } = true;
+    public string? NameEn { get; set; }
+    public string? DescriptionEn { get; set; }
+    public string? IngredientsEn { get; set; }
 }
 
 /// <summary>Etiketin adı ve türü: alerjen uyarısı mı, özellik mi.</summary>

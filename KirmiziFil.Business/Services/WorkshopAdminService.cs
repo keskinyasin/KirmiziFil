@@ -34,6 +34,7 @@ public class WorkshopAdminService : IWorkshopAdminService
             {
                 Id = w.Id,
                 Title = w.Title,
+                HasEnglish = !string.IsNullOrWhiteSpace(w.TitleEn),
                 Slug = w.Slug,
                 ImageUrl = w.ImageUrl,
                 State = ReviewWorkflow.StateOf(w),
@@ -93,10 +94,20 @@ public class WorkshopAdminService : IWorkshopAdminService
                 ImageFocus = w.ImageFocus,
                 Sessions = w.Sessions
                     .OrderBy(s => s.StartDate)
-                    .Select(s => new WorkshopSessionDto { Id = s.Id, StartDate = s.StartDate, EndDate = s.EndDate, Topic = s.Topic })
+                    .Select(s => new WorkshopSessionDto { Id = s.Id, StartDate = s.StartDate, EndDate = s.EndDate, Topic = s.Topic, TopicEn = s.TopicEn })
                     .ToList(),
                 MinParticipants = w.MinParticipants,
-                DecisionHoursBefore = w.DecisionHoursBefore
+                DecisionHoursBefore = w.DecisionHoursBefore,
+                English = new EnglishTextDto
+                {
+                    Title = w.TitleEn,
+                    Summary = w.SummaryEn,
+                    Description = w.DescriptionEn,
+                    Location = w.LocationEn,
+                    AgeGroup = w.AgeGroupEn,
+                    Prerequisites = w.PrerequisitesEn,
+                    PricingNote = w.PricingNoteEn
+                }
             }
         };
     }
@@ -291,6 +302,16 @@ public class WorkshopAdminService : IWorkshopAdminService
         w.InstallmentCount = isCourse ? dto.InstallmentCount : null;
         w.PricingNote = isCourse ? Clean(dto.PricingNote) : null;
         w.CertificateEnabled = isCourse && dto.CertificateEnabled;
+
+        // İngilizce metinler (boşsa sitede Türkçesi görünür)
+        var en = dto.English ?? new EnglishTextDto();
+        w.TitleEn = Clip(en.Title, 150);
+        w.SummaryEn = Clip(en.Summary, 300);
+        w.DescriptionEn = Clean(en.Description);
+        w.LocationEn = Clip(en.Location, 200);
+        w.AgeGroupEn = isCourse ? Clip(en.AgeGroup, 60) : null;
+        w.PrerequisitesEn = isCourse ? Clip(en.Prerequisites, 500) : null;
+        w.PricingNoteEn = isCourse ? Clip(en.PricingNote, 200) : null;
         w.CertificateMinAttendance = w.CertificateEnabled ? dto.CertificateMinAttendance ?? 80 : null;
 
         // Oturumlar Id'leriyle güncellenir: kayıtlı oturum korunur (ileride ders ders yoklama için),
@@ -315,6 +336,7 @@ public class WorkshopAdminService : IWorkshopAdminService
             existing.StartDate = s.StartDate;
             existing.EndDate = s.EndDate;
             existing.Topic = isCourse ? Clean(s.Topic) : null;
+            existing.TopicEn = isCourse ? Clip(s.TopicEn, 200) : null;
         }
 
         return null;
@@ -361,4 +383,6 @@ public class WorkshopAdminService : IWorkshopAdminService
     }
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private static string? Clip(string? value, int max) => Clean(value) is { } v && v.Length > max ? v[..max] : Clean(value);
 }

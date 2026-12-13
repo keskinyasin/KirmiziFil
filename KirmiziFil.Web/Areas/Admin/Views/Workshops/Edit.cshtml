@@ -65,6 +65,32 @@
 
         </div>
 
+        @{
+            var en = Model.Form.English;
+            var englishFields = new List<EnglishField>
+            {
+                new("Form.English.Title", "Title", "Form_Title", en.Title, 150, Placeholder: "E.g. Linocut Printing Workshop"),
+                new("Form.English.Summary", "Summary", "Form_Summary", en.Summary, 300, Rows: 2),
+                new("Form.English.Description", "Description", "Form_Description", en.Description, 6000, Rows: 8),
+                new("Form.English.Location", "Location", "Form_Location", en.Location, 200)
+            };
+
+            if (c)
+            {
+                englishFields.Add(new("Form.English.AgeGroup", "Age group", "Form_AgeGroup", en.AgeGroup, 60));
+                englishFields.Add(new("Form.English.Prerequisites", "Prerequisites", "Form_Prerequisites", en.Prerequisites, 500, Rows: 2));
+                englishFields.Add(new("Form.English.PricingNote", "Pricing note", "Form_PricingNote", en.PricingNote, 200));
+            }
+        }
+        @{
+            var englishModel = new EnglishFieldsViewModel
+            {
+                Fields = englishFields,
+                Note = c ? "Ders konularının İngilizcesi Ders programı bölümünde, her dersin yanında. Çevir düğmesi onları da doldurur." : null
+            };
+        }
+        <partial name="_EnglishFields" model="englishModel" />
+
         @if (c)
         {
             var currentLevel = Model.Form.Level ?? CourseLevel.AllLevels;
@@ -158,6 +184,11 @@
                                 <input type="text" class="form__input" maxlength="200" data-session-topic
                                        name="Form.Sessions[@i].Topic" value="@s.Topic" placeholder="Örn. Tornada ilk form" />
                             </label>
+                            <label class="admin-session__field admin-session__topic">
+                                <span>Konu (EN)</span>
+                                <input type="text" class="form__input" maxlength="200" data-session-topic-en lang="en"
+                                       name="Form.Sessions[@i].TopicEn" value="@s.TopicEn" placeholder="E.g. First form on the wheel" />
+                            </label>
                         }
                         <button type="button" class="btn btn--text btn--sm" data-session-remove aria-label="Oturumu kaldır">Kaldır</button>
                     </div>
@@ -181,6 +212,10 @@
                         <label class="admin-session__field admin-session__topic">
                             <span>Konu</span>
                             <input type="text" class="form__input" maxlength="200" data-session-topic placeholder="Bu derste ne işlenecek?" />
+                        </label>
+                        <label class="admin-session__field admin-session__topic">
+                            <span>Konu (EN)</span>
+                            <input type="text" class="form__input" maxlength="200" data-session-topic-en lang="en" placeholder="In English" />
                         </label>
                     }
                     <button type="button" class="btn btn--text btn--sm" data-session-remove aria-label="Oturumu kaldır">Kaldır</button>

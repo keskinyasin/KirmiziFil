@@ -2,6 +2,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using KirmiziFil.Business.Content;
+using KirmiziFil.Business.Localization;
 using KirmiziFil.DataAccess.Repositories;
 using KirmiziFil.Dto;
 using KirmiziFil.Entities;
@@ -91,16 +92,16 @@ public class CalendarService : ICalendarService
                     Target = RegistrationTarget.Workshop,
                     ActivityId = w.Id,
                     SessionId = s.Id,
-                    Title = w.Title,
+                    Title = ContentLang.Pick(w.Title, w.TitleEn),
                     Slug = w.Slug,
                     Start = s.StartDate,
                     End = s.EndDate,
-                    Location = w.Location,
+                    Location = ContentLang.PickOptional(w.Location, w.LocationEn),
                     PublicPath = ActivityKinds.PublicPath(w.Kind, w.Slug),
                     AdminSlug = ActivityKinds.AdminSlug(RegistrationTarget.Workshop, isCourse),
                     Lesson = sessions.Count > 1 ? i + 1 : null,
                     LessonCount = sessions.Count,
-                    Topic = s.Topic,
+                    Topic = ContentLang.PickOptional(s.Topic, s.TopicEn),
                     IsCancelled = w.CancelledAt is not null,
                     State = ReviewWorkflow.StateOf(w),
                     HasRegistration = true,
@@ -122,11 +123,11 @@ public class CalendarService : ICalendarService
                 Kind = EventCategories.IsRepair(e.Category) ? CalendarKind.Repair : CalendarKind.Event,
                 Target = RegistrationTarget.Event,
                 ActivityId = e.Id,
-                Title = e.Title,
+                Title = ContentLang.Pick(e.Title, e.TitleEn),
                 Slug = e.Slug,
                 Start = e.StartDate,
                 End = e.EndDate,
-                Location = e.Location,
+                Location = ContentLang.PickOptional(e.Location, e.LocationEn),
                 PublicPath = "/etkinlikler/" + e.Slug,
                 AdminSlug = ActivityKinds.AdminSlug(RegistrationTarget.Event, false),
                 IsCancelled = e.CancelledAt is not null,
@@ -210,7 +211,8 @@ public class CalendarService : ICalendarService
             }
 
             var url = $"{siteUrl}/etkinlikler/{e.Slug}";
-            items.Add(new IcsItem($"event-{e.Id}@{host}", e.Title, e.StartDate, e.EndDate, e.Location, e.Summary, url, e.CancelledAt is not null));
+            items.Add(new IcsItem($"event-{e.Id}@{host}", ContentLang.Pick(e.Title, e.TitleEn), e.StartDate, e.EndDate,
+                ContentLang.PickOptional(e.Location, e.LocationEn), ContentLang.Pick(e.Summary, e.SummaryEn), url, e.CancelledAt is not null));
             fileName = e.Slug;
         }
         else
@@ -229,9 +231,16 @@ public class CalendarService : ICalendarService
             for (var i = 0; i < sessions.Count; i++)
             {
                 var s = sessions[i];
-                var title = sessions.Count > 1 ? $"{w.Title} · {i + 1}. {(w.Kind == WorkshopKind.Course ? "ders" : "buluşma")}" : w.Title;
-                var description = string.IsNullOrWhiteSpace(s.Topic) ? w.Summary : $"{s.Topic}\n\n{w.Summary}";
-                items.Add(new IcsItem($"session-{s.Id}@{host}", title, s.StartDate, s.EndDate, w.Location, description, url, w.CancelledAt is not null));
+                var name = ContentLang.Pick(w.Title, w.TitleEn);
+                var summary = ContentLang.Pick(w.Summary, w.SummaryEn);
+                var topic = ContentLang.PickOptional(s.Topic, s.TopicEn);
+                var part = ContentLang.IsEnglish
+                    ? (w.Kind == WorkshopKind.Course ? $"lesson {i + 1}" : $"session {i + 1}")
+                    : $"{i + 1}. {(w.Kind == WorkshopKind.Course ? "ders" : "buluşma")}";
+                var title = sessions.Count > 1 ? $"{name} · {part}" : name;
+                var description = string.IsNullOrWhiteSpace(topic) ? summary : $"{topic}\n\n{summary}";
+                items.Add(new IcsItem($"session-{s.Id}@{host}", title, s.StartDate, s.EndDate,
+                    ContentLang.PickOptional(w.Location, w.LocationEn), description, url, w.CancelledAt is not null));
             }
 
             fileName = w.Slug;

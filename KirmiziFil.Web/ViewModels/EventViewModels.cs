@@ -56,6 +56,9 @@ public class EventInfo
     public CoverImageViewModel? Cover { get; set; }
     public bool IsCancelled { get; set; }
 
+    /// <summary>Sitede EN seçili ama İngilizcesi yazılmamış: Türkçe metin "Türkçe" notuyla gösterilir.</summary>
+    public bool IsTurkishOnly { get; set; }
+
     /// <summary>Kartta ve detayda gösterilen katılım bilgisi.</summary>
     public string ParticipationText => IsCancelled ? T("İptal edildi") : Participation switch
     {
@@ -86,6 +89,7 @@ public class EventInfo
         {
             Id = entity.Id,
             Title = entity.Title,
+            IsTurkishOnly = entity.IsTurkishOnly,
             Slug = entity.Slug,
             Url = $"/etkinlikler/{entity.Slug}",
             Color = WorkshopInfo.ColorFor(entity.Id),

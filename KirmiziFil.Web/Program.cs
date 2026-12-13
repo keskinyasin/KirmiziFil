@@ -38,6 +38,11 @@ builder.Services.PostConfigure<KirmiziFil.Business.Notifications.PushOptions>(op
     }
 });
 
+// Paneldeki "Türkçeden çevir" düğmesi: DeepL (anahtar User Secrets / ortam değişkeni DeepL__ApiKey)
+builder.Services.Configure<KirmiziFil.Business.Translation.DeepLOptions>(builder.Configuration.GetSection("DeepL"));
+builder.Services.AddHttpClient<KirmiziFil.Business.Translation.ITranslationService, KirmiziFil.Business.Translation.DeepLTranslationService>(client =>
+    client.Timeout = TimeSpan.FromSeconds(30));
+
 // Panelden yüklenen görseller (wwwroot/uploads)
 builder.Services.AddSingleton<KirmiziFil.Web.Services.ImageStorage>();
 

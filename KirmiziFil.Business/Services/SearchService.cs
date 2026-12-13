@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using KirmiziFil.Business.Localization;
 using KirmiziFil.Business.Search;
 using KirmiziFil.DataAccess.Repositories;
 using KirmiziFil.Dto;
@@ -31,6 +32,10 @@ public class SearchService : ISearchService
     private const string CacheKey = "site-search-index";
     private const int MinQueryLength = 2;
     private static readonly CultureInfo Turkish = new("tr-TR");
+    private static readonly CultureInfo English = new("en-GB");
+
+    /// <summary>Tarihler sitenin diline göre; para birimi her zaman ₺ (tr-TR).</summary>
+    private static CultureInfo Dates => ContentLang.IsEnglish ? English : Turkish;
 
     private readonly ISearchRepository _repository;
     private readonly IMemoryCache _cache;
@@ -231,13 +236,16 @@ public class SearchService : ISearchService
 
     private async Task<List<Entry>> GetIndexAsync()
     {
-        if (_cache.TryGetValue(CacheKey, out List<Entry>? cached) && cached is not null)
+        // Dizin dile göre ayrı: EN'de başlık/özet İngilizce (yoksa Türkçe)
+        var cacheKey = CacheKey + (ContentLang.IsEnglish ? ":en" : ":tr");
+
+        if (_cache.TryGetValue(cacheKey, out List<Entry>? cached) && cached is not null)
         {
             return cached;
         }
 
         var entries = await BuildIndexAsync();
-        _cache.Set(CacheKey, entries, TimeSpan.FromMinutes(5));
+        _cache.Set(cacheKey, entries, TimeSpan.FromMinutes(5));
         return entries;
     }
 
@@ -250,64 +258,72 @@ public class SearchService : ISearchService
         {
             var isCourse = w.Kind == WorkshopKind.Course;
             var end = w.LastEnd ?? w.FirstStart;
-            var description = SearchText.StripHtml(w.Description);
+            var title = ContentLang.Pick(w.Title, w.TitleEn);
+            var summary = ContentLang.Pick(w.Summary, w.SummaryEn);
+            var location = ContentLang.PickOptional(w.Location, w.LocationEn);
+            var description = SearchText.StripHtml(ContentLang.Pick(w.Description, w.DescriptionEn));
 
             entries.Add(new Entry
             {
                 Kind = isCourse ? SearchKind.Course : SearchKind.Workshop,
-                Title = w.Title,
+                Title = title,
                 Url = ActivityKinds.PublicPath(w.Kind, w.Slug),
-                Meta = Meta(w.FirstStart, w.Location, w.IsCancelled),
+                Meta = Meta(w.FirstStart, location, w.IsCancelled),
                 ImageUrl = w.ImageUrl,
                 Date = w.FirstStart,
                 IsPast = end is DateTime e && e < now,
                 IsCancelled = w.IsCancelled,
-                Text = string.IsNullOrWhiteSpace(w.Summary) ? description : w.Summary,
-                NTitle = SearchText.Normalize(w.Title),
-                NTags = SearchText.Normalize($"{(isCourse ? "kurs" : "atölye workshop")} {w.Instructor} {w.Location}"),
-                NSummary = SearchText.Normalize(w.Summary),
+                Text = string.IsNullOrWhiteSpace(summary) ? description : summary,
+                NTitle = SearchText.Normalize(title),
+                NTags = SearchText.Normalize($"{(isCourse ? "kurs course" : "atölye workshop")} {w.Instructor} {w.Location} {location} {OtherTitle(w.Title, title)}"),
+                NSummary = SearchText.Normalize(summary),
                 NBody = SearchText.Normalize(Cap(description))
             });
         }
 
         foreach (var ev in await _repository.GetEventsAsync())
         {
-            var description = SearchText.StripHtml(ev.Description);
+            var title = ContentLang.Pick(ev.Title, ev.TitleEn);
+            var summary = ContentLang.Pick(ev.Summary, ev.SummaryEn);
+            var location = ContentLang.PickOptional(ev.Location, ev.LocationEn);
+            var description = SearchText.StripHtml(ContentLang.PickOptional(ev.Description, ev.DescriptionEn));
 
             entries.Add(new Entry
             {
                 Kind = SearchKind.Event,
-                Title = ev.Title,
+                Title = title,
                 Url = "/etkinlikler/" + ev.Slug,
-                Meta = Meta(ev.Start, ev.Location, ev.IsCancelled),
+                Meta = Meta(ev.Start, location, ev.IsCancelled),
                 ImageUrl = ev.ImageUrl,
                 Date = ev.Start,
                 IsPast = (ev.End ?? ev.Start) < now,
                 IsCancelled = ev.IsCancelled,
-                Text = string.IsNullOrWhiteSpace(ev.Summary) ? description : ev.Summary,
-                NTitle = SearchText.Normalize(ev.Title),
-                NTags = SearchText.Normalize($"etkinlik {ev.Category} {ev.Location}"),
-                NSummary = SearchText.Normalize(ev.Summary),
+                Text = string.IsNullOrWhiteSpace(summary) ? description : summary,
+                NTitle = SearchText.Normalize(title),
+                NTags = SearchText.Normalize($"etkinlik event {ev.Category} {ev.Location} {location} {OtherTitle(ev.Title, title)}"),
+                NSummary = SearchText.Normalize(summary),
                 NBody = SearchText.Normalize(Cap(description))
             });
         }
 
         foreach (var post in await _repository.GetPostsAsync(now))
         {
-            var content = SearchText.StripHtml(post.Content);
+            var title = ContentLang.Pick(post.Title, post.TitleEn);
+            var summary = ContentLang.Pick(post.Summary, post.SummaryEn);
+            var content = SearchText.StripHtml(ContentLang.Pick(post.Content, post.ContentEn));
 
             entries.Add(new Entry
             {
                 Kind = SearchKind.Blog,
-                Title = post.Title,
+                Title = title,
                 Url = "/blog/" + post.Slug,
-                Meta = $"{post.PublishedAt.ToString("d MMMM yyyy", Turkish)} · {post.Category}",
+                Meta = $"{post.PublishedAt.ToString("d MMMM yyyy", Dates)} · {post.Category}",
                 ImageUrl = post.ImageUrl,
                 Date = post.PublishedAt,
-                Text = string.IsNullOrWhiteSpace(post.Summary) ? content : post.Summary,
-                NTitle = SearchText.Normalize(post.Title),
-                NTags = SearchText.Normalize($"blog yazı {post.Category} {post.Author}"),
-                NSummary = SearchText.Normalize(post.Summary),
+                Text = string.IsNullOrWhiteSpace(summary) ? content : summary,
+                NTitle = SearchText.Normalize(title),
+                NTags = SearchText.Normalize($"blog yazı post {post.Category} {post.Author} {OtherTitle(post.Title, title)}"),
+                NSummary = SearchText.Normalize(summary),
                 NBody = SearchText.Normalize(Cap(content))
             });
         }
@@ -315,20 +331,25 @@ public class SearchService : ISearchService
         foreach (var item in await _repository.GetMenuAsync())
         {
             var price = item.Price is decimal p ? p.ToString(p % 1 == 0 ? "C0" : "C2", Turkish) : null;
-            var meta = string.Join(" · ", new[] { item.CategoryName, item.IsAvailable ? price : "Bugün yok" }.Where(x => !string.IsNullOrEmpty(x)));
-            var text = string.Join(" · ", new[] { item.Description, item.Ingredients }.Where(x => !string.IsNullOrWhiteSpace(x)));
+            var name = ContentLang.Pick(item.Name, item.NameEn);
+            var categoryName = ContentLang.Pick(item.CategoryName, item.CategoryNameEn);
+            var itemDescription = ContentLang.PickOptional(item.Description, item.DescriptionEn);
+            var ingredients = ContentLang.PickOptional(item.Ingredients, item.IngredientsEn);
+            var unavailable = ContentLang.IsEnglish ? "Not available today" : "Bugün yok";
+            var meta = string.Join(" · ", new[] { categoryName, item.IsAvailable ? price : unavailable }.Where(x => !string.IsNullOrEmpty(x)));
+            var text = string.Join(" · ", new[] { itemDescription, ingredients }.Where(x => !string.IsNullOrWhiteSpace(x)));
 
             entries.Add(new Entry
             {
                 Kind = SearchKind.Menu,
-                Title = item.Name,
-                Url = "/menu#" + MenuText.Anchor(item.CategoryName, item.CategoryId),
+                Title = name,
+                Url = "/menu#" + MenuText.Anchor(categoryName, item.CategoryId),
                 Meta = meta,
                 Text = text,
-                NTitle = SearchText.Normalize(item.Name),
-                NTags = SearchText.Normalize($"menü vegan food yemek kafe {item.CategoryName}"),
-                NSummary = SearchText.Normalize(item.Description),
-                NBody = SearchText.Normalize(item.Ingredients)
+                NTitle = SearchText.Normalize(name),
+                NTags = SearchText.Normalize($"menü menu vegan food yemek kafe {item.CategoryName} {categoryName} {OtherTitle(item.Name, name)}"),
+                NSummary = SearchText.Normalize(itemDescription),
+                NBody = SearchText.Normalize(ingredients)
             });
         }
 
@@ -352,11 +373,14 @@ public class SearchService : ISearchService
     private static string? Meta(DateTime? start, string? location, bool cancelled)
     {
         var parts = new List<string>();
-        if (cancelled) parts.Add("İptal edildi");
-        if (start is DateTime s) parts.Add(s.ToString("d MMMM yyyy, HH:mm", Turkish));
+        if (cancelled) parts.Add(ContentLang.IsEnglish ? "Cancelled" : "İptal edildi");
+        if (start is DateTime s) parts.Add(s.ToString("d MMMM yyyy, HH:mm", Dates));
         if (!string.IsNullOrWhiteSpace(location)) parts.Add(location!);
         return parts.Count == 0 ? null : string.Join(" · ", parts);
     }
+
+    /// <summary>EN dizininde Türkçe başlık da aranabilsin (etiketlere eklenir).</summary>
+    private static string OtherTitle(string turkish, string shown) => shown == turkish ? "" : turkish;
 
     private static string Cap(string text) => text.Length > 6000 ? text[..6000] : text;
 

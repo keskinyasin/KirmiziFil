@@ -8,6 +8,10 @@ public class MenuCategory : BaseEntity
     /// <summary>Başlığın altında kısa not, örn. "Her gün taze, mevsim sebzeleriyle".</summary>
     public string? Note { get; set; }
 
+    public string? NameEn { get; set; }
+
+    public string? NoteEn { get; set; }
+
     /// <summary>Renk: red, green, yellow, blue, petrol, cream.</summary>
     public string Color { get; set; } = "green";
 
@@ -32,6 +36,12 @@ public class MenuItem : BaseEntity
 
     /// <summary>İçindekiler, örn. "Kırmızı mercimek, havuç, soğan, kimyon".</summary>
     public string? Ingredients { get; set; }
+
+    public string? NameEn { get; set; }
+
+    public string? DescriptionEn { get; set; }
+
+    public string? IngredientsEn { get; set; }
 
     /// <summary>Boşsa fiyat yazılmaz.</summary>
     public decimal? Price { get; set; }

@@ -105,8 +105,12 @@ public class EventFormModel
         ? ParticipationType.None
         : UnlimitedCapacity ? ParticipationType.Rsvp : ParticipationType.Registration;
 
+    /// <summary>İngilizce metinler (sitede EN seçilince; boşsa Türkçesi görünür).</summary>
+    public EnglishTextDto English { get; set; } = new();
+
     public static EventFormModel FromDto(EventEditDto dto) => new()
     {
+        English = dto.English ?? new EnglishTextDto(),
         Title = dto.Title,
         Slug = dto.Slug,
         Category = dto.Category,
@@ -128,6 +132,7 @@ public class EventFormModel
 
     public EventEditDto ToDto() => new()
     {
+        English = English,
         Title = Title,
         Slug = Slug,
         Category = Category,

@@ -102,6 +102,14 @@ public class BlogPostFormModel
     [Display(Name = "Yayın tarihi")]
     public DateTime? PublishedAt { get; set; }
 
+    [StringLength(200, ErrorMessage = "En fazla {1} karakter.")]
+    public string? TitleEn { get; set; }
+
+    [StringLength(500, ErrorMessage = "En fazla {1} karakter.")]
+    public string? SummaryEn { get; set; }
+
+    public string? ContentEn { get; set; }
+
     public static BlogPostFormModel FromDto(BlogPostEditDto dto) => new()
     {
         Title = dto.Title,
@@ -113,7 +121,10 @@ public class BlogPostFormModel
         ImageContain = dto.ImageContain,
         ImageFocus = dto.ImageFocus,
         Content = dto.Content,
-        PublishedAt = dto.PublishedAt
+        PublishedAt = dto.PublishedAt,
+        TitleEn = dto.TitleEn,
+        SummaryEn = dto.SummaryEn,
+        ContentEn = dto.ContentEn
     };
 
     public BlogPostEditDto ToDto() => new()
@@ -127,6 +138,9 @@ public class BlogPostFormModel
         ImageContain = ImageContain,
         ImageFocus = ImageFocus,
         Content = Content,
-        PublishedAt = PublishedAt
+        PublishedAt = PublishedAt,
+        TitleEn = TitleEn,
+        SummaryEn = SummaryEn,
+        ContentEn = ContentEn
     };
 }

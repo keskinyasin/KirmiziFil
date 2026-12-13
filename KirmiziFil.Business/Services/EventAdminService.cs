@@ -32,6 +32,7 @@ public class EventAdminService : IEventAdminService
             {
                 Id = e.Id,
                 Title = e.Title,
+                HasEnglish = !string.IsNullOrWhiteSpace(e.TitleEn),
                 Slug = e.Slug,
                 Category = e.Category,
                 ImageUrl = e.ImageUrl,
@@ -84,7 +85,14 @@ public class EventAdminService : IEventAdminService
                 ImageContain = e.ImageContain,
                 ImageFocus = e.ImageFocus,
                 MinParticipants = e.MinParticipants,
-                DecisionHoursBefore = e.DecisionHoursBefore
+                DecisionHoursBefore = e.DecisionHoursBefore,
+                English = new EnglishTextDto
+                {
+                    Title = e.TitleEn,
+                    Summary = e.SummaryEn,
+                    Description = e.DescriptionEn,
+                    Location = e.LocationEn
+                }
             }
         };
     }
@@ -276,6 +284,13 @@ public class EventAdminService : IEventAdminService
         e.EndDate = dto.EndDate;
         e.Location = Clean(dto.Location);
         e.Price = dto.Price;
+
+        // İngilizce metinler (boşsa sitede Türkçesi görünür)
+        var en = dto.English ?? new EnglishTextDto();
+        e.TitleEn = Clip(en.Title, 150);
+        e.SummaryEn = Clip(en.Summary, 300);
+        e.DescriptionEn = Clean(en.Description);
+        e.LocationEn = Clip(en.Location, 200);
         e.Participation = dto.Participation;
         e.Capacity = capacity;
         CoverImage.Apply(e, dto.ImageUrl, dto.ImageContain, dto.ImageFocus);
@@ -333,4 +348,6 @@ public class EventAdminService : IEventAdminService
     }
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private static string? Clip(string? value, int max) => Clean(value) is { } v && v.Length > max ? v[..max] : Clean(value);
 }

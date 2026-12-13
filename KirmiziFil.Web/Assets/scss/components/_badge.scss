@@ -37,3 +37,17 @@
     color: $color-primary;
     border: 1px solid $color-primary;
 }
+
+/* İçeriğin İngilizcesi yok: "In Turkish" notu (_TurkishOnlyNote) */
+.lang-note {
+    display: inline-block;
+    margin-top: 0.35rem;
+    padding: 0.1rem 0.5rem;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.5;
+    opacity: 0.75;
+}

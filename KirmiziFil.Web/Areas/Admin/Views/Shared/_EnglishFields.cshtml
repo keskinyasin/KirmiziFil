@@ -1,0 +1,58 @@
+﻿@model EnglishFieldsViewModel
+@*
+    Formun "English" bölümü: sitede EN seçilince görünen metinler. "Türkçeden çevir" düğmesi Türkçe alanları
+    DeepL ile çevirip boş İngilizce alanlara yazar (admin/translate.js). Boş bırakılan alanda sitede Türkçesi görünür.
+*@
+<details class="admin-card admin-english" open="@Model.HasEnglish" data-english>
+    <summary class="admin-english__summary">
+        <span class="admin-english__title">English</span>
+        @if (Model.HasEnglish)
+        {
+            <span class="admin-badge admin-badge--success">Hazır</span>
+        }
+        else
+        {
+            <span class="admin-badge admin-badge--muted">EN eksik</span>
+        }
+        <span class="admin-english__hint">Sitede EN seçilince görünür. Boş bırakılan alanda Türkçesi görünür.</span>
+    </summary>
+
+    <div class="admin-english__actions">
+        <button type="button" class="btn btn--outline btn--sm" data-translate>Türkçeden çevir</button>
+        <span class="admin-hint" data-translate-status role="status" aria-live="polite"></span>
+    </div>
+
+    @foreach (var f in Model.Fields)
+    {
+        <div class="form__group">
+            <label class="form__label" for="@f.Id">@f.Label</label>
+            @if (f.Multiline)
+            {
+                <textarea class="form__textarea" id="@f.Id" name="@f.Name" rows="@f.Rows" maxlength="@f.MaxLength"
+                          placeholder="@f.Placeholder" data-translate-from="@("#" + f.SourceId)" lang="en">@f.Value</textarea>
+            }
+            else
+            {
+                <input class="form__input" id="@f.Id" name="@f.Name" value="@f.Value" maxlength="@f.MaxLength"
+                       placeholder="@f.Placeholder" data-translate-from="@("#" + f.SourceId)" lang="en" />
+            }
+        </div>
+    }
+
+    @if (Model.HasRichContent)
+    {
+        <div class="form__group">
+            <span class="form__label" id="content-en-label">Content</span>
+            <div class="admin-editor__box">
+                <div id="editor-en" aria-labelledby="content-en-label" lang="en"
+                     data-translate-from="#editor" data-translate-html>@Html.Raw(Model.RichContentHtml)</div>
+            </div>
+            <input type="hidden" name="Form.ContentEn" id="content-input-en" />
+        </div>
+    }
+
+    @if (Model.Note is not null)
+    {
+        <p class="admin-hint">@Model.Note</p>
+    }
+</details>

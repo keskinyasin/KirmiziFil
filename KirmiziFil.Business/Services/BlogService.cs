@@ -62,7 +62,7 @@ public partial class BlogService : IBlogService
             return null;
         }
 
-        var html = BlogContentSanitizer.Sanitize(post.Content);
+        var html = BlogContentSanitizer.Sanitize(KirmiziFil.Business.Localization.ContentLang.Pick(post.Content, post.ContentEn));
         var dto = post.ToDetailDto(html, CalculateReadingMinutes(html));
 
         return dto;

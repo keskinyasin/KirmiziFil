@@ -17,4 +17,7 @@ public class BlogPostDto
     public string? ImageFocus { get; set; }
     public DateTime? PublishedAt { get; set; }
     public DateTime CreatedAt { get; set; }
+
+    /// <summary>Sitede EN seçili ama İngilizcesi yazılmamış: Türkçe gösteriliyor.</summary>
+    public bool IsTurkishOnly { get; set; }
 }

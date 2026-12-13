@@ -71,6 +71,21 @@
 
         </div>
 
+        @{
+            var en = Model.Form.English;
+            var englishModel = new EnglishFieldsViewModel
+            {
+                Fields = new List<EnglishField>
+                {
+                    new("Form.English.Title", "Title", "Form_Title", en.Title, 150, Placeholder: "E.g. Vegan Brunch"),
+                    new("Form.English.Summary", "Summary", "Form_Summary", en.Summary, 300, Rows: 2),
+                    new("Form.English.Description", "Description", "Form_Description", en.Description, 6000, Rows: 8),
+                    new("Form.English.Location", "Location", "Form_Location", en.Location, 200)
+                }
+            };
+        }
+        <partial name="_EnglishFields" model="englishModel" />
+
         <div class="admin-card">
 
             <h2 class="admin-card__title">Tarih ve yer</h2>
