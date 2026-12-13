@@ -1,4 +1,5 @@
-﻿using KirmiziFil.Dto;
+﻿using KirmiziFil.Business.Localization;
+using KirmiziFil.Dto;
 using KirmiziFil.Entities;
 
 namespace KirmiziFil.Business.Mapping;
@@ -11,14 +12,15 @@ public static class DtoMapper
         return new EventDto
         {
             Id = entity.Id,
-            Title = entity.Title,
+            Title = ContentLang.Pick(entity.Title, entity.TitleEn),
             Slug = entity.Slug,
             Category = entity.Category,
-            Summary = entity.Summary,
-            Description = entity.Description,
+            Summary = ContentLang.Pick(entity.Summary, entity.SummaryEn),
+            Description = ContentLang.PickOptional(entity.Description, entity.DescriptionEn),
             StartDate = entity.StartDate,
             EndDate = entity.EndDate,
-            Location = entity.Location,
+            Location = ContentLang.PickOptional(entity.Location, entity.LocationEn),
+            IsTurkishOnly = ContentLang.IsMissing(entity.TitleEn),
             Price = entity.Price,
             Participation = entity.Participation,
             Capacity = entity.Capacity,
@@ -36,12 +38,13 @@ public static class DtoMapper
         return new WorkshopDto
         {
             Id = entity.Id,
-            Title = entity.Title,
+            Title = ContentLang.Pick(entity.Title, entity.TitleEn),
             Slug = entity.Slug,
-            Summary = entity.Summary,
-            Description = entity.Description,
+            Summary = ContentLang.Pick(entity.Summary, entity.SummaryEn),
+            Description = ContentLang.Pick(entity.Description, entity.DescriptionEn),
             Instructor = entity.Instructor,
-            Location = entity.Location,
+            Location = ContentLang.PickOptional(entity.Location, entity.LocationEn),
+            IsTurkishOnly = ContentLang.IsMissing(entity.TitleEn),
             Price = entity.Price,
             Capacity = entity.Capacity,
             ImageUrl = entity.ImageUrl,
@@ -49,17 +52,17 @@ public static class DtoMapper
             ImageFocus = entity.ImageFocus,
             Sessions = entity.Sessions
                 .OrderBy(s => s.StartDate)
-                .Select(s => new WorkshopSessionDto { Id = s.Id, StartDate = s.StartDate, EndDate = s.EndDate, Topic = s.Topic })
+                .Select(s => new WorkshopSessionDto { Id = s.Id, StartDate = s.StartDate, EndDate = s.EndDate, Topic = ContentLang.PickOptional(s.Topic, s.TopicEn) })
                 .ToList(),
             ConfirmedCount = confirmedCount,
             IsRegistrationOpen = isRegistrationOpen,
             IsCancelled = entity.CancelledAt is not null,
             Kind = entity.Kind,
             Level = entity.Level,
-            AgeGroup = entity.AgeGroup,
-            Prerequisites = entity.Prerequisites,
+            AgeGroup = ContentLang.PickOptional(entity.AgeGroup, entity.AgeGroupEn),
+            Prerequisites = ContentLang.PickOptional(entity.Prerequisites, entity.PrerequisitesEn),
             InstallmentCount = entity.InstallmentCount,
-            PricingNote = entity.PricingNote
+            PricingNote = ContentLang.PickOptional(entity.PricingNote, entity.PricingNoteEn)
         };
     }
 
@@ -79,9 +82,10 @@ public static class DtoMapper
     private static T Fill<T>(BlogPost entity, T dto) where T : BlogPostDto
     {
         dto.Id = entity.Id;
-        dto.Title = entity.Title;
+        dto.Title = ContentLang.Pick(entity.Title, entity.TitleEn);
         dto.Slug = entity.Slug;
-        dto.Summary = entity.Summary;
+        dto.Summary = ContentLang.Pick(entity.Summary, entity.SummaryEn);
+        dto.IsTurkishOnly = ContentLang.IsMissing(entity.TitleEn);
         dto.Category = entity.Category;
         dto.Author = entity.Author;
         dto.ImageUrl = entity.ImageUrl;

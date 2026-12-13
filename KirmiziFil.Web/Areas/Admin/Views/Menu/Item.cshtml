@@ -74,6 +74,20 @@
         Bugün var (işaretsizse sitede “bugün yok” görünür)
     </label>
 
+    @{
+        var englishModel = new EnglishFieldsViewModel
+        {
+            Fields = new List<EnglishField>
+            {
+                new("Form.NameEn", "Name", "i-name", Model.Form.NameEn, 100, Placeholder: "Red lentil soup"),
+                new("Form.DescriptionEn", "Description", "i-desc", Model.Form.DescriptionEn, 300, Rows: 2),
+                new("Form.IngredientsEn", "Ingredients", "i-ing", Model.Form.IngredientsEn, 300, Rows: 2)
+            },
+            Note = "Etiketler (vegan, glutensiz…) sitede otomatik İngilizce görünür."
+        };
+    }
+    <partial name="_EnglishFields" model="englishModel" />
+
     <div class="menu-form__buttons">
         <button type="submit" class="btn btn--primary btn--sm">Kaydet</button>
         <a href="/admin/menu" class="btn btn--text btn--sm">Vazgeç</a>

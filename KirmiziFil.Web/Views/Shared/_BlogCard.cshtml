@@ -16,9 +16,13 @@
 
     <div class="blog-card__body">
 
-        <h3 class="blog-card__title">
+        <h3 class="blog-card__title" lang="@(Model.IsTurkishOnly ? "tr" : null)">
             <a href="@Model.Url">@Model.Title</a>
         </h3>
+        @if (Model.IsTurkishOnly)
+        {
+            <partial name="_TurkishOnlyNote" />
+        }
 
         <p class="blog-card__summary">@Model.Summary</p>
 

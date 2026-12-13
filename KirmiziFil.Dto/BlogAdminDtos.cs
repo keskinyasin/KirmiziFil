@@ -17,6 +17,9 @@ public class BlogPostAdminListItemDto
     /// <summary>Bu kullanıcı yazıyı açıp düzenleyebilir mi?</summary>
     public bool CanEdit { get; set; }
 
+    /// <summary>İngilizce başlığı yazılmış mı (listede "EN eksik" rozeti).</summary>
+    public bool HasEnglish { get; set; }
+
     public bool IsLive => State == ContentState.Published;
 }
 
@@ -44,6 +47,13 @@ public class BlogPostEditDto
 
     /// <summary>Yayın tarihi. Boşsa yayınlanırken şimdiki zaman. İleri bir tarih yazıyı zamanlar.</summary>
     public DateTime? PublishedAt { get; set; }
+
+    /// <summary>İngilizce sürüm (boş alanlarda sitede Türkçesi görünür).</summary>
+    public string? TitleEn { get; set; }
+    public string? SummaryEn { get; set; }
+
+    /// <summary>İngilizce içerik HTML'i; kaydedilirken temizlenir.</summary>
+    public string? ContentEn { get; set; }
 }
 
 /// <summary>Düzenleme ekranı için yazı + durum bilgisi.</summary>

@@ -27,7 +27,11 @@
         <div class="listing-detail__top @(e.Cover is not null ? "listing-detail__top--media" : "")">
 
             <header class="listing-detail__header">
-                <h1 class="listing-detail__title">@e.Title</h1>
+                <h1 class="listing-detail__title" lang="@(e.IsTurkishOnly ? "tr" : null)">@e.Title</h1>
+                @if (e.IsTurkishOnly)
+                {
+                    <partial name="_TurkishOnlyNote" />
+                }
                 <p class="listing-detail__summary">@e.Summary</p>
             </header>
 

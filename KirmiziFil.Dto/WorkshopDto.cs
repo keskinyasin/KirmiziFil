@@ -39,6 +39,9 @@ public class WorkshopDto
     public string? Prerequisites { get; set; }
     public int? InstallmentCount { get; set; }
     public string? PricingNote { get; set; }
+
+    /// <summary>Sitede EN seçili ama İngilizcesi yazılmamış: Türkçe gösteriliyor.</summary>
+    public bool IsTurkishOnly { get; set; }
 }
 
 public class WorkshopSessionDto
@@ -51,4 +54,7 @@ public class WorkshopSessionDto
 
     /// <summary>Kurslarda dersin konusu.</summary>
     public string? Topic { get; set; }
+
+    /// <summary>Konunun İngilizcesi (yalnızca panel düzenleme formunda).</summary>
+    public string? TopicEn { get; set; }
 }

@@ -128,8 +128,12 @@ public class WorkshopFormModel
 
     public List<SessionFormModel> Sessions { get; set; } = new();
 
+    /// <summary>İngilizce metinler (sitede EN seçilince; boşsa Türkçesi görünür).</summary>
+    public EnglishTextDto English { get; set; } = new();
+
     public static WorkshopFormModel FromDto(WorkshopEditDto dto) => new()
     {
+        English = dto.English ?? new EnglishTextDto(),
         Title = dto.Title,
         Slug = dto.Slug,
         Summary = dto.Summary,
@@ -152,12 +156,13 @@ public class WorkshopFormModel
         CertificateEnabled = dto.CertificateEnabled,
         CertificateMinAttendance = dto.CertificateMinAttendance ?? 80,
         Sessions = dto.Sessions
-            .Select(s => new SessionFormModel { Id = s.Id, StartDate = s.StartDate, EndDate = s.EndDate, Topic = s.Topic })
+            .Select(s => new SessionFormModel { Id = s.Id, StartDate = s.StartDate, EndDate = s.EndDate, Topic = s.Topic, TopicEn = s.TopicEn })
             .ToList()
     };
 
     public WorkshopEditDto ToDto() => new()
     {
+        English = English,
         Title = Title,
         Slug = Slug,
         Summary = Summary,
@@ -185,7 +190,8 @@ public class WorkshopFormModel
                 Id = s.Id,
                 StartDate = s.StartDate!.Value,
                 EndDate = s.EndDate ?? s.StartDate!.Value,
-                Topic = s.Topic
+                Topic = s.Topic,
+                TopicEn = s.TopicEn
             })
             .ToList()
     };
@@ -202,4 +208,8 @@ public class SessionFormModel
     /// <summary>Kurslarda dersin konusu.</summary>
     [StringLength(200, ErrorMessage = "Ders konusu en fazla {1} karakter.")]
     public string? Topic { get; set; }
+
+    /// <summary>Ders konusunun İngilizcesi.</summary>
+    [StringLength(200, ErrorMessage = "Ders konusu en fazla {1} karakter.")]
+    public string? TopicEn { get; set; }
 }

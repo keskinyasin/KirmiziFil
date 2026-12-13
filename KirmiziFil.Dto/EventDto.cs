@@ -33,4 +33,7 @@ public class EventDto
 
     /// <summary>İptal edildiyse sitede "İptal edildi" görünür, kayıt kapanır.</summary>
     public bool IsCancelled { get; set; }
+
+    /// <summary>Sitede EN seçili ama İngilizcesi yazılmamış: Türkçe gösteriliyor.</summary>
+    public bool IsTurkishOnly { get; set; }
 }

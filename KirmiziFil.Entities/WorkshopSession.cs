@@ -14,4 +14,7 @@ public class WorkshopSession
 
     /// <summary>Kurslarda bu derste işlenecek konu (ders programı).</summary>
     public string? Topic { get; set; }
+
+    /// <summary>Konunun İngilizcesi.</summary>
+    public string? TopicEn { get; set; }
 }

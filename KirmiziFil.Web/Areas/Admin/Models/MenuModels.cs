@@ -18,10 +18,17 @@ public class MenuCategoryFormModel
 
     public bool IsVisible { get; set; } = true;
 
-    public MenuCategoryEditDto ToDto() => new() { Name = Name, Note = Note, Color = Color, IsVisible = IsVisible };
+    [StringLength(60, ErrorMessage = "En fazla {1} karakter.")]
+    public string? NameEn { get; set; }
+
+    [StringLength(200, ErrorMessage = "En fazla {1} karakter.")]
+    public string? NoteEn { get; set; }
+
+    public MenuCategoryEditDto ToDto() =>
+        new() { Name = Name, Note = Note, Color = Color, IsVisible = IsVisible, NameEn = NameEn, NoteEn = NoteEn };
 
     public static MenuCategoryFormModel FromDto(MenuCategoryDto c) =>
-        new() { Name = c.Name, Note = c.Note, Color = c.Color, IsVisible = c.IsVisible };
+        new() { Name = c.Name, Note = c.Note, Color = c.Color, IsVisible = c.IsVisible, NameEn = c.NameEn, NoteEn = c.NoteEn };
 }
 
 public class MenuCategoryEditViewModel
@@ -54,6 +61,15 @@ public class MenuItemFormModel
 
     public bool IsAvailable { get; set; } = true;
 
+    [StringLength(100, ErrorMessage = "En fazla {1} karakter.")]
+    public string? NameEn { get; set; }
+
+    [StringLength(300, ErrorMessage = "En fazla {1} karakter.")]
+    public string? DescriptionEn { get; set; }
+
+    [StringLength(300, ErrorMessage = "En fazla {1} karakter.")]
+    public string? IngredientsEn { get; set; }
+
     public bool TryParsePrice(out decimal? price)
     {
         price = null;
@@ -82,7 +98,10 @@ public class MenuItemFormModel
         Ingredients = Ingredients,
         Price = price,
         Tags = Tags.Aggregate(MenuTags.None, (all, t) => all | t),
-        IsAvailable = IsAvailable
+        IsAvailable = IsAvailable,
+        NameEn = NameEn,
+        DescriptionEn = DescriptionEn,
+        IngredientsEn = IngredientsEn
     };
 
     public static MenuItemFormModel FromDto(MenuItemDto i) => new()
@@ -93,7 +112,10 @@ public class MenuItemFormModel
         Ingredients = i.Ingredients,
         Price = i.Price?.ToString("0.##", CultureInfo.GetCultureInfo("tr-TR")),
         Tags = MenuTagInfo.All.Where(t => i.Tags.HasFlag(t.Tag)).Select(t => t.Tag).ToList(),
-        IsAvailable = i.IsAvailable
+        IsAvailable = i.IsAvailable,
+        NameEn = i.NameEn,
+        DescriptionEn = i.DescriptionEn,
+        IngredientsEn = i.IngredientsEn
     };
 }
 

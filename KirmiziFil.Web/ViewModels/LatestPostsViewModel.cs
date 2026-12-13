@@ -34,6 +34,9 @@ public class BlogPostItem
     public string? ImageUrl { get; set; }
     public CoverImageViewModel? Cover { get; set; }
 
+    /// <summary>Sitede EN seçili ama İngilizcesi yazılmamış: Türkçe metin "Türkçe" notuyla gösterilir.</summary>
+    public bool IsTurkishOnly { get; set; }
+
     public static BlogPostItem FromDto(BlogPostDto entity)
     {
         var publishedAt = entity.PublishedAt ?? entity.CreatedAt;
@@ -41,6 +44,7 @@ public class BlogPostItem
         return new BlogPostItem
         {
             Title = entity.Title,
+            IsTurkishOnly = entity.IsTurkishOnly,
             Summary = entity.Summary,
             Category = entity.Category,
             Color = CategoryColors.GetValueOrDefault(entity.Category, "red"),

@@ -4458,3 +4458,57 @@ ol.meeting-decision-list > li {
         font-weight: $font-bold;
     }
 }
+
+/* ---------- İngilizce alanlar (_EnglishFields) ---------- */
+
+.admin-english {
+    border-left: 4px solid $blue-500;
+}
+
+.admin-english__summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-4 $space-8;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+        display: none;
+    }
+
+    &::before {
+        content: "▸";
+        color: $blue-700;
+        transition: transform 0.15s;
+    }
+
+    [open] > &::before {
+        transform: rotate(90deg);
+    }
+}
+
+.admin-english__title {
+    font-family: $font-heading;
+    font-size: $text-lg;
+    font-weight: 800;
+}
+
+.admin-english__hint {
+    flex-basis: 100%;
+    font-size: $text-sm;
+    color: $color-text-muted;
+}
+
+.admin-english__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-8 $space-12;
+    margin: $space-12 0;
+}
+
+.admin-badge--en-missing {
+    background-color: $blue-50;
+    color: $blue-800;
+}

@@ -20,7 +20,8 @@ public class SearchRepository : ISearchRepository
                 w.Id, w.Kind, w.Title, w.Slug, w.Summary, w.Description, w.Instructor, w.Location, w.ImageUrl,
                 w.Sessions.Min(s => (DateTime?)s.StartDate),
                 w.Sessions.Max(s => (DateTime?)s.EndDate),
-                w.CancelledAt != null))
+                w.CancelledAt != null,
+                w.TitleEn, w.SummaryEn, w.DescriptionEn, w.LocationEn))
             .ToListAsync();
     }
 
@@ -30,7 +31,8 @@ public class SearchRepository : ISearchRepository
             .Where(e => e.IsPublished)
             .Select(e => new SearchEventRow(
                 e.Id, e.Title, e.Slug, e.Category, e.Summary, e.Description, e.Location, e.ImageUrl,
-                e.StartDate, e.EndDate, e.CancelledAt != null))
+                e.StartDate, e.EndDate, e.CancelledAt != null,
+                e.TitleEn, e.SummaryEn, e.DescriptionEn, e.LocationEn))
             .ToListAsync();
     }
 
@@ -38,7 +40,8 @@ public class SearchRepository : ISearchRepository
     {
         return _context.BlogPosts.AsNoTracking()
             .Where(b => b.IsPublished && b.PublishedAt != null && b.PublishedAt <= now)
-            .Select(b => new SearchPostRow(b.Title, b.Slug, b.Summary, b.Content, b.Category, b.Author, b.ImageUrl, b.PublishedAt!.Value))
+            .Select(b => new SearchPostRow(b.Title, b.Slug, b.Summary, b.Content, b.Category, b.Author, b.ImageUrl, b.PublishedAt!.Value,
+                b.TitleEn, b.SummaryEn, b.ContentEn))
             .ToListAsync();
     }
 
@@ -47,7 +50,8 @@ public class SearchRepository : ISearchRepository
         return _context.MenuItems.AsNoTracking()
             .Where(i => i.Category!.IsVisible)
             .OrderBy(i => i.Category!.SortOrder).ThenBy(i => i.SortOrder)
-            .Select(i => new SearchMenuRow(i.CategoryId, i.Category!.Name, i.Name, i.Description, i.Ingredients, i.Price, i.IsAvailable))
+            .Select(i => new SearchMenuRow(i.CategoryId, i.Category!.Name, i.Name, i.Description, i.Ingredients, i.Price, i.IsAvailable,
+                i.Category!.NameEn, i.NameEn, i.DescriptionEn, i.IngredientsEn))
             .ToListAsync();
     }
 

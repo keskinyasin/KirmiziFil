@@ -7,6 +7,9 @@ namespace KirmiziFil.Dto;
 public class WorkshopAdminListItemDto
 {
     public int Id { get; set; }
+    /// <summary>İngilizce başlığı yazılmış mı (listede "EN eksik" işareti).</summary>
+    public bool HasEnglish { get; set; }
+
     public string Title { get; set; } = "";
     public string Slug { get; set; } = "";
     public string? ImageUrl { get; set; }
@@ -66,6 +69,9 @@ public class WorkshopEditDto
 
     /// <summary>Başlangıçtan kaç saat önce karar verilecek.</summary>
     public int? DecisionHoursBefore { get; set; }
+
+    /// <summary>İngilizce metinler (sitede EN seçilince; boşsa Türkçesi görünür).</summary>
+    public EnglishTextDto English { get; set; } = new();
 }
 
 public class WorkshopEditorDto
@@ -85,6 +91,9 @@ public class WorkshopEditorDto
 public class EventAdminListItemDto
 {
     public int Id { get; set; }
+    /// <summary>İngilizce başlığı yazılmış mı (listede "EN eksik" işareti).</summary>
+    public bool HasEnglish { get; set; }
+
     public string Title { get; set; } = "";
     public string Slug { get; set; } = "";
     public string Category { get; set; } = "";
@@ -127,6 +136,9 @@ public class EventEditDto
 
     /// <summary>Başlangıçtan kaç saat önce karar verilecek.</summary>
     public int? DecisionHoursBefore { get; set; }
+
+    /// <summary>İngilizce metinler (sitede EN seçilince; boşsa Türkçesi görünür).</summary>
+    public EnglishTextDto English { get; set; } = new();
 }
 
 public class EventEditorDto
@@ -139,4 +151,21 @@ public class EventEditorDto
     public bool CanEdit { get; set; }
     public int Confirmed { get; set; }
     public int Waitlisted { get; set; }
+}
+
+/// <summary>Atölye/kurs/etkinliğin İngilizce metinleri.</summary>
+public class EnglishTextDto
+{
+    public string? Title { get; set; }
+    public string? Summary { get; set; }
+    public string? Description { get; set; }
+    public string? Location { get; set; }
+
+    // Yalnızca kurslarda
+    public string? AgeGroup { get; set; }
+    public string? Prerequisites { get; set; }
+    public string? PricingNote { get; set; }
+
+    /// <summary>İngilizcesi yazılmış mı (listede "EN eksik" işareti için).</summary>
+    public bool HasTitle => !string.IsNullOrWhiteSpace(Title);
 }

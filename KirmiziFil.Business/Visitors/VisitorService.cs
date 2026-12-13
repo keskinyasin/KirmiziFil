@@ -1,4 +1,5 @@
 ﻿using System.Security.Cryptography;
+using KirmiziFil.Business.Localization;
 using KirmiziFil.Business.Notifications;
 using KirmiziFil.Business.Services;
 using KirmiziFil.DataAccess.Repositories;
@@ -66,9 +67,9 @@ public class VisitorService : IVisitorService
                 RegistrationId = r.Id,
                 ActivityId = w.Id,
                 IsCourse = w.Kind == WorkshopKind.Course,
-                Title = w.Title,
+                Title = ContentLang.Pick(w.Title, w.TitleEn),
                 PublicPath = ActivityKinds.PublicPath(w.Kind, w.Slug),
-                Location = w.Location,
+                Location = ContentLang.PickOptional(w.Location, w.LocationEn),
                 StartsAt = sessions.FirstOrDefault()?.StartDate,
                 EndsAt = sessions.LastOrDefault()?.EndDate,
                 NextSessionAt = sessions.FirstOrDefault(s => s.StartDate > now)?.StartDate,
@@ -88,9 +89,9 @@ public class VisitorService : IVisitorService
                 Target = RegistrationTarget.Event,
                 RegistrationId = r.Id,
                 ActivityId = e.Id,
-                Title = e.Title,
+                Title = ContentLang.Pick(e.Title, e.TitleEn),
                 PublicPath = "/etkinlikler/" + e.Slug,
-                Location = e.Location,
+                Location = ContentLang.PickOptional(e.Location, e.LocationEn),
                 StartsAt = e.StartDate,
                 EndsAt = e.EndDate ?? e.StartDate,
                 SessionCount = 1,

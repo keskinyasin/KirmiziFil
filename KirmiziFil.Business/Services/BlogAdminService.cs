@@ -38,7 +38,8 @@ public partial class BlogAdminService : IBlogAdminService
             PublishedAt = p.PublishedAt,
             CreatedAt = p.CreatedAt,
             SubmittedAt = p.SubmittedAt,
-            CanEdit = CanEdit(p, actor)
+            CanEdit = CanEdit(p, actor),
+            HasEnglish = !string.IsNullOrWhiteSpace(p.TitleEn)
         }).ToList();
     }
 
@@ -69,7 +70,10 @@ public partial class BlogAdminService : IBlogAdminService
                 ImageContain = post.ImageContain,
                 ImageFocus = post.ImageFocus,
                 Content = BlogContentSanitizer.Sanitize(post.Content),
-                PublishedAt = post.PublishedAt
+                PublishedAt = post.PublishedAt,
+                TitleEn = post.TitleEn,
+                SummaryEn = post.SummaryEn,
+                ContentEn = post.ContentEn is null ? null : BlogContentSanitizer.Sanitize(post.ContentEn)
             }
         };
     }
@@ -177,6 +181,12 @@ public partial class BlogAdminService : IBlogAdminService
         return null;
     }
 
+    private static string? Optional(string? value, int max)
+    {
+        var text = (value ?? "").Trim();
+        return text.Length == 0 ? null : text.Length > max ? text[..max] : text;
+    }
+
     /// <summary>Formdaki metin alanlarını yazıya uygular; hata varsa mesajını döner.</summary>
     private async Task<string?> ApplyContentAsync(BlogPost post, BlogPostEditDto dto, int? id)
     {
@@ -203,6 +213,13 @@ public partial class BlogAdminService : IBlogAdminService
         post.Author = dto.Author.Trim();
         CoverImage.Apply(post, dto.ImageUrl, dto.ImageContain, dto.ImageFocus);
         post.Content = content;
+
+        // İngilizce sürüm isteğe bağlı: boş bırakılan alanda sitede Türkçesi görünür
+        post.TitleEn = Optional(dto.TitleEn, 200);
+        post.SummaryEn = Optional(dto.SummaryEn, 500);
+        var contentEn = BlogContentSanitizer.Sanitize(dto.ContentEn ?? "");
+        var plainEn = WebUtility.HtmlDecode(TagPattern().Replace(contentEn, "")).Trim();
+        post.ContentEn = plainEn.Length == 0 && !contentEn.Contains("<img", StringComparison.OrdinalIgnoreCase) ? null : contentEn;
 
         return null;
     }
