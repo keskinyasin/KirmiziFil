@@ -13,6 +13,8 @@
 
   <ItemGroup>
     <!-- Blog içeriğindeki HTML'i temizler: yalnızca izin verilen biçimler kalır -->
+    <PackageReference Include="ClosedXML" Version="0.104.2" />
+    <PackageReference Include="Google.Apis.Sheets.v4" Version="1.*" />
     <PackageReference Include="HtmlSanitizer" Version="11.0.74" />
     <!-- Telefon/bilgisayar bildirimleri (Web Push, VAPID) -->
     <PackageReference Include="Lib.Net.Http.WebPush" Version="3.3.1" />

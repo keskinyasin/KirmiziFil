@@ -1,0 +1,96 @@
+﻿@model CashSettingsViewModel
+
+@{
+    ViewData["Title"] = "Kasa ayarları";
+    var groups = new[] { (CashEntryType.Income, "Gelir kategorileri"), (CashEntryType.Expense, "Gider kategorileri") };
+}
+
+<div class="admin-header">
+    <p><a href="/admin/kasa" class="admin-back">← Kasa</a></p>
+    <h1 class="admin-header__title">Kasa ayarları</h1>
+    <p class="admin-header__text">Paylar ve devir yalnızca yöneticilere görünür. Değişiklik açık dönemlere uygulanır; kapatılmış dönemlerin payları değişmez.</p>
+</div>
+
+<form method="post" action="/admin/kasa/ayarlar" asp-antiforgery="true" class="admin-card cash-settings" novalidate>
+    <div asp-validation-summary="ModelOnly" class="form-alert form-alert--error"></div>
+
+    <h2 class="admin-card__title">Haftalık devir</h2>
+    <div class="form__group cash-settings__carry">
+        <label class="form__label" for="s-carry">Her dönem sonunda kasada kalacak tutar (₺)</label>
+        <input class="form__input" id="s-carry" name="devir" value="@Model.DefaultCarryOver" inputmode="decimal" />
+        <span class="admin-hint">Yeni açılan dönemlere uygulanır. Bir dönemin devrini o dönemin sayfasından ayrıca değiştirebilirsin.</span>
+    </div>
+
+    <h2 class="admin-card__title">Pay alanlar</h2>
+    <p class="admin-hint">Paylaştırılacak tutar = açılış + gelir − gider − devir. Bahşiş kasaya girmez, kendi oranıyla bölünür. Her sütunun toplamı %100 olmalı.</p>
+
+    <table class="cash-table cash-settings__people">
+        <thead><tr><th>Ad</th><th>Gelirden %</th><th>Bahşişten %</th></tr></thead>
+        <tbody>
+            @for (var i = 0; i < Model.Rows.Count; i++)
+            {
+                var row = Model.Rows[i];
+                <tr>
+                    <td><input class="form__input" name="rows[@i].Name" value="@row.Name" maxlength="60" placeholder="Ad" aria-label="Ad" /></td>
+                    <td><input class="form__input" name="rows[@i].IncomePercent" value="@row.IncomePercent" inputmode="decimal" placeholder="0" aria-label="Gelirden yüzde" /></td>
+                    <td><input class="form__input" name="rows[@i].TipPercent" value="@row.TipPercent" inputmode="decimal" placeholder="0" aria-label="Bahşişten yüzde" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <p class="admin-hint">Birini çıkarmak için adını sil.</p>
+
+    <button type="submit" class="btn btn--primary btn--sm">Kaydet</button>
+</form>
+
+<section class="admin-card" id="kategoriler">
+    <h2 class="admin-card__title">Kategoriler</h2>
+    <p class="admin-hint">Kayıt eklerken isteğe bağlı seçilir; istatistikte “en çok ne kazandırıyor” buradan çıkar. Kullanılan kategoriyi silmek yerine arşivle.</p>
+
+    @foreach (var (type, title) in groups)
+    {
+        <h3 class="cash-settings__group">@title</h3>
+        <ul class="cash-categories">
+            @foreach (var c in Model.Settings.Categories.Where(c => c.Type == type))
+            {
+                <li class="@(c.IsArchived ? "cash-categories__item is-archived" : "cash-categories__item")">
+                    <form method="post" action="/admin/kasa/ayarlar/kategori" asp-antiforgery="true" class="cash-categories__form">
+                        <input type="hidden" name="id" value="@c.Id" />
+                        <input type="hidden" name="tur" value="@c.Type" />
+                        <input class="form__input" name="ad" value="@c.Name" maxlength="60" aria-label="Kategori adı" />
+                        <label class="form__check">
+                            <input type="checkbox" name="arsiv" value="true" checked="@c.IsArchived" />
+                            <input type="hidden" name="arsiv" value="false" />
+                            Arşiv
+                        </label>
+                        <button type="submit" class="btn btn--text btn--sm">Kaydet</button>
+                    </form>
+                </li>
+            }
+            <li class="cash-categories__item">
+                <form method="post" action="/admin/kasa/ayarlar/kategori" asp-antiforgery="true" class="cash-categories__form">
+                    <input type="hidden" name="tur" value="@type" />
+                    <input class="form__input" name="ad" maxlength="60" placeholder="Yeni kategori" aria-label="Yeni kategori adı" />
+                    <button type="submit" class="btn btn--outline btn--sm">+ Ekle</button>
+                </form>
+            </li>
+        </ul>
+    }
+</section>
+
+<section class="admin-card">
+    <h2 class="admin-card__title">Google tablo</h2>
+    <p class="admin-hint">
+        Kasada kaydedilen her değişiklik Drive'daki tablonun o haftasının sayfasına yazılır (Tarih, Açıklama, Gelir, Bahşiş, Gider).
+        Sağdaki özet ve formüller tablonun kendisinde hesaplanır. Tabloya elle kayıt girme: site o haftanın satırlarını her kaydette yeniden yazar.
+    </p>
+    <form method="post" action="/admin/kasa/drive?tumu=true" asp-antiforgery="true"
+          onsubmit="return confirm('Bütün dönemler Google tabloya yeniden yazılsın mı? Tablodaki kayıt satırları sitedekilerle değişir.')">
+        <button type="submit" class="btn btn--outline btn--sm">Bütün dönemleri tabloya gönder</button>
+    </form>
+</section>
+
+<p class="admin-hint cash-foot">
+    <a href="/admin/kasa/ice-aktar">Excel'den içe aktar</a> ·
+    Kimlerin kasayı göreceğini <a href="/admin/kullanicilar">Kullanıcılar</a> sayfasındaki “Kasa – okuma / yazma” izinleriyle seçersin.
+</p>

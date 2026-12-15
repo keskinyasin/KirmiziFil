@@ -42,6 +42,8 @@
     if (Allowed(EditorPermissions.Events)) newLinks.Add(("/admin/etkinlikler/yeni", "Yeni etkinlik"));
     if (Allowed(EditorPermissions.Menu)) newLinks.Add(("/admin/menu/yemek/yeni", "Menüye yemek"));
     if (Allowed(EditorPermissions.Meetings)) newLinks.Add(("/admin/toplantilar/yeni", "Toplantı notu"));
+    if (Allowed(EditorPermissions.CashWrite)) newLinks.Add(("/admin/kasa#ekle", "💰 Kasaya gelir / gider"));
+    if (Allowed(EditorPermissions.CashWrite)) newLinks.Add(("/admin/kasa/toplu", "💰 Kasa: haftalık giriş"));
     if (Allowed(EditorPermissions.Workshops) || Allowed(EditorPermissions.Courses) || Allowed(EditorPermissions.Events) || Allowed(EditorPermissions.Meetings))
     {
         newLinks.Add(("/admin/takvim", "📅 Takvimde gün seçerek"));
@@ -125,6 +127,10 @@
                             <span class="admin-nav__count admin-nav__count--danger" title="Durumu belli olmayan karar">@unclearDecisions</span>
                         }
                     </a>
+                }
+                @if (User.CanAny(EditorPermissionSets.Cash))
+                {
+                    <a href="/admin/kasa" class="admin-nav__link @Active("Cash")">Kasa</a>
                 }
                 @if (isAdmin)
                 {

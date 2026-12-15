@@ -1,0 +1,148 @@
+﻿@model CashStatsViewModel
+
+@{
+    ViewData["Title"] = "Kasa istatistiği";
+    var s = Model.Stats;
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    var monthMax = s.Months.Count == 0 ? 1 : Math.Max(1, s.Months.Max(m => Math.Max(m.Income, m.Expense)));
+    string H(decimal v) => (v * 100 / monthMax).ToString("0.#", inv);
+}
+
+<div class="admin-header admin-header--actions">
+    <div>
+        <p><a href="/admin/kasa" class="admin-back">← Kasa</a></p>
+        <h1 class="admin-header__title">Kasa istatistiği</h1>
+        <p class="admin-header__text">@s.From.ToString("d MMMM yyyy", tr) – @s.To.ToString("d MMMM yyyy", tr) · @s.EntryCount kayıt</p>
+    </div>
+    <div class="admin-header__buttons">
+        <a href="/admin/kasa/indir?baslangic=@s.From.ToString("yyyy-MM-dd")&bitis=@s.To.ToString("yyyy-MM-dd")" class="btn btn--outline btn--sm">Bu aralığı Excel indir</a>
+    </div>
+</div>
+
+<nav class="admin-tabs" aria-label="Aralık">
+    @foreach (var (key, name) in CashStatsViewModel.Ranges)
+    {
+        <a href="/admin/kasa/istatistik?aralik=@key" class="admin-tabs__tab @(key == Model.Range ? "admin-tabs__tab--active" : "")">@name</a>
+    }
+</nav>
+
+<section class="admin-card">
+    <dl class="admin-stats">
+        <div><dt>Gelir</dt><dd class="cash-text--income">@CashFormat.Money(s.Income)</dd></div>
+        <div><dt>Gider</dt><dd class="cash-text--expense">@CashFormat.Money(s.Expense)</dd></div>
+        <div><dt>Gelir − gider</dt><dd>@CashFormat.Money(s.Net)</dd></div>
+        <div><dt>Bahşiş</dt><dd>@CashFormat.Money(s.Tips)</dd></div>
+    </dl>
+</section>
+
+@if (s.Months.Count > 0)
+{
+    <section class="admin-card">
+        <h2 class="admin-card__title">Aylara göre</h2>
+        <div class="cash-months" role="img" aria-label="@string.Join(", ", s.Months.Select(m => m.Month.ToString("MMMM", tr) + ": gelir " + CashFormat.Money(m.Income) + ", gider " + CashFormat.Money(m.Expense)))">
+            @foreach (var m in s.Months)
+            {
+                <div class="cash-months__col">
+                    <div class="cash-months__bars">
+                        <span class="cash-months__bar cash-months__bar--income" style="@("height: " + H(m.Income) + "%")" title="Gelir @CashFormat.Money(m.Income)"></span>
+                        <span class="cash-months__bar cash-months__bar--expense" style="@("height: " + H(m.Expense) + "%")" title="Gider @CashFormat.Money(m.Expense)"></span>
+                    </div>
+                    <span class="cash-months__label">@m.Month.ToString("MMM yy", tr)</span>
+                </div>
+            }
+        </div>
+        <div class="admin-chart__legend">
+            <span class="cash-key cash-key--income">Gelir</span>
+            <span class="cash-key cash-key--expense">Gider</span>
+        </div>
+        <table class="cash-table">
+            <thead><tr><th>Ay</th><th>Gelir</th><th>Gider</th><th>Fark</th><th>Bahşiş</th></tr></thead>
+            <tbody>
+                @foreach (var m in s.Months)
+                {
+                    <tr>
+                        <td>@m.Month.ToString("MMMM yyyy", tr)</td>
+                        <td>@CashFormat.Money(m.Income)</td>
+                        <td>@CashFormat.Money(m.Expense)</td>
+                        <td><strong>@CashFormat.Money(m.Net)</strong></td>
+                        <td>@CashFormat.Money(m.Tips)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+}
+
+<div class="cash-columns">
+    <section class="admin-card">
+        <h2 class="admin-card__title">Gelir · kategoriler</h2>
+        <partial name="_MoneyBars" model="s.IncomeByCategory" view-data='new ViewDataDictionary(ViewData) { ["Color"] = "#4F8065" }' />
+    </section>
+    <section class="admin-card">
+        <h2 class="admin-card__title">Gider · kategoriler</h2>
+        <partial name="_MoneyBars" model="s.ExpenseByCategory" view-data='new ViewDataDictionary(ViewData) { ["Color"] = "#C0392B" }' />
+    </section>
+</div>
+
+<section class="admin-card">
+    <h2 class="admin-card__title">En çok gelir getiren kalemler</h2>
+    <p class="admin-hint">Açıklamaya göre (“Çay”, “çay” aynı sayılır).</p>
+    <partial name="_MoneyBars" model="s.TopIncomeItems" view-data='new ViewDataDictionary(ViewData) { ["Color"] = "#4F8065" }' />
+</section>
+
+@if (Model.IsAdmin && s.ShareTotals.Count > 0)
+{
+    <section class="admin-card">
+        <h2 class="admin-card__title">Kişi başına toplam pay</h2>
+        <p class="admin-hint">Bu aralıktaki dönemlerin payları (gelirden + bahşişten). Yalnızca yöneticiler görür.</p>
+        <partial name="_MoneyBars" model="s.ShareTotals" />
+    </section>
+}
+
+<section class="admin-card">
+    <h2 class="admin-card__title">Dönemler</h2>
+    @if (s.Periods.Count == 0)
+    {
+        <p class="admin-hint">Bu aralıkta dönem yok.</p>
+    }
+    else
+    {
+        <div class="cash-table-wrap">
+            <table class="cash-table">
+                <thead>
+                    <tr>
+                        <th>Dönem</th><th>Gelir</th><th>Gider</th><th>Kasadaki para</th><th>Paylaştırılacak</th><th>Bahşiş</th>
+                        @if (Model.IsAdmin)
+                        {
+                            foreach (var name in s.Periods.SelectMany(x => x.Shares).Select(x => x.Name).Distinct())
+                            {
+                                <th>@name</th>
+                            }
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in s.Periods.AsEnumerable().Reverse())
+                    {
+                        <tr>
+                            <td><a href="/admin/kasa?donem=@p.Id">@p.Label</a>@(p.IsClosed ? "" : " · açık")</td>
+                            <td>@CashFormat.Money(p.Income)</td>
+                            <td>@CashFormat.Money(p.Expense)</td>
+                            <td>@CashFormat.Money(p.CashInBox)</td>
+                            <td>@CashFormat.Money(p.Distributable)</td>
+                            <td>@CashFormat.Money(p.Tips)</td>
+                            @if (Model.IsAdmin)
+                            {
+                                foreach (var name in s.Periods.SelectMany(x => x.Shares).Select(x => x.Name).Distinct())
+                                {
+                                    <td>@CashFormat.Money(p.Shares.FirstOrDefault(x => x.Name == name)?.Total ?? 0)</td>
+                                }
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

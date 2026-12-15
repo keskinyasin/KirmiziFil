@@ -62,6 +62,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICalendarRepository, CalendarRepository>();
         services.AddScoped<IStatsRepository, StatsRepository>();
         services.AddScoped<IMenuRepository, MenuRepository>();
+        services.AddScoped<ICashRepository, CashRepository>();
         services.AddScoped<IMeetingRepository, MeetingRepository>();
         services.AddScoped<ISearchRepository, SearchRepository>();
 
@@ -87,6 +88,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICalendarService, CalendarService>();
         services.AddScoped<IStatsService, StatsService>();
         services.AddScoped<IMenuService, MenuService>();
+        services.AddScoped<KirmiziFil.Business.Cash.ICashService, KirmiziFil.Business.Cash.CashService>();
+        services.AddScoped<KirmiziFil.Business.Cash.ICashExcelService, KirmiziFil.Business.Cash.CashExcelService>();
         services.AddScoped<IMeetingService, MeetingService>();
         services.AddScoped<ISearchService, SearchService>();
 

@@ -54,6 +54,15 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<int>, int>
 
     public DbSet<Meeting> Meetings => Set<Meeting>();
 
+    // Kasa (gelir-gider)
+    public DbSet<CashEntry> CashEntries => Set<CashEntry>();
+    public DbSet<CashCategory> CashCategories => Set<CashCategory>();
+    public DbSet<CashPeriod> CashPeriods => Set<CashPeriod>();
+    public DbSet<CashPeriodShare> CashPeriodShares => Set<CashPeriodShare>();
+    public DbSet<CashShareholder> CashShareholders => Set<CashShareholder>();
+    public DbSet<CashSettings> CashSettingsRows => Set<CashSettings>();
+    public DbSet<CashLog> CashLogs => Set<CashLog>();
+
     public DbSet<MeetingParticipant> MeetingParticipants => Set<MeetingParticipant>();
 
     public DbSet<MeetingDecision> MeetingDecisions => Set<MeetingDecision>();

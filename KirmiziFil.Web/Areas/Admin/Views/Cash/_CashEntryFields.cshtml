@@ -1,0 +1,66 @@
+﻿@model CashEntryFieldsViewModel
+@*
+    Kasa kaydı alanları (hızlı ekleme ve düzenleme). Kategori listesi seçilen türe göre süzülür (admin/cash.js).
+*@
+@{
+    var f = Model.Form;
+    var types = new[] { (CashEntryType.Income, "Gelir", "+"), (CashEntryType.Expense, "Gider", "−"), (CashEntryType.Tip, "Bahşiş", "♥") };
+}
+
+<fieldset class="cash-types" data-cash-types>
+    <legend class="visually-hidden">Tür</legend>
+    @foreach (var (type, name, sign) in types)
+    {
+        var id = "type-" + type;
+        <input type="radio" class="cash-types__input" id="@id" name="Form.Type" value="@type" checked="@(f.Type == type)" />
+        <label class="cash-types__label cash-types__label--@type.ToString().ToLowerInvariant()" for="@id">
+            <span aria-hidden="true">@sign</span> @name
+        </label>
+    }
+</fieldset>
+
+<div class="cash-fields">
+    <div class="form__group cash-fields__amount">
+        <label class="form__label" for="cash-amount">Tutar (₺)</label>
+        <input class="form__input cash-amount" id="cash-amount" name="Form.Amount" value="@f.Amount"
+               inputmode="decimal" autocomplete="off" maxlength="20" placeholder="0" required />
+        <span asp-validation-for="Form.Amount" class="form__error"></span>
+    </div>
+
+    <div class="form__group cash-fields__date">
+        <label class="form__label" for="cash-date">Tarih</label>
+        <input class="form__input" id="cash-date" type="date" name="Form.Date" value="@f.Date.ToString("yyyy-MM-dd")"
+               min="@(Model.MinDate?.ToString("yyyy-MM-dd"))" max="@((Model.MaxDate ?? DateTime.Today.AddDays(1)).ToString("yyyy-MM-dd"))" required />
+    </div>
+
+    <div class="form__group cash-fields__desc">
+        <label class="form__label" for="cash-desc">Açıklama</label>
+        <input class="form__input" id="cash-desc" name="Form.Description" value="@f.Description" maxlength="200"
+               list="cash-suggestions" autocomplete="off" placeholder="Çay, Market, Thai night…" />
+        @if (Model.Suggestions.Count > 0)
+        {
+            <datalist id="cash-suggestions">
+                @foreach (var s in Model.Suggestions)
+                {
+                    <option value="@s"></option>
+                }
+            </datalist>
+        }
+    </div>
+
+    <div class="form__group cash-fields__category" data-cash-category-group>
+        <label class="form__label" for="cash-category">Kategori <small>(isteğe bağlı)</small></label>
+        <select class="form__select" id="cash-category" name="Form.CategoryId" data-cash-category>
+            <option value="">—</option>
+            @foreach (var c in Model.Categories.Where(c => !c.IsArchived || c.Id == f.CategoryId))
+            {
+                <option value="@c.Id" data-type="@c.Type" selected="@(c.Id == f.CategoryId)">@c.Name</option>
+            }
+        </select>
+    </div>
+</div>
+
+<details class="cash-note" open="@(!string.IsNullOrWhiteSpace(f.Note))">
+    <summary>Not ekle</summary>
+    <textarea class="form__textarea" name="Form.Note" rows="2" maxlength="500" placeholder="Örn. fiş Fedo'da, IBAN ile geldi…">@f.Note</textarea>
+</details>
