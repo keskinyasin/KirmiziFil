@@ -1,0 +1,49 @@
+﻿@model CashEntryEditViewModel
+
+@{
+    ViewData["Title"] = "Kaydı düzenle";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var e = Model.Entry;
+    var back = Model.PeriodId is int pid ? $"/admin/kasa?donem={pid}#kayit-{Model.Id}" : "/admin/kasa";
+    var fields = new CashEntryFieldsViewModel { Form = Model.Form, Categories = Model.Categories };
+}
+
+<div class="admin-header">
+    <p><a href="@back" class="admin-back">← Kasa</a></p>
+    <h1 class="admin-header__title">@e.Description</h1>
+    <p class="admin-header__text">
+        @CashFormat.TypeName(e.Type) · @CashFormat.Money(e.Amount) · @e.Date.ToString("d MMMM yyyy", tr)<br />
+        <small>
+            Ekleyen: @e.CreatedBy, @e.CreatedAt.ToString("d MMM HH:mm", tr)
+            @if (e.UpdatedBy is not null && e.UpdatedAt is DateTime u)
+            {
+                <text> · son düzelten: @e.UpdatedBy, @u.ToString("d MMM HH:mm", tr)</text>
+            }
+        </small>
+    </p>
+</div>
+
+@if (!Model.CanEdit)
+{
+    <p class="form-alert form-alert--info">Bu kaydın dönemi kapatıldı ya da kasaya yazma iznin yok; değişiklik için yöneticiye yaz.</p>
+}
+else
+{
+    <form method="post" action="/admin/kasa/kayit/@Model.Id" asp-antiforgery="true" class="admin-card cash-add" novalidate data-cash-form>
+        <div asp-validation-summary="ModelOnly" class="form-alert form-alert--error"></div>
+        <partial name="_CashEntryFields" model="fields" />
+        <div class="cash-add__buttons">
+            <button type="submit" class="btn btn--primary">Kaydet</button>
+            <a href="@back" class="btn btn--text">Vazgeç</a>
+        </div>
+    </form>
+
+    <form method="post" action="/admin/kasa/kayit/@(Model.Id)/sil" asp-antiforgery="true" class="admin-danger"
+          onsubmit="return confirm('Bu kayıt silinsin mi? Değişiklik geçmişine yazılır.')">
+        <button type="submit" class="btn btn--text btn--sm">Kaydı sil</button>
+    </form>
+}
+
+@section Scripts {
+    <script src="~/js/admin/cash.js" asp-append-version="true"></script>
+}

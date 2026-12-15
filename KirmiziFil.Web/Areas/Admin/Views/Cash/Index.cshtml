@@ -1,0 +1,311 @@
+﻿@model CashIndexViewModel
+
+@{
+    var cashPage = Model.Page;
+    var p = cashPage.Period;
+    ViewData["Title"] = "Kasa";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var maxDate = p.EndDate < DateTime.Today.AddDays(1) ? p.EndDate : DateTime.Today.AddDays(1);
+    var fields = new CashEntryFieldsViewModel
+    {
+        Form = Model.Form,
+        Categories = cashPage.Categories,
+        Suggestions = cashPage.RecentDescriptions,
+        MinDate = p.StartDate,
+        MaxDate = maxDate
+    };
+    var days = cashPage.Entries.GroupBy(e => e.Date.Date).OrderByDescending(g => g.Key).ToList();
+    string Meta(CashEntryDto e) => CashFormat.TypeName(e.Type)
+        + (e.CategoryName is null ? "" : " · " + e.CategoryName)
+        + " · " + e.CreatedBy
+        + (e.UpdatedBy is null ? "" : " (düzeltti: " + e.UpdatedBy + ")");
+    string Signed(CashEntryDto e) => (e.Type == CashEntryType.Expense ? "− " : "+ ") + CashFormat.Money(e.Amount);
+}
+
+<div class="admin-header admin-header--actions cash-head">
+    <div>
+        <h1 class="admin-header__title">Kasa</h1>
+        <p class="admin-header__text">
+            <strong>@p.Label</strong>
+            @if (p.IsCurrent)
+            {
+                <span class="admin-badge admin-badge--accent">bu hafta</span>
+            }
+            @if (p.IsClosed)
+            {
+                <span class="admin-badge admin-badge--muted" title="@(p.ClosedAt is DateTime ca ? ca.ToString("d MMMM HH:mm", tr) + " · " + p.ClosedBy : "")">kapalı</span>
+            }
+            else
+            {
+                <span class="admin-badge admin-badge--success">açık</span>
+            }
+        </p>
+    </div>
+    <div class="admin-header__buttons">
+        @if (cashPage.CanEdit)
+        {
+            <a href="/admin/kasa/toplu?donem=@p.Id" class="btn btn--primary btn--sm">Haftalık giriş</a>
+        }
+        <a href="/admin/kasa/indir?donem=@p.Id" class="btn btn--outline btn--sm" title="@("Yalnızca " + p.Label)">@(p.IsCurrent ? "Bu haftanın Excel'i" : "Bu dönemin Excel'i")</a>
+        <button type="button" class="btn btn--outline btn--sm" data-cash-share="/admin/kasa/indir?donem=@p.Id"
+                data-cash-share-title="@("Kırmızı Fil kasa · " + p.Label)" hidden>Excel'i paylaş</button>
+        <a href="/admin/kasa/istatistik" class="btn btn--outline btn--sm">İstatistik</a>
+        @if (Model.IsAdmin)
+        {
+            <a href="/admin/kasa/ayarlar" class="btn btn--text btn--sm">Ayarlar</a>
+        }
+    </div>
+</div>
+
+@if (Model.SheetEnabled && Model.SheetStatus is { } sheet && (Model.CanWrite || Model.IsAdmin))
+{
+    <div class="cash-sheet @(sheet.LastError is null ? "" : "cash-sheet--error")" role="status">
+        <span>
+            Google tablo:
+            @if (sheet.IsBusy)
+            {
+                <text>gönderiliyor…</text>
+            }
+            else if (sheet.LastError is not null)
+            {
+                <span><strong>gönderilemedi</strong> · @sheet.LastError</span>
+            }
+            else if (sheet.LastSuccessAt is DateTime ok)
+            {
+                <text>@ok.ToString("d MMM HH:mm", tr) güncellendi ✓</text>
+            }
+            else
+            {
+                <text>kayıt kaydedilince kendiliğinden güncellenir</text>
+            }
+        </span>
+        @if (Model.CanWrite)
+        {
+            <form method="post" action="/admin/kasa/drive?donem=@p.Id&tarih=@p.StartDate.ToString("yyyy-MM-dd")" asp-antiforgery="true">
+                <button type="submit" class="btn btn--text btn--sm">Şimdi gönder</button>
+            </form>
+        }
+    </div>
+}
+
+<nav class="cash-nav" aria-label="Dönemler">
+    @if (cashPage.PreviousId is int prev)
+    {
+        <a href="/admin/kasa?donem=@prev" class="btn btn--text btn--sm">← Önceki</a>
+    }
+    else
+    {
+        <span></span>
+    }
+    @if (!p.IsCurrent)
+    {
+        <a href="/admin/kasa" class="btn btn--outline btn--sm">Bu hafta</a>
+    }
+    @if (cashPage.NextId is int next)
+    {
+        <a href="/admin/kasa?donem=@next" class="btn btn--text btn--sm">Sonraki →</a>
+    }
+    else
+    {
+        <span></span>
+    }
+</nav>
+
+@* ---------- Özet ---------- *@
+<section class="cash-summary" aria-label="Dönem özeti">
+    <div class="cash-summary__main">
+        <span>Kasadaki para</span>
+        <strong>@CashFormat.Money(p.CashInBox)</strong>
+        <small>açılış @CashFormat.Money(p.Opening) + gelir − gider</small>
+    </div>
+    <dl class="cash-summary__grid">
+        <div class="cash-summary__item cash-summary__item--income"><dt>Gelir</dt><dd>@CashFormat.Money(p.Income)</dd></div>
+        <div class="cash-summary__item cash-summary__item--expense"><dt>Gider</dt><dd>@CashFormat.Money(p.Expense)</dd></div>
+        <div class="cash-summary__item cash-summary__item--tip"><dt>Bahşiş <small>(kasaya girmez)</small></dt><dd>@CashFormat.Money(p.Tips)</dd></div>
+        <div class="cash-summary__item"><dt>Devir <small>(kasada kalır)</small></dt><dd>@CashFormat.Money(p.CarryOver)</dd></div>
+        <div class="cash-summary__item cash-summary__item--strong"><dt>Paylaştırılacak</dt><dd>@CashFormat.Money(p.Distributable)</dd></div>
+    </dl>
+    @if (p.Distributable < 0)
+    {
+        <p class="form-alert form-alert--error">Kasadaki para devir tutarından az: bu hafta paylaştırılacak para yok, eksik @CashFormat.Money(-p.Distributable).</p>
+    }
+</section>
+
+@* ---------- Hızlı ekleme ---------- *@
+@if (cashPage.CanEdit)
+{
+    <section class="admin-card cash-add" id="ekle">
+        <div class="cash-add__head">
+            <h2 class="admin-card__title">Kayıt ekle</h2>
+            <a href="/admin/kasa/toplu?donem=@p.Id" class="btn btn--text btn--sm">Birden çok satır: haftalık giriş →</a>
+        </div>
+        @if (p.IsClosed)
+        {
+            <p class="form-alert form-alert--info">Bu dönem kapalı; yönetici olduğun için yine de ekleyebilirsin.</p>
+        }
+        <form method="post" action="/admin/kasa/kayit?donem=@p.Id" asp-antiforgery="true" novalidate data-cash-form>
+            <div asp-validation-summary="ModelOnly" class="form-alert form-alert--error"></div>
+            <partial name="_CashEntryFields" model="fields" />
+            <button type="submit" class="btn btn--primary cash-add__submit">Ekle</button>
+        </form>
+    </section>
+}
+else if (Model.CanWrite && p.IsClosed)
+{
+    <p class="form-alert form-alert--info">Bu dönem kapatıldı. Bir düzeltme gerekiyorsa yöneticiye yaz.</p>
+}
+
+@* ---------- Pay dağılımı ve dönem işlemleri (yönetici) ---------- *@
+@if (Model.IsAdmin)
+{
+    <section class="admin-card cash-shares">
+        <h2 class="admin-card__title">Pay dağılımı</h2>
+        @if (p.Shares.Count == 0)
+        {
+            <p class="admin-hint">Pay alan kimse tanımlı değil. <a href="/admin/kasa/ayarlar">Ayarlardan</a> kişileri ve oranları ekle.</p>
+        }
+        else
+        {
+            <table class="cash-table">
+                <thead>
+                    <tr><th>Kişi</th><th>Gelirden</th><th>Bahşişten</th><th>Toplam</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in p.Shares)
+                    {
+                        <tr>
+                            <td>@s.Name</td>
+                            <td>@CashFormat.Money(s.FromIncome) <small>@CashFormat.Percent(s.IncomeShare)</small></td>
+                            <td>@CashFormat.Money(s.FromTips) <small>@CashFormat.Percent(s.TipShare)</small></td>
+                            <td><strong>@CashFormat.Money(s.Total)</strong></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <p class="admin-hint">@(p.IsClosed ? "Kapatıldığı günkü oranlarla." : "Güncel oranlarla; dönem kapatılınca oranlar sabitlenir.")</p>
+        }
+
+        <div class="cash-shares__actions">
+            @if (p.IsClosed)
+            {
+                <form method="post" action="/admin/kasa/donem/@(p.Id)/ac" asp-antiforgery="true"
+                      onsubmit="return confirm('Dönem yeniden açılsın mı? Kasa izni olan editörler kayıtları yeniden değiştirebilir.')">
+                    <button type="submit" class="btn btn--outline btn--sm">Dönemi yeniden aç</button>
+                </form>
+            }
+            else
+            {
+                <form method="post" action="/admin/kasa/donem/@(p.Id)/kapat" asp-antiforgery="true"
+                      onsubmit="return confirm('Dönem kapatılsın mı? Paylar bu oranlarla sabitlenir; editörler artık değiştiremez.')">
+                    <button type="submit" class="btn btn--primary btn--sm">Dönemi kapat</button>
+                </form>
+            }
+        </div>
+
+        <details class="cash-period-settings">
+            <summary>Devir, açılış ve not</summary>
+            <form method="post" action="/admin/kasa/donem/@p.Id" asp-antiforgery="true" class="cash-period-settings__form">
+                <div class="form__group">
+                    <label class="form__label" for="p-carry">Devir (kasada kalacak)</label>
+                    <input class="form__input" id="p-carry" name="devir" value="@CashFormat.Input(p.CarryOver)" inputmode="decimal" />
+                </div>
+                <div class="form__group">
+                    <label class="form__label" for="p-open">Açılış <small>(boş: önceki dönemin devri)</small></label>
+                    <input class="form__input" id="p-open" name="acilis" inputmode="decimal" placeholder="@CashFormat.Input(p.Opening)" />
+                </div>
+                <div class="form__group">
+                    <label class="form__label" for="p-note">Not</label>
+                    <input class="form__input" id="p-note" name="not" value="@p.Note" maxlength="500" />
+                </div>
+                <button type="submit" class="btn btn--outline btn--sm">Kaydet</button>
+            </form>
+        </details>
+    </section>
+}
+
+@* ---------- Kayıtlar ---------- *@
+<section class="admin-card cash-list" id="kayitlar">
+    <h2 class="admin-card__title">Kayıtlar <small>(@cashPage.Entries.Count)</small></h2>
+
+    @if (cashPage.Entries.Count == 0)
+    {
+        <p class="admin-hint">Bu dönemde henüz kayıt yok.</p>
+    }
+
+    @foreach (var day in days)
+    {
+        var dayIncome = day.Where(e => e.Type == CashEntryType.Income).Sum(e => e.Amount);
+        var dayExpense = day.Where(e => e.Type == CashEntryType.Expense).Sum(e => e.Amount);
+
+        <h3 class="cash-list__day">
+            @day.Key.ToString("d MMMM dddd", tr)
+            <small>+@CashFormat.Money(dayIncome) · −@CashFormat.Money(dayExpense)</small>
+        </h3>
+        <ul class="cash-list__items">
+            @foreach (var e in day)
+            {
+                var kind = e.Type.ToString().ToLowerInvariant();
+                <li class="cash-item cash-item--@kind" id="@("kayit-" + e.Id)">
+                    @if (cashPage.CanEdit)
+                    {
+                        <a href="/admin/kasa/kayit/@e.Id" class="cash-item__link">
+                            <span class="cash-item__text">
+                                <strong>@e.Description</strong>
+                                <small>@Meta(e)</small>
+                                @if (!string.IsNullOrWhiteSpace(e.Note))
+                                {
+                                    <small class="cash-item__note">@e.Note</small>
+                                }
+                            </span>
+                            <span class="cash-item__amount">@Signed(e)</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <div class="cash-item__link">
+                            <span class="cash-item__text">
+                                <strong>@e.Description</strong>
+                                <small>@Meta(e)</small>
+                                @if (!string.IsNullOrWhiteSpace(e.Note))
+                                {
+                                    <small class="cash-item__note">@e.Note</small>
+                                }
+                            </span>
+                            <span class="cash-item__amount">@Signed(e)</span>
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@if (Model.IsAdmin && cashPage.Logs.Count > 0)
+{
+    <details class="admin-card cash-log">
+        <summary class="admin-card__title">Değişiklik geçmişi (@cashPage.Logs.Count)</summary>
+        <ul>
+            @foreach (var log in cashPage.Logs)
+            {
+                <li><time>@log.At.ToString("d MMM HH:mm", tr)</time> <strong>@log.UserName</strong> @log.Action: @log.Summary</li>
+            }
+        </ul>
+    </details>
+}
+
+@if (Model.IsAdmin)
+{
+    <p class="admin-hint cash-foot">
+        <a href="/admin/kasa/indir">Tüm kasayı Excel olarak indir</a> ·
+        <a href="/admin/kasa/ice-aktar">Excel'den içe aktar</a>
+    </p>
+}
+else
+{
+    <p class="admin-hint cash-foot"><a href="/admin/kasa/indir">Tüm kasayı Excel olarak indir</a></p>
+}
+
+@section Scripts {
+    <script src="~/js/admin/cash.js" asp-append-version="true"></script>
+    <script src="~/js/admin/cash-share.js" asp-append-version="true"></script>
+}

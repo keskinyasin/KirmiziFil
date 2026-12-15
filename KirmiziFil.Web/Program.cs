@@ -43,6 +43,14 @@ builder.Services.Configure<KirmiziFil.Business.Translation.DeepLOptions>(builder
 builder.Services.AddHttpClient<KirmiziFil.Business.Translation.ITranslationService, KirmiziFil.Business.Translation.DeepLTranslationService>(client =>
     client.Timeout = TimeSpan.FromSeconds(30));
 
+// Kasa → Google E-Tablolar (tek yönlü; ayarlar User Secrets / ortam değişkeni GoogleSheets__…)
+builder.Services.Configure<KirmiziFil.Business.Cash.GoogleSheetsOptions>(builder.Configuration.GetSection("GoogleSheets"));
+builder.Services.AddSingleton<KirmiziFil.Business.Cash.CashSheetStatus>();
+builder.Services.AddSingleton<KirmiziFil.Business.Cash.CashSheetQueue>();
+builder.Services.AddSingleton<KirmiziFil.Business.Cash.ICashSheetQueue>(sp => sp.GetRequiredService<KirmiziFil.Business.Cash.CashSheetQueue>());
+builder.Services.AddScoped<KirmiziFil.Business.Cash.ICashSheetSync, KirmiziFil.Business.Cash.CashSheetSync>();
+builder.Services.AddHostedService<KirmiziFil.Business.Cash.CashSheetWorker>();
+
 // Panelden yüklenen görseller (wwwroot/uploads)
 builder.Services.AddSingleton<KirmiziFil.Web.Services.ImageStorage>();
 

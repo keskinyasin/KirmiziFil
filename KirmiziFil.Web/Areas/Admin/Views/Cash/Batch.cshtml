@@ -1,0 +1,101 @@
+﻿@model CashBatchViewModel
+
+@{
+    ViewData["Title"] = "Haftalık giriş";
+    var period = Model.Period;
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var maxDate = period.EndDate < DateTime.Today.AddDays(1) ? period.EndDate : DateTime.Today.AddDays(1);
+    var days = Enumerable.Range(0, (maxDate - period.StartDate).Days + 1).Select(i => period.StartDate.AddDays(i)).ToList();
+}
+
+<div class="admin-header">
+    <p><a href="/admin/kasa?donem=@period.Id" class="admin-back">← Kasa</a></p>
+    <h1 class="admin-header__title">Haftalık giriş</h1>
+    <p class="admin-header__text">
+        <strong>@period.Label</strong> · Excel'deki gibi satır satır yaz. Bir satıra hem gelir hem gider yazılabilir; ayrı kayıt olur.
+        Tarihi boş bırakılan satır üstteki satırın tarihini alır. Boş satırlar yok sayılır.
+    </p>
+</div>
+
+<form method="post" action="/admin/kasa/toplu?donem=@period.Id" asp-antiforgery="true" class="admin-card cash-batch" novalidate data-cash-batch>
+    <div asp-validation-summary="ModelOnly" class="form-alert form-alert--error"></div>
+
+    <div class="cash-batch__head" aria-hidden="true">
+        <span>Tarih</span><span>Açıklama</span><span>Gelir ₺</span><span>Bahşiş ₺</span><span>Gider ₺</span><span>Kategori</span>
+    </div>
+
+    <ol class="cash-batch__rows" data-cash-rows>
+        @for (var i = 0; i < Model.Rows.Count; i++)
+        {
+            var row = Model.Rows[i];
+            <li class="cash-batch__row" data-cash-row>
+                <label class="cash-batch__cell cash-batch__cell--date">
+                    <span class="cash-batch__label">Tarih</span>
+                    <select class="form__select" name="rows[@i].Date">
+                        <option value="">↑ aynı</option>
+                        @foreach (var d in days)
+                        {
+                            <option value="@d.ToString("yyyy-MM-dd")" selected="@(row.Date?.Date == d)">@d.ToString("d MMM ddd", tr)</option>
+                        }
+                    </select>
+                </label>
+                <label class="cash-batch__cell cash-batch__cell--desc">
+                    <span class="cash-batch__label">Açıklama</span>
+                    <input class="form__input" name="rows[@i].Description" value="@row.Description" maxlength="200" list="cash-suggestions" autocomplete="off" placeholder="Çay, Market…" />
+                </label>
+                <label class="cash-batch__cell cash-batch__cell--income">
+                    <span class="cash-batch__label">Gelir ₺</span>
+                    <input class="form__input" name="rows[@i].Income" value="@row.Income" inputmode="decimal" maxlength="20" autocomplete="off" />
+                </label>
+                <label class="cash-batch__cell cash-batch__cell--tip">
+                    <span class="cash-batch__label">Bahşiş ₺</span>
+                    <input class="form__input" name="rows[@i].Tip" value="@row.Tip" inputmode="decimal" maxlength="20" autocomplete="off" />
+                </label>
+                <label class="cash-batch__cell cash-batch__cell--expense">
+                    <span class="cash-batch__label">Gider ₺</span>
+                    <input class="form__input" name="rows[@i].Expense" value="@row.Expense" inputmode="decimal" maxlength="20" autocomplete="off" />
+                </label>
+                <label class="cash-batch__cell cash-batch__cell--category">
+                    <span class="cash-batch__label">Kategori</span>
+                    <select class="form__select" name="rows[@i].CategoryId">
+                        <option value="">—</option>
+                        <optgroup label="Gelir">
+                            @foreach (var c in Model.Categories.Where(c => c.Type == CashEntryType.Income && !c.IsArchived))
+                            {
+                                <option value="@c.Id" selected="@(row.CategoryId == c.Id)">@c.Name</option>
+                            }
+                        </optgroup>
+                        <optgroup label="Gider">
+                            @foreach (var c in Model.Categories.Where(c => c.Type == CashEntryType.Expense && !c.IsArchived))
+                            {
+                                <option value="@c.Id" selected="@(row.CategoryId == c.Id)">@c.Name</option>
+                            }
+                        </optgroup>
+                    </select>
+                </label>
+            </li>
+        }
+    </ol>
+
+    @if (Model.Suggestions.Count > 0)
+    {
+        <datalist id="cash-suggestions">
+            @foreach (var s in Model.Suggestions)
+            {
+                <option value="@s"></option>
+            }
+        </datalist>
+    }
+
+    <div class="cash-batch__totals" data-cash-totals aria-live="polite"></div>
+
+    <div class="cash-add__buttons">
+        <button type="button" class="btn btn--outline btn--sm" data-cash-more>+ 5 satır daha</button>
+        <button type="submit" class="btn btn--primary">Hepsini kaydet</button>
+        <a href="/admin/kasa?donem=@period.Id" class="btn btn--text">Vazgeç</a>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="~/js/admin/cash.js" asp-append-version="true"></script>
+}

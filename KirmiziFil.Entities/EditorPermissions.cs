@@ -29,7 +29,13 @@ public enum EditorPermissions
     Menu = 1024,
 
     /// <summary>Toplantı notlarını yazar, katılımcılara gönderir, görevleri takip eder.</summary>
-    Meetings = 2048
+    Meetings = 2048,
+
+    /// <summary>Kasa: gelir-gider kayıtlarını, dönem özetlerini ve kasa istatistiklerini görür, Excel indirir.</summary>
+    CashRead = 4096,
+
+    /// <summary>Kasa: gelir, gider ve bahşiş ekler, düzeltir (açık dönemlerde). Okumayı da kapsar.</summary>
+    CashWrite = 8192
 }
 
 public static class EditorPermissionSets
@@ -41,5 +47,8 @@ public static class EditorPermissionSets
 
     public const EditorPermissions All =
         Default | EditorPermissions.Courses | EditorPermissions.Repair | EditorPermissions.ShareEdit | EditorPermissions.SharePublish
-        | EditorPermissions.Menu | EditorPermissions.Meetings;
+        | EditorPermissions.Menu | EditorPermissions.Meetings | EditorPermissions.CashRead | EditorPermissions.CashWrite;
+
+    /// <summary>Kasayı görebilenler (okuma ya da yazma izni).</summary>
+    public const EditorPermissions Cash = EditorPermissions.CashRead | EditorPermissions.CashWrite;
 }

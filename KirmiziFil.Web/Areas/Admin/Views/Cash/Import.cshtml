@@ -1,0 +1,151 @@
+﻿@model CashImportViewModel
+
+@{
+    ViewData["Title"] = "Excel'den içe aktar";
+    var preview = Model.Preview;
+    var o = Model.Options;
+    var options = new[]
+    {
+        ("TipsFromIncome", o.TipsFromIncome, "Açıklamasında “bahşiş” geçen gelir satırlarını bahşiş say"),
+        ("GuessCategories", o.GuessCategories, "Açıklamadan kategori tahmin et (çay, kahve → Kafe satışı; market → Market / mutfak…)"),
+        ("ClosePastPeriods", o.ClosePastPeriods, "Geçmiş dönemleri kapalı olarak aktar (paylar o günkü oranlarla sabitlenir)"),
+        ("ApplySettings", o.ApplySettings, "Excel'deki pay oranlarını ve devir tutarını kasa ayarlarına yaz")
+    };
+}
+
+<div class="admin-header">
+    <p><a href="/admin/kasa" class="admin-back">← Kasa</a></p>
+    <h1 class="admin-header__title">Excel'den içe aktar</h1>
+    <p class="admin-header__text">
+        Haftalık sayfaları olan kasa tablosunu (Tarih, Açıklama, Gelir, Bahşiş, Gider) siteye aktarır.
+        Önce önizleme gösterilir; “Aktar”a basmadan hiçbir şey kaydedilmez.
+    </p>
+</div>
+
+<div asp-validation-summary="ModelOnly" class="form-alert form-alert--error"></div>
+
+@if (preview is null)
+{
+    <form method="post" action="/admin/kasa/ice-aktar" asp-antiforgery="true" enctype="multipart/form-data" class="admin-card cash-import">
+        <div class="form__group">
+            <label class="form__label" for="file">Excel dosyası (.xlsx)</label>
+            <input class="form__input" type="file" id="file" name="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required />
+        </div>
+        <fieldset class="form__group">
+            <legend class="form__label">Seçenekler</legend>
+            @foreach (var (name, value, text) in options)
+            {
+                <label class="form__check">
+                    <input type="checkbox" name="@("Options." + name)" value="true" checked="@value" />
+                    <input type="hidden" name="@("Options." + name)" value="false" />
+                    @text
+                </label>
+            }
+        </fieldset>
+        <button type="submit" class="btn btn--primary btn--sm">Önizle</button>
+    </form>
+}
+else
+{
+    <form method="post" action="/admin/kasa/ice-aktar/@Model.Token" asp-antiforgery="true" class="cash-import">
+
+        <section class="admin-card">
+            <h2 class="admin-card__title">Önizleme @(Model.FileName is null ? "" : "· " + Model.FileName)</h2>
+
+            @if (preview.Errors.Count > 0)
+            {
+                <div class="form-alert form-alert--error">
+                    <strong>Aktarılamaz:</strong>
+                    <ul>
+                        @foreach (var error in preview.Errors)
+                        {
+                            <li>@error</li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            <p>
+                <strong>@preview.Periods.Count dönem, @preview.TotalRows kayıt</strong>
+                @if (preview.CarryOver is decimal carry)
+                {
+                    <text> · devir @CashFormat.Money(carry)</text>
+                }
+                @if (preview.Shareholders.Count > 0)
+                {
+                    <text> · paylar: @string.Join(", ", preview.Shareholders.Select(s => s.Name + " " + CashFormat.Percent(s.IncomeShare) + " / bahşiş " + CashFormat.Percent(s.TipShare)))</text>
+                }
+            </p>
+
+            <div class="cash-table-wrap">
+                <table class="cash-table">
+                    <thead>
+                        <tr><th>Sayfa</th><th>Dönem</th><th>Kayıt</th><th>Gelir</th><th>Gider</th><th>Bahşiş</th><th>Kategorili</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in preview.Periods)
+                        {
+                            <tr>
+                                <td>@p.Sheet</td>
+                                <td>@p.Label</td>
+                                <td>@p.Count</td>
+                                <td>@CashFormat.Money(p.Income)</td>
+                                <td>@CashFormat.Money(p.Expense)</td>
+                                <td>@CashFormat.Money(p.Tips)</td>
+                                <td>@p.Categorized</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="2">Toplam</th>
+                            <th>@preview.TotalRows</th>
+                            <th>@CashFormat.Money(preview.Periods.Sum(p => p.Income))</th>
+                            <th>@CashFormat.Money(preview.Periods.Sum(p => p.Expense))</th>
+                            <th>@CashFormat.Money(preview.Periods.Sum(p => p.Tips))</th>
+                            <th>@preview.Periods.Sum(p => p.Categorized)</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+        @if (preview.Warnings.Count > 0)
+        {
+            <section class="admin-card">
+                <h2 class="admin-card__title">Dikkat edilecek satırlar (@preview.Warnings.Count)</h2>
+                <p class="admin-hint">Aktarılır ama kontrol etmek isteyebilirsin; aktardıktan sonra kasada düzeltebilirsin.</p>
+                <ul class="cash-warnings">
+                    @foreach (var w in preview.Warnings)
+                    {
+                        <li><span class="admin-badge admin-badge--muted">@w.Sheet · satır @w.Row</span> @w.Message</li>
+                    }
+                </ul>
+            </section>
+        }
+
+        <section class="admin-card">
+            <fieldset class="form__group">
+                <legend class="form__label">Seçenekler</legend>
+                @foreach (var (name, value, text) in options)
+                {
+                    <label class="form__check">
+                        <input type="checkbox" name="@("Options." + name)" value="true" checked="@value" />
+                        <input type="hidden" name="@("Options." + name)" value="false" />
+                        @text
+                    </label>
+                }
+            </fieldset>
+
+            <div class="cash-add__buttons">
+                <button type="submit" name="islem" value="onizle" class="btn btn--outline btn--sm">Seçeneklerle önizlemeyi yenile</button>
+                @if (preview.Errors.Count == 0 && preview.TotalRows > 0)
+                {
+                    <button type="submit" name="islem" value="aktar" class="btn btn--primary btn--sm"
+                            onclick="return confirm('@preview.Periods.Count dönem ve @preview.TotalRows kayıt kasaya aktarılsın mı?')">Aktar</button>
+                }
+                <a href="/admin/kasa/ice-aktar" class="btn btn--text btn--sm">Başka dosya seç</a>
+            </div>
+        </section>
+    </form>
+}
