@@ -353,6 +353,27 @@ public class SearchService : ISearchService
             });
         }
 
+        foreach (var item in await _repository.GetSecondHandAsync())
+        {
+            var title = ContentLang.Pick(item.Title, item.TitleEn);
+            var description = ContentLang.PickOptional(item.Description, item.DescriptionEn);
+            var price = item.Price is decimal p ? p.ToString(p % 1 == 0 ? "C0" : "C2", Turkish) : null;
+            var reserved = item.Status == SecondHandStatus.Reserved ? (ContentLang.IsEnglish ? "Reserved" : "Ayırtıldı") : null;
+
+            entries.Add(new Entry
+            {
+                Kind = SearchKind.SecondHand,
+                Title = title,
+                Url = "/ikinci-el#urun-" + item.Id,
+                Meta = string.Join(" · ", new[] { item.Category, item.Size, price, reserved }.Where(x => !string.IsNullOrWhiteSpace(x))),
+                ImageUrl = item.ImageUrl,
+                Text = description ?? "",
+                NTitle = SearchText.Normalize(title),
+                NTags = SearchText.Normalize($"ikinci el second hand {item.Category} {item.Size} {OtherTitle(item.Title, title)}"),
+                NSummary = SearchText.Normalize(description)
+            });
+        }
+
         foreach (var page in SitePages)
         {
             entries.Add(new Entry
@@ -398,6 +419,8 @@ public class SearchService : ISearchService
             "takvim program ajanda tarih bu hafta bu ay google takvim abone"),
         new("Vegan menü", "/menu", "Vegan Food: bitkisel menümüz; çorbalar, salatalar, ana yemekler, tatlılar, içecekler.",
             "menü vegan food bitkisel yemek kafe fiyat çorba salata tatlı içecek kahve çay alerjen"),
+        new("İkinci El", "/ikinci-el", "İkinci el vitrini: kıyafet, kitap, ev eşyası. Ayırtma, bağış ve takas günleri.",
+            "ikinci el second hand vintage kıyafet giysi kitap eşya bağış bağışla takas pazar vitrin"),
         new("Blog", "/blog", "Onarım, sürdürülebilirlik ve topluluktan yazılar.", "blog yazı haber makale"),
         new("Kayıtlarım", "/kayitlarim", "Atölye, kurs ve etkinlik kayıtlarını gör, iptal et, hatırlatma al.",
             "kayıtlarım kayıt iptal hatırlatma bilet rezervasyon"),

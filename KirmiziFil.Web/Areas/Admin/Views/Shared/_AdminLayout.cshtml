@@ -7,6 +7,7 @@
 @inject KirmiziFil.Business.Notifications.INotificationCenter NotificationCenter
 @inject KirmiziFil.Business.Services.IRepairAdminService RepairAdmin
 @inject KirmiziFil.Business.Services.IMeetingService MeetingService
+@inject KirmiziFil.Business.Services.ISecondHandService SecondHandService
 
 @{
     var suggestionCounts = await SuggestionService.CountByStatusAsync();
@@ -15,6 +16,9 @@
         ? (await RepairAdmin.CountByStatusAsync()).GetValueOrDefault(RepairRequestStatus.New)
         : 0;
     var isAdminUser = User.IsInRole(AppRoles.Admin);
+    var newDonations = User.Can(EditorPermissions.SecondHand)
+        ? (await SecondHandService.CountDonationsAsync()).GetValueOrDefault(DonationStatus.New)
+        : 0;
     var unclearDecisions = User.Can(EditorPermissions.Meetings) ? await MeetingService.CountUnclearAsync() : 0;
     var currentUserId = int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var uid) ? uid : 0;
     var unreadNotifications = currentUserId > 0 ? await NotificationCenter.CountUnreadAsync(currentUserId) : 0;
@@ -41,6 +45,7 @@
     if (Allowed(EditorPermissions.Courses)) newLinks.Add(("/admin/kurslar/yeni", "Yeni kurs"));
     if (Allowed(EditorPermissions.Events)) newLinks.Add(("/admin/etkinlikler/yeni", "Yeni etkinlik"));
     if (Allowed(EditorPermissions.Menu)) newLinks.Add(("/admin/menu/yemek/yeni", "Menüye yemek"));
+    if (Allowed(EditorPermissions.SecondHand)) newLinks.Add(("/admin/ikinci-el/urun/yeni", "İkinci el ürün"));
     if (Allowed(EditorPermissions.Meetings)) newLinks.Add(("/admin/toplantilar/yeni", "Toplantı notu"));
     if (Allowed(EditorPermissions.CashWrite)) newLinks.Add(("/admin/kasa#ekle", "💰 Kasaya gelir / gider"));
     if (Allowed(EditorPermissions.CashWrite)) newLinks.Add(("/admin/kasa/toplu", "💰 Kasa: haftalık giriş"));
@@ -201,6 +206,16 @@
                 @if (Allowed(EditorPermissions.Menu))
                 {
                     <a href="/admin/menu" class="admin-nav__link @Active("Menu")">Vegan menü</a>
+                }
+                @if (Allowed(EditorPermissions.SecondHand))
+                {
+                    <a href="/admin/ikinci-el" class="admin-nav__link @Active("SecondHandAdmin")">
+                        İkinci El
+                        @if (newDonations > 0)
+                        {
+                            <span class="admin-nav__count" title="Yeni bağış başvurusu">@newDonations</span>
+                        }
+                    </a>
                 }
 
                 @if (Allowed(EditorPermissions.Suggestions) || Allowed(EditorPermissions.Repair))

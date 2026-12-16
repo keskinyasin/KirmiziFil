@@ -1,0 +1,112 @@
+﻿@model SecondHandListViewModel
+
+@{
+    ViewData["Title"] = "İkinci El";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var tabs = new (SecondHandStatus? Status, string Name)[]
+    {
+        (null, "Vitrinde"),
+        (SecondHandStatus.Reserved, "Ayırtıldı"),
+        (SecondHandStatus.Sold, "Satıldı"),
+        (SecondHandStatus.Hidden, "Gizli")
+    };
+    int Count(SecondHandStatus? s) => s is SecondHandStatus st
+        ? Model.Counts.GetValueOrDefault(st)
+        : Model.Counts.GetValueOrDefault(SecondHandStatus.Available) + Model.Counts.GetValueOrDefault(SecondHandStatus.Reserved);
+    string Price(decimal? p) => p is decimal v ? v.ToString(v % 1 == 0 ? "C0" : "C2", tr) : "fiyat yok";
+    var back = Context.Request.Path + Context.Request.QueryString;
+}
+
+<div class="admin-header admin-header--actions">
+    <div>
+        <h1 class="admin-header__title">İkinci El</h1>
+        <p class="admin-header__text">
+            Sitedeki <a href="/ikinci-el" target="_blank" rel="noopener">/ikinci-el</a> vitrini. Satış mekânda yapılır; satılınca
+            <strong>Satıldı</strong> de (sitede @SecondHandStatusInfo.SoldDays gün “Satıldı” olarak kalır) ve kasaya gir.
+        </p>
+    </div>
+    <div class="admin-header__buttons">
+        <a href="/admin/ikinci-el/urun/yeni" class="btn btn--primary btn--sm">+ Ürün</a>
+        <a href="/admin/ikinci-el/bagislar" class="btn btn--outline btn--sm">
+            Bağış başvuruları
+            @if (Model.NewDonations > 0)
+            {
+                <span class="admin-badge admin-badge--accent">@Model.NewDonations yeni</span>
+            }
+        </a>
+    </div>
+</div>
+
+<nav class="admin-tabs" aria-label="Durum">
+    @foreach (var (status, name) in tabs)
+    {
+        <a href="@(status is null ? "/admin/ikinci-el" : "/admin/ikinci-el?durum=" + status)"
+           class="admin-tabs__tab @(Model.Status == status ? "admin-tabs__tab--active" : "")">
+            @name <span class="admin-badge">@Count(status)</span>
+        </a>
+    }
+</nav>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="admin-card">
+        <p class="admin-empty">Burada ürün yok.</p>
+        @if (Model.Status is null)
+        {
+            <p><a href="/admin/ikinci-el/urun/yeni" class="btn btn--primary btn--sm">İlk ürünü ekle</a></p>
+        }
+    </div>
+}
+else
+{
+    <ul class="sh-admin">
+        @foreach (var item in Model.Items)
+        {
+            <li class="admin-card sh-admin__item @("is-" + item.Status.ToString().ToLowerInvariant())" id="@("urun-" + item.Id)">
+                <a href="/admin/ikinci-el/urun/@item.Id" class="sh-admin__thumb" aria-label="@item.Title düzenle">
+                    @if (!string.IsNullOrEmpty(item.ImageUrl))
+                    {
+                        <img src="@item.ImageUrl" alt="" loading="lazy" style="@("object-position: " + (item.ImageFocus ?? "50% 50%"))" />
+                    }
+                    else
+                    {
+                        <span aria-hidden="true">♻</span>
+                    }
+                </a>
+                <div class="sh-admin__body">
+                    <a href="/admin/ikinci-el/urun/@item.Id" class="sh-admin__title">@item.Title</a>
+                    <span class="sh-admin__meta">
+                        <span class="admin-badge">@item.Category</span>
+                        <span class="admin-badge @SecondHandStatusInfo.Badge(item.Status)">@SecondHandLabels.Status(item.Status)</span>
+                        @if (string.IsNullOrWhiteSpace(item.TitleEn))
+                        {
+                            <span class="admin-badge admin-badge--en-missing">EN eksik</span>
+                        }
+                    </span>
+                    <span class="admin-hint">
+                        <strong>@Price(item.Price)</strong>@(string.IsNullOrWhiteSpace(item.Size) ? "" : " · " + item.Size)@(string.IsNullOrWhiteSpace(item.Condition) ? "" : " · " + item.Condition)
+                        · eklendi @item.CreatedAt.ToString("d MMM", tr)
+                        @if (item.SoldAt is DateTime sold)
+                        {
+                            <text> · satıldı @sold.ToString("d MMM", tr)</text>
+                        }
+                    </span>
+                    @if (!string.IsNullOrWhiteSpace(item.AdminNote))
+                    {
+                        <span class="admin-hint sh-admin__note">📝 @item.AdminNote</span>
+                    }
+                </div>
+                <div class="sh-admin__actions">
+                    @foreach (var (target, label, css) in SecondHandStatusInfo.Actions(item.Status))
+                    {
+                        <form method="post" action="/admin/ikinci-el/urun/@(item.Id)/durum" asp-antiforgery="true">
+                            <input type="hidden" name="durum" value="@target" />
+                            <input type="hidden" name="donus" value="@back" />
+                            <button type="submit" class="btn @css btn--sm">@label</button>
+                        </form>
+                    }
+                </div>
+            </li>
+        }
+    </ul>
+}

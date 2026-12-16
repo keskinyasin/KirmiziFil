@@ -1,0 +1,272 @@
+﻿@model KirmiziFil.Web.ViewModels.SecondHandPageViewModel
+@using KirmiziFil.Entities
+
+@{
+    ViewData["Title"] = L["İkinci El"];
+    ViewData["Description"] = Model.Hero.Description;
+    var texts = await SiteContent.GetTextsAsync();
+}
+
+<partial name="_PageHero" model="Model.Hero" />
+
+<!-- ==========================================
+     TANITIM
+========================================== -->
+
+<section class="repair-intro" id="nedir" aria-labelledby="sh-intro-title">
+    <div class="container repair-intro__container">
+        <div class="repair-intro__text">
+            <h2 id="sh-intro-title" class="repair-section-title">@texts["secondhand.intro.title"]</h2>
+            @foreach (var paragraph in texts.Paragraphs("secondhand.intro.text"))
+            {
+                <p>@SiteTextHtml.Format(paragraph)</p>
+            }
+        </div>
+        <div class="repair-intro__box">
+            <h3 class="repair-intro__box-title">@texts["secondhand.donate.accepted.title"]</h3>
+            <ul class="repair-intro__tags">
+                @foreach (var item in texts.Lines("secondhand.donate.accepted.list"))
+                {
+                    <li>@item</li>
+                }
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- ==========================================
+     VİTRİN
+========================================== -->
+
+<section class="sh-shop" id="vitrin" aria-labelledby="sh-shop-title">
+    <div class="container">
+
+        <div class="sh-shop__head">
+            <h2 id="sh-shop-title" class="repair-section-title">@texts["secondhand.shop.title"]</h2>
+            <p class="sh-shop__intro">@SiteTextHtml.Format(texts["secondhand.shop.intro"])</p>
+        </div>
+
+        @if (Model.Categories.Count > 1)
+        {
+            <nav class="sh-filter" aria-label="@L["Kategoriler"]">
+                <a href="/ikinci-el#vitrin" class="sh-filter__chip" aria-current="@(Model.SelectedCategory is null ? "true" : null)">@L["Tümü"] <small>@Model.TotalCount</small></a>
+                @foreach (var (name, count) in Model.Categories)
+                {
+                    <a href="@("/ikinci-el?kategori=" + Uri.EscapeDataString(name) + "#vitrin")" class="sh-filter__chip"
+                       aria-current="@(name == Model.SelectedCategory ? "true" : null)">@L[name] <small>@count</small></a>
+                }
+            </nav>
+        }
+
+        @if (Model.Items.Count == 0)
+        {
+            <p class="sh-shop__empty">@SiteTextHtml.Format(texts["secondhand.shop.empty"])</p>
+        }
+        else
+        {
+            <ul class="sh-grid">
+                @foreach (var item in Model.Items)
+                {
+                    var state = item.Status switch
+                    {
+                        SecondHandStatus.Reserved => "is-reserved",
+                        SecondHandStatus.Sold => "is-sold",
+                        _ => ""
+                    };
+
+                    <li class="sh-card @state" id="@item.Anchor">
+                        <div class="sh-card__media">
+                            @if (item.Cover is not null)
+                            {
+                                <partial name="_CoverFrame" model="item.Cover" />
+                            }
+                            else
+                            {
+                                <span class="sh-card__placeholder" aria-hidden="true">♻</span>
+                            }
+                            @if (item.Status == SecondHandStatus.Reserved)
+                            {
+                                <span class="sh-card__badge">@L["Ayırtıldı"]</span>
+                            }
+                            else if (item.Status == SecondHandStatus.Sold)
+                            {
+                                <span class="sh-card__badge sh-card__badge--sold">@L["Satıldı"]</span>
+                            }
+                        </div>
+
+                        <div class="sh-card__body">
+                            <p class="sh-card__category">@L[item.Category]</p>
+                            <h3 class="sh-card__title" lang="@(item.IsTurkishOnly ? "tr" : null)">@item.Title</h3>
+                            @if (item.IsTurkishOnly)
+                            {
+                                <partial name="_TurkishOnlyNote" />
+                            }
+
+                            <p class="sh-card__meta">
+                                @if (!string.IsNullOrWhiteSpace(item.Size))
+                                {
+                                    <span>@L["Beden / ölçü:"] @item.Size</span>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(item.Condition))
+                                {
+                                    <span>@L[item.Condition]</span>
+                                }
+                            </p>
+
+                            @if (!string.IsNullOrWhiteSpace(item.Description))
+                            {
+                                <p class="sh-card__text">@item.Description</p>
+                            }
+
+                            <div class="sh-card__foot">
+                                <strong class="sh-card__price">@item.PriceText</strong>
+                                @if (item.ReserveUrl is not null)
+                                {
+                                    <a href="@item.ReserveUrl" class="btn btn--primary btn--sm" target="_blank" rel="noopener" data-track="secondhand-reserve">
+                                        @(item.Status == SecondHandStatus.Reserved ? L["Sor"] : L["Ayırt / sor"])
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </li>
+                }
+            </ul>
+
+            @if (!Model.CanReserve)
+            {
+                <p class="sh-shop__note">@L["Ayırtmak ya da sormak için mekâna uğrayabilirsin."]</p>
+            }
+        }
+
+    </div>
+</section>
+
+<!-- ==========================================
+     TAKAS GÜNLERİ
+========================================== -->
+
+<section class="sh-swap" aria-label="@texts["secondhand.swap.title"]">
+    <div class="container">
+        <p class="sh-swap__text">@SiteTextHtml.Format(texts["secondhand.swap.text"])</p>
+    </div>
+</section>
+
+<partial name="~/Views/Home/_Events.cshtml" model="Model.SwapEvents" />
+
+<!-- ==========================================
+     BAĞIŞ
+========================================== -->
+
+<section class="repair-form" id="bagis" aria-labelledby="sh-form-title">
+    <div class="container repair-form__container">
+
+        <div class="repair-form__intro">
+            <h2 id="sh-form-title" class="repair-section-title">@texts["secondhand.donate.title"]</h2>
+            <p>@SiteTextHtml.Format(texts["secondhand.donate.intro"])</p>
+
+            <div class="sh-donate__lists">
+                <div>
+                    <h3 class="sh-donate__title">@texts["secondhand.donate.accepted.title"]</h3>
+                    <ul class="sh-donate__list sh-donate__list--yes">
+                        @foreach (var line in texts.Lines("secondhand.donate.accepted.list"))
+                        {
+                            <li>@line</li>
+                        }
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="sh-donate__title">@texts["secondhand.donate.declined.title"]</h3>
+                    <ul class="sh-donate__list sh-donate__list--no">
+                        @foreach (var line in texts.Lines("secondhand.donate.declined.list"))
+                        {
+                            <li>@line</li>
+                        }
+                    </ul>
+                </div>
+            </div>
+
+            <p>@SiteTextHtml.Format(texts["secondhand.donate.when"])</p>
+        </div>
+
+        <div class="repair-form__panel">
+
+            <h3 class="sh-donate__title">@texts["secondhand.form.title"]</h3>
+            <p class="repair-form__note">@SiteTextHtml.Format(texts["secondhand.form.intro"])</p>
+
+            @if (Model.SubmitSucceeded)
+            {
+                <div class="form-alert form-alert--success" role="status">
+                    <strong>@L["Teşekkürler, başvurun alındı!"]</strong>
+                    @L["En kısa sürede seninle iletişime geçeceğiz."]
+                </div>
+            }
+
+            <form action="/ikinci-el/bagis#bagis" method="post" enctype="multipart/form-data" class="form" asp-antiforgery="true">
+
+                <div asp-validation-summary="ModelOnly" class="form-alert form-alert--error"></div>
+
+                <div class="form__group">
+                    <label asp-for="Form.FullName" class="form__label">@L["Ad Soyad *"]</label>
+                    <input asp-for="Form.FullName" class="form__input" autocomplete="name" required />
+                    <span asp-validation-for="Form.FullName" class="form__error"></span>
+                </div>
+
+                <div class="form__row">
+                    <div class="form__group">
+                        <label asp-for="Form.Phone" class="form__label">@L["Telefon"]</label>
+                        <input asp-for="Form.Phone" class="form__input" type="tel" autocomplete="tel" placeholder="@L["05xx xxx xx xx"]" />
+                        <span asp-validation-for="Form.Phone" class="form__error"></span>
+                    </div>
+                    <div class="form__group">
+                        <label asp-for="Form.Email" class="form__label">@L["E-posta"]</label>
+                        <input asp-for="Form.Email" class="form__input" autocomplete="email" />
+                        <span asp-validation-for="Form.Email" class="form__error"></span>
+                    </div>
+                </div>
+                <p class="repair-form__note">@L["Telefon ya da e-postadan en az birini yaz."]</p>
+
+                <div class="form__group">
+                    <label asp-for="Form.ItemKind" class="form__label">@L["Ne bağışlamak istiyorsun? *"]</label>
+                    <select asp-for="Form.ItemKind" asp-items="Model.KindOptions" class="form__select" required>
+                        <option value="">@L["Seç…"]</option>
+                    </select>
+                    <span asp-validation-for="Form.ItemKind" class="form__error"></span>
+                </div>
+
+                <div class="form__group">
+                    <label asp-for="Form.Description" class="form__label">@L["Kısaca anlat *"]</label>
+                    <textarea asp-for="Form.Description" class="form__textarea" rows="4" maxlength="1000"
+                              placeholder="@L["Örn. 2 poşet kadın kıyafeti (S-M), 10 kadar roman. Hepsi temiz."]" required></textarea>
+                    <span asp-validation-for="Form.Description" class="form__error"></span>
+                </div>
+
+                <div class="form__group">
+                    <label for="photo" class="form__label">@L["Fotoğraf (isteğe bağlı)"]</label>
+                    <input id="photo" name="photo" type="file" class="form__input" accept="image/jpeg,image/png,image/webp" />
+                    @Html.ValidationMessage("photo", new { @class = "form__error" })
+                    <span class="repair-form__note">@L["JPG, PNG veya WebP, en fazla 5 MB. Fotoğraf yalnızca ekibimiz tarafından görülür."]</span>
+                </div>
+
+                <div class="form__honeypot" aria-hidden="true">
+                    <label for="Form_Website">@L["Web sitesi"]</label>
+                    <input id="Form_Website" name="Form.Website" type="text" tabindex="-1" autocomplete="off" />
+                </div>
+
+                <div class="form__group">
+                    <label class="form__check">
+                        <input asp-for="Form.ConsentAccepted" class="form__checkbox" required />
+                        <span>
+                            @L["Kişisel verilerimin bağış başvurumun değerlendirilmesi amacıyla işlenmesine ilişkin"]
+                            <a href="/kvkk" target="_blank" rel="noopener">@L["Aydınlatma Metni"]</a>@L["'ni okudum ve onaylıyorum. *"]
+                        </span>
+                    </label>
+                    <span asp-validation-for="Form.ConsentAccepted" class="form__error"></span>
+                </div>
+
+                <button type="submit" class="btn btn--primary btn--lg form__submit" data-track="secondhand-donate">
+                    @L["Başvuruyu Gönder"]
+                </button>
+            </form>
+        </div>
+    </div>
+</section>

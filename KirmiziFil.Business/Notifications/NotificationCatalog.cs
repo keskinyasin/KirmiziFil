@@ -22,6 +22,9 @@ public static class NotificationCatalog
         /// <summary>Yöneticiler ve "Toplantılar" izni olan editörler.</summary>
         MeetingReaders,
 
+        /// <summary>Yöneticiler ve "İkinci el" izni olan editörler.</summary>
+        SecondHandReaders,
+
         /// <summary>Kişiye özel (içeriği hazırlayan); herkes tercih edebilir.</summary>
         Personal
     }
@@ -47,6 +50,8 @@ public static class NotificationCatalog
             "Ziyaretçiler /oneriler sayfasından mesaj gönderdiğinde", Audience.SuggestionReaders, PanelPush),
         new Item(NotificationType.RepairRequestNew, "Yeni Tamir başvurusu",
             "Sitedeki Tamir formundan onarım başvurusu geldiğinde", Audience.RepairReaders, PanelPush),
+        new Item(NotificationType.DonationNew, "Yeni bağış başvurusu",
+            "Sitedeki İkinci El sayfasından bağış başvurusu geldiğinde", Audience.SecondHandReaders, PanelPush),
         new Item(NotificationType.MeetingFollowUp, "Durumu belli olmayan toplantı kararı",
             "Toplantıda alınan bir kararın son tarihi geçtiğinde ya da uzun süre \u201cBekliyor\u201dda kaldığında (sorumluysan sana da gelir)", Audience.MeetingReaders, All),
         new Item(NotificationType.ReviewDecided, "İçeriğimin onay sonucu",
@@ -64,6 +69,7 @@ public static class NotificationCatalog
         Audience.SuggestionReaders => isAdmin || (permissions & EditorPermissions.Suggestions) != 0,
         Audience.RepairReaders => isAdmin || (permissions & EditorPermissions.Repair) != 0,
         Audience.MeetingReaders => isAdmin || (permissions & EditorPermissions.Meetings) != 0,
+        Audience.SecondHandReaders => isAdmin || (permissions & EditorPermissions.SecondHand) != 0,
         _ => true
     };
 }

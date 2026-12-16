@@ -1,0 +1,312 @@
+﻿/* ==========================================
+   İKİNCİ EL SAYFASI (/ikinci-el)
+   Tanıtım, bağış formu ve SSS Tamir sayfasının sınıflarını kullanır; burada vitrin ve bağış listeleri var.
+========================================== */
+
+@use "../abstracts/colors" as *;
+@use "../abstracts/spacing" as *;
+@use "../abstracts/typography" as *;
+@use "../abstracts/radius" as *;
+@use "../abstracts/transitions" as *;
+@use "../abstracts/mixins" as *;
+
+/* ========= VİTRİN ========= */
+
+.sh-shop {
+    padding-block: $space-48 $space-64;
+    background-color: $green-50;
+    scroll-margin-top: $space-24;
+}
+
+.sh-shop__head {
+    max-width: 720px;
+    margin-bottom: $space-24;
+
+    .repair-section-title {
+        margin-bottom: $space-12;
+    }
+}
+
+.sh-shop__intro,
+.sh-shop__note {
+    margin: 0;
+    line-height: 1.7;
+    color: $color-text-muted;
+}
+
+.sh-shop__note {
+    margin-top: $space-24;
+    font-size: $text-sm;
+}
+
+.sh-shop__empty {
+    padding: $space-32;
+    border: 2px dashed $green-200;
+    border-radius: $radius-sm;
+    color: $color-text-muted;
+    text-align: center;
+}
+
+.sh-filter {
+    display: flex;
+    gap: $space-8;
+    margin-bottom: $space-24;
+    padding-bottom: $space-4;
+    overflow-x: auto;
+}
+
+.sh-filter__chip {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: $space-4;
+    padding: $space-8 $space-16;
+    border: 1px solid $green-300;
+    border-radius: 999px;
+    background-color: #fff;
+    color: $color-text;
+    font-size: $text-sm;
+    font-weight: $font-semibold;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color $transition-fast, color $transition-fast;
+
+    small {
+        color: $color-text-muted;
+        font-weight: $font-regular;
+    }
+
+    &:hover {
+        border-color: $green-600;
+    }
+
+    &[aria-current="true"] {
+        border-color: $green-600;
+        background-color: $green-600;
+        color: #fff;
+
+        small {
+            color: rgba(#fff, .8);
+        }
+    }
+}
+
+/* Telefonda iki sütun (uzun kaydırma olmasın), geniş ekranda kart genişliğine göre */
+.sh-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $space-12;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @include md {
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: $space-24;
+    }
+}
+
+.sh-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: $radius-sm;
+    background-color: #fff;
+    box-shadow: 0 2px 6px rgba($neutral-900, .08);
+    scroll-margin-top: $space-24;
+
+    &:target {
+        outline: 3px solid $green-500;
+        outline-offset: 2px;
+    }
+}
+
+.sh-card__media {
+    position: relative;
+
+    .cover-frame {
+        aspect-ratio: 4 / 5;
+    }
+}
+
+.sh-card__placeholder {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 5;
+    background-color: $green-100;
+    color: $green-500;
+    font-size: 3rem;
+}
+
+.sh-card__badge {
+    position: absolute;
+    top: $space-12;
+    left: $space-12;
+    padding: 2px $space-12;
+    border-radius: 999px;
+    background-color: $mustard-300;
+    color: $mustard-900;
+    font-size: $text-xs;
+    font-weight: $font-bold;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+}
+
+.sh-card__badge--sold {
+    background-color: $neutral-900;
+    color: #fff;
+}
+
+.sh-card.is-sold .sh-card__media img,
+.sh-card.is-sold .sh-card__placeholder {
+    filter: grayscale(1);
+    opacity: .6;
+}
+
+.sh-card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: $space-4;
+    padding: $space-12;
+
+    @include md {
+        padding: $space-16;
+    }
+}
+
+.sh-card__category {
+    margin: 0;
+    color: $green-700;
+    font-size: $text-xs;
+    font-weight: $font-bold;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.sh-card__title {
+    margin: 0;
+    font-family: $font-heading;
+    font-size: $text-md;
+    overflow-wrap: anywhere;
+
+    @include md {
+        font-size: $text-lg;
+    }
+
+    font-weight: $font-bold;
+    line-height: $leading-tight;
+}
+
+.sh-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-4 $space-12;
+    margin: 0;
+    color: $color-text-muted;
+    font-size: $text-sm;
+}
+
+.sh-card__text {
+    display: -webkit-box;
+    margin: $space-4 0 0;
+    overflow: hidden;
+    color: $color-text-muted;
+    font-size: $text-sm;
+    line-height: 1.6;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+}
+
+.sh-card__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-8;
+    margin-top: auto;
+    padding-top: $space-12;
+}
+
+.sh-card__price {
+    font-family: $font-heading;
+    font-size: $text-lg;
+
+    @include md {
+        font-size: $text-xl;
+    }
+}
+
+.sh-card__foot .btn {
+    flex-grow: 1;
+
+    @include md {
+        flex-grow: 0;
+    }
+}
+
+.sh-card.is-sold .sh-card__price {
+    color: $color-text-muted;
+    text-decoration: line-through;
+}
+
+/* ========= TAKAS ========= */
+
+.sh-swap {
+    padding-top: $space-48;
+}
+
+.sh-swap__text {
+    max-width: 720px;
+    margin: 0;
+    color: $color-text-muted;
+    line-height: 1.7;
+}
+
+/* ========= BAĞIŞ ========= */
+
+.sh-donate__lists {
+    display: grid;
+    gap: $space-16;
+    margin-bottom: $space-16;
+
+    @include md {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.sh-donate__title {
+    margin: 0 0 $space-8;
+    font-family: $font-heading;
+    font-size: $text-lg;
+    font-weight: $font-bold;
+}
+
+.sh-donate__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        position: relative;
+        padding: 2px 0 2px 1.6em;
+        color: $color-text-muted;
+        line-height: 1.6;
+
+        &::before {
+            position: absolute;
+            left: 0;
+            font-weight: $font-bold;
+        }
+    }
+}
+
+.sh-donate__list--yes li::before {
+    content: "✓";
+    color: $green-600;
+}
+
+.sh-donate__list--no li::before {
+    content: "✕";
+    color: $red-600;
+}

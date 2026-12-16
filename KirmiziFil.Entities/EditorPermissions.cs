@@ -35,7 +35,10 @@ public enum EditorPermissions
     CashRead = 4096,
 
     /// <summary>Kasa: gelir, gider ve bahşiş ekler, düzeltir (açık dönemlerde). Okumayı da kapsar.</summary>
-    CashWrite = 8192
+    CashWrite = 8192,
+
+    /// <summary>İkinci el vitrinini düzenler (ürün, fotoğraf, ayırtıldı/satıldı) ve bağış başvurularını görür (kişisel veri içerir).</summary>
+    SecondHand = 16384
 }
 
 public static class EditorPermissionSets
@@ -47,7 +50,7 @@ public static class EditorPermissionSets
 
     public const EditorPermissions All =
         Default | EditorPermissions.Courses | EditorPermissions.Repair | EditorPermissions.ShareEdit | EditorPermissions.SharePublish
-        | EditorPermissions.Menu | EditorPermissions.Meetings | EditorPermissions.CashRead | EditorPermissions.CashWrite;
+        | EditorPermissions.Menu | EditorPermissions.Meetings | EditorPermissions.CashRead | EditorPermissions.CashWrite | EditorPermissions.SecondHand;
 
     /// <summary>Kasayı görebilenler (okuma ya da yazma izni).</summary>
     public const EditorPermissions Cash = EditorPermissions.CashRead | EditorPermissions.CashWrite;

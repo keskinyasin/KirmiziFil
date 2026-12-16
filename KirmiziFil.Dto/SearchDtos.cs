@@ -8,6 +8,7 @@ public enum SearchKind
     Event,
     Blog,
     Menu,
+    SecondHand,
     Page
 }
 
@@ -21,6 +22,7 @@ public static class SearchKinds
         SearchKind.Event => "Etkinlikler",
         SearchKind.Blog => "Blog yazıları",
         SearchKind.Menu => "Vegan menü",
+        SearchKind.SecondHand => "İkinci el",
         _ => "Sayfalar"
     };
 
@@ -32,6 +34,7 @@ public static class SearchKinds
         SearchKind.Event => "Etkinlik",
         SearchKind.Blog => "Blog",
         SearchKind.Menu => "Menü",
+        SearchKind.SecondHand => "İkinci el",
         _ => "Sayfa"
     };
 
@@ -42,6 +45,7 @@ public static class SearchKinds
         SearchKind.Event => "etkinlik",
         SearchKind.Blog => "blog",
         SearchKind.Menu => "menu",
+        SearchKind.SecondHand => "ikinci-el",
         _ => "sayfa"
     };
 }

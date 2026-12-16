@@ -1,0 +1,102 @@
+﻿@model SecondHandDonationDto
+
+@{
+    ViewData["Title"] = "Bağış başvurusu";
+    var d = Model;
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var digits = new string((d.Phone ?? "").Where(char.IsDigit).ToArray());
+    var whatsapp = digits.Length == 11 && digits.StartsWith('0') ? "9" + digits
+        : digits.Length == 10 && digits.StartsWith('5') ? "90" + digits
+        : digits;
+    var subject = Uri.EscapeDataString("Kırmızı Fil – bağışın hakkında");
+    var statuses = new[] { DonationStatus.New, DonationStatus.Contacted, DonationStatus.Received, DonationStatus.Declined };
+}
+
+<div class="admin-header">
+    <p><a href="/admin/ikinci-el/bagislar" class="admin-back">← Bağış başvuruları</a></p>
+    <h1 class="admin-header__title">@d.ItemKind · @d.FullName</h1>
+    <p class="admin-header__text">
+        <span class="admin-badge">@SecondHandLabels.Donation(d.Status)</span>
+        · @d.CreatedAt.ToString("d MMMM yyyy HH:mm", tr)
+    </p>
+</div>
+
+<div class="admin-card">
+    <h2 class="admin-card__title">Ne bağışlamak istiyor?</h2>
+    <p class="admin-quote">@d.Description</p>
+    @if (d.PhotoPath is not null)
+    {
+        <p>
+            <a href="/admin/ikinci-el/bagislar/@(d.Id)/foto" target="_blank" rel="noopener">
+                <img src="/admin/ikinci-el/bagislar/@(d.Id)/foto" alt="Bağış fotoğrafı" class="sh-admin__photo" />
+            </a>
+        </p>
+    }
+</div>
+
+<div class="admin-card">
+    <h2 class="admin-card__title">İletişim</h2>
+    <p>
+        <strong>@d.FullName</strong>
+        @if (!string.IsNullOrEmpty(d.Phone))
+        {
+            <br /><a href="tel:@d.Phone">@d.Phone</a>
+        }
+        @if (!string.IsNullOrEmpty(d.Email))
+        {
+            <br /><a href="mailto:@d.Email">@d.Email</a>
+        }
+    </p>
+    <div class="admin-header__buttons repair-contact">
+        @if (whatsapp.Length >= 11)
+        {
+            <a href="https://wa.me/@whatsapp" target="_blank" rel="noopener" class="btn btn--primary btn--sm">WhatsApp</a>
+        }
+        @if (!string.IsNullOrEmpty(d.Phone))
+        {
+            <a href="tel:@d.Phone" class="btn btn--outline btn--sm">Ara</a>
+        }
+        @if (!string.IsNullOrEmpty(d.Email))
+        {
+            <a href="@($"mailto:{d.Email}?subject={subject}")" class="btn btn--outline btn--sm">E-posta gönder</a>
+        }
+    </div>
+</div>
+
+<div class="admin-card admin-card--narrow">
+    <h2 class="admin-card__title">Durum ve not</h2>
+    <form method="post" action="/admin/ikinci-el/bagislar/@d.Id" asp-antiforgery="true" class="form">
+        <div class="form__group">
+            <label for="d-status" class="form__label">Durum</label>
+            <select id="d-status" name="status" class="form__select">
+                @foreach (var s in statuses)
+                {
+                    if (s == d.Status)
+                    {
+                        <option value="@s" selected>@SecondHandLabels.Donation(s)</option>
+                    }
+                    else
+                    {
+                        <option value="@s">@SecondHandLabels.Donation(s)</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="form__group">
+            <label for="d-note" class="form__label">Ekip notu</label>
+            <textarea id="d-note" name="adminNote" class="form__textarea" rows="3" maxlength="1000"
+                      placeholder="Örn. Cumartesi 14:00'te getirecek; 2 poşet.">@d.AdminNote</textarea>
+            <span class="admin-hint">Yalnızca panelde görünür.</span>
+        </div>
+        <button type="submit" class="btn btn--primary btn--md">Kaydet</button>
+    </form>
+    @if (d.UpdatedAt is DateTime u)
+    {
+        <p class="admin-hint">Son güncelleme: @u.ToString("d MMMM HH:mm", tr)</p>
+    }
+</div>
+
+<form method="post" action="/admin/ikinci-el/bagislar/@(d.Id)/sil" asp-antiforgery="true" class="admin-danger"
+      onsubmit="return confirm('Başvuru, iletişim bilgileri ve fotoğrafı kalıcı olarak silinsin mi?')">
+    <button type="submit" class="btn btn--text btn--sm">Başvuruyu ve kişisel bilgileri sil</button>
+</form>

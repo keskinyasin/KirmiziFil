@@ -16,6 +16,9 @@ public sealed record SearchPostRow(string Title, string Slug, string Summary, st
 public sealed record SearchMenuRow(int CategoryId, string CategoryName, string Name, string? Description, string? Ingredients,
     decimal? Price, bool IsAvailable, string? CategoryNameEn = null, string? NameEn = null, string? DescriptionEn = null, string? IngredientsEn = null);
 
+public sealed record SearchSecondHandRow(int Id, string Title, string? TitleEn, string? Description, string? DescriptionEn,
+    string Category, string? Size, decimal? Price, SecondHandStatus Status, string? ImageUrl);
+
 public sealed record SearchTermRow(string Term, int Count, int NoResultCount);
 
 /// <summary>Site içi arama: yalnızca yayındaki içerikler ve arama kayıtları.</summary>
@@ -28,6 +31,9 @@ public interface ISearchRepository
     Task<List<SearchPostRow>> GetPostsAsync(DateTime now);
 
     Task<List<SearchMenuRow>> GetMenuAsync();
+
+    /// <summary>Vitrinde satışta ya da ayırtılmış ikinci el ürünler.</summary>
+    Task<List<SearchSecondHandRow>> GetSecondHandAsync();
 
     void Add(SearchLog log);
 
