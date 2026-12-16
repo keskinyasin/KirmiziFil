@@ -28,4 +28,7 @@ public class WorkshopRegistration : BaseEntity, IRegistration
 
     /// <summary>"Visitor" ya da "Panel" (iptal edildiyse).</summary>
     public string? CancelledBy { get; set; }
+
+    /// <summary>"en" ya da boş (Türkçe): e-postaların dili.</summary>
+    public string? Language { get; set; }
 }

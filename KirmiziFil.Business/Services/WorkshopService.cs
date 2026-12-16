@@ -1,3 +1,4 @@
+using System.Globalization;
 using KirmiziFil.Business.Mapping;
 using KirmiziFil.Business.Notifications;
 using KirmiziFil.DataAccess.Repositories;
@@ -67,7 +68,8 @@ public class WorkshopService : IWorkshopService
             Email = email,
             Phone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim(),
             Note = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim(),
-            ConsentGivenAt = DateTime.Now
+            ConsentGivenAt = DateTime.Now,
+            Language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == RegistrationLanguages.English ? RegistrationLanguages.English : null
         };
 
         try

@@ -335,7 +335,9 @@ public partial class OrganizerAccessService : IOrganizerAccessService
 
         foreach (var person in withEmail)
         {
-            if (await _notifications.OrganizerMessageAsync(activity, person.Email!, person.FullName, access.FullName, access.Email, subject, message))
+            var english = person.Language == RegistrationLanguages.English;
+
+            if (await _notifications.OrganizerMessageAsync(activity, person.Email!, person.FullName, access.FullName, access.Email, subject, message, english))
             {
                 sent++;
             }

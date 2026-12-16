@@ -235,7 +235,7 @@ else if (list.GoAheadAt is not null)
                     <tr id="r@(r.Id)" data-reg-row data-search="@($"{r.FullName} {r.Email} {r.Phone}")">
                         <td data-label="#">@(i + 1)</td>
                         <td data-label="Ad Soyad">
-                            <strong>@r.FullName</strong>
+                            <strong>@r.FullName</strong>@if (r.Language == "en") { <span class="admin-badge" title="İngilizce kayıt oldu; e-postaları İngilizce gidiyor">EN</span> }
                             @if (!string.IsNullOrEmpty(r.Note))
                             {
                                 <small class="admin-table__sub">Not: @r.Note</small>
@@ -304,7 +304,7 @@ else if (list.GoAheadAt is not null)
                     <tr id="r@(r.Id)">
                         <td data-label="Sıra">@r.QueuePosition</td>
                         <td data-label="Ad Soyad">
-                            <strong>@r.FullName</strong>
+                            <strong>@r.FullName</strong>@if (r.Language == "en") { <span class="admin-badge" title="İngilizce kayıt oldu; e-postaları İngilizce gidiyor">EN</span> }
                             @if (!string.IsNullOrEmpty(r.Note))
                             {
                                 <small class="admin-table__sub">Not: @r.Note</small>
@@ -348,7 +348,7 @@ else if (list.GoAheadAt is not null)
             {
                 <li id="r@(r.Id)">
                     <span>
-                        <strong>@r.FullName</strong>
+                        <strong>@r.FullName</strong>@if (r.Language == "en") { <span class="admin-badge" title="İngilizce kayıt oldu; e-postaları İngilizce gidiyor">EN</span> }
                         <small class="admin-table__sub">
                             @(r.Email ?? r.Phone) · iptal: @((r.StatusChangedAt ?? r.CreatedAt).ToString("d MMM HH:mm", tr))
                         </small>

@@ -127,7 +127,7 @@
                         var wa = WhatsApp(person);
                         <li class="organizer-person" id="r@(person.Id)">
                             <div class="organizer-person__info">
-                                <strong class="organizer-person__name">@person.FullName</strong>
+                                <strong class="organizer-person__name">@person.FullName @if (person.Language == "en") { <span class="organizer-lang" title="English">EN</span> }</strong>
                                 @if (!string.IsNullOrEmpty(person.Phone))
                                 {
                                     <span class="organizer-person__contact">@person.Phone</span>
@@ -242,7 +242,7 @@
                         var wa = WhatsApp(person);
                         <li class="organizer-person">
                             <div class="organizer-person__info">
-                                <strong class="organizer-person__name">@(person.QueuePosition is int q ? $"{q}. " : "")@person.FullName</strong>
+                                <strong class="organizer-person__name">@(person.QueuePosition is int q ? $"{q}. " : "")@person.FullName @if (person.Language == "en") { <span class="organizer-lang" title="English">EN</span> }</strong>
                                 @if (!string.IsNullOrEmpty(person.Phone))
                                 {
                                     <span class="organizer-person__contact">@person.Phone</span>

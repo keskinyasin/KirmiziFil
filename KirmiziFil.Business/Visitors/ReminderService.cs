@@ -24,6 +24,7 @@ public interface IReminderService
 public class ReminderService : IReminderService
 {
     private static readonly CultureInfo Turkish = new("tr-TR");
+    private static readonly CultureInfo English = new("en-GB");
 
     // Gün hatırlatması: başlangıca 24 saat kala gönderilmeye başlar, son 3 saatte artık gönderilmez.
     private static readonly TimeSpan DayBefore = TimeSpan.FromHours(24);
@@ -46,7 +47,7 @@ public class ReminderService : IReminderService
         _logger = logger;
     }
 
-    private sealed record Due(IRegistration Registration, int SessionId, string Kind, DateTime StartsAt, int? Lesson, string? Topic);
+    private sealed record Due(IRegistration Registration, int SessionId, string Kind, DateTime StartsAt, int? Lesson, string? Topic, string? TopicEn = null);
 
     public async Task<int> RunAsync(DateTime now)
     {
@@ -66,7 +67,7 @@ public class ReminderService : IReminderService
                 var first = sessions[0];
                 if (IsDayDue(now, first.StartDate, registration))
                 {
-                    due.Add(new Due(registration, first.Id, ReminderKinds.Day, first.StartDate, null, first.Topic));
+                    due.Add(new Due(registration, first.Id, ReminderKinds.Day, first.StartDate, null, first.Topic, first.TopicEn));
                 }
 
                 for (var i = 0; i < sessions.Count; i++)
@@ -74,7 +75,7 @@ public class ReminderService : IReminderService
                     if (IsHourDue(now, sessions[i].StartDate, registration))
                     {
                         due.Add(new Due(registration, sessions[i].Id, ReminderKinds.Hour, sessions[i].StartDate,
-                            sessions.Count > 1 ? i + 1 : null, sessions[i].Topic));
+                            sessions.Count > 1 ? i + 1 : null, sessions[i].Topic, sessions[i].TopicEn));
                     }
                 }
             }
@@ -84,6 +85,11 @@ public class ReminderService : IReminderService
                 var activity = new ActivityInfo(RegistrationTarget.Workshop, w.Id, w.Title,
                     ActivityKinds.PublicPath(w.Kind, w.Slug), d.StartsAt, w.Location, isCourse);
 
+                if (RegistrationLanguages.IsEnglish(d.Registration))
+                {
+                    activity = activity with { Title = Pick(w.TitleEn, w.Title), Location = PickOptional(w.LocationEn, w.Location) };
+                }
+
                 sent += await SendAsync(activity, d, now) ? 1 : 0;
             }
         }
@@ -92,10 +98,13 @@ public class ReminderService : IReminderService
         {
             var registrations = e.Registrations.Where(r => r.Status == RegistrationStatus.Confirmed).ToList<IRegistration>();
             var done = await _visitors.GetSentRemindersAsync(true, registrations.Select(r => r.Id));
-            var activity = new ActivityInfo(RegistrationTarget.Event, e.Id, e.Title, "/etkinlikler/" + e.Slug, e.StartDate, e.Location);
+            var turkishActivity = new ActivityInfo(RegistrationTarget.Event, e.Id, e.Title, "/etkinlikler/" + e.Slug, e.StartDate, e.Location);
+            var englishActivity = turkishActivity with { Title = Pick(e.TitleEn, e.Title), Location = PickOptional(e.LocationEn, e.Location) };
 
             foreach (var registration in registrations)
             {
+                var activity = RegistrationLanguages.IsEnglish(registration) ? englishActivity : turkishActivity;
+
                 foreach (var kind in new[] { ReminderKinds.Day, ReminderKinds.Hour })
                 {
                     var isDue = kind == ReminderKinds.Day
@@ -131,7 +140,9 @@ public class ReminderService : IReminderService
 
     private async Task<bool> SendAsync(ActivityInfo activity, Due d, DateTime now)
     {
-        var (title, body, subject, intro) = Texts(activity, d, now);
+        var (title, body, subject, intro) = RegistrationLanguages.IsEnglish(d.Registration)
+            ? EnglishTexts(activity, d, now)
+            : Texts(activity, d, now);
         var isEvent = activity.Target == RegistrationTarget.Event;
         var channel = ReminderChannels.None;
 
@@ -169,6 +180,45 @@ public class ReminderService : IReminderService
         });
 
         return channel != ReminderChannels.None;
+    }
+
+    private static string Pick(string? english, string fallback) => string.IsNullOrWhiteSpace(english) ? fallback : english;
+
+    private static string? PickOptional(string? english, string? fallback) => string.IsNullOrWhiteSpace(english) ? fallback : english;
+
+    /// <summary>İngilizce kayıt olanlar için bildirim başlığı/metni ve e-posta konusu/giriş cümlesi.</summary>
+    private static (string Title, string Body, string Subject, string Intro) EnglishTexts(ActivityInfo activity, Due d, DateTime now)
+    {
+        var time = d.StartsAt.ToString("HH:mm", English);
+        var lesson = d.Lesson is int n ? (activity.IsCourse ? $"Lesson {n}" : $"Session {n}") : null;
+        var titleWithLesson = lesson is null ? activity.Title : $"{activity.Title} · {lesson}";
+        var topic = string.IsNullOrWhiteSpace(d.TopicEn) ? d.Topic : d.TopicEn;
+
+        var bodyParts = new List<string> { "At " + time };
+        if (!string.IsNullOrWhiteSpace(topic) && activity.IsCourse) bodyParts.Add(topic.Trim());
+        if (!string.IsNullOrWhiteSpace(activity.Location)) bodyParts.Add(activity.Location.Trim());
+        var body = string.Join(" · ", bodyParts);
+
+        if (d.Kind == ReminderKinds.Day)
+        {
+            var isToday = d.StartsAt.Date == now.Date;
+            var isTomorrow = d.StartsAt.Date == now.Date.AddDays(1);
+            var day = isToday ? "Today" : isTomorrow ? "Tomorrow" : d.StartsAt.ToString("dddd d MMMM", English);
+            var when = isToday ? "today" : isTomorrow ? "tomorrow" : "on " + day;
+            var what = activity.IsCourse
+                ? "the first lesson of the course you registered for is"
+                : $"the {(activity.Target == RegistrationTarget.Event ? "event" : "workshop")} you registered for is";
+
+            return ($"{day}: {activity.Title}",
+                body,
+                $"Reminder: {activity.Title} {when} at {time}",
+                $"Just a reminder: {what} {when} at {time}. We look forward to seeing you!");
+        }
+
+        return ($"In 1 hour: {titleWithLesson}",
+            body,
+            $"In 1 hour: {titleWithLesson}",
+            $"{titleWithLesson} starts in about an hour, at {time}. See you soon!");
     }
 
     /// <summary>Bildirim başlığı/metni ve e-posta konusu/giriş cümlesi.</summary>
