@@ -5394,3 +5394,108 @@ $cash-tip: $mustard-700;
     margin: 0 $space-4;
     background: $color-border;
 }
+
+// Kayıt listesi: düzenleyen erişimi
+.organizer-admin {
+    display: flex;
+    flex-direction: column;
+    gap: $space-16;
+    scroll-margin-top: $space-24;
+}
+
+.organizer-admin__new {
+    display: flex;
+    flex-direction: column;
+    gap: $space-8;
+    padding: $space-16;
+    border: 2px solid $green-500;
+    border-radius: 8px;
+    background-color: $green-50;
+
+    p {
+        margin: 0;
+    }
+}
+
+.organizer-admin__link {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-8;
+    align-items: center;
+
+    .form__input {
+        flex: 1 1 280px;
+        min-width: 0;
+        font-family: monospace;
+        font-size: $text-xs;
+    }
+}
+
+.organizer-admin__list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.organizer-admin__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-8 $space-16;
+    padding-block: $space-12;
+    border-top: 1px solid $neutral-200;
+
+    &:first-child {
+        border-top: 0;
+    }
+
+    &.is-inactive {
+        opacity: .7;
+    }
+}
+
+.organizer-admin__who {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.organizer-admin__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-4;
+}
+
+.organizer-admin__add {
+    summary {
+        display: inline-flex;
+        list-style: none;
+        cursor: pointer;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+    }
+
+    &[open] summary {
+        margin-bottom: $space-16;
+    }
+}
+
+.organizer-admin__form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: $space-12 $space-16;
+
+    .form__group {
+        margin: 0;
+    }
+}
+
+.organizer-admin__submit {
+    grid-column: 1 / -1;
+}

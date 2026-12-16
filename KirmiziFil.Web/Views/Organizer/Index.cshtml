@@ -1,0 +1,346 @@
+﻿@model KirmiziFil.Web.ViewModels.OrganizerPageViewModel
+@using KirmiziFil.Dto
+@using KirmiziFil.Entities
+@using KirmiziFil.Web.Localization
+
+@{
+    var list = Model.List;
+    var session = Model.Session;
+    var course = session.Course;
+    var dates = SiteCulture.Dates;
+    ViewData["Title"] = L["Düzenleyen sayfası"] + " – " + list.Title;
+    ViewData["Robots"] = "noindex, nofollow";
+
+    var confirmed = list.Items.Where(i => i.Status == RegistrationStatus.Confirmed).OrderBy(i => i.CreatedAt).ToList();
+    var waitlisted = list.Items.Where(i => i.Status == RegistrationStatus.Waitlisted).OrderBy(i => i.QueuePosition ?? int.MaxValue).ToList();
+    var everyone = confirmed.Concat(waitlisted).ToList();
+
+    var phones = confirmed.Select(i => i.Phone).Where(p => !string.IsNullOrWhiteSpace(p)).ToList();
+    var confirmedWithEmail = confirmed.Count(i => !string.IsNullOrWhiteSpace(i.Email));
+    var waitlistWithEmail = waitlisted.Count(i => !string.IsNullOrWhiteSpace(i.Email));
+
+    var flash = TempData["OrganizerMessage"] as string;
+    var error = TempData["OrganizerError"] as string;
+    var messageError = ViewData["MessageError"] as string;
+
+    string? WhatsApp(RegistrationItemDto person)
+    {
+        var number = KirmiziFil.Web.Controllers.SecondHandController.WhatsAppNumber(person.Phone);
+        if (number is null) return null;
+        var text = SiteCulture.F("Merhaba {0}, {1} için yazıyorum.", person.FullName, list.Title);
+        return $"https://wa.me/{number}?text={Uri.EscapeDataString(text)}";
+    }
+}
+
+<section class="organizer" data-organizer data-base="@Model.BaseUrl">
+    @Html.AntiForgeryToken()
+
+    <div class="container">
+        <header class="organizer__header">
+            <p class="text-page__eyebrow">@L["Düzenleyen sayfası"]</p>
+            <h1 class="organizer__title">@list.Title</h1>
+            <p class="organizer__meta">
+                @(list.StartsAt?.ToString("d MMMM yyyy, dddd HH:mm", dates))
+                @if (list.SessionCount > 1)
+                {
+                    <span> · @SiteCulture.F("{0} oturum", list.SessionCount)</span>
+                }
+                @if (!string.IsNullOrEmpty(list.Location))
+                {
+                    <span> · @list.Location</span>
+                }
+            </p>
+            <p class="organizer__hello">
+                @SiteCulture.F("Merhaba {0}! Bu sayfa yalnızca sana özel; bağlantıyı kimseyle paylaşma. {1} tarihine kadar açık.",
+                    session.OrganizerName, session.ExpiresAt.ToString("d MMMM yyyy", dates))
+            </p>
+        </header>
+
+        @if (!string.IsNullOrEmpty(flash))
+        {
+            <div class="form-alert form-alert--success" role="status">@flash</div>
+        }
+        @if (!string.IsNullOrEmpty(error))
+        {
+            <div class="form-alert form-alert--error" role="alert">@error</div>
+        }
+        @if (list.IsCancelled)
+        {
+            <div class="form-alert form-alert--error" role="status">
+                @L["Bu buluşma iptal edildi; katılımcılara iptal e-postası gönderildi."]
+            </div>
+        }
+
+        <div class="organizer-stats">
+            <div class="organizer-stat organizer-stat--green">
+                <span class="organizer-stat__label">@L["Onaylı"]</span>
+                <strong class="organizer-stat__value">@(list.Capacity is null ? $"{confirmed.Count}" : $"{confirmed.Count} / {list.Capacity}")</strong>
+            </div>
+            <div class="organizer-stat organizer-stat--yellow">
+                <span class="organizer-stat__label">@L["Bekleme listesi"]</span>
+                <strong class="organizer-stat__value">@waitlisted.Count</strong>
+            </div>
+            @if (course is null)
+            {
+                <div class="organizer-stat organizer-stat--blue">
+                    <span class="organizer-stat__label">@L["Geldi"]</span>
+                    <strong class="organizer-stat__value"><span data-attended-count>@confirmed.Count(i => i.Attended == true)</span> / @confirmed.Count</strong>
+                </div>
+            }
+        </div>
+
+        <nav class="organizer-jump" aria-label="@L["Bölümler"]">
+            <a href="#katilimcilar">@L["Katılımcılar"]</a>
+            @if (course is not null)
+            {
+                <a href="#yoklama">@L["Ders ders yoklama"]</a>
+            }
+            @if (waitlisted.Count > 0)
+            {
+                <a href="#bekleme">@L["Bekleme listesi"]</a>
+            }
+            <a href="#mesaj">@L["E-posta gönder"]</a>
+        </nav>
+
+        @* ---- Onaylı katılımcılar *@
+        <section class="organizer-card" id="katilimcilar" aria-labelledby="people-title">
+            <div class="organizer-card__head">
+                <h2 class="organizer-card__title" id="people-title">@L["Katılımcılar"]</h2>
+                @if (phones.Count > 0)
+                {
+                    <button type="button" class="btn btn--outline btn--sm" data-copy="@string.Join("\n", phones)"
+                            data-copied="@L["Kopyalandı"]">
+                        @SiteCulture.F("Telefon numaralarını kopyala ({0})", phones.Count)
+                    </button>
+                }
+            </div>
+
+            @if (confirmed.Count == 0)
+            {
+                <p class="organizer__empty">@L["Henüz onaylı katılımcı yok."]</p>
+            }
+            else
+            {
+                <ol class="organizer-people">
+                    @foreach (var person in confirmed)
+                    {
+                        var wa = WhatsApp(person);
+                        <li class="organizer-person" id="r@(person.Id)">
+                            <div class="organizer-person__info">
+                                <strong class="organizer-person__name">@person.FullName</strong>
+                                @if (!string.IsNullOrEmpty(person.Phone))
+                                {
+                                    <span class="organizer-person__contact">@person.Phone</span>
+                                }
+                                @if (!string.IsNullOrEmpty(person.Email))
+                                {
+                                    <span class="organizer-person__contact">@person.Email</span>
+                                }
+                                @if (!string.IsNullOrEmpty(person.Note))
+                                {
+                                    <span class="organizer-person__note">@L["Not:"] @person.Note</span>
+                                }
+                            </div>
+
+                            <div class="organizer-person__actions">
+                                @if (wa is not null)
+                                {
+                                    <a href="@wa" target="_blank" rel="noopener noreferrer" class="organizer-btn organizer-btn--wa">WhatsApp</a>
+                                }
+                                @if (!string.IsNullOrEmpty(person.Phone))
+                                {
+                                    <a href="tel:@person.Phone" class="organizer-btn">@L["Ara"]</a>
+                                }
+                                @if (!string.IsNullOrEmpty(person.Email))
+                                {
+                                    <a href="#mesaj" class="organizer-btn" data-message-to="@person.Id">@L["E-posta"]</a>
+                                }
+                            </div>
+
+                            @if (course is null)
+                            {
+                                <form method="post" action="@(Model.BaseUrl)/yoklama" asp-antiforgery="true" class="organizer-attendance" data-attendance>
+                                    <input type="hidden" name="registrationId" value="@person.Id" />
+                                    <button type="submit" name="attended" value="@(person.Attended == true ? "" : "true")"
+                                            class="organizer-attendance__btn @(person.Attended == true ? "is-yes" : "")">@L["Geldi"]</button>
+                                    <button type="submit" name="attended" value="@(person.Attended == false ? "" : "false")"
+                                            class="organizer-attendance__btn @(person.Attended == false ? "is-no" : "")">@L["Gelmedi"]</button>
+                                </form>
+                            }
+                        </li>
+                    }
+                </ol>
+            }
+            <p class="organizer__hint">
+                @L["WhatsApp grubu kurmak istersen numaraları kopyalayabilirsin; ama kimseyi izni olmadan gruba ekleme."]
+            </p>
+        </section>
+
+        @* ---- Kurslarda ders ders yoklama *@
+        @if (course is not null && course.Lessons.Count > 0 && course.Participants.Count > 0)
+        {
+            var data = new
+            {
+                lessons = course.Lessons.Select(l => l.Id),
+                marks = course.Participants.ToDictionary(p => p.RegistrationId.ToString(), p => p.Marks.ToDictionary(m => m.Key.ToString(), m => m.Value)),
+                defaultLesson = course.DefaultLessonId
+            };
+
+            <section class="organizer-card" id="yoklama" aria-labelledby="lesson-title" data-lessons>
+                <h2 class="organizer-card__title" id="lesson-title">@L["Ders ders yoklama"]</h2>
+
+                <div class="organizer-lessons" role="tablist" aria-label="@L["Dersler"]">
+                    @foreach (var lesson in course.Lessons)
+                    {
+                        <button type="button" class="organizer-lesson @(lesson.HasStarted ? "" : "is-future")" role="tab"
+                                data-lesson="@lesson.Id" aria-selected="false">
+                            <strong>@SiteCulture.F("{0}. ders", lesson.Number)</strong>
+                            <span>@lesson.StartDate.ToString("d MMM", dates)</span>
+                        </button>
+                    }
+                </div>
+
+                @foreach (var lesson in course.Lessons)
+                {
+                    <p class="organizer-lesson-info" data-lesson-info="@lesson.Id" hidden>
+                        @lesson.StartDate.ToString("d MMMM dddd, HH:mm", dates)–@lesson.EndDate.ToString("HH:mm", dates)
+                        @if (!string.IsNullOrEmpty(lesson.Topic))
+                        {
+                            <span> · @lesson.Topic</span>
+                        }
+                    </p>
+                }
+
+                <p class="organizer-lesson-count" aria-live="polite">@L["Bu derse gelen:"] <strong data-lesson-count>0</strong> / @course.Participants.Count</p>
+
+                <ul class="organizer-people organizer-people--compact">
+                    @foreach (var p in course.Participants)
+                    {
+                        <li class="organizer-person" data-person="@p.RegistrationId">
+                            <strong class="organizer-person__name">@p.FullName</strong>
+                            <span class="organizer-attendance">
+                                <button type="button" class="organizer-attendance__btn" data-mark="true">@L["Geldi"]</button>
+                                <button type="button" class="organizer-attendance__btn" data-mark="false">@L["Gelmedi"]</button>
+                            </span>
+                        </li>
+                    }
+                </ul>
+
+                <script type="application/json" id="organizer-lessons">@Html.Raw(Json.Serialize(data))</script>
+            </section>
+        }
+
+        @* ---- Bekleme listesi *@
+        @if (waitlisted.Count > 0)
+        {
+            <section class="organizer-card" id="bekleme" aria-labelledby="waitlist-title">
+                <h2 class="organizer-card__title" id="waitlist-title">@L["Bekleme listesi"]</h2>
+                <p class="organizer__hint">@L["Onaylı biri iptal ederse sıradaki kişi kendiliğinden onaylanır ve e-postayla haber alır."]</p>
+                <ol class="organizer-people">
+                    @foreach (var person in waitlisted)
+                    {
+                        var wa = WhatsApp(person);
+                        <li class="organizer-person">
+                            <div class="organizer-person__info">
+                                <strong class="organizer-person__name">@(person.QueuePosition is int q ? $"{q}. " : "")@person.FullName</strong>
+                                @if (!string.IsNullOrEmpty(person.Phone))
+                                {
+                                    <span class="organizer-person__contact">@person.Phone</span>
+                                }
+                                @if (!string.IsNullOrEmpty(person.Email))
+                                {
+                                    <span class="organizer-person__contact">@person.Email</span>
+                                }
+                            </div>
+                            <div class="organizer-person__actions">
+                                @if (wa is not null)
+                                {
+                                    <a href="@wa" target="_blank" rel="noopener noreferrer" class="organizer-btn organizer-btn--wa">WhatsApp</a>
+                                }
+                                @if (!string.IsNullOrEmpty(person.Phone))
+                                {
+                                    <a href="tel:@person.Phone" class="organizer-btn">@L["Ara"]</a>
+                                }
+                                @if (!string.IsNullOrEmpty(person.Email))
+                                {
+                                    <a href="#mesaj" class="organizer-btn" data-message-to="@person.Id">@L["E-posta"]</a>
+                                }
+                            </div>
+                        </li>
+                    }
+                </ol>
+            </section>
+        }
+
+        @* ---- E-posta gönder *@
+        <section class="organizer-card" id="mesaj" aria-labelledby="message-title">
+            <h2 class="organizer-card__title" id="message-title">@L["E-posta gönder"]</h2>
+            <p class="organizer__hint">
+                @SiteCulture.F("E-posta Kırmızı Fil adresinden gider; katılımcı yanıtlarsa yanıt doğrudan sana ({0}) gelir. Mesajda {{ad}} yazarsan her kişinin adı yerleşir.", session.OrganizerEmail)
+            </p>
+
+            @if (!string.IsNullOrEmpty(messageError))
+            {
+                <div class="form-alert form-alert--error" role="alert">@messageError</div>
+            }
+
+            @if (everyone.All(p => string.IsNullOrWhiteSpace(p.Email)))
+            {
+                <p class="organizer__empty">@L["Kayıtlı kimsenin e-posta adresi yok. Telefonla ya da WhatsApp'tan ulaşabilirsin."]</p>
+            }
+            else if (session.MessagesLeft == 0)
+            {
+                <p class="organizer__empty">@L["24 saatlik gönderim hakkın doldu. Acil bir durumsa telefon ya da WhatsApp kullan."]</p>
+            }
+            else
+            {
+                <form method="post" action="@(Model.BaseUrl)/mesaj" asp-antiforgery="true" class="organizer-message">
+                    <div class="form__group">
+                        <label for="message-to" class="form__label">@L["Kime"]</label>
+                        <select id="message-to" name="Message.Recipients" class="form__select" data-message-select>
+                            <option value="onayli" selected="@(Model.Message.Recipients == "onayli")">@SiteCulture.F("Tüm onaylı katılımcılar ({0})", confirmedWithEmail)</option>
+                            @if (waitlistWithEmail > 0)
+                            {
+                                <option value="hepsi" selected="@(Model.Message.Recipients == "hepsi")">@SiteCulture.F("Onaylılar ve bekleme listesi ({0})", confirmedWithEmail + waitlistWithEmail)</option>
+                                <option value="bekleme" selected="@(Model.Message.Recipients == "bekleme")">@SiteCulture.F("Yalnızca bekleme listesi ({0})", waitlistWithEmail)</option>
+                            }
+                            <optgroup label="@L["Tek kişi"]">
+                                @foreach (var person in everyone.Where(p => !string.IsNullOrWhiteSpace(p.Email)))
+                                {
+                                    <option value="@person.Id" selected="@(Model.Message.Recipients == person.Id.ToString())">@person.FullName</option>
+                                }
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="form__group">
+                        <label for="message-subject" class="form__label">@L["Konu"]</label>
+                        <input id="message-subject" name="Message.Subject" class="form__input" value="@Model.Message.Subject"
+                               maxlength="100" required placeholder="@L["Örn. Malzeme listesi"]" />
+                    </div>
+                    <div class="form__group">
+                        <label for="message-text" class="form__label">@L["Mesaj"]</label>
+                        <textarea id="message-text" name="Message.Message" class="form__textarea" rows="6" maxlength="3000" required>@Model.Message.Message</textarea>
+                    </div>
+                    <div class="organizer-message__foot">
+                        <button type="submit" class="btn btn--primary btn--md">@L["Gönder"]</button>
+                        <span class="organizer__hint">@SiteCulture.F("24 saat içinde {0} gönderim hakkın kaldı.", session.MessagesLeft)</span>
+                    </div>
+                </form>
+            }
+        </section>
+
+        <details class="organizer-card organizer-commitment">
+            <summary>
+                @Model.CommitmentTitle
+                <span class="organizer__hint">@SiteCulture.F("{0} tarihinde kabul ettin", session.CommitmentAcceptedAt!.Value.ToString("d MMMM yyyy HH:mm", dates))</span>
+            </summary>
+            <div class="text-page__body">
+                @RichTextHtml.Render(Model.CommitmentText)
+            </div>
+        </details>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/organizer.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,22 @@
+﻿@model KirmiziFil.Web.ViewModels.OrganizerInvalidViewModel
+@using KirmiziFil.Dto
+
+@{
+    ViewData["Title"] = L["Düzenleyen sayfası"];
+    ViewData["Robots"] = "noindex, nofollow";
+    var text = Model.Status switch
+    {
+        OrganizerOpenStatus.Expired => L["Bu bağlantının süresi dolmuş. Hâlâ erişmen gerekiyorsa Kırmızı Fil ekibinden yeni bir bağlantı iste."],
+        OrganizerOpenStatus.Revoked => L["Bu bağlantı Kırmızı Fil ekibi tarafından kapatılmış ya da yerine yeni bir bağlantı gönderilmiş. E-postanı kontrol et ya da ekiple iletişime geç."],
+        _ => L["Bu bağlantı geçersiz. Bağlantıyı e-postadan eksiksiz kopyaladığından emin ol; sorun sürerse Kırmızı Fil ekibine haber ver."]
+    };
+}
+
+<section class="organizer organizer--message">
+    <div class="container organizer__narrow">
+        <p class="text-page__eyebrow">@L["Düzenleyen sayfası"]</p>
+        <h1 class="text-page__title">@(Model.Status == OrganizerOpenStatus.Expired ? L["Bağlantının süresi dolmuş"] : L["Bağlantı çalışmıyor"])</h1>
+        <p>@text</p>
+        <p><a href="/" class="btn btn--outline btn--md">@L["Ana sayfaya dön"]</a></p>
+    </div>
+</section>

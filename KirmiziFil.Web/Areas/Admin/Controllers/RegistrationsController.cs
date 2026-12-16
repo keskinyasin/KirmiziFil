@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using System.Text;
+using System.Text.Json;
 using KirmiziFil.Business.Services;
 using KirmiziFil.Dto;
 using KirmiziFil.Entities;
@@ -21,11 +22,15 @@ public class RegistrationsController : AdminControllerBase
 {
     private static readonly CultureInfo Turkish = new("tr-TR");
 
-    private readonly IRegistrationAdminService _registrations;
+    private const string NewLinkKey = "OrganizerNewLink";
 
-    public RegistrationsController(IRegistrationAdminService registrations)
+    private readonly IRegistrationAdminService _registrations;
+    private readonly IOrganizerAccessService _organizers;
+
+    public RegistrationsController(IRegistrationAdminService registrations, IOrganizerAccessService organizers)
     {
         _registrations = registrations;
+        _organizers = organizers;
     }
 
     private static RegistrationTarget TargetOf(string kind) =>
@@ -41,7 +46,7 @@ public class RegistrationsController : AdminControllerBase
             return NotFound();
         }
 
-        return View(Page(kind, list));
+        return View(await PageAsync(kind, list));
     }
 
     [HttpPost("ekle")]
@@ -69,7 +74,7 @@ public class RegistrationsController : AdminControllerBase
             return NotFound();
         }
 
-        var page = Page(kind, list);
+        var page = await PageAsync(kind, list);
         page.NewRegistration = form;
         return View(nameof(Index), page);
     }
@@ -89,6 +94,53 @@ public class RegistrationsController : AdminControllerBase
     [HttpPost("{registrationId:int}/yoklama")]
     public Task<IActionResult> Attendance(string kind, int id, int registrationId, bool? attended) =>
         RunAsync(kind, id, registrationId, () => _registrations.SetAttendanceAsync(TargetOf(kind), id, registrationId, attended), quiet: true);
+
+    // ---- Düzenleyen erişimi (gizli bağlantı)
+
+    [HttpPost("duzenleyen")]
+    public async Task<IActionResult> AddOrganizer(string kind, int id, [Bind(Prefix = "NewOrganizer")] OrganizerAccessFormModel form)
+    {
+        if (!ModelState.IsValid)
+        {
+            Flash(string.Join(" ", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage)), isError: true);
+            return Redirect($"/admin/{kind}/{id}/kayitlar#duzenleyen");
+        }
+
+        var result = await _organizers.CreateAsync(TargetOf(kind), id, form.ToDto(), SiteRoot, CurrentUserId);
+        return LinkResult(kind, id, result);
+    }
+
+    [HttpPost("duzenleyen/{accessId:int}/yenile")]
+    public async Task<IActionResult> RenewOrganizer(string kind, int id, int accessId, DateTime? expiresAt)
+    {
+        var result = await _organizers.RenewAsync(TargetOf(kind), id, accessId, expiresAt, SiteRoot);
+        return LinkResult(kind, id, result);
+    }
+
+    [HttpPost("duzenleyen/{accessId:int}/kapat")]
+    public async Task<IActionResult> RevokeOrganizer(string kind, int id, int accessId)
+    {
+        var result = await _organizers.RevokeAsync(TargetOf(kind), id, accessId);
+        Flash(result.Succeeded ? result.Message ?? "" : string.Join(" ", result.Errors), !result.Succeeded);
+        return Redirect($"/admin/{kind}/{id}/kayitlar#duzenleyen");
+    }
+
+    private IActionResult LinkResult(string kind, int id, OrganizerLinkResultDto result)
+    {
+        if (!result.Succeeded)
+        {
+            Flash(result.Error ?? "Bağlantı oluşturulamadı.", isError: true);
+        }
+        else
+        {
+            // Bağlantı veritabanında saklanmaz: yalnızca bir sonraki sayfa gösteriminde görünür
+            TempData[NewLinkKey] = JsonSerializer.Serialize(result);
+        }
+
+        return Redirect($"/admin/{kind}/{id}/kayitlar#duzenleyen");
+    }
+
+    private string SiteRoot => $"{Request.Scheme}://{Request.Host}{Request.PathBase}";
 
     /// <summary>Atölye/etkinliği iptal eder ve kayıtlılara e-posta gönderir.</summary>
     [HttpPost("iptal-et")]
@@ -216,12 +268,31 @@ public class RegistrationsController : AdminControllerBase
         return Redirect($"/admin/{kind}/{id}/kayitlar#r{registrationId}");
     }
 
-    private RegistrationsPageViewModel Page(string kind, RegistrationListDto list) => new()
+    private async Task<RegistrationsPageViewModel> PageAsync(string kind, RegistrationListDto list)
     {
-        Kind = kind,
-        List = list,
-        CancellationMessage = list.CancellationMessage ?? _registrations.DefaultCancellationMessage(list)
-    };
+        OrganizerLinkResultDto? newLink = null;
+
+        if (TempData[NewLinkKey] is string json)
+        {
+            try
+            {
+                newLink = JsonSerializer.Deserialize<OrganizerLinkResultDto>(json);
+            }
+            catch (JsonException)
+            {
+                newLink = null;
+            }
+        }
+
+        return new RegistrationsPageViewModel
+        {
+            Kind = kind,
+            List = list,
+            CancellationMessage = list.CancellationMessage ?? _registrations.DefaultCancellationMessage(list),
+            Organizers = await _organizers.GetForAsync(list.Target, list.TargetId),
+            NewLink = newLink
+        };
+    }
 
     private static string Slugify(string text) => KirmiziFil.Business.Content.SlugGenerator.From(text);
 }
