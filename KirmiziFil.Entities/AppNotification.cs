@@ -66,7 +66,10 @@ public enum NotificationType
     MeetingFollowUp,
 
     /// <summary>İkinci el bağış başvurusu (yöneticiler ve "İkinci el" izni olan editörler).</summary>
-    DonationNew
+    DonationNew,
+
+    /// <summary>Gönüllü ya da destekçi üye başvurusu (yöneticiler ve "Topluluk" izni olan editörler).</summary>
+    CommunityApplicationNew
 }
 
 [Flags]

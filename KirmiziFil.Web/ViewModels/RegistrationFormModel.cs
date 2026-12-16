@@ -26,7 +26,7 @@ public class RegistrationFormModel
     [StringLength(500, ErrorMessage = "En fazla {1} karakter yazabilirsin.")]
     public string? Note { get; set; }
 
-    [Range(typeof(bool), "true", "true", ErrorMessage = "Devam etmek için aydınlatma metnini onaylaman gerekiyor.")]
+    [Range(typeof(bool), "true", "true", ErrorMessage = "Devam etmek için aydınlatma metnini okuduğunu işaretlemelisin.")]
     public bool ConsentAccepted { get; set; }
 
     /// <summary>Spam botları için gizli alan.</summary>

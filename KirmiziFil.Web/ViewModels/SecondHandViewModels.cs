@@ -70,7 +70,7 @@ public class SecondHandDonationFormModel
     [StringLength(1000, MinimumLength = 10, ErrorMessage = "{2}–{1} karakter arasında anlat.")]
     public string Description { get; set; } = "";
 
-    [Range(typeof(bool), "true", "true", ErrorMessage = "Devam etmek için aydınlatma metnini onaylaman gerekiyor.")]
+    [Range(typeof(bool), "true", "true", ErrorMessage = "Devam etmek için aydınlatma metnini okuduğunu işaretlemelisin.")]
     public bool ConsentAccepted { get; set; }
 
     /// <summary>Spam botları için gizli alan.</summary>

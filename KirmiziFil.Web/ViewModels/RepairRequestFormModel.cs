@@ -38,7 +38,7 @@ public class RepairRequestFormModel
     [Display(Name = "Etkinlik")]
     public int? EventId { get; set; }
 
-    [Range(typeof(bool), "true", "true", ErrorMessage = "Devam etmek için aydınlatma metnini onaylaman gerekiyor.")]
+    [Range(typeof(bool), "true", "true", ErrorMessage = "Devam etmek için aydınlatma metnini okuduğunu işaretlemelisin.")]
     public bool ConsentAccepted { get; set; }
 
     /// <summary>Spam botları için gizli alan. Gerçek kullanıcılar bunu görmez ve boş bırakır.</summary>

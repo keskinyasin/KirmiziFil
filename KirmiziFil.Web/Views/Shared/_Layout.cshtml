@@ -6,7 +6,7 @@
         var siteRoot = $"{Context.Request.Scheme}://{Context.Request.Host}";
         var pageTitle = ViewData["Title"] as string;
         var fullTitle = string.IsNullOrWhiteSpace(pageTitle) ? "Kırmızı Fil" : $"{pageTitle} | Kırmızı Fil";
-        var metaDescription = ViewData["Description"] as string;
+        var metaDescription = SiteTextHtml.Plain(ViewData["Description"] as string);
         if (string.IsNullOrWhiteSpace(metaDescription))
         {
             metaDescription = L["Kırmızı Fil - Tamir, İkinci El, Atölye, Vegan Food ve Topluluk Platformu"];

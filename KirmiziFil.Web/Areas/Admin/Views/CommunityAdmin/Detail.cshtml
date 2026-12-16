@@ -1,0 +1,117 @@
+﻿@model CommunityApplicationDto
+
+@{
+    ViewData["Title"] = "Topluluk başvurusu";
+    var a = Model;
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var digits = new string((a.Phone ?? "").Where(char.IsDigit).ToArray());
+    var whatsapp = digits.Length == 11 && digits.StartsWith('0') ? "9" + digits
+        : digits.Length == 10 && digits.StartsWith('5') ? "90" + digits
+        : digits;
+    var subject = Uri.EscapeDataString(a.Type == CommunityApplicationType.Member ? "Kırmızı Fil – destekçi üyelik" : "Kırmızı Fil – gönüllülük başvurun");
+    var statuses = new[] { CommunityApplicationStatus.New, CommunityApplicationStatus.Contacted, CommunityApplicationStatus.Active, CommunityApplicationStatus.Closed };
+}
+
+<div class="admin-header">
+    <p><a href="/admin/topluluk" class="admin-back">← Topluluk başvuruları</a></p>
+    <h1 class="admin-header__title">@a.FullName</h1>
+    <p class="admin-header__text">
+        <span class="admin-badge">@CommunityLabels.Type(a.Type)</span>
+        <span class="admin-badge">@CommunityLabels.Status(a.Status)</span>
+        · @a.CreatedAt.ToString("d MMMM yyyy HH:mm", tr)
+    </p>
+</div>
+
+<div class="admin-card">
+    <h2 class="admin-card__title">Başvuru</h2>
+    <dl class="admin-dl">
+        @if (a.Areas is not null)
+        {
+            <dt>Alanlar</dt><dd>@a.Areas</dd>
+        }
+        @if (a.Availability is not null)
+        {
+            <dt>Müsait</dt><dd>@a.Availability</dd>
+        }
+        @if (a.Plan is not null)
+        {
+            <dt>Destek</dt><dd>@a.Plan</dd>
+        }
+        @if (a.CommitmentAcceptedAt is DateTime c)
+        {
+            <dt>Taahhütname</dt><dd>Kabul etti · @c.ToString("d MMMM yyyy HH:mm", tr)</dd>
+        }
+        <dt>Aydınlatma metni</dt><dd>Okudu · @a.NoticeAcknowledgedAt.ToString("d MMMM yyyy HH:mm", tr)</dd>
+    </dl>
+    @if (!string.IsNullOrWhiteSpace(a.Message))
+    {
+        <p class="admin-quote">@a.Message</p>
+    }
+</div>
+
+<div class="admin-card">
+    <h2 class="admin-card__title">İletişim</h2>
+    <p>
+        @if (!string.IsNullOrEmpty(a.Phone))
+        {
+            <a href="tel:@a.Phone">@a.Phone</a><br />
+        }
+        @if (!string.IsNullOrEmpty(a.Email))
+        {
+            <a href="mailto:@a.Email">@a.Email</a>
+        }
+    </p>
+    <div class="admin-header__buttons repair-contact">
+        @if (whatsapp.Length >= 11)
+        {
+            <a href="https://wa.me/@whatsapp" target="_blank" rel="noopener" class="btn btn--primary btn--sm">WhatsApp</a>
+        }
+        @if (!string.IsNullOrEmpty(a.Phone))
+        {
+            <a href="tel:@a.Phone" class="btn btn--outline btn--sm">Ara</a>
+        }
+        @if (!string.IsNullOrEmpty(a.Email))
+        {
+            <a href="@($"mailto:{a.Email}?subject={subject}")" class="btn btn--outline btn--sm">E-posta gönder</a>
+        }
+    </div>
+</div>
+
+<div class="admin-card admin-card--narrow">
+    <h2 class="admin-card__title">Durum ve not</h2>
+    <form method="post" action="/admin/topluluk/@a.Id" asp-antiforgery="true" class="form">
+        <div class="form__group">
+            <label for="c-status" class="form__label">Durum</label>
+            <select id="c-status" name="status" class="form__select">
+                @foreach (var s in statuses)
+                {
+                    if (s == a.Status)
+                    {
+                        <option value="@s" selected>@CommunityLabels.Status(s)</option>
+                    }
+                    else
+                    {
+                        <option value="@s">@CommunityLabels.Status(s)</option>
+                    }
+                }
+            </select>
+            <span class="admin-hint">Tanışma buluşmasından sonra “Aramızda”, vazgeçtiyse “Kapandı”.</span>
+        </div>
+        <div class="form__group">
+            <label for="c-note" class="form__label">Ekip notu</label>
+            <textarea id="c-note" name="adminNote" class="form__textarea" rows="3" maxlength="1000"
+                      placeholder="Örn. Cumartesi tamir buluşmasına çağırdık.">@a.AdminNote</textarea>
+            <span class="admin-hint">Yalnızca panelde görünür.</span>
+        </div>
+        <button type="submit" class="btn btn--primary btn--md">Kaydet</button>
+    </form>
+    @if (a.UpdatedAt is DateTime u)
+    {
+        <p class="admin-hint">Son güncelleme: @u.ToString("d MMMM HH:mm", tr)</p>
+    }
+</div>
+
+<form method="post" action="/admin/topluluk/@(a.Id)/sil" asp-antiforgery="true" class="admin-danger"
+      onsubmit="return confirm('Başvuru ve iletişim bilgileri kalıcı olarak silinsin mi?')">
+    <button type="submit" class="btn btn--text btn--sm">Başvuruyu ve kişisel bilgileri sil</button>
+</form>

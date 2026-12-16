@@ -1,0 +1,201 @@
+﻿/* ==========================================
+   TOPLULUK, MANİFESTO VE YASAL METİNLER
+========================================== */
+
+@use "../abstracts/colors" as *;
+@use "../abstracts/spacing" as *;
+@use "../abstracts/typography" as *;
+@use "../abstracts/radius" as *;
+@use "../abstracts/mixins" as *;
+
+/* ========= KATILMA YOLLARI ========= */
+
+.community-ways {
+    padding-block: $space-48 $space-64;
+}
+
+.community-ways__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $space-24;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @include md {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.community-way {
+    display: flex;
+    flex-direction: column;
+    gap: $space-8;
+    padding: $space-24;
+    border-top: 6px solid var(--way-color, #{$red-500});
+    border-radius: $radius-sm;
+    background-color: #fff;
+    box-shadow: 0 2px 6px rgba($neutral-900, .08);
+
+    p {
+        margin: 0;
+        color: $color-text-muted;
+        line-height: 1.7;
+    }
+}
+
+.community-way--red { --way-color: #{$red-500}; }
+.community-way--green { --way-color: #{$green-500}; }
+.community-way--blue { --way-color: #{$petrol-500}; }
+.community-way--yellow { --way-color: #{$mustard-400}; }
+
+.community-way__icon {
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.community-way__title {
+    margin: 0;
+    font-family: $font-heading;
+    font-size: $text-xl;
+    font-weight: $font-bold;
+}
+
+.community-way__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-8 $space-16;
+    margin-top: auto;
+    padding-top: $space-12;
+}
+
+.community-way__link {
+    font-size: $text-sm;
+    font-weight: $font-semibold;
+}
+
+/* ========= BAŞVURU FORMU ========= */
+
+.community-form {
+    padding-top: $space-40;
+}
+
+.community-form__box {
+    padding: $space-16 $space-24;
+    border-left: 4px solid $mustard-400;
+    border-radius: $radius-xs;
+    background-color: rgba(#fff, .6);
+
+    p {
+        margin: 0 0 $space-12;
+        color: $color-text;
+        line-height: 1.7;
+    }
+
+    p:last-child {
+        margin-bottom: 0;
+    }
+}
+
+.community-form__options {
+    margin: 0 0 $space-16;
+    padding: 0;
+    border: 0;
+
+    .form__check {
+        margin-bottom: $space-4;
+    }
+}
+
+/* ========= UZUN METİN SAYFALARI ========= */
+
+.text-page {
+    padding-block: $space-48 $space-64;
+}
+
+.text-page__container {
+    max-width: 780px;
+}
+
+.text-page__eyebrow {
+    margin: 0 0 $space-8;
+    color: $red-600;
+    font-size: $text-sm;
+    font-weight: $font-bold;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+
+    a {
+        color: inherit;
+        text-decoration: none;
+    }
+}
+
+.text-page__title {
+    margin: 0 0 $space-32;
+    font-family: $font-heading;
+    font-size: $text-4xl;
+    font-weight: 800;
+    line-height: $leading-tight;
+}
+
+.text-page__body {
+    color: $color-text;
+    font-size: $text-md;
+    line-height: 1.8;
+
+    h2 {
+        margin: $space-40 0 $space-12;
+        font-family: $font-heading;
+        font-size: $text-2xl;
+        font-weight: $font-bold;
+        line-height: $leading-tight;
+    }
+
+    p,
+    ul,
+    ol {
+        margin: 0 0 $space-16;
+    }
+
+    ul,
+    ol {
+        padding-left: 1.4em;
+    }
+
+    ul {
+        list-style: disc;
+    }
+
+    ol {
+        list-style: decimal;
+    }
+
+    li {
+        margin-bottom: $space-8;
+        padding-left: $space-4;
+    }
+
+    li::marker {
+        color: $red-600;
+        font-weight: $font-bold;
+    }
+
+    a {
+        color: $red-700;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+        overflow-wrap: anywhere;
+    }
+}
+
+.text-page__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-8 $space-24;
+    margin-top: $space-40;
+    padding-top: $space-24;
+    border-top: 1px solid $neutral-200;
+    font-weight: $font-semibold;
+}

@@ -20,7 +20,15 @@ public record SiteContentGroupTab(string Name, int CustomizedCount);
 /// <summary>Formdan gelen tek bir metin.</summary>
 public class SiteContentEditModel
 {
-    public const int MaxLength = 4000;
+    public const int MaxLength = 10000;
+
+    /// <summary>
+    /// Ara başlık ve liste destekleyen uzun metinler (manifesto, taahhütname, yasal metinler, üyelik bilgileri).
+    /// Diğer metinlerde yalnızca kalın, italik ve bağlantı kullanılabilir.
+    /// </summary>
+    public static bool IsRichText(string key) =>
+        key is "manifesto.text" or "volunteer.commitment.text" or "membership.amount" or "membership.payment"
+        || (key.StartsWith("legal.") && key.EndsWith(".text"));
 
     public string Key { get; set; } = "";
     public string? Value { get; set; }

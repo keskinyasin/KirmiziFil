@@ -5335,3 +5335,62 @@ $cash-tip: $mustard-700;
     border-radius: $radius-sm;
     object-fit: contain;
 }
+
+/* ---------- Tanım listesi (başvuru ayrıntıları) ---------- */
+
+.admin-dl {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: $space-8 $space-16;
+    margin: 0 0 $space-16;
+
+    dt {
+        color: $color-text-muted;
+        font-size: $text-sm;
+    }
+
+    dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+}
+
+// Sayfa Metinleri: biçim düğmeleri
+.text-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-4;
+    margin-bottom: -$space-4;
+}
+
+.text-tools__btn {
+    min-width: 36px;
+    min-height: 32px;
+    padding: 0 $space-8;
+    border: 1px solid $color-border;
+    border-radius: 6px;
+    background: #fff;
+    color: $color-text;
+    font: inherit;
+    font-size: $text-xs;
+    font-weight: $font-semibold;
+    cursor: pointer;
+
+    &:hover {
+        border-color: $color-primary;
+        color: $color-primary;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $color-primary;
+        outline-offset: 1px;
+    }
+}
+
+.text-tools__sep {
+    width: 1px;
+    height: 20px;
+    margin: 0 $space-4;
+    background: $color-border;
+}

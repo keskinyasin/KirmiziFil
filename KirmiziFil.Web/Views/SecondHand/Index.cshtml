@@ -27,7 +27,7 @@
             <ul class="repair-intro__tags">
                 @foreach (var item in texts.Lines("secondhand.donate.accepted.list"))
                 {
-                    <li>@item</li>
+                    <li>@SiteTextHtml.Format(item)</li>
                 }
             </ul>
         </div>
@@ -170,7 +170,7 @@
                     <ul class="sh-donate__list sh-donate__list--yes">
                         @foreach (var line in texts.Lines("secondhand.donate.accepted.list"))
                         {
-                            <li>@line</li>
+                            <li>@SiteTextHtml.Format(line)</li>
                         }
                     </ul>
                 </div>
@@ -179,7 +179,7 @@
                     <ul class="sh-donate__list sh-donate__list--no">
                         @foreach (var line in texts.Lines("secondhand.donate.declined.list"))
                         {
-                            <li>@line</li>
+                            <li>@SiteTextHtml.Format(line)</li>
                         }
                     </ul>
                 </div>
@@ -257,7 +257,7 @@
                         <input asp-for="Form.ConsentAccepted" class="form__checkbox" required />
                         <span>
                             @L["Kişisel verilerimin bağış başvurumun değerlendirilmesi amacıyla işlenmesine ilişkin"]
-                            <a href="/kvkk" target="_blank" rel="noopener">@L["Aydınlatma Metni"]</a>@L["'ni okudum ve onaylıyorum. *"]
+                            <a href="/kvkk" target="_blank" rel="noopener">@L["Aydınlatma Metni"]</a>@L["'ni okudum ve anladım. *"]
                         </span>
                     </label>
                     <span asp-validation-for="Form.ConsentAccepted" class="form__error"></span>

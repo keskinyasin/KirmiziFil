@@ -38,7 +38,9 @@
 
 <p class="admin-hint admin-hint--box">
     Uzun metinlerde paragrafları <strong>boş bir satırla</strong> ayır.
-    Bağlantı eklemek için <code>[bağlantı metni](/adres)</code> yaz.
+    Metnin üstündeki düğmelerle seçtiğin yazıyı <strong>kalın</strong> ya da <em>italik</em> yapabilir, bağlantı ekleyebilirsin
+    (kısayol: <kbd>Ctrl</kbd>+<kbd>B</kbd>, <kbd>Ctrl</kbd>+<kbd>I</kbd>, <kbd>Ctrl</kbd>+<kbd>K</kbd>).
+    Kutuda <code>**kalın**</code>, <code>*italik*</code>, <code>[bağlantı metni](/adres)</code> olarak görünür; sitede biçimli çıkar.
     Bir alanı boş bırakırsan varsayılan metin kullanılır.
 </p>
 
@@ -70,6 +72,19 @@
             @if (item.Multiline)
             {
                 var rows = Math.Clamp(item.Value.Length / 80 + item.Value.Count(c => c == '\n') + 2, 3, 14);
+                var rich = SiteContentEditModel.IsRichText(item.Key);
+                <div class="text-tools" role="toolbar" aria-label="Biçim" aria-controls="@fieldId" data-text-tools="@fieldId" hidden>
+                    <button type="button" class="text-tools__btn" data-format="bold" title="Kalın (Ctrl+B)"><strong>K</strong></button>
+                    <button type="button" class="text-tools__btn" data-format="italic" title="İtalik (Ctrl+I)"><em>İ</em></button>
+                    <button type="button" class="text-tools__btn" data-format="link" title="Bağlantı (Ctrl+K)">🔗 Bağlantı</button>
+                    @if (rich)
+                    {
+                        <span class="text-tools__sep" aria-hidden="true"></span>
+                        <button type="button" class="text-tools__btn" data-format="heading" title="Ara başlık">Başlık</button>
+                        <button type="button" class="text-tools__btn" data-format="bullet" title="Madde işaretli liste">• Liste</button>
+                        <button type="button" class="text-tools__btn" data-format="number" title="Numaralı liste">1. Liste</button>
+                    }
+                </div>
                 <textarea id="@fieldId" name="items[@i].Value" class="form__textarea" rows="@rows"
                           maxlength="@SiteContentEditModel.MaxLength">@item.Value</textarea>
             }

@@ -45,7 +45,7 @@ public class HomeController : Controller
                 PrimaryButtonText = texts["home.hero.primaryButton"],
                 PrimaryButtonUrl = "/manifesto",
                 SecondaryButtonText = texts["home.hero.secondaryButton"],
-                SecondaryButtonUrl = "/community",
+                SecondaryButtonUrl = "/topluluk",
                 Image = "/images/hero/elephant.png"
             },
 

@@ -1,0 +1,31 @@
+﻿@model KirmiziFil.Web.ViewModels.TextPageViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<article class="text-page">
+    <div class="container text-page__container">
+        <header class="text-page__header">
+            @if (!string.IsNullOrEmpty(Model.Eyebrow))
+            {
+                <p class="text-page__eyebrow">@Model.Eyebrow</p>
+            }
+            <h1 class="text-page__title">@Model.Title</h1>
+        </header>
+
+        <div class="text-page__body">
+            @RichTextHtml.Render(Model.Text, Model.Values)
+        </div>
+
+        @if (Model.Links.Count > 0)
+        {
+            <nav class="text-page__links" aria-label="@L["İlgili sayfalar"]">
+                @foreach (var (url, text) in Model.Links)
+                {
+                    <a href="@url">@text</a>
+                }
+            </nav>
+        }
+    </div>
+</article>

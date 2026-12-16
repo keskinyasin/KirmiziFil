@@ -1,0 +1,59 @@
+﻿@model KirmiziFil.Web.ViewModels.CommunityPageViewModel
+
+@{
+    ViewData["Title"] = L["Topluluk"];
+    ViewData["Description"] = Model.Hero.Description;
+    var texts = await SiteContent.GetTextsAsync();
+}
+
+<partial name="_PageHero" model="Model.Hero" />
+
+<section class="community-ways" aria-labelledby="ways-title">
+    <div class="container">
+        <h2 id="ways-title" class="repair-section-title">@texts["community.ways.title"]</h2>
+
+        <ul class="community-ways__grid">
+            <li class="community-way community-way--red">
+                <span class="community-way__icon" aria-hidden="true">🛠</span>
+                <h3 class="community-way__title">@texts["community.volunteer.title"]</h3>
+                <p>@SiteTextHtml.Format(texts["community.volunteer.text"])</p>
+                <div class="community-way__actions">
+                    <a href="/topluluk/gonullu-ol" class="btn btn--primary btn--md" data-track="community-volunteer">@L["Başvur"]</a>
+                    <a href="/topluluk/gonullu-taahhutnamesi" class="community-way__link">@L["Gönüllü Taahhütnamesi"]</a>
+                </div>
+            </li>
+
+            @if (Model.GroupLink is not null)
+            {
+                <li class="community-way community-way--green">
+                    <span class="community-way__icon" aria-hidden="true">💬</span>
+                    <h3 class="community-way__title">@texts["community.group.title"]</h3>
+                    <p>@SiteTextHtml.Format(texts["community.group.text"])</p>
+                    <div class="community-way__actions">
+                        <a href="@Model.GroupLink" class="btn btn--primary btn--md" target="_blank" rel="noopener" data-track="community-group">@texts["community.group.button"]</a>
+                    </div>
+                </li>
+            }
+
+            <li class="community-way community-way--blue">
+                <span class="community-way__icon" aria-hidden="true">✉</span>
+                <h3 class="community-way__title">@texts["community.newsletter.title"]</h3>
+                <p>@SiteTextHtml.Format(texts["community.newsletter.text"])</p>
+                <div class="community-way__actions">
+                    <a href="#bulten" class="btn btn--primary btn--md" data-track="community-newsletter">@L["Abone ol"]</a>
+                </div>
+            </li>
+
+            <li class="community-way community-way--yellow">
+                <span class="community-way__icon" aria-hidden="true">♥</span>
+                <h3 class="community-way__title">@texts["community.member.title"]</h3>
+                <p>@SiteTextHtml.Format(texts["community.member.text"])</p>
+                <div class="community-way__actions">
+                    <a href="/topluluk/uyelik" class="btn btn--primary btn--md" data-track="community-member">@L["Destekçi ol"]</a>
+                </div>
+            </li>
+        </ul>
+    </div>
+</section>
+
+<partial name="_Newsletter" model="Model.Newsletter" />
