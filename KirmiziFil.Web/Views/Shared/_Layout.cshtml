@@ -64,9 +64,6 @@
     <link rel="apple-touch-icon" href="~/icons/icon-180.png" asp-append-version="true" />
     <link rel="manifest" href="~/manifest.json" />
     
-    <!-- Canonical URL -->
-    <link rel="canonical" href="https://example.com/" />
-    
     <partial name="_Styles" />
 
     @await RenderSectionAsync("Styles", required: false)
@@ -79,7 +76,6 @@
     <partial name="_Header" />
 
     @* Üst çubuğun dışında: header'daki blur, içindeki sabit konumlu öğeleri kırpar *@
-    <partial name="_SearchOverlay" />
 
     <main>
         @RenderBody()

@@ -8,6 +8,7 @@ public class HomeController : Controller
 {
     private const int UpcomingEventCount = 4;
     private const int UpcomingWorkshopCount = 4;
+    private const int UpcomingCourseCount = 4;
     private const int LatestPostCount = 3;
 
     private readonly IEventService _eventService;
@@ -31,6 +32,7 @@ public class HomeController : Controller
     {
         var upcomingEvents = await _eventService.GetUpcomingEventsAsync(UpcomingEventCount);
         var upcomingWorkshops = await _workshopService.GetOpenWorkshopsAsync();
+        var upcomingCourses = await _workshopService.GetOpenWorkshopsAsync(KirmiziFil.Entities.WorkshopKind.Course);
         var latestPosts = await _blogService.GetLatestPostsAsync(LatestPostCount);
         var texts = await _siteContent.GetTextsAsync();
 
@@ -66,6 +68,18 @@ public class HomeController : Controller
 
                 Events = upcomingWorkshops
                     .Take(UpcomingWorkshopCount)
+                    .Select(EventItem.FromWorkshop)
+                    .ToList()
+            },
+
+            Courses = new EventsViewModel
+            {
+                Title = texts["home.courses.title"],
+                EmptyMessage = texts["home.courses.empty"],
+                AllEventsUrl = "/kurslar",
+
+                Events = upcomingCourses
+                    .Take(UpcomingCourseCount)
                     .Select(EventItem.FromWorkshop)
                     .ToList()
             },

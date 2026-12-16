@@ -452,5 +452,9 @@
   "d MMMM yyyy": "d MMMM yyyy",
   "d MMMM yyyy HH:mm": "d MMMM yyyy HH:mm",
   "{0} tarihinde kabul ettin": "You accepted on {0}",
-  "Örn. Malzeme listesi": "e.g. Materials list"
+  "Örn. Malzeme listesi": "e.g. Materials list",
+  "Aradığını bulamadık": "We couldn't find what you're looking for",
+  "Atölye, kurs, etkinlik, blog yazısı, ikinci el eşya ve menüde arayabilirsin. Örneğin": "You can search workshops, courses, events, blog posts, second-hand items and the menu. For example",
+  "Kırmızı Fil'de ara": "Search Kırmızı Fil",
+  "Ne arıyorsun?": "What are you looking for?"
 }
