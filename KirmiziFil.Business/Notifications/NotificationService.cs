@@ -149,6 +149,38 @@ public class NotificationService : INotificationService
         }
     }
 
+    public Task<bool> OrganizerInviteAsync(ActivityInfo activity, string to, string toName, string url, DateTime expiresAt)
+    {
+        return SendAsync(to, toName,
+            $"Düzenleyen bağlantın: {activity.Title}",
+            $"Merhaba {toName},",
+            new[]
+            {
+                $"{activity.Title} için kayıt listesini görebileceğin, katılımcılara mesaj gönderebileceğin ve yoklama alabileceğin kişisel bağlantın aşağıda.",
+                "İlk girişte katılımcıların kişisel bilgilerini gizli tutacağına dair kısa bir taahhüdü onaylaman istenecek.",
+                $"Bağlantı yalnızca sana özel: kimseyle paylaşma. {expiresAt.ToString("d MMMM yyyy", Turkish)} tarihine kadar geçerli."
+            },
+            activity,
+            (url, "Düzenleyen sayfasını aç"),
+            "Bu e-postayı Kırmızı Fil ekibi seni bu buluşmanın düzenleyeni olarak eklediği için aldın.");
+    }
+
+    public Task<bool> OrganizerMessageAsync(ActivityInfo activity, string to, string toName, string organizerName, string organizerEmail, string subject, string message)
+    {
+        var paragraphs = message.Replace("{ad}", toName)
+            .Split(new[] { "\r\n\r\n", "\n\n" }, StringSplitOptions.RemoveEmptyEntries)
+            .Append($"{organizerName}\n{Capitalize(activity.Noun)} düzenleyeni");
+
+        return SendAsync(to, toName,
+            $"{activity.Title}: {subject}",
+            $"Merhaba {toName},",
+            paragraphs,
+            activity,
+            (Url(activity.PublicPath), $"{Capitalize(activity.Noun)} sayfasını aç"),
+            $"Bu e-postayı {activity.Title} kaydın nedeniyle düzenleyen {organizerName}, Kırmızı Fil üzerinden gönderdi. Yanıtla dersen doğrudan ona ({organizerEmail}) ulaşır.",
+            replyTo: organizerEmail);
+    }
+
     private Task<bool> SendToAsync(IRegistration registration, string subject, string? greeting, IEnumerable<string> paragraphs, ActivityInfo activity)
     {
         if (string.IsNullOrWhiteSpace(registration.Email))
@@ -186,7 +218,8 @@ public class NotificationService : INotificationService
 
     private async Task<bool> SendAsync(
         string to, string? toName, string subject, string? greeting, IEnumerable<string> paragraphs,
-        ActivityInfo? activity, (string Url, string Text)? button, string? footer = null, (string Url, string Text)? secondary = null)
+        ActivityInfo? activity, (string Url, string Text)? button, string? footer = null, (string Url, string Text)? secondary = null,
+        string? replyTo = null)
     {
         var lines = paragraphs.Select(p => p.Trim()).Where(p => p.Length > 0).ToList();
         var details = activity is null ? new List<string>() : Details(activity);
@@ -261,7 +294,7 @@ public class NotificationService : INotificationService
 
         try
         {
-            await _sender.SendAsync(new EmailMessage(to, toName, subject, html.ToString(), text.ToString()));
+            await _sender.SendAsync(new EmailMessage(to, toName, subject, html.ToString(), text.ToString(), replyTo));
             return true;
         }
         catch (Exception ex)

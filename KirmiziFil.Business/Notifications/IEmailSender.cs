@@ -1,6 +1,7 @@
 ﻿namespace KirmiziFil.Business.Notifications;
 
-public sealed record EmailMessage(string To, string? ToName, string Subject, string HtmlBody, string TextBody);
+/// <param name="ReplyTo">Yanıtların gideceği adres (örn. düzenleyenin e-postası); boşsa gönderen adres.</param>
+public sealed record EmailMessage(string To, string? ToName, string Subject, string HtmlBody, string TextBody, string? ReplyTo = null);
 
 public interface IEmailSender
 {

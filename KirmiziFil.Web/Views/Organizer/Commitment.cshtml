@@ -1,0 +1,50 @@
+﻿@model KirmiziFil.Web.ViewModels.OrganizerPageViewModel
+
+@{
+    ViewData["Title"] = Model.CommitmentTitle;
+    ViewData["Robots"] = "noindex, nofollow";
+    var list = Model.List;
+    var dates = KirmiziFil.Web.Localization.SiteCulture.Dates;
+    var error = TempData["OrganizerError"] as string;
+}
+
+<section class="organizer">
+    <div class="container organizer__narrow">
+        <header class="organizer__header">
+            <p class="text-page__eyebrow">@L["Düzenleyen sayfası"]</p>
+            <h1 class="organizer__title">@list.Title</h1>
+            <p class="organizer__meta">
+                @(list.StartsAt?.ToString("d MMMM yyyy, dddd HH:mm", dates))
+                @if (list.SessionCount > 1)
+                {
+                    <span> · @KirmiziFil.Web.Localization.SiteCulture.F("{0} oturum", list.SessionCount)</span>
+                }
+                @if (!string.IsNullOrEmpty(list.Location))
+                {
+                    <span> · @list.Location</span>
+                }
+            </p>
+            <p>@KirmiziFil.Web.Localization.SiteCulture.F("Merhaba {0}! Katılımcıların bilgilerini görmeden önce aşağıdaki taahhüdü okuyup kabul etmeni istiyoruz.", Model.Session.OrganizerName)</p>
+        </header>
+
+        <div class="organizer-card">
+            <h2 class="organizer-card__title">@Model.CommitmentTitle</h2>
+            <div class="text-page__body organizer__commitment">
+                @RichTextHtml.Render(Model.CommitmentText)
+            </div>
+
+            @if (!string.IsNullOrEmpty(error))
+            {
+                <div class="form-alert form-alert--error" role="alert">@error</div>
+            }
+
+            <form method="post" action="@(Model.BaseUrl)/taahhut" asp-antiforgery="true" class="organizer__accept">
+                <label class="form__check">
+                    <input type="checkbox" name="accepted" value="true" class="form__checkbox" required />
+                    <span>@L["Düzenleyen Gizlilik Taahhüdü'nü okudum, kabul ediyorum."]</span>
+                </label>
+                <button type="submit" class="btn btn--primary btn--md">@L["Kabul et ve devam et"]</button>
+            </form>
+        </div>
+    </div>
+</section>

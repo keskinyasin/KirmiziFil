@@ -38,6 +38,11 @@
         }
     }
 
+    // Düzenleyen sayfalarının adresinde gizli anahtar var: istatistiğe hiç gönderilmez
+    if (window.location.pathname.indexOf("/duzenleyen") === 0) {
+        return;
+    }
+
     var params = new URLSearchParams(window.location.search);
 
     send("/t/pv", {

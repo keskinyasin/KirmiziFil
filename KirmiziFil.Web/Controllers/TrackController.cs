@@ -29,7 +29,7 @@ public class TrackController : Controller
     {
         var request = await ReadBodyAsync<PageViewRequest>();
 
-        if (request is null || ShouldIgnore())
+        if (request is null || ShouldIgnore() || IsPrivatePath(request.Path))
         {
             return NoContent();
         }
@@ -52,7 +52,7 @@ public class TrackController : Controller
     {
         var request = await ReadBodyAsync<ClickRequest>();
 
-        if (request is null || ShouldIgnore())
+        if (request is null || ShouldIgnore() || IsPrivatePath(request.Path))
         {
             return NoContent();
         }
@@ -101,6 +101,10 @@ public class TrackController : Controller
         // Yönetim paneli kullanıcıları siteyi gezerken istatistikleri şişirmesin.
         return User.Identity?.IsAuthenticated == true;
     }
+
+    /// <summary>Adresinde gizli anahtar olan sayfalar (düzenleyen bağlantısı) istatistiğe yazılmaz.</summary>
+    private static bool IsPrivatePath(string? path) =>
+        path is not null && path.StartsWith("/duzenleyen", StringComparison.OrdinalIgnoreCase);
 
     public sealed record PageViewRequest(string? Path, string? Referrer, string? Utm);
 

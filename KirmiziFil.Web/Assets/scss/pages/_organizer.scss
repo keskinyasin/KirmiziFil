@@ -1,0 +1,389 @@
+﻿/* ==========================================
+   DÜZENLEYEN SAYFASI (/duzenleyen/...)
+   Telefonda tek elle kullanılacak şekilde: büyük düğmeler, alt alta kartlar.
+========================================== */
+
+@use "../abstracts/colors" as *;
+@use "../abstracts/spacing" as *;
+@use "../abstracts/typography" as *;
+@use "../abstracts/radius" as *;
+@use "../abstracts/mixins" as *;
+
+.organizer {
+    padding-block: $space-32 $space-64;
+
+    .container {
+        display: flex;
+        flex-direction: column;
+        gap: $space-16;
+        max-width: 860px;
+    }
+
+    .form-alert {
+        margin: 0;
+    }
+}
+
+.organizer--message {
+    padding-block: $space-64 $space-96;
+
+    p {
+        margin-bottom: $space-16;
+    }
+}
+
+.organizer__narrow {
+    max-width: 760px;
+}
+
+.organizer__header {
+    display: flex;
+    flex-direction: column;
+    gap: $space-8;
+    margin-bottom: $space-8;
+
+    p {
+        margin: 0;
+    }
+}
+
+.organizer__title {
+    margin: 0;
+    font-size: $text-3xl;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+.organizer__meta {
+    color: $neutral-600;
+    font-weight: $font-medium;
+}
+
+.organizer__hello {
+    max-width: 62ch;
+}
+
+.organizer__hint {
+    margin: 0;
+    color: $neutral-600;
+    font-size: $text-sm;
+}
+
+.organizer__empty {
+    margin: 0;
+    color: $neutral-600;
+}
+
+/* ========= SAYILAR ========= */
+
+.organizer-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: $space-12;
+}
+
+.organizer-stat {
+    display: flex;
+    flex-direction: column;
+    gap: $space-4;
+    padding: $space-12 $space-16;
+    border-left: 4px solid var(--stat-color, #{$green-500});
+    border-radius: $radius-sm;
+    background-color: #fff;
+
+    &--green { --stat-color: #{$green-500}; }
+    &--yellow { --stat-color: #{$mustard-400}; }
+    &--blue { --stat-color: #{$petrol-500}; }
+}
+
+.organizer-stat__label {
+    color: $neutral-600;
+    font-size: $text-sm;
+}
+
+.organizer-stat__value {
+    font-size: $text-2xl;
+    line-height: 1;
+}
+
+.organizer-jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-8 $space-16;
+    font-size: $text-sm;
+    font-weight: $font-semibold;
+
+    a {
+        color: $red-700;
+    }
+}
+
+/* ========= KARTLAR ========= */
+
+.organizer-card {
+    display: flex;
+    flex-direction: column;
+    gap: $space-16;
+    padding: $space-24;
+    border-radius: $radius-sm;
+    background-color: #fff;
+    box-shadow: 0 2px 6px rgba($neutral-900, .08);
+    scroll-margin-top: $space-80;
+
+    @media (max-width: 480px) {
+        padding: $space-16;
+    }
+}
+
+.organizer-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-12;
+}
+
+.organizer-card__title {
+    margin: 0;
+    font-size: $text-xl;
+}
+
+/* ========= KİŞİLER ========= */
+
+.organizer-people {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: person;
+}
+
+.organizer-person {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $space-12;
+    padding-block: $space-16;
+    border-top: 1px solid $neutral-200;
+    scroll-margin-top: $space-80;
+
+    &:first-child {
+        border-top: 0;
+        padding-top: 0;
+    }
+
+    @include md {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+
+        .organizer-attendance {
+            grid-column: 1 / -1;
+        }
+    }
+
+    &.is-saving {
+        opacity: .6;
+    }
+}
+
+.organizer-people--compact .organizer-person {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: $space-12;
+}
+
+.organizer-person__info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.organizer-person__name {
+    font-size: $text-lg;
+}
+
+.organizer-person__contact {
+    color: $neutral-700;
+    font-size: $text-sm;
+    overflow-wrap: anywhere;
+}
+
+.organizer-person__note {
+    margin-top: $space-4;
+    color: $neutral-600;
+    font-size: $text-sm;
+    font-style: italic;
+}
+
+.organizer-person__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-8;
+}
+
+.organizer-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 $space-16;
+    border: 1px solid $neutral-300;
+    border-radius: $radius-pill;
+    color: $neutral-900;
+    font-size: $text-sm;
+    font-weight: $font-semibold;
+    text-decoration: none;
+
+    &:hover {
+        border-color: $red-500;
+        color: $red-700;
+    }
+
+    &--wa {
+        border-color: #1f9d55;
+        background-color: #1f9d55;
+        color: #fff;
+
+        &:hover {
+            border-color: #187c43;
+            background-color: #187c43;
+            color: #fff;
+        }
+    }
+}
+
+/* ========= YOKLAMA ========= */
+
+.organizer-attendance {
+    display: inline-flex;
+    gap: $space-8;
+    margin: 0;
+
+    &.is-saving {
+        opacity: .6;
+    }
+}
+
+.organizer-attendance__btn {
+    min-width: 92px;
+    min-height: 40px;
+    padding: 0 $space-16;
+    border: 1px solid $neutral-300;
+    border-radius: $radius-sm;
+    background-color: #fff;
+    color: $neutral-800;
+    font: inherit;
+    font-size: $text-sm;
+    font-weight: $font-semibold;
+    cursor: pointer;
+
+    &.is-yes {
+        border-color: $green-600;
+        background-color: $green-600;
+        color: #fff;
+    }
+
+    &.is-no {
+        border-color: $red-600;
+        background-color: $red-600;
+        color: #fff;
+    }
+}
+
+.organizer-lessons {
+    display: flex;
+    gap: $space-8;
+    overflow-x: auto;
+    padding-bottom: $space-4;
+}
+
+.organizer-lesson {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: $space-8 $space-12;
+    border: 1px solid $neutral-300;
+    border-radius: $radius-sm;
+    background-color: #fff;
+    font: inherit;
+    font-size: $text-sm;
+    cursor: pointer;
+
+    &.is-future {
+        opacity: .7;
+    }
+
+    &.is-active {
+        border-color: $red-600;
+        background-color: $red-50;
+        opacity: 1;
+    }
+}
+
+.organizer-lesson-info,
+.organizer-lesson-count {
+    margin: 0;
+    color: $neutral-700;
+    font-size: $text-sm;
+}
+
+/* ========= MESAJ VE TAAHHÜT ========= */
+
+.organizer-message {
+    display: flex;
+    flex-direction: column;
+    gap: $space-12;
+
+    .form__group {
+        margin: 0;
+    }
+}
+
+.organizer-message__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-12;
+}
+
+.organizer-commitment {
+    summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $space-4 $space-12;
+        align-items: baseline;
+        font-weight: $font-semibold;
+        cursor: pointer;
+    }
+}
+
+.organizer__commitment {
+    max-width: none;
+}
+
+.organizer__accept {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: $space-16;
+    padding-top: $space-16;
+    border-top: 1px solid $neutral-200;
+}
+
+@media (max-width: 480px) {
+    .organizer__title {
+        font-size: $text-2xl;
+    }
+
+    .organizer-stat {
+        padding: $space-8 $space-12;
+    }
+
+    .organizer-stat__value {
+        font-size: $text-xl;
+    }
+}

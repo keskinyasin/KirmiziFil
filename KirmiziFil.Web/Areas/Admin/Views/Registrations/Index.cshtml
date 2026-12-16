@@ -99,6 +99,106 @@ else if (list.GoAheadAt is not null)
     </div>
 </div>
 
+@* ---- Düzenleyen erişimi: editör/yönetici olmayan düzenleyene gizli bağlantı *@
+<section class="admin-card organizer-admin" id="duzenleyen" aria-labelledby="organizer-title">
+    <h2 class="admin-card__title" id="organizer-title">Düzenleyen erişimi</h2>
+    <p class="admin-hint">
+        Bu @Model.Noun düzenleyenine kişiye özel bir bağlantı gönder: giriş yapmadan kayıt listesini görür,
+        katılımcılara e-posta gönderir (yanıtlar ona gider), WhatsApp'tan yazar ya da arar ve yoklama alır.
+        İlk girişte gizlilik taahhüdünü kabul etmesi gerekir. Bağlantı süresi dolunca ya da sen kapatınca çalışmaz.
+    </p>
+
+    @if (Model.NewLink is { } link)
+    {
+        var linkWa = KirmiziFil.Web.Controllers.SecondHandController.WhatsAppNumber(link.Phone);
+        var waText = $"Merhaba {link.FullName}, {list.Title} için düzenleyen bağlantın: {link.Url} (yalnızca sana özel, kimseyle paylaşma)";
+        <div class="organizer-admin__new" role="status">
+            <p>
+                <strong>@link.FullName için bağlantı hazır.</strong>
+                @if (link.Emailed)
+                {
+                    <span>@link.Email adresine e-postayla gönderildi.</span>
+                }
+                else
+                {
+                    <span>E-posta gönderilemedi; bağlantıyı aşağıdan kopyalayıp kendin gönder.</span>
+                }
+            </p>
+            <div class="organizer-admin__link">
+                <input type="text" class="form__input" value="@link.Url" readonly id="organizer-link" aria-label="Düzenleyen bağlantısı" onfocus="this.select()" />
+                <button type="button" class="btn btn--outline btn--sm"
+                        onclick="var i=document.getElementById('organizer-link');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(function(){document.execCommand('copy')});this.textContent='Kopyalandı'">Kopyala</button>
+                @if (linkWa is not null)
+                {
+                    <a href="https://wa.me/@(linkWa)?text=@Uri.EscapeDataString(waText)" target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--sm">WhatsApp'tan gönder</a>
+                }
+            </div>
+            <p class="admin-hint">Bu bağlantı yalnızca şimdi görünür; güvenlik için saklanmaz. Kaybolursa listeden “Yeni bağlantı” de (eskisi çalışmaz olur).</p>
+        </div>
+    }
+
+    @if (Model.Organizers.Count > 0)
+    {
+        <ul class="organizer-admin__list">
+            @foreach (var o in Model.Organizers)
+            {
+                var state = o.IsRevoked ? "Kapatıldı" : o.IsExpired ? "Süresi doldu" : "Açık";
+                var stateClass = o.IsActive ? "admin-badge--accent" : "admin-badge--muted";
+                <li class="organizer-admin__item @(o.IsActive ? "" : "is-inactive")">
+                    <div class="organizer-admin__who">
+                        <strong>@o.FullName</strong> <span class="admin-badge @stateClass">@state</span>
+                        <small class="admin-table__sub"><a href="mailto:@o.Email">@o.Email</a>@(string.IsNullOrEmpty(o.Phone) ? "" : " · " + o.Phone)</small>
+                        <small class="admin-table__sub">
+                            @(o.IsRevoked ? $"Kapatıldı: {o.RevokedAt!.Value.ToString("d MMM HH:mm", tr)}" : $"Geçerli: {o.ExpiresAt.ToString("d MMMM yyyy", tr)} sonuna kadar")
+                            · Taahhüt: @(o.CommitmentAcceptedAt?.ToString("d MMM yyyy HH:mm", tr) ?? "henüz kabul etmedi")
+                            · Son giriş: @(o.LastUsedAt?.ToString("d MMM HH:mm", tr) ?? "yok")
+                            · Gönderdiği e-posta: @o.MessageCount
+                        </small>
+                    </div>
+                    <div class="organizer-admin__actions">
+                        <form method="post" asp-antiforgery="true" action="@(Model.BaseUrl)/duzenleyen/@(o.Id)/yenile" class="admin-inline-form"
+                              onsubmit="return confirm('Yeni bağlantı oluşturulsun ve düzenleyene e-postayla gönderilsin mi? Eski bağlantı çalışmaz olur.')">
+                            <button type="submit" class="btn btn--text btn--sm">@(o.IsActive ? "Yeni bağlantı" : "Yeniden aç")</button>
+                        </form>
+                        @if (o.IsActive)
+                        {
+                            <form method="post" asp-antiforgery="true" action="@(Model.BaseUrl)/duzenleyen/@(o.Id)/kapat" class="admin-inline-form"
+                                  onsubmit="return confirm('Bu düzenleyenin erişimi kapatılsın mı? Bağlantı hemen çalışmaz olur.')">
+                                <button type="submit" class="btn btn--text btn--sm">Erişimi kapat</button>
+                            </form>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+
+    <details class="organizer-admin__add" open="@(Model.Organizers.Count == 0 ? "open" : null)">
+        <summary class="btn btn--outline btn--sm">+ Düzenleyen ekle</summary>
+        <form method="post" asp-antiforgery="true" action="@(Model.BaseUrl)/duzenleyen" class="organizer-admin__form">
+            <div class="form__group">
+                <label for="org-name" class="form__label">Ad Soyad *</label>
+                <input id="org-name" name="NewOrganizer.FullName" class="form__input" maxlength="100" required />
+            </div>
+            <div class="form__group">
+                <label for="org-email" class="form__label">E-posta *</label>
+                <input id="org-email" name="NewOrganizer.Email" type="email" class="form__input" maxlength="150" required />
+            </div>
+            <div class="form__group">
+                <label for="org-phone" class="form__label">Telefon <span class="admin-hint">(WhatsApp'tan göndermek için)</span></label>
+                <input id="org-phone" name="NewOrganizer.Phone" type="tel" class="form__input" maxlength="20" />
+            </div>
+            <div class="form__group">
+                <label for="org-expires" class="form__label">Son geçerlilik günü <span class="admin-hint">(boş: son buluşmadan 7 gün sonra)</span></label>
+                <input id="org-expires" name="NewOrganizer.ExpiresAt" type="date" class="form__input" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="organizer-admin__submit">
+                <button type="submit" class="btn btn--primary btn--md">Bağlantı oluştur ve e-postayla gönder</button>
+            </div>
+        </form>
+    </details>
+</section>
+
 <section class="admin-card admin-card--flush" aria-labelledby="confirmed-title">
     <h2 class="admin-card__title admin-card__title--padded" id="confirmed-title">Onaylı kayıtlar</h2>
 
