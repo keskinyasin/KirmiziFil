@@ -44,6 +44,16 @@ public static class NotificationRequests
             "repair");
     }
 
+    public static NotificationRequest NewCommunityApplication(int id, string fullName, string kind, string? detail)
+    {
+        return new NotificationRequest(
+            NotificationType.CommunityApplicationNew,
+            $"Yeni başvuru · {kind}",
+            string.IsNullOrWhiteSpace(detail) ? fullName.Trim() : $"{fullName.Trim()}: {detail}",
+            $"/admin/topluluk/{id}",
+            "community");
+    }
+
     public static NotificationRequest NewDonation(int id, string fullName, string itemKind, string description)
     {
         var text = description.Trim().Replace("\r", " ").Replace("\n", " ");

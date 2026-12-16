@@ -33,7 +33,7 @@ public class SuggestionFormModel
     [StringLength(2000, MinimumLength = 10, ErrorMessage = "Mesajın {2} ile {1} karakter arasında olmalı.")]
     public string Message { get; set; } = "";
 
-    [Range(typeof(bool), "true", "true", ErrorMessage = "Devam etmek için aydınlatma metnini onaylamalısın.")]
+    [Range(typeof(bool), "true", "true", ErrorMessage = "Devam etmek için aydınlatma metnini okuduğunu işaretlemelisin.")]
     public bool ConsentAccepted { get; set; }
 
     /// <summary>Gizli alan: doluysa gönderen büyük olasılıkla bir bot.</summary>

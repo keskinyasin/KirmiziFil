@@ -8,6 +8,7 @@
 @inject KirmiziFil.Business.Services.IRepairAdminService RepairAdmin
 @inject KirmiziFil.Business.Services.IMeetingService MeetingService
 @inject KirmiziFil.Business.Services.ISecondHandService SecondHandService
+@inject KirmiziFil.Business.Services.ICommunityService CommunityService
 
 @{
     var suggestionCounts = await SuggestionService.CountByStatusAsync();
@@ -16,6 +17,7 @@
         ? (await RepairAdmin.CountByStatusAsync()).GetValueOrDefault(RepairRequestStatus.New)
         : 0;
     var isAdminUser = User.IsInRole(AppRoles.Admin);
+    var newApplications = User.Can(EditorPermissions.Community) ? await CommunityService.CountNewAsync() : 0;
     var newDonations = User.Can(EditorPermissions.SecondHand)
         ? (await SecondHandService.CountDonationsAsync()).GetValueOrDefault(DonationStatus.New)
         : 0;
@@ -218,9 +220,19 @@
                     </a>
                 }
 
-                @if (Allowed(EditorPermissions.Suggestions) || Allowed(EditorPermissions.Repair))
+                @if (Allowed(EditorPermissions.Suggestions) || Allowed(EditorPermissions.Repair) || Allowed(EditorPermissions.Community))
                 {
                     <span class="admin-nav__title">Topluluk</span>
+                }
+                @if (Allowed(EditorPermissions.Community))
+                {
+                    <a href="/admin/topluluk" class="admin-nav__link @Active("CommunityAdmin")">
+                        Gönüllü ve üyeler
+                        @if (newApplications > 0)
+                        {
+                            <span class="admin-nav__count" title="Yeni başvuru">@newApplications</span>
+                        }
+                    </a>
                 }
                 @if (Allowed(EditorPermissions.Repair))
                 {
@@ -342,6 +354,7 @@
     <script src="~/js/admin/image-prep.js" asp-append-version="true"></script>
     <script src="~/js/admin/push.js" asp-append-version="true"></script>
     <script src="~/js/admin/translate.js" asp-append-version="true"></script>
+    <script src="~/js/admin/text-format.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 
 </body>

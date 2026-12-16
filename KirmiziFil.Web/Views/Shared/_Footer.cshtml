@@ -15,7 +15,7 @@
                     <span class="footer__logo-text">Kırmızı Fil</span>
                 </a>
 
-                <p class="footer__description">@texts["footer.description"]</p>
+                <p class="footer__description">@SiteTextHtml.Format(texts["footer.description"])</p>
 
                 <div class="footer__social">
                     <a href="@texts["footer.instagram"]" class="footer__social-link" aria-label="Instagram" target="_blank" rel="noopener" data-track="social-instagram">
@@ -46,6 +46,8 @@
                     <li><a href="/takvim" class="footer__link">@L["Takvim"]</a></li>
                     <li><a href="/menu" class="footer__link">@L["Vegan menü"]</a></li>
                     <li><a href="/kayitlarim" class="footer__link">@L["Kayıtlarım"]</a></li>
+                    <li><a href="/topluluk" class="footer__link">@L["Topluluk"]</a></li>
+                    <li><a href="/manifesto" class="footer__link">@L["Manifesto"]</a></li>
                 </ul>
 
             </div>
@@ -75,7 +77,7 @@
 
                 <h3 class="footer__col-title">@texts["footer.newsletter.title"]</h3>
 
-                <p class="footer__newsletter-text">@texts["footer.newsletter.text"]</p>
+                <p class="footer__newsletter-text">@SiteTextHtml.Format(texts["footer.newsletter.text"])</p>
 
                 <form class="footer__newsletter-form">
                     <input type="email"
@@ -99,8 +101,9 @@
             </p>
 
             <ul class="footer__legal-links">
-                <li><a href="#" class="footer__legal-link">@L["Gizlilik Politikası"]</a></li>
-                <li><a href="#" class="footer__legal-link">@L["Kullanım Şartları"]</a></li>
+                <li><a href="/kvkk" class="footer__legal-link">@L["KVKK Aydınlatma Metni"]</a></li>
+                <li><a href="/gizlilik" class="footer__legal-link">@L["Gizlilik Politikası"]</a></li>
+                <li><a href="/kullanim-sartlari" class="footer__legal-link">@L["Kullanım Şartları"]</a></li>
             </ul>
 
         </div>

@@ -54,6 +54,9 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<int>, int>
 
     public DbSet<Meeting> Meetings => Set<Meeting>();
 
+    // Topluluk (gönüllü ve destekçi üye başvuruları)
+    public DbSet<CommunityApplication> CommunityApplications => Set<CommunityApplication>();
+
     // İkinci el
     public DbSet<SecondHandItem> SecondHandItems => Set<SecondHandItem>();
     public DbSet<SecondHandDonation> SecondHandDonations => Set<SecondHandDonation>();

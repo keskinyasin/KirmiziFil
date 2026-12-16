@@ -1,0 +1,158 @@
+﻿@model KirmiziFil.Web.ViewModels.CommunityFormPageViewModel
+@using KirmiziFil.Entities
+
+@{
+    var texts = await SiteContent.GetTextsAsync();
+    var volunteer = Model.Type == CommunityApplicationType.Volunteer;
+    var f = Model.Form;
+    var action = volunteer ? "/topluluk/gonullu-ol" : "/topluluk/uyelik";
+    ViewData["Title"] = volunteer ? texts["volunteer.form.title"] : texts["membership.title"];
+}
+
+<section class="repair-form community-form" id="form" aria-labelledby="form-title">
+    <div class="container repair-form__container">
+
+        <div class="repair-form__intro">
+            <p class="text-page__eyebrow"><a href="/topluluk">← @L["Topluluk"]</a></p>
+            @if (volunteer)
+            {
+                <h1 id="form-title" class="repair-section-title">@texts["volunteer.form.title"]</h1>
+                <p>@SiteTextHtml.Format(texts["volunteer.form.intro"])</p>
+                <p>
+                    @L["Başvurmadan önce lütfen"]
+                    <a href="/topluluk/gonullu-taahhutnamesi" target="_blank" rel="noopener">@texts["volunteer.commitment.title"]</a>@L["'ni oku."]
+                </p>
+            }
+            else
+            {
+                <h1 id="form-title" class="repair-section-title">@texts["membership.title"]</h1>
+                <p>@SiteTextHtml.Format(texts["membership.intro"])</p>
+                <div class="community-form__box">
+                    @RichTextHtml.Render(texts["membership.amount"])
+                    @RichTextHtml.Render(texts["membership.payment"])
+                </div>
+            }
+        </div>
+
+        <div class="repair-form__panel">
+
+            @if (!volunteer)
+            {
+                <h2 class="sh-donate__title">@texts["membership.form.title"]</h2>
+                <p class="repair-form__note">@SiteTextHtml.Format(texts["membership.form.intro"])</p>
+            }
+
+            @if (Model.SubmitSucceeded)
+            {
+                <div class="form-alert form-alert--success" role="status">
+                    <strong>@L["Teşekkürler, başvurun alındı!"]</strong>
+                    @L["En kısa sürede seninle iletişime geçeceğiz."]
+                </div>
+            }
+
+            <form action="@(action + "#form")" method="post" class="form" asp-antiforgery="true" novalidate>
+
+                <div asp-validation-summary="ModelOnly" class="form-alert form-alert--error"></div>
+
+                <div class="form__group">
+                    <label asp-for="Form.FullName" class="form__label">@L["Ad Soyad *"]</label>
+                    <input asp-for="Form.FullName" class="form__input" autocomplete="name" required />
+                    <span asp-validation-for="Form.FullName" class="form__error"></span>
+                </div>
+
+                <div class="form__row">
+                    <div class="form__group">
+                        <label asp-for="Form.Phone" class="form__label">@L["Telefon"]</label>
+                        <input asp-for="Form.Phone" class="form__input" type="tel" autocomplete="tel" placeholder="@L["05xx xxx xx xx"]" />
+                        <span asp-validation-for="Form.Phone" class="form__error"></span>
+                    </div>
+                    <div class="form__group">
+                        <label asp-for="Form.Email" class="form__label">@L["E-posta"]</label>
+                        <input asp-for="Form.Email" class="form__input" autocomplete="email" />
+                        <span asp-validation-for="Form.Email" class="form__error"></span>
+                    </div>
+                </div>
+                <p class="repair-form__note">@L["Telefon ya da e-postadan en az birini yaz."]</p>
+
+                @if (volunteer)
+                {
+                    <fieldset class="form__group community-form__options">
+                        <legend class="form__label">@L["Hangi alanlarda yardım etmek istersin? *"]</legend>
+                        @foreach (var area in Model.Areas)
+                        {
+                            <label class="form__check">
+                                <input type="checkbox" name="Form.Areas" value="@area" class="form__checkbox" checked="@f.Areas.Contains(area)" />
+                                <span>@L[area]</span>
+                            </label>
+                        }
+                        <span asp-validation-for="Form.Areas" class="form__error"></span>
+                    </fieldset>
+
+                    <fieldset class="form__group community-form__options">
+                        <legend class="form__label">@L["Ne zaman müsaitsin?"]</legend>
+                        @foreach (var time in Model.Availabilities)
+                        {
+                            <label class="form__check">
+                                <input type="radio" name="Form.Availability" value="@time" class="form__checkbox" checked="@(f.Availability == time)" />
+                                <span>@L[time]</span>
+                            </label>
+                        }
+                    </fieldset>
+                }
+                else
+                {
+                    <fieldset class="form__group community-form__options">
+                        <legend class="form__label">@L["Nasıl destek olmak istersin?"]</legend>
+                        @foreach (var plan in Model.Plans)
+                        {
+                            <label class="form__check">
+                                <input type="radio" name="Form.Plan" value="@plan" class="form__checkbox" checked="@(f.Plan == plan)" />
+                                <span>@L[plan]</span>
+                            </label>
+                        }
+                    </fieldset>
+                }
+
+                <div class="form__group">
+                    <label asp-for="Form.Message" class="form__label">@(volunteer ? L["Biraz kendinden bahset"] : L["Not (isteğe bağlı)"])</label>
+                    <textarea asp-for="Form.Message" class="form__textarea" rows="4" maxlength="1500"
+                              placeholder="@(volunteer ? L["Becerilerin, deneyimin, neden gönüllü olmak istediğin…"] : L["Sormak istediğin bir şey varsa yaz."])"></textarea>
+                    <span asp-validation-for="Form.Message" class="form__error"></span>
+                </div>
+
+                <div class="form__honeypot" aria-hidden="true">
+                    <label for="Form_Website">@L["Web sitesi"]</label>
+                    <input id="Form_Website" name="Form.Website" type="text" tabindex="-1" autocomplete="off" />
+                </div>
+
+                @if (volunteer)
+                {
+                    <div class="form__group">
+                        <label class="form__check">
+                            <input type="checkbox" name="Form.CommitmentAccepted" value="true" class="form__checkbox" checked="@f.CommitmentAccepted" required />
+                            <span>
+                                <a href="/topluluk/gonullu-taahhutnamesi" target="_blank" rel="noopener">@texts["volunteer.commitment.title"]</a>@L["'ni okudum, kabul ediyorum. *"]
+                            </span>
+                        </label>
+                        <span asp-validation-for="Form.CommitmentAccepted" class="form__error"></span>
+                    </div>
+                }
+
+                <div class="form__group">
+                    <label class="form__check">
+                        <input asp-for="Form.ConsentAccepted" class="form__checkbox" required />
+                        <span>
+                            @L["Kişisel verilerimin başvurumun değerlendirilmesi amacıyla işlenmesine ilişkin"]
+                            <a href="/kvkk" target="_blank" rel="noopener">@L["Aydınlatma Metni"]</a>@L["'ni okudum ve anladım. *"]
+                        </span>
+                    </label>
+                    <span asp-validation-for="Form.ConsentAccepted" class="form__error"></span>
+                </div>
+
+                <button type="submit" class="btn btn--primary btn--lg form__submit" data-track="@(volunteer ? "community-volunteer-submit" : "community-member-submit")">
+                    @L["Başvuruyu Gönder"]
+                </button>
+            </form>
+        </div>
+    </div>
+</section>

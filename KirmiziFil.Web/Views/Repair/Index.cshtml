@@ -33,7 +33,7 @@
             <ul class="repair-intro__tags">
                 @foreach (var item in texts.Lines("repair.items.list"))
                 {
-                    <li>@item</li>
+                    <li>@SiteTextHtml.Format(item)</li>
                 }
             </ul>
 
@@ -206,7 +206,7 @@
                         <input asp-for="Form.ConsentAccepted" class="form__checkbox" required />
                         <span>
                             @L["Kişisel verilerimin onarım başvurumun değerlendirilmesi amacıyla işlenmesine ilişkin"]
-                            <a href="/kvkk" target="_blank" rel="noopener">@L["Aydınlatma Metni"]</a>@L["'ni okudum ve onaylıyorum. *"]
+                            <a href="/kvkk" target="_blank" rel="noopener">@L["Aydınlatma Metni"]</a>@L["'ni okudum ve anladım. *"]
                         </span>
                     </label>
                     <span asp-validation-for="Form.ConsentAccepted" class="form__error"></span>

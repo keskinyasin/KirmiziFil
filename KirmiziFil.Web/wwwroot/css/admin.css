@@ -6441,3 +6441,56 @@ ol.meeting-decision-list > li .meeting-decision__text::before {
   border-radius: 0.5rem;
   object-fit: contain;
 }
+
+/* ---------- Tanım listesi (başvuru ayrıntıları) ---------- */
+.admin-dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+  margin: 0 0 1rem;
+}
+.admin-dl dt {
+  color: #605C54;
+  font-size: 0.875rem;
+}
+.admin-dl dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.text-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: -0.25rem;
+}
+
+.text-tools__btn {
+  min-width: 36px;
+  min-height: 32px;
+  padding: 0 0.5rem;
+  border: 1px solid #E6E4DF;
+  border-radius: 6px;
+  background: #fff;
+  color: #1C1B18;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.text-tools__btn:hover {
+  border-color: #C94F3D;
+  color: #C94F3D;
+}
+.text-tools__btn:focus-visible {
+  outline: 2px solid #C94F3D;
+  outline-offset: 1px;
+}
+
+.text-tools__sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 0.25rem;
+  background: #E6E4DF;
+}

@@ -1,0 +1,90 @@
+﻿@model List<CommunityApplicationDto>
+
+@{
+    ViewData["Title"] = "Topluluk başvuruları";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var type = ViewData["Type"] as CommunityApplicationType?;
+    var status = ViewData["Status"] as CommunityApplicationStatus?;
+    var counts = (Dictionary<(CommunityApplicationType Type, CommunityApplicationStatus Status), int>)ViewData["Counts"]!;
+    var statuses = new[] { CommunityApplicationStatus.New, CommunityApplicationStatus.Contacted, CommunityApplicationStatus.Active, CommunityApplicationStatus.Closed };
+    int Count(CommunityApplicationStatus s) => counts.Where(c => c.Key.Status == s && (type is null || c.Key.Type == type)).Sum(c => c.Value);
+    string Link(CommunityApplicationType? t, CommunityApplicationStatus? s)
+    {
+        var query = new List<string>();
+        if (t is not null) query.Add("tur=" + t);
+        if (s is not null) query.Add("durum=" + s);
+        return "/admin/topluluk" + (query.Count > 0 ? "?" + string.Join("&", query) : "");
+    }
+    string Badge(CommunityApplicationStatus s) => s switch
+    {
+        CommunityApplicationStatus.New => "admin-badge--accent",
+        CommunityApplicationStatus.Active => "admin-badge--success",
+        CommunityApplicationStatus.Closed => "admin-badge--muted",
+        _ => "admin-badge--info"
+    };
+}
+
+<div class="admin-header">
+    <h1 class="admin-header__title">Topluluk başvuruları</h1>
+    <p class="admin-header__text">
+        Sitedeki <a href="/topluluk/gonullu-ol" target="_blank" rel="noopener">Gönüllü ol</a> ve
+        <a href="/topluluk/uyelik" target="_blank" rel="noopener">Destekçi üyelik</a> formlarından gelenler. Kişisel veri içerir;
+        iş bitince durumu güncelle, gerekmiyorsa başvuruyu sil.
+    </p>
+</div>
+
+<nav class="admin-tabs" aria-label="Tür">
+    <a href="@Link(null, status)" class="admin-tabs__tab @(type is null ? "admin-tabs__tab--active" : "")">Hepsi</a>
+    <a href="@Link(CommunityApplicationType.Volunteer, status)" class="admin-tabs__tab @(type == CommunityApplicationType.Volunteer ? "admin-tabs__tab--active" : "")">Gönüllüler</a>
+    <a href="@Link(CommunityApplicationType.Member, status)" class="admin-tabs__tab @(type == CommunityApplicationType.Member ? "admin-tabs__tab--active" : "")">Destekçi üyeler</a>
+</nav>
+
+<nav class="admin-tabs" aria-label="Durum">
+    <a href="@Link(type, null)" class="admin-tabs__tab @(status is null ? "admin-tabs__tab--active" : "")">
+        Açık olanlar <span class="admin-badge">@(Count(CommunityApplicationStatus.New) + Count(CommunityApplicationStatus.Contacted))</span>
+    </a>
+    @foreach (var s in statuses)
+    {
+        <a href="@Link(type, s)" class="admin-tabs__tab @(status == s ? "admin-tabs__tab--active" : "")">
+            @CommunityLabels.Status(s)
+            @if (Count(s) > 0)
+            {
+                <span class="admin-badge @(s == CommunityApplicationStatus.New ? "admin-badge--accent" : "")">@Count(s)</span>
+            }
+        </a>
+    }
+</nav>
+
+@if (Model.Count == 0)
+{
+    <div class="admin-card">
+        <p class="admin-empty">Burada başvuru yok.</p>
+    </div>
+}
+else
+{
+    <div class="admin-card admin-card--flush">
+        <ul class="admin-messages">
+            @foreach (var a in Model)
+            {
+                <li>
+                    <a href="/admin/topluluk/@a.Id" class="admin-message @(a.Status == CommunityApplicationStatus.New ? "admin-message--new" : "")">
+                        <span class="admin-message__meta">
+                            <span class="admin-badge">@CommunityLabels.Type(a.Type)</span>
+                            <span class="admin-badge @Badge(a.Status)">@CommunityLabels.Status(a.Status)</span>
+                            <span>@a.FullName</span>
+                            <time datetime="@a.CreatedAt.ToString("s")">@a.CreatedAt.ToString("d MMM yyyy HH:mm", tr)</time>
+                        </span>
+                        <span class="admin-message__text">
+                            @(a.Areas ?? a.Plan)@(a.Availability is null ? "" : " · " + a.Availability)
+                            @if (!string.IsNullOrWhiteSpace(a.Message))
+                            {
+                                <text> — @(a.Message.Length > 140 ? a.Message[..140] + "…" : a.Message)</text>
+                            }
+                        </span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </div>
+}

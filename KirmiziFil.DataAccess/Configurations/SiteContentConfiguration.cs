@@ -11,7 +11,8 @@ public class SiteContentConfiguration : IEntityTypeConfiguration<SiteContent>
         builder.ToTable("SiteContents");
 
         builder.Property(c => c.Key).HasMaxLength(100).IsRequired();
-        builder.Property(c => c.Value).HasMaxLength(4000).IsRequired();
+        // Yasal metinler uzun olabildiği için sınırsız (nvarchar(max)); panel 10.000 karakterle sınırlar
+        builder.Property(c => c.Value).IsRequired();
 
         builder.HasIndex(c => c.Key).IsUnique();
     }
