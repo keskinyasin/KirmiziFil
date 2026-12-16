@@ -44,6 +44,19 @@ public static class NotificationRequests
             "repair");
     }
 
+    public static NotificationRequest NewDonation(int id, string fullName, string itemKind, string description)
+    {
+        var text = description.Trim().Replace("\r", " ").Replace("\n", " ");
+        text = text.Length <= 100 ? text : text[..97] + "…";
+
+        return new NotificationRequest(
+            NotificationType.DonationNew,
+            "Yeni bağış başvurusu",
+            $"{fullName.Trim()}: {itemKind} · {text}",
+            $"/admin/ikinci-el/bagislar/{id}",
+            "donation");
+    }
+
     public static NotificationRequest NewSuggestion(int id, string? name, string message)
     {
         var text = message.Trim().Replace("\r", " ").Replace("\n", " ");

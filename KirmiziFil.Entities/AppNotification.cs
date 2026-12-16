@@ -63,7 +63,10 @@ public enum NotificationType
     RegistrationCancelled,
 
     /// <summary>Toplantı kararının durumu belli değil (yöneticiler, Toplantılar izni olan editörler ve sorumlu).</summary>
-    MeetingFollowUp
+    MeetingFollowUp,
+
+    /// <summary>İkinci el bağış başvurusu (yöneticiler ve "İkinci el" izni olan editörler).</summary>
+    DonationNew
 }
 
 [Flags]

@@ -55,6 +55,16 @@ public class SearchRepository : ISearchRepository
             .ToListAsync();
     }
 
+    public Task<List<SearchSecondHandRow>> GetSecondHandAsync()
+    {
+        return _context.SecondHandItems.AsNoTracking()
+            .Where(i => i.Status == SecondHandStatus.Available || i.Status == SecondHandStatus.Reserved)
+            .OrderByDescending(i => i.CreatedAt)
+            .Select(i => new SearchSecondHandRow(i.Id, i.Title, i.TitleEn, i.Description, i.DescriptionEn,
+                i.Category, i.Size, i.Price, i.Status, i.ImageUrl))
+            .ToListAsync();
+    }
+
     public void Add(SearchLog log) => _context.SearchLogs.Add(log);
 
     public Task SaveAsync() => _context.SaveChangesAsync();

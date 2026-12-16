@@ -62,6 +62,65 @@ public class ImageStorage
         return ("/" + Path.Combine(relativeFolder, fileName).Replace('\\', '/'), null);
     }
 
+    /// <summary>
+    /// Ziyaretçiden gelen görseli herkese açık olmayan App_Data altına kaydeder (örn. bağış fotoğrafı).
+    /// Dönen yol App_Data'ya göredir ("bagis/2026/12/….jpg"); yalnızca panelden açılır.
+    /// </summary>
+    public async Task<(string? Path, string? Error)> SavePrivateAsync(IFormFile? file, string folder)
+    {
+        if (file is null || file.Length == 0)
+        {
+            return (null, "Bir görsel seç.");
+        }
+
+        if (file.Length > MaxBytes)
+        {
+            return (null, "Görsel en fazla 5 MB olabilir.");
+        }
+
+        var header = new byte[12];
+
+        await using (var stream = file.OpenReadStream())
+        {
+            if (await stream.ReadAsync(header) < header.Length)
+            {
+                return (null, "Dosya okunamadı.");
+            }
+        }
+
+        var extension = DetectExtension(header);
+
+        if (extension is null)
+        {
+            return (null, "Yalnızca JPG, PNG veya WebP görsel yükleyebilirsin.");
+        }
+
+        var now = DateTime.Now;
+        var relative = $"{folder}/{now:yyyy}/{now:MM}/{Guid.NewGuid():N}{extension}";
+        var physical = PrivatePath(relative)!;
+        Directory.CreateDirectory(System.IO.Path.GetDirectoryName(physical)!);
+
+        await using (var target = File.Create(physical))
+        {
+            await file.CopyToAsync(target);
+        }
+
+        return (relative, null);
+    }
+
+    /// <summary>App_Data altındaki dosyanın tam yolu; klasör dışına çıkan yol için null.</summary>
+    public string? PrivatePath(string? relative)
+    {
+        if (string.IsNullOrWhiteSpace(relative))
+        {
+            return null;
+        }
+
+        var root = System.IO.Path.GetFullPath(System.IO.Path.Combine(_environment.ContentRootPath, "App_Data", "private"));
+        var full = System.IO.Path.GetFullPath(System.IO.Path.Combine(root, relative.Replace('/', System.IO.Path.DirectorySeparatorChar)));
+        return full.StartsWith(root + System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) ? full : null;
+    }
+
     private static string? DetectExtension(byte[] h)
     {
         if (h[0] == 0xFF && h[1] == 0xD8 && h[2] == 0xFF)

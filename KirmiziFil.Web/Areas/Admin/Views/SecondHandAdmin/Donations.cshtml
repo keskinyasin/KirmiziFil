@@ -1,0 +1,76 @@
+﻿@model DonationListViewModel
+
+@{
+    ViewData["Title"] = "Bağış başvuruları";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var statuses = new[] { DonationStatus.New, DonationStatus.Contacted, DonationStatus.Received, DonationStatus.Declined };
+    var open = Model.Counts.GetValueOrDefault(DonationStatus.New) + Model.Counts.GetValueOrDefault(DonationStatus.Contacted);
+}
+
+<div class="admin-header">
+    <p><a href="/admin/ikinci-el" class="admin-back">← İkinci El</a></p>
+    <h1 class="admin-header__title">Bağış başvuruları</h1>
+    <p class="admin-header__text">
+        Sitedeki <a href="/ikinci-el#bagis" target="_blank" rel="noopener">bağış formundan</a> gelenler. Kişisel veri içerir;
+        iş bitince “Alındı” ya da “Uygun değil” de, gerekmiyorsa başvuruyu sil.
+    </p>
+</div>
+
+<nav class="admin-tabs" aria-label="Durum">
+    <a href="/admin/ikinci-el/bagislar" class="admin-tabs__tab @(Model.Status is null ? "admin-tabs__tab--active" : "")">
+        Açık olanlar <span class="admin-badge">@open</span>
+    </a>
+    @foreach (var status in statuses)
+    {
+        <a href="@("/admin/ikinci-el/bagislar?durum=" + status)"
+           class="admin-tabs__tab @(Model.Status == status ? "admin-tabs__tab--active" : "")">
+            @SecondHandLabels.Donation(status)
+            @if (Model.Counts.GetValueOrDefault(status) > 0)
+            {
+                <span class="admin-badge @(status == DonationStatus.New ? "admin-badge--accent" : "")">@Model.Counts.GetValueOrDefault(status)</span>
+            }
+        </a>
+    }
+</nav>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="admin-card">
+        <p class="admin-empty">Burada başvuru yok.</p>
+    </div>
+}
+else
+{
+    <div class="admin-card admin-card--flush">
+        <ul class="admin-messages">
+            @foreach (var d in Model.Items)
+            {
+                <li>
+                    <a href="/admin/ikinci-el/bagislar/@d.Id" class="admin-message @(d.Status == DonationStatus.New ? "admin-message--new" : "")">
+                        <span class="admin-message__meta">
+                            <span class="admin-badge">@d.ItemKind</span>
+                            <span class="admin-badge @DonationBadge(d.Status)">@SecondHandLabels.Donation(d.Status)</span>
+                            <span>@d.FullName</span>
+                            @if (d.PhotoPath is not null)
+                            {
+                                <span title="Fotoğraf var">📷</span>
+                            }
+                            <time datetime="@d.CreatedAt.ToString("s")">@d.CreatedAt.ToString("d MMM yyyy HH:mm", tr)</time>
+                        </span>
+                        <span class="admin-message__text">@(d.Description.Length > 160 ? d.Description[..160] + "…" : d.Description)</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </div>
+}
+
+@functions {
+    private static string DonationBadge(DonationStatus status) => status switch
+    {
+        DonationStatus.New => "admin-badge--accent",
+        DonationStatus.Received => "admin-badge--success",
+        DonationStatus.Declined => "admin-badge--muted",
+        _ => "admin-badge--info"
+    };
+}

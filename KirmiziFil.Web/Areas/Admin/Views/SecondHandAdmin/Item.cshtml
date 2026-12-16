@@ -1,0 +1,150 @@
+﻿@model SecondHandItemEditViewModel
+
+@{
+    var isNew = Model.Id is null;
+    ViewData["Title"] = isNew ? "Yeni ürün" : "Ürünü düzenle";
+    var f = Model.Form;
+    var action = isNew ? "/admin/ikinci-el/urun/yeni" : $"/admin/ikinci-el/urun/{Model.Id}";
+    var categorySelect = new CategorySelectViewModel
+    {
+        Options = Model.Categories,
+        Value = f.Category,
+        MaxLength = 60,
+        Error = ViewData.ModelState["Form.Category"]?.Errors.FirstOrDefault()?.ErrorMessage
+    };
+    var englishModel = new EnglishFieldsViewModel
+    {
+        Fields = new List<EnglishField>
+        {
+            new("Form.TitleEn", "Name", "Form_Title", f.TitleEn, 120, Placeholder: "E.g. Denim jacket"),
+            new("Form.DescriptionEn", "Description", "Form_Description", f.DescriptionEn, 1000, Rows: 3)
+        }
+    };
+    var statuses = new[] { SecondHandStatus.Available, SecondHandStatus.Reserved, SecondHandStatus.Sold, SecondHandStatus.Hidden };
+}
+
+<div class="admin-header">
+    <p><a href="/admin/ikinci-el" class="admin-back">← İkinci El</a></p>
+    <h1 class="admin-header__title">@(isNew ? "Yeni ürün" : f.Title)</h1>
+    @if (!isNew)
+    {
+        <p class="admin-header__text">
+            <a href="@("/ikinci-el#urun-" + Model.Id)" target="_blank" rel="noopener">Sitede gör ↗</a>
+        </p>
+    }
+</div>
+
+<form method="post" action="@action" asp-antiforgery="true" class="admin-editor" novalidate data-content-form>
+
+    <div asp-validation-summary="ModelOnly" class="form-alert form-alert--error admin-editor__errors"></div>
+
+    <div class="admin-editor__main">
+
+        <div class="admin-card">
+
+            <div class="form__group">
+                <label asp-for="Form.Title" class="form__label"></label>
+                <input asp-for="Form.Title" class="form__input admin-editor__title" placeholder="Örn. Kot ceket" />
+                <span asp-validation-for="Form.Title" class="form__error"></span>
+            </div>
+
+            <div class="form__row">
+                <div class="form__group">
+                    <label for="Form_Price" class="form__label">Fiyat (₺)</label>
+                    <input id="Form_Price" name="Form.Price" value="@f.Price" class="form__input" inputmode="decimal" maxlength="20" placeholder="Boşsa “Fiyat için sor”" />
+                    <span asp-validation-for="Form.Price" class="form__error"></span>
+                </div>
+                <div class="form__group">
+                    <label asp-for="Form.Size" class="form__label"></label>
+                    <input asp-for="Form.Size" class="form__input" placeholder="Örn. M, 38, 40×60 cm" />
+                    <span asp-validation-for="Form.Size" class="form__error"></span>
+                </div>
+            </div>
+
+            <div class="form__group">
+                <label for="Form_Condition" class="form__label">Durumu</label>
+                <select id="Form_Condition" name="Form.Condition" class="form__select">
+                    <option value="">—</option>
+                    @foreach (var c in Model.Conditions)
+                    {
+                        if (c == f.Condition)
+                        {
+                            <option value="@c" selected>@c</option>
+                        }
+                        else
+                        {
+                            <option value="@c">@c</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="form__group">
+                <label asp-for="Form.Description" class="form__label"></label>
+                <textarea asp-for="Form.Description" class="form__textarea" rows="4" maxlength="1000"
+                          placeholder="Renk, kumaş, kusuru varsa… Kısa tut; kartta ilk 3 satırı görünür."></textarea>
+                <span asp-validation-for="Form.Description" class="form__error"></span>
+            </div>
+
+        </div>
+
+        <partial name="_EnglishFields" model="englishModel" />
+
+    </div>
+
+    <aside class="admin-editor__side">
+
+        <div class="admin-card admin-editor__publish">
+            <h2 class="admin-card__title">Durum</h2>
+            <div class="form__group">
+                <label for="Form_Status" class="form__label visually-hidden">Durum</label>
+                <select id="Form_Status" name="Form.Status" class="form__select">
+                    @foreach (var s in statuses)
+                    {
+                        if (s == f.Status)
+                        {
+                            <option value="@s" selected>@SecondHandLabels.Status(s)</option>
+                        }
+                        else
+                        {
+                            <option value="@s">@SecondHandLabels.Status(s)</option>
+                        }
+                    }
+                </select>
+                <span class="admin-hint">“Gizli” sitede görünmez. Satılan ürün @SecondHandStatusInfo.SoldDays gün “Satıldı” olarak kalır.</span>
+            </div>
+
+            <div class="form__group">
+                <label for="Form_AdminNote" class="form__label">Ekip notu</label>
+                <textarea id="Form_AdminNote" name="Form.AdminNote" class="form__textarea" rows="2" maxlength="500"
+                          placeholder="Örn. Ayşe ayırttı, cumartesi alacak.">@f.AdminNote</textarea>
+                <span class="admin-hint">Yalnızca panelde görünür.</span>
+            </div>
+
+            <div class="admin-editor__buttons admin-editor__buttons--stack">
+                <button type="submit" class="btn btn--primary btn--md">Kaydet</button>
+                <a href="/admin/ikinci-el" class="btn btn--text btn--sm">Vazgeç</a>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <partial name="_CategorySelect" model="categorySelect" />
+        </div>
+
+        <partial name="_CoverPicker" model="@(new CoverPickerViewModel { Value = f.ImageUrl, Contain = f.ImageContain, Focus = f.ImageFocus, Folder = "ikinci-el" })" />
+
+    </aside>
+
+</form>
+
+@if (!isNew)
+{
+    <form method="post" action="/admin/ikinci-el/urun/@(Model.Id)/sil" asp-antiforgery="true" class="admin-danger"
+          onsubmit="return confirm('Bu ürün silinsin mi? Satıldıysa silmek yerine “Satıldı” işaretlemek daha iyi.')">
+        <button type="submit" class="btn btn--text btn--sm">Ürünü sil</button>
+    </form>
+}
+
+@section Scripts {
+    <script src="~/js/admin/content-form.js" asp-append-version="true"></script>
+}

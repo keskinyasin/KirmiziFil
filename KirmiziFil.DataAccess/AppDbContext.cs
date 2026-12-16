@@ -54,6 +54,10 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<int>, int>
 
     public DbSet<Meeting> Meetings => Set<Meeting>();
 
+    // İkinci el
+    public DbSet<SecondHandItem> SecondHandItems => Set<SecondHandItem>();
+    public DbSet<SecondHandDonation> SecondHandDonations => Set<SecondHandDonation>();
+
     // Kasa (gelir-gider)
     public DbSet<CashEntry> CashEntries => Set<CashEntry>();
     public DbSet<CashCategory> CashCategories => Set<CashCategory>();
