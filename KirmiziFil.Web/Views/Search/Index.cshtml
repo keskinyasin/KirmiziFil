@@ -15,6 +15,9 @@
 <section class="search-page">
     <div class="container search-page__inner">
 
+        <p class="search-page__eyebrow">@L["Kırmızı Fil'de ara"]</p>
+        <h1 class="search-page__title">@L["Ne arıyorsun?"]</h1>
+
         <form class="search-page__form" method="get" action="/ara" role="search">
             <label class="visually-hidden" for="search-page-q">@L["Aranacak kelime"]</label>
             <svg class="search-page__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
@@ -25,7 +28,7 @@
 
         @if (!hasQuery)
         {
-            <p class="search-page__summary">@L["Ne arıyorsun? Örneğin"] <a href="/ara?q=seramik">seramik</a>, <a href="/ara?q=onar%C4%B1m">onarım</a>, <a href="/ara?q=%C3%A7orba">çorba</a>.</p>
+            <p class="search-page__summary">@L["Atölye, kurs, etkinlik, blog yazısı, ikinci el eşya ve menüde arayabilirsin. Örneğin"] <a href="/ara?q=seramik">seramik</a>, <a href="/ara?q=onar%C4%B1m">onarım</a>, <a href="/ara?q=%C3%A7orba">çorba</a>.</p>
         }
         else
         {
@@ -53,7 +56,8 @@
 
         @if (hasQuery && Model.Total == 0)
         {
-            <div class="search-empty">
+            <div class="search-empty" role="status">
+                <h2 class="search-empty__title">@L["Aradığını bulamadık"]</h2>
                 <p>@L["Farklı ya da daha kısa bir kelime dene (örneğin “seramik atölyesi” yerine “seramik”). Yazım hatası da olabilir."]</p>
                 <p>@L["Ya da şunlara göz at:"]</p>
                 <div class="search-empty__links">

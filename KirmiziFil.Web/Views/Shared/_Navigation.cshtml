@@ -25,17 +25,17 @@
 
         <li><a asp-controller="Repair" asp-action="Index" class="nav__link">@L["Tamir"]</a></li>
 
-        <li><a href="/ikinci-el" class="nav__link">@L["İkinci El"]</a></li>
-
         <li><a asp-controller="Workshop" asp-action="Index" class="nav__link">@L["Atölyeler"]</a></li>
+
+        <li><a asp-controller="Events" asp-action="Index" class="nav__link">@L["Etkinlikler"]</a></li>
 
         <li><a href="/kurslar" class="nav__link">@L["Kurslar"]</a></li>
 
         <li><a href="/takvim" class="nav__link">@L["Takvim"]</a></li>
 
-        <li><a href="/menu" class="nav__link">@L["Menü"]</a></li>
+        <li><a href="/ikinci-el" class="nav__link">@L["İkinci El"]</a></li>
 
-        <li><a asp-controller="Events" asp-action="Index" class="nav__link">@L["Etkinlikler"]</a></li>
+        <li><a href="/menu" class="nav__link">@L["Menü"]</a></li>
 
         <li><a asp-controller="Blog" asp-action="Index" class="nav__link">@L["Blog"]</a></li>
 
@@ -49,9 +49,9 @@
 
     <div class="nav__tools">
 
-    <button type="button" class="nav__search" data-search-open aria-label="@L["Sitede ara"]" aria-haspopup="dialog" data-track="nav-search">
+    <a href="/ara" class="nav__search" aria-label="@L["Sitede ara"]" title="@L["Sitede ara"]" data-track="nav-search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
-    </button>
+    </a>
 
     <div class="nav__lang" role="group" aria-label="@L["Dil"]">
         <a href="@("/dil/tr?donus=" + back)" class="nav__lang-link" lang="tr" aria-current="@(L.IsEnglish ? null : "true")" title="Türkçe" data-track="lang-tr">TR</a>

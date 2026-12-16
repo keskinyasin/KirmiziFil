@@ -89,13 +89,40 @@
 }
 
 .nav__link {
+    display: inline-block;
+    padding-block: $space-8;
+    border-radius: 999px;
     color: $color-header-text;
     text-decoration: none;
-    font-weight: $font-medium;
-    transition: color $transition-normal;
+    font-size: 1.15rem;
+    font-weight: $font-semibold;
+    transition: color $transition-normal, background-color $transition-normal;
+
+    // Bilgisayarda düğme gibi: geniş tıklama alanı, üzerine gelince açık zemin
+    @include lg {
+        padding: 6px 6px;
+        font-size: 1rem;
+    }
+
+    @include xl {
+        padding: 8px 11px;
+        font-size: 1.075rem;
+    }
+
+    @include xxl {
+        padding: 8px 10px;
+        font-size: 1.1rem;
+    }
 
     &:hover {
         color: $color-primary;
+    }
+
+    @include lg {
+        &:hover,
+        &:focus-visible {
+            background-color: rgba($paper-highlight, 0.12);
+        }
     }
 }
 
@@ -187,8 +214,8 @@
 .nav__search {
     display: grid;
     place-items: center;
-    width: 34px;
-    height: 34px;
+    width: 42px;
+    height: 42px;
     padding: 0;
     border: 1px solid rgba($paper-highlight, 0.35);
     border-radius: 50%;
@@ -198,8 +225,8 @@
     transition: background-color $transition-normal, border-color $transition-normal;
 
     svg {
-        width: 16px;
-        height: 16px;
+        width: 20px;
+        height: 20px;
         fill: none;
         stroke: currentColor;
         stroke-width: 2;
@@ -218,9 +245,6 @@
 
 // 992–1200 px arası (ölçeklendirilmiş laptop ekranları): bağlantılar biraz sıkışık, 1200 px üstünde ferah
 @media (min-width: 992px) and (max-width: 1199.98px) {
-    .nav__link {
-        font-size: 0.9rem;
-    }
 
     .nav__logo-text {
         font-size: 1.3rem;
@@ -229,14 +253,20 @@
 
 @include xl {
     .nav__menu {
-        gap: 1.25rem;
+        gap: 0.375rem;
     }
 }
 
 // Geniş ekranda menü bağlantıları biraz daha ferah
 @include xxl {
     .nav__menu {
-        gap: $space-32;
+        gap: 0.25rem;
+    }
+}
+
+@media (min-width: 1600px) {
+    .nav__menu {
+        gap: 0.5rem;
     }
 }
 
@@ -264,10 +294,10 @@
 }
 
 .nav__lang-link {
-    padding: 3px 9px;
+    padding: 6px 12px;
     border-radius: 999px;
     color: $color-header-text;
-    font-size: 0.75rem;
+    font-size: 0.85rem;
     font-weight: $font-bold;
     letter-spacing: 0.04em;
     line-height: 1.4;
@@ -319,11 +349,11 @@
 // 992–1200 px: İngilizce bağlantılar daha uzun, biraz daha sıkı
 @media (min-width: 992px) and (max-width: 1199.98px) {
     .nav__menu {
-        gap: 0.7rem;
+        gap: 0.125rem;
     }
 
     .nav__link {
-        font-size: 0.85rem;
+        font-size: 0.9rem;
     }
 }
 

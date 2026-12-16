@@ -211,6 +211,21 @@ body.has-search-open {
     max-width: 820px;
 }
 
+.search-page__eyebrow {
+    margin: 0 0 $space-4;
+    color: $color-primary;
+    font-size: $text-sm;
+    font-weight: $font-bold;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.search-page__title {
+    margin: 0 0 $space-24;
+    font-size: $text-3xl;
+    line-height: 1.15;
+}
+
 .search-page__form {
     display: flex;
     align-items: center;
@@ -279,12 +294,18 @@ body.has-search-open {
 .search-empty {
     margin-top: $space-24;
     padding: $space-24;
+    border-left: 4px solid $color-primary;
     border-radius: $radius-lg;
     background-color: $color-surface;
 
     p {
         margin: 0 0 $space-12;
     }
+}
+
+.search-empty__title {
+    margin: 0 0 $space-8;
+    font-size: $text-xl;
 }
 
 .search-empty__links {

@@ -89,12 +89,41 @@
         grid-template-columns: repeat(2, 1fr);
     }
 
+    // Bilgisayarda 5 kart tek sırada, daha küçük
     @include lg {
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: $space-12;
+
+        .hero-card__header {
+            padding: $space-12 $space-16;
+        }
+
+        .hero-card__header h3 {
+            font-size: $text-lg;
+        }
+
+        .hero-card__body {
+            padding: $space-16;
+        }
+
+        .hero-card__body p {
+            margin-bottom: $space-12;
+            font-size: $text-xs;
+        }
+
+        .hero-card__link {
+            font-size: $text-xs;
+        }
+    }
+
+    @include xl {
+        gap: $space-16;
     }
 }
 
 .hero-card {
+    display: flex;
+    flex-direction: column;
     border-radius: $radius-xs;
     overflow: hidden;
     box-shadow: 0 2px 4px rgba($neutral-900, 0.15);
@@ -122,6 +151,7 @@
     }
 
 .hero-card__body {
+    flex: 1;
     position: relative;
     background-color: $paper-base;
     background-image: url("/images/hero/card-grain-texture.svg");
@@ -178,4 +208,12 @@
 
 .hero-card--blue .hero-card__link {
     color: $blue-600;
+}
+
+.hero-card--petrol .hero-card__header {
+    background-color: $petrol-600;
+}
+
+.hero-card--petrol .hero-card__link {
+    color: $petrol-600;
 }
