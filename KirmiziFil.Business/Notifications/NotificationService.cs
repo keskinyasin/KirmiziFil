@@ -2,6 +2,7 @@
 using System.Net;
 using System.Text;
 using KirmiziFil.Business.Visitors;
+using KirmiziFil.DataAccess.Repositories;
 using KirmiziFil.Dto;
 using KirmiziFil.Entities;
 using Microsoft.Extensions.Logging;
@@ -9,46 +10,78 @@ using Microsoft.Extensions.Options;
 
 namespace KirmiziFil.Business.Notifications;
 
+/// <summary>
+/// Ziyaretçiye giden e-postalar kayıt sırasında seçilen dilde (Türkçe ya da İngilizce) gider;
+/// İngilizcede atölye/etkinliğin İngilizce başlığı ve yeri (varsa) kullanılır, bağlantılar siteyi İngilizce açar.
+/// Panel kullanıcılarına ve düzenleyenlere giden e-postalar Türkçedir.
+/// </summary>
 public class NotificationService : INotificationService
 {
     private static readonly CultureInfo Turkish = new("tr-TR");
+    private static readonly CultureInfo English = new("en-GB");
 
     private readonly IEmailSender _sender;
     private readonly EmailOptions _options;
     private readonly IVisitorTokenService _tokens;
+    private readonly IWorkshopRepository _workshops;
+    private readonly IEventRepository _events;
     private readonly ILogger<NotificationService> _logger;
 
-    public NotificationService(IEmailSender sender, IOptions<EmailOptions> options, IVisitorTokenService tokens, ILogger<NotificationService> logger)
+    public NotificationService(
+        IEmailSender sender,
+        IOptions<EmailOptions> options,
+        IVisitorTokenService tokens,
+        IWorkshopRepository workshops,
+        IEventRepository events,
+        ILogger<NotificationService> logger)
     {
         _sender = sender;
         _options = options.Value;
         _tokens = tokens;
+        _workshops = workshops;
+        _events = events;
         _logger = logger;
     }
 
-    public Task RegistrationCreatedAsync(ActivityInfo activity, IRegistration registration)
+    public async Task RegistrationCreatedAsync(ActivityInfo activity, IRegistration registration)
     {
+        var en = IsEnglish(registration);
+        activity = await ForLanguageAsync(activity, en);
+
         if (registration.Status == RegistrationStatus.Confirmed)
         {
-            return SendToAsync(registration,
-                $"Kaydın alındı: {activity.Title}",
-                $"Merhaba {registration.FullName},",
-                new[]
-                {
-                    $"{activity.Title} için kaydın onaylandı. Seni aramızda görmek için sabırsızlanıyoruz!",
-                    "Gelemeyeceksen bize haber verirsen yerini bekleme listesindeki birine verebiliriz."
-                },
+            await SendToAsync(registration,
+                en ? $"You're registered: {activity.Title}" : $"Kaydın alındı: {activity.Title}",
+                Greeting(registration.FullName, en),
+                en
+                    ? new[]
+                    {
+                        $"Your place at {activity.Title} is confirmed. We can't wait to see you!",
+                        "If you can't make it, please let us know so we can give your place to someone on the waiting list."
+                    }
+                    : new[]
+                    {
+                        $"{activity.Title} için kaydın onaylandı. Seni aramızda görmek için sabırsızlanıyoruz!",
+                        "Gelemeyeceksen bize haber verirsen yerini bekleme listesindeki birine verebiliriz."
+                    },
                 activity);
+            return;
         }
 
-        return SendToAsync(registration,
-            $"Bekleme listesindesin: {activity.Title}",
-            $"Merhaba {registration.FullName},",
-            new[]
-            {
-                $"{activity.Title} için kontenjan dolu olduğundan bekleme listesine alındın.",
-                "Bir yer açılırsa kaydın kendiliğinden onaylanır ve sana yeniden e-posta göndeririz."
-            },
+        await SendToAsync(registration,
+            en ? $"You're on the waiting list: {activity.Title}" : $"Bekleme listesindesin: {activity.Title}",
+            Greeting(registration.FullName, en),
+            en
+                ? new[]
+                {
+                    $"{activity.Title} is fully booked, so we've put you on the waiting list.",
+                    "If a place opens up, your registration will be confirmed automatically and we'll email you again."
+                }
+                : new[]
+                {
+                    $"{activity.Title} için kontenjan dolu olduğundan bekleme listesine alındın.",
+                    "Bir yer açılırsa kaydın kendiliğinden onaylanır ve sana yeniden e-posta göndeririz."
+                },
             activity);
     }
 
@@ -56,15 +89,24 @@ public class NotificationService : INotificationService
     {
         foreach (var registration in registrations)
         {
+            var en = IsEnglish(registration);
+            var localized = await ForLanguageAsync(activity, en);
+
             await SendToAsync(registration,
-                $"Yer açıldı, kaydın onaylandı: {activity.Title}",
-                $"Merhaba {registration.FullName},",
-                new[]
-                {
-                    $"Müjde! {activity.Title} için bir yer açıldı ve bekleme listesindeki kaydın onaylandı.",
-                    "Gelemeyeceksen bize haber verirsen yerini sıradaki kişiye verebiliriz."
-                },
-                activity);
+                en ? $"A place opened up – you're confirmed: {localized.Title}" : $"Yer açıldı, kaydın onaylandı: {localized.Title}",
+                Greeting(registration.FullName, en),
+                en
+                    ? new[]
+                    {
+                        $"Good news! A place opened up at {localized.Title} and your registration from the waiting list is now confirmed.",
+                        "If you can't make it, please let us know so we can give your place to the next person."
+                    }
+                    : new[]
+                    {
+                        $"Müjde! {localized.Title} için bir yer açıldı ve bekleme listesindeki kaydın onaylandı.",
+                        "Gelemeyeceksen bize haber verirsen yerini sıradaki kişiye verebiliriz."
+                    },
+                localized);
         }
     }
 
@@ -74,11 +116,21 @@ public class NotificationService : INotificationService
 
         foreach (var registration in registrations)
         {
+            var en = IsEnglish(registration);
+            var localized = await ForLanguageAsync(activity, en);
+
             var paragraphs = message
                 .Replace("{ad}", registration.FullName)
-                .Split(new[] { "\r\n\r\n", "\n\n" }, StringSplitOptions.RemoveEmptyEntries);
+                .Split(new[] { "\r\n\r\n", "\n\n" }, StringSplitOptions.RemoveEmptyEntries)
+                .ToList();
 
-            if (await SendToAsync(registration, $"İptal: {activity.Title}", null, paragraphs, activity))
+            if (en)
+            {
+                // Ekibin mesajı Türkçe yazılır; İngilizce kayıtlılara kısa bir İngilizce açıklama eklenir
+                paragraphs.Insert(0, $"Hi {registration.FullName}, unfortunately {localized.Title} has been cancelled. Here is the message from the Kırmızı Fil team (in Turkish):");
+            }
+
+            if (await SendToAsync(registration, en ? $"Cancelled: {localized.Title}" : $"İptal: {localized.Title}", null, paragraphs, localized))
             {
                 sent++;
             }
@@ -87,47 +139,85 @@ public class NotificationService : INotificationService
         return sent;
     }
 
-    public Task RegistrationCancelledAsync(ActivityInfo activity, IRegistration registration, bool byVisitor)
+    public async Task RegistrationCancelledAsync(ActivityInfo activity, IRegistration registration, bool byVisitor)
     {
-        var paragraphs = byVisitor
-            ? new[]
+        var en = IsEnglish(registration);
+        activity = await ForLanguageAsync(activity, en);
+
+        var paragraphs = (byVisitor, en) switch
+        {
+            (true, true) => new[]
+            {
+                $"You've cancelled your registration for {activity.Title}.",
+                "Thank you for letting us know – we can give your place to someone on the waiting list. If you change your mind, you can register again while places are available."
+            },
+            (true, false) => new[]
             {
                 $"{activity.Title} için kaydını iptal ettin.",
                 "Haber verdiğin için teşekkürler; yerini bekleme listesindeki birine verebiliriz. Fikrini değiştirirsen yer varsa yeniden kayıt olabilirsin."
-            }
-            : new[]
+            },
+            (false, true) => new[]
+            {
+                $"Your registration for {activity.Title} has been cancelled by the Kırmızı Fil team.",
+                "If you think this is a mistake, please get in touch with us."
+            },
+            (false, false) => new[]
             {
                 $"{activity.Title} için kaydın Kırmızı Fil ekibi tarafından iptal edildi.",
                 "Bir yanlışlık olduğunu düşünüyorsan bizimle iletişime geç."
-            };
+            }
+        };
 
-        return SendToAsync(registration, $"Kaydın iptal edildi: {activity.Title}", $"Merhaba {registration.FullName},", paragraphs, activity);
+        await SendToAsync(registration,
+            en ? $"Registration cancelled: {activity.Title}" : $"Kaydın iptal edildi: {activity.Title}",
+            Greeting(registration.FullName, en), paragraphs, activity);
     }
 
+    /// <summary>activity, subject ve intro çağıran tarafından kaydın dilinde hazırlanır (bkz. ReminderService).</summary>
     public Task<bool> ReminderAsync(ActivityInfo activity, IRegistration registration, string subject, string intro)
     {
-        return SendToAsync(registration, subject, $"Merhaba {registration.FullName},",
+        var en = IsEnglish(registration);
+
+        return SendToAsync(registration, subject, Greeting(registration.FullName, en),
             new[]
             {
                 intro,
-                "Gelemeyeceksen kaydını iptal edersen yerini bekleme listesindeki birine verebiliriz."
+                en
+                    ? "If you can't make it, please cancel your registration so we can give your place to someone on the waiting list."
+                    : "Gelemeyeceksen kaydını iptal edersen yerini bekleme listesindeki birine verebiliriz."
             },
             activity);
     }
 
+    /// <summary>Kod isteği sitede yapılır: e-posta o anda seçili dilde gider.</summary>
     public Task<bool> VisitorCodeAsync(string email, string code)
     {
-        return SendAsync(email, null,
-            $"Kırmızı Fil doğrulama kodun: {code}",
-            null,
-            new[]
-            {
-                $"“Kayıtlarım” sayfası için doğrulama kodun: {code}",
-                "Kod 15 dakika geçerli. Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin."
-            },
-            null,
-            (Url("/kayitlarim"), "Kayıtlarım sayfasını aç"),
-            "Bu e-postayı Kırmızı Fil'de kayıtlarını görmek için kod istendiği için aldın.");
+        var en = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == RegistrationLanguages.English;
+
+        return en
+            ? SendAsync(email, null,
+                $"Your Kırmızı Fil verification code: {code}",
+                null,
+                new[]
+                {
+                    $"Your verification code for the “My registrations” page: {code}",
+                    "The code is valid for 15 minutes. If you didn't request it, you can ignore this email."
+                },
+                null,
+                (PageUrl("/kayitlarim", true), "Open My registrations"),
+                "You received this email because a code was requested to view your registrations at Kırmızı Fil.",
+                english: true)
+            : SendAsync(email, null,
+                $"Kırmızı Fil doğrulama kodun: {code}",
+                null,
+                new[]
+                {
+                    $"“Kayıtlarım” sayfası için doğrulama kodun: {code}",
+                    "Kod 15 dakika geçerli. Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin."
+                },
+                null,
+                (Url("/kayitlarim"), "Kayıtlarım sayfasını aç"),
+                "Bu e-postayı Kırmızı Fil'de kayıtlarını görmek için kod istendiği için aldın.");
     }
 
     public async Task DecisionDueAsync(ActivityInfo activity, int confirmed, int minimum, IEnumerable<string> adminEmails)
@@ -165,20 +255,27 @@ public class NotificationService : INotificationService
             "Bu e-postayı Kırmızı Fil ekibi seni bu buluşmanın düzenleyeni olarak eklediği için aldın.");
     }
 
-    public Task<bool> OrganizerMessageAsync(ActivityInfo activity, string to, string toName, string organizerName, string organizerEmail, string subject, string message)
+    public async Task<bool> OrganizerMessageAsync(ActivityInfo activity, string to, string toName, string organizerName, string organizerEmail,
+        string subject, string message, bool english = false)
     {
+        var localized = await ForLanguageAsync(activity, english);
+        var noun = english ? NounEn(activity) : activity.Noun;
+
         var paragraphs = message.Replace("{ad}", toName)
             .Split(new[] { "\r\n\r\n", "\n\n" }, StringSplitOptions.RemoveEmptyEntries)
-            .Append($"{organizerName}\n{Capitalize(activity.Noun)} düzenleyeni");
+            .Append(english ? $"{organizerName}\n{Capitalize(noun)} organiser" : $"{organizerName}\n{Capitalize(noun)} düzenleyeni");
 
-        return SendAsync(to, toName,
-            $"{activity.Title}: {subject}",
-            $"Merhaba {toName},",
+        return await SendAsync(to, toName,
+            $"{localized.Title}: {subject}",
+            Greeting(toName, english),
             paragraphs,
-            activity,
-            (Url(activity.PublicPath), $"{Capitalize(activity.Noun)} sayfasını aç"),
-            $"Bu e-postayı {activity.Title} kaydın nedeniyle düzenleyen {organizerName}, Kırmızı Fil üzerinden gönderdi. Yanıtla dersen doğrudan ona ({organizerEmail}) ulaşır.",
-            replyTo: organizerEmail);
+            localized,
+            (PageUrl(activity.PublicPath, english), english ? $"Open the {noun} page" : $"{Capitalize(noun)} sayfasını aç"),
+            english
+                ? $"{organizerName}, the organiser of {localized.Title}, sent you this email through Kırmızı Fil because of your registration. If you reply, your message goes straight to them ({organizerEmail})."
+                : $"Bu e-postayı {activity.Title} kaydın nedeniyle düzenleyen {organizerName}, Kırmızı Fil üzerinden gönderdi. Yanıtla dersen doğrudan ona ({organizerEmail}) ulaşır.",
+            replyTo: organizerEmail,
+            english: english);
     }
 
     private Task<bool> SendToAsync(IRegistration registration, string subject, string? greeting, IEnumerable<string> paragraphs, ActivityInfo activity)
@@ -188,12 +285,18 @@ public class NotificationService : INotificationService
             return Task.FromResult(false);
         }
 
+        var en = IsEnglish(registration);
+        var noun = en ? NounEn(activity) : activity.Noun;
+
         // Kayıtlarını görmek, iptal etmek ve hatırlatmaları telefona almak için imzalı bağlantı
-        var manage = Url("/kayitlarim?t=" + Uri.EscapeDataString(_tokens.CreateEmailToken(registration.Email)));
+        var manage = PageUrl("/kayitlarim?t=" + Uri.EscapeDataString(_tokens.CreateEmailToken(registration.Email)), en);
 
         return SendAsync(registration.Email, registration.FullName, subject, greeting, paragraphs, activity,
-            (Url(activity.PublicPath), $"{Capitalize(activity.Noun)} sayfasını aç"),
-            secondary: (manage, "Kayıtlarım: kayıtlarını gör, iptal et, hatırlatmaları telefonuna al"));
+            (PageUrl(activity.PublicPath, en), en ? $"Open the {noun} page" : $"{Capitalize(noun)} sayfasını aç"),
+            secondary: (manage, en
+                ? "My registrations: view or cancel your registrations, get reminders on your phone"
+                : "Kayıtlarım: kayıtlarını gör, iptal et, hatırlatmaları telefonuna al"),
+            english: en);
     }
 
     public Task<bool> PanelAsync(string to, string? toName, string subject, string body, string path)
@@ -219,13 +322,16 @@ public class NotificationService : INotificationService
     private async Task<bool> SendAsync(
         string to, string? toName, string subject, string? greeting, IEnumerable<string> paragraphs,
         ActivityInfo? activity, (string Url, string Text)? button, string? footer = null, (string Url, string Text)? secondary = null,
-        string? replyTo = null)
+        string? replyTo = null, bool english = false)
     {
         var lines = paragraphs.Select(p => p.Trim()).Where(p => p.Length > 0).ToList();
-        var details = activity is null ? new List<string>() : Details(activity);
+        var details = activity is null ? new List<string>() : Details(activity, english);
+        var defaultFooter = english
+            ? "You received this email because of your registration at Kırmızı Fil."
+            : "Bu e-postayı Kırmızı Fil'deki kaydınla ilgili olduğu için aldın.";
 
         var html = new StringBuilder();
-        html.Append("<!DOCTYPE html><html lang=\"tr\"><body style=\"margin:0;background:#F3F2EF;font-family:Arial,Helvetica,sans-serif;color:#1C1B18\">");
+        html.Append($"<!DOCTYPE html><html lang=\"{(english ? "en" : "tr")}\"><body style=\"margin:0;background:#F3F2EF;font-family:Arial,Helvetica,sans-serif;color:#1C1B18\">");
         html.Append("<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\"><tr><td align=\"center\" style=\"padding:24px 12px\">");
         html.Append("<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:560px;background:#FFFFFF;border-radius:8px;overflow:hidden\">");
         html.Append("<tr><td style=\"background:#C94F3D;color:#FFFFFF;padding:18px 24px;font-size:20px;font-weight:bold\">Kırmızı Fil</td></tr>");
@@ -259,7 +365,7 @@ public class NotificationService : INotificationService
             html.Append($"<p style=\"margin:12px 0 0;font-size:13px\"><a href=\"{Encode(link.Url)}\" style=\"color:#953729\">{Encode(link.Text)}</a></p>");
         }
         html.Append("</td></tr>");
-        html.Append($"<tr><td style=\"padding:16px 24px;font-size:12px;color:#605C54;border-top:1px solid #E6E4DF\">{Encode(footer ?? "Bu e-postayı Kırmızı Fil'deki kaydınla ilgili olduğu için aldın.")}</td></tr>");
+        html.Append($"<tr><td style=\"padding:16px 24px;font-size:12px;color:#605C54;border-top:1px solid #E6E4DF\">{Encode(footer ?? defaultFooter)}</td></tr>");
         html.Append("</table></td></tr></table></body></html>");
 
         var text = new StringBuilder();
@@ -304,13 +410,56 @@ public class NotificationService : INotificationService
         }
     }
 
-    private static List<string> Details(ActivityInfo activity)
+    /// <summary>İngilizce e-postada atölye/etkinliğin İngilizce başlığı ve yeri (girilmişse).</summary>
+    private async Task<ActivityInfo> ForLanguageAsync(ActivityInfo activity, bool english)
+    {
+        if (!english)
+        {
+            return activity;
+        }
+
+        try
+        {
+            if (activity.Target == RegistrationTarget.Event)
+            {
+                if (await _events.GetByIdAsync(activity.Id) is { } ev)
+                {
+                    return activity with { Title = Pick(ev.TitleEn, activity.Title), Location = PickOptional(ev.LocationEn, activity.Location) };
+                }
+            }
+            else if (await _workshops.GetByIdAsync(activity.Id) is { } workshop)
+            {
+                return activity with { Title = Pick(workshop.TitleEn, activity.Title), Location = PickOptional(workshop.LocationEn, activity.Location) };
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "İngilizce başlık alınamadı: {Target} {Id}", activity.Target, activity.Id);
+        }
+
+        return activity;
+    }
+
+    private static string Pick(string? english, string fallback) => string.IsNullOrWhiteSpace(english) ? fallback : english;
+
+    private static string? PickOptional(string? english, string? fallback) => string.IsNullOrWhiteSpace(english) ? fallback : english;
+
+    private static bool IsEnglish(IRegistration registration) => RegistrationLanguages.IsEnglish(registration);
+
+    private static string Greeting(string name, bool english) => english ? $"Hi {name}," : $"Merhaba {name},";
+
+    private static string NounEn(ActivityInfo activity) =>
+        activity.Target == RegistrationTarget.Event ? "event" : activity.IsCourse ? "course" : "workshop";
+
+    private static List<string> Details(ActivityInfo activity, bool english = false)
     {
         var details = new List<string>();
 
         if (activity.StartsAt is DateTime start)
         {
-            details.Add(start.ToString("d MMMM yyyy, dddd HH:mm", Turkish));
+            details.Add(english
+                ? start.ToString("dddd d MMMM yyyy, HH:mm", English)
+                : start.ToString("d MMMM yyyy, dddd HH:mm", Turkish));
         }
 
         if (!string.IsNullOrWhiteSpace(activity.Location))
@@ -322,6 +471,10 @@ public class NotificationService : INotificationService
     }
 
     private string Url(string path) => _options.SiteUrl.TrimEnd('/') + path;
+
+    /// <summary>İngilizcede bağlantı önce siteyi İngilizceye çevirir, sonra sayfayı açar.</summary>
+    private string PageUrl(string path, bool english) =>
+        english ? Url("/dil/en?donus=" + Uri.EscapeDataString(path)) : Url(path);
 
     private static string Encode(string value) => WebUtility.HtmlEncode(value);
 

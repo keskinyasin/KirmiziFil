@@ -70,6 +70,9 @@ public class RegistrationItemDto
     public bool? Attended { get; set; }
     public DateTime? StatusChangedAt { get; set; }
 
+    /// <summary>"en" ya da boş (Türkçe): e-postaların dili.</summary>
+    public string? Language { get; set; }
+
     /// <summary>Bekleme listesindeki sırası (1'den başlar).</summary>
     public int? QueuePosition { get; set; }
 }

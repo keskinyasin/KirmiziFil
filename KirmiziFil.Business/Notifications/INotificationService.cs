@@ -35,8 +35,9 @@ public interface INotificationService
     /// <summary>Düzenleyene kişiye özel gizli bağlantı (kayıt listesi, mesaj, yoklama).</summary>
     Task<bool> OrganizerInviteAsync(ActivityInfo activity, string to, string toName, string url, DateTime expiresAt);
 
-    /// <summary>Düzenleyenin bir katılımcıya mesajı; yanıtlar düzenleyenin e-postasına gider.</summary>
-    Task<bool> OrganizerMessageAsync(ActivityInfo activity, string to, string toName, string organizerName, string organizerEmail, string subject, string message);
+    /// <summary>Düzenleyenin bir katılımcıya mesajı; yanıtlar düzenleyenin e-postasına gider. english: katılımcı İngilizce kayıt olduysa.</summary>
+    Task<bool> OrganizerMessageAsync(ActivityInfo activity, string to, string toName, string organizerName, string organizerEmail,
+        string subject, string message, bool english = false);
 
     /// <summary>Yöneticilere: asgari katılımcıya ulaşılmadı, karar zamanı geldi.</summary>
     Task DecisionDueAsync(ActivityInfo activity, int confirmed, int minimum, IEnumerable<string> adminEmails);

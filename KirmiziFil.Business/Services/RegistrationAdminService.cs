@@ -49,6 +49,7 @@ public class RegistrationAdminService : IRegistrationAdminService
             Source = r.Source,
             Attended = r.Attended,
             StatusChangedAt = r.StatusChangedAt,
+            Language = r.Language,
             QueuePosition = r.Status == RegistrationStatus.Waitlisted ? ++queue : null
         }).ToList();
 

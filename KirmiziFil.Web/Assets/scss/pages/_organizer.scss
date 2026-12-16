@@ -387,3 +387,15 @@
         font-size: $text-xl;
     }
 }
+
+.organizer-lang {
+    display: inline-block;
+    margin-left: $space-4;
+    padding: 1px 6px;
+    border-radius: $radius-pill;
+    background-color: $petrol-100;
+    color: $petrol-800;
+    font-size: $text-xs;
+    font-weight: $font-bold;
+    vertical-align: middle;
+}

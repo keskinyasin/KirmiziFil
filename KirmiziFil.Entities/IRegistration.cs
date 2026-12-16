@@ -26,6 +26,16 @@ public interface IRegistration
 
     /// <summary>İptal edildiyse kim: "Visitor" (kendisi, Kayıtlarım'dan) ya da "Panel". Eski iptallerde boş.</summary>
     string? CancelledBy { get; set; }
+
+    /// <summary>Kayıt sırasında sitede seçili dil: "en" ya da boş (Türkçe). E-postalar bu dilde gider.</summary>
+    string? Language { get; set; }
+}
+
+public static class RegistrationLanguages
+{
+    public const string English = "en";
+
+    public static bool IsEnglish(IRegistration registration) => registration.Language == English;
 }
 
 public static class RegistrationCancellers
