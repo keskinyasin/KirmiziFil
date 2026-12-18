@@ -4,8 +4,9 @@ using System.Text.RegularExpressions;
 namespace KirmiziFil.Business.Translation;
 
 /// <summary>
-/// Çevrilmeyecek adlar (marka, kişi, yer). DeepL'e gitmeden önce &lt;x&gt;…&lt;/x&gt; ile işaretlenir;
-/// DeepL bu etiketin içini olduğu gibi bırakır (ignore_tags), dönüşte etiket kaldırılır.
+/// Çevrilmeyecek adlar (marka, kişi, yer). DeepL'e ad hiç gönderilmez: yerine içi boş bir işaret
+/// (&lt;x n="0"/&gt;) gider, dönüşte işaret listedeki ada çevrilir. Böylece DeepL adı değiştiremez
+/// (eskiden etiketin içinde metin olarak gidiyordu ve "Kırmızı Fil" bazen "Kırmızı Fill" oluyordu).
 /// Yeni bir ad eklemek için listeye yazman yeterli.
 /// </summary>
 public static partial class ProtectedNames
@@ -40,15 +41,41 @@ public static partial class ProtectedNames
             .Select(part => part.StartsWith('<') ? part : Mark(part)));
     }
 
-    /// <summary>DeepL'den dönen metindeki işaretleri kaldırır.</summary>
+    /// <summary>DeepL'den dönen metindeki işaretleri adlara geri çevirir.</summary>
     public static string Restore(string text, bool html)
     {
-        var cleaned = MarkerPattern().Replace(text ?? "", "");
-        return html ? cleaned : WebUtility.HtmlDecode(cleaned);
+        var restored = MarkerPattern().Replace(text ?? "", m =>
+            int.TryParse(m.Groups[1].Value, out var i) && i >= 0 && i < All.Count
+                ? (html ? WebUtility.HtmlEncode(All[i]) : All[i])
+                : "");
+
+        // Eski biçimde (içi dolu) etiket kalmışsa yalnızca etiketi kaldır
+        restored = LegacyMarkerPattern().Replace(restored, "");
+
+        return html ? restored : WebUtility.HtmlDecode(restored);
     }
 
     private static string Mark(string text) =>
-        NamePattern.Replace(text, m => $"<{Tag}>{m.Value}</{Tag}>");
+        NamePattern.Replace(text, m => $"<{Tag} n=\"{IndexOf(m.Value)}\"/>");
+
+    /// <summary>Eşleşen metnin listedeki sırası (büyük/küçük harf ve boşluk farkı önemsiz).</summary>
+    private static int IndexOf(string matched)
+    {
+        static string Key(string s) => Regex.Replace(s, @"\s+", " ").Trim()
+            .Replace('İ', 'i').Replace('I', 'ı').ToLowerInvariant();
+
+        var key = Key(matched);
+
+        for (var i = 0; i < All.Count; i++)
+        {
+            if (Key(All[i]) == key)
+            {
+                return i;
+            }
+        }
+
+        return 0;
+    }
 
     private static Regex BuildPattern()
     {
@@ -68,6 +95,10 @@ public static partial class ProtectedNames
     [GeneratedRegex("(<[^>]*>)")]
     private static partial Regex HtmlTagPattern();
 
-    [GeneratedRegex("</?x>")]
+    /// <summary>&lt;x n="0"/&gt;, &lt;x n="0" /&gt; ya da &lt;x n="0"&gt;&lt;/x&gt;</summary>
+    [GeneratedRegex(@"<x\s+n\s*=\s*[""']?(\d+)[""']?\s*(?:/>|>\s*</x>)")]
     private static partial Regex MarkerPattern();
+
+    [GeneratedRegex("</?x>")]
+    private static partial Regex LegacyMarkerPattern();
 }
