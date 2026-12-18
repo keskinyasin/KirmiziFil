@@ -2,6 +2,8 @@
    Formlardaki "Türkçeden çevir" düğmesi ([data-translate]).
    Eşleşmeler: İngilizce alanda data-translate-from="#TürkçeAlanınId"; ders satırlarında [data-session-topic] → [data-session-topic-en].
    HTML içerik (blog): alanda data-translate-html. Dolu İngilizce alanların üzerine yazmadan önce sorar.
+   Otomatik: bir Türkçe alan değişince (alandan çıkınca) karşılığı boşsa ya da daha önce otomatik dolduysa
+   yalnızca o alan çevrilir. Elle yazılmış ya da kayıtlı İngilizceye dokunulmaz (data-auto-from yoksa).
 */
 (function () {
     "use strict";
@@ -113,6 +115,8 @@
         }));
 
         Promise.all(jobs).then(function () {
+            // Düğmeyle çevrilenler de "otomatik" sayılır: Türkçe değişirse güncellenir
+            plain.forEach(function (p) { p.target.setAttribute("data-auto-from", read(p.source)); });
             status.textContent = "✓ Çevrildi. Kontrol edip kaydetmeyi unutma.";
             var details = button.closest("details");
             if (details) details.open = true;
@@ -122,4 +126,80 @@
             button.disabled = false;
         });
     });
+    // ---------- Otomatik çeviri (tek alan) ----------
+
+    function targetFor(source, form) {
+        var row = source.closest("[data-session-row]");
+
+        if (row && source.matches("[data-session-topic]")) {
+            return row.querySelector("[data-session-topic-en]");
+        }
+
+        if (!source.id) {
+            return null;
+        }
+
+        var target = form.querySelector('[data-translate-from="#' + source.id + '"]');
+        return target && !target.hasAttribute("data-translate-html") ? target : null;
+    }
+
+    function statusOf(form) {
+        return form.querySelector("[data-translate-status]") || { textContent: "" };
+    }
+
+    document.addEventListener("change", function (e) {
+        var source = e.target;
+
+        if (!(source instanceof HTMLInputElement || source instanceof HTMLTextAreaElement) || source.hasAttribute("data-translate-from")) {
+            return;
+        }
+
+        var form = source.closest("form");
+
+        // Yalnızca English bölümü olan formlarda
+        if (!form || !form.querySelector("[data-translate]")) {
+            return;
+        }
+
+        var target = targetFor(source, form);
+
+        if (!target || isEmpty(source)) {
+            return;
+        }
+
+        var text = read(source);
+        var auto = target.getAttribute("data-auto-from");
+
+        // Elle yazılmış (ya da kayıtlı) İngilizce: dokunma. Aynı metin zaten çevrildiyse: tekrar gönderme.
+        if ((!isEmpty(target) && auto === null) || auto === text) {
+            return;
+        }
+
+        var status = statusOf(form);
+
+        send(form, [text], false).then(function (texts) {
+            var stillAuto = isEmpty(target) || target.getAttribute("data-auto-from") !== null;
+
+            // Bu arada Türkçe yine değiştiyse ya da İngilizce elle yazıldıysa bırak
+            if (texts[0] === undefined || !stillAuto || read(source) !== text) {
+                return;
+            }
+
+            write(target, texts[0]);
+            target.setAttribute("data-auto-from", text);
+            status.textContent = "✓ İngilizcesi otomatik çevrildi.";
+        }).catch(function () {
+            // Çeviri servisi yoksa ya da hata verdiyse sessizce geç; "Türkçeden çevir" düğmesi hatayı gösterir
+        });
+    });
+
+    // İngilizce kutuya elle yazılınca artık otomatik güncellenmez
+    document.addEventListener("input", function (e) {
+        var el = e.target;
+
+        if (el instanceof Element && el.hasAttribute("data-auto-from") && e.isTrusted) {
+            el.removeAttribute("data-auto-from");
+        }
+    });
+
 })();
