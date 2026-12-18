@@ -4526,6 +4526,23 @@ table {
   accent-color: #C94F3D;
 }
 
+.admin-conflicts__stop {
+  color: #953729;
+  font-size: 1.125rem !important;
+}
+
+.admin-conflicts__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.admin-conflicts.is-blocking {
+  scroll-margin-top: 5rem;
+}
+
 /* ---------- Vegan menü (panel) ---------- */
 .menu-admin {
   border-top: 6px solid var(--menu-color, #4F8065);

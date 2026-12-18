@@ -160,7 +160,7 @@
                 <p class="admin-hint">Tek seferlik atölyede bir oturum yeter. Birkaç haftaya yayılan bir dizi için her buluşmayı ayrı ekle; katılımcılar tümüne birlikte kayıt olur.</p>
             }
 
-            <div class="admin-sessions @(c ? "admin-sessions--course" : "")" data-sessions>
+            <div class="admin-sessions @(c ? "admin-sessions--course" : "")" data-sessions data-min-sessions="@(c ? 2 : 1)">
                 @for (var i = 0; i < Model.Form.Sessions.Count; i++)
                 {
                     var s = Model.Form.Sessions[i];
@@ -223,7 +223,14 @@
             </template>
 
             <button type="button" class="btn btn--outline btn--sm" data-session-add>+ @(c ? "Ders" : "Oturum") ekle</button>
-            <span class="admin-hint admin-sessions__hint">Yeni @(c ? "ders" : "oturum") bir öncekinin bir hafta sonrasına eklenir; tarihi değiştirebilirsin.</span>
+            <span class="admin-hint admin-sessions__hint">
+                Yeni @(c ? "ders" : "oturum") bir öncekinin bir hafta sonrasına eklenir. İlk @(c ? "dersin" : "oturumun") tarihini ya da saatini değiştirince
+                sonrakiler de her hafta aynı gün ve saate kayar; elle değiştirdiğin @(c ? "ders" : "oturum") olduğu gibi kalır.
+                @if (c)
+                {
+                    <text>Kursta en az 2 ders olmalı.</text>
+                }
+            </span>
 
         </div>
 

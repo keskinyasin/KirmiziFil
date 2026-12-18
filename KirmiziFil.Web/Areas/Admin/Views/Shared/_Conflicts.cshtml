@@ -10,10 +10,14 @@
 
     <div class="@boxClass" role="@(Model.Blocking ? "alert" : "status")">
         <p class="admin-conflicts__title">
-            <strong>⚠ Aynı saatte başka @(Model.Items.Count == 1 ? "bir buluşma" : $"{Model.Items.Count} buluşma") var</strong>
             @if (Model.Blocking)
             {
-                <span>Kaydetmedim. Sorun yoksa aşağıdaki kutuyu işaretleyip yeniden kaydet.</span>
+                <strong class="admin-conflicts__stop">Kaydedilmedi: aynı saatte başka @(Model.Items.Count == 1 ? "bir buluşma" : $"{Model.Items.Count} buluşma") var.</strong>
+                <span>Sorun yoksa (örneğin farklı katlardaysanız) “Yine de kaydet”e bas; değilse tarihleri değiştir.</span>
+            }
+            else
+            {
+                <strong>⚠ Aynı saatte başka @(Model.Items.Count == 1 ? "bir buluşma" : $"{Model.Items.Count} buluşma") var</strong>
             }
         </p>
         <ul class="admin-conflicts__list">
@@ -42,8 +46,15 @@
             }
         </ul>
         <label class="admin-conflicts__ok">
-            <input type="checkbox" name="Form.AcknowledgedConflicts" value="@Model.Keys" checked="@(!Model.Blocking)" />
+            <input type="checkbox" name="Form.AcknowledgedConflicts" value="@Model.Keys" checked="@(!Model.Blocking)" data-conflict-ack />
             Çakışmayı gördüm, yine de kaydet (örneğin farklı katlarda)
         </label>
+        @if (Model.Blocking && Model.PendingAction is { } pending)
+        {
+            <div class="admin-conflicts__actions">
+                <button type="submit" name="saveAction" value="@pending" class="btn btn--primary btn--sm" data-conflict-save>Yine de kaydet</button>
+                <span class="admin-hint">ya da aşağıda tarihleri değiştirip yeniden kaydet</span>
+            </div>
+        }
     </div>
 }

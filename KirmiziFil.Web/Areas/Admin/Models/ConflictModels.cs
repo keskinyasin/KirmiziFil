@@ -13,6 +13,9 @@ public class ConflictPanelViewModel
     /// </summary>
     public bool Blocking { get; set; }
 
+    /// <summary>Durdurulan kaydetme düğmesi (Güncelle / Yayınla / Taslak): "Yine de kaydet" aynısını yapar.</summary>
+    public ContentSaveAction? PendingAction { get; set; }
+
     /// <summary>Kursta "ders", atölyede "buluşma".</summary>
     public string LessonNoun { get; set; } = "buluşma";
 
