@@ -699,6 +699,10 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.Property<DateTime?>("DecisionNotifiedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal?>("DepositAmount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
@@ -991,6 +995,13 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal?>("DepositAmount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<DateTime?>("DepositTermsAcceptedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Email")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
@@ -1010,6 +1021,12 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.Property<string>("Note")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("PaymentDueAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Phone")
                         .HasMaxLength(20)
@@ -1037,6 +1054,8 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.HasIndex("EventId", "Email")
                         .IsUnique()
                         .HasFilter("[Status] <> 'Cancelled' AND [Email] IS NOT NULL");
+
+                    b.HasIndex("Status", "PaymentDueAt");
 
                     b.ToTable("EventRegistrations");
                 });
@@ -2233,6 +2252,10 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.Property<DateTime?>("DecisionNotifiedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal?>("DepositAmount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -2474,6 +2497,13 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal?>("DepositAmount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<DateTime?>("DepositTermsAcceptedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Email")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
@@ -2490,6 +2520,12 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.Property<string>("Note")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("PaymentDueAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Phone")
                         .HasMaxLength(20)
@@ -2516,6 +2552,8 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("Status");
+
+                    b.HasIndex("Status", "PaymentDueAt");
 
                     b.HasIndex("WorkshopId", "Email")
                         .IsUnique()
