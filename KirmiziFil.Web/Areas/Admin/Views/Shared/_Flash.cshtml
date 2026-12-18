@@ -5,7 +5,7 @@
 
 @if (!string.IsNullOrEmpty(message))
 {
-    <div class="form-alert @(isError ? "form-alert--error" : "form-alert--success") admin-flash" role="status">
+    <div class="form-alert @(isError ? "form-alert--error" : "form-alert--success") admin-flash" role="status" data-flash>
         @message
     </div>
 }
