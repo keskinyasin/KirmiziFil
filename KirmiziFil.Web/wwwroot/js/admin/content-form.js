@@ -48,11 +48,13 @@
             return;
         }
 
-        var previousStart = parseLocal(start.value);
+        // Önceki başlangıç alanın üzerinde tutulur: başka kod (haftalık kaydırma) değeri değiştirince de doğru kalsın
+        start.dataset.prev = start.value;
 
         start.addEventListener("change", function () {
             var newStart = parseLocal(start.value);
             var currentEnd = parseLocal(end.value);
+            var previousStart = parseLocal(start.dataset.prev);
 
             if (!newStart) {
                 return;
@@ -66,7 +68,7 @@
                 end.value = formatLocal(addHours(newStart, duration));
             }
 
-            previousStart = newStart;
+            start.dataset.prev = start.value;
         });
     }
 
@@ -103,8 +105,66 @@
                 topicEn.name = "Form.Sessions[" + i + "].TopicEn";
             }
 
-            // Tek oturum kaldıysa silinemesin
-            row.querySelector("[data-session-remove]").hidden = rows.length === 1;
+            // En az sayıda (kursta 2, atölyede 1) oturum kaldıysa silinemesin
+            row.querySelector("[data-session-remove]").hidden = rows.length <= minSessions;
+        });
+    }
+
+    // ---------- Haftalık program ----------
+    // İlk oturumun tarihi/saati değişince sonrakiler her hafta aynı gün ve saate, aynı süreyle kayar.
+    // Elle değiştirilen oturum artık izlemez (data-follow kalkar).
+
+    var minSessions = sessions ? parseInt(sessions.getAttribute("data-min-sessions") || "1", 10) : 1;
+    var week = 24 * 7;
+
+    function sessionRows() {
+        return sessions.querySelectorAll("[data-session-row]");
+    }
+
+    function valueOf(row, selector) {
+        return parseLocal(row.querySelector(selector).value);
+    }
+
+    function markFollowers() {
+        var rows = sessionRows();
+        var s0 = rows[0] ? valueOf(rows[0], "[data-session-start]") : null;
+        var e0 = rows[0] ? valueOf(rows[0], "[data-session-end]") : null;
+
+        rows.forEach(function (row, i) {
+            if (i === 0) {
+                return;
+            }
+
+            var s = valueOf(row, "[data-session-start]");
+            var e = valueOf(row, "[data-session-end]");
+            var onSchedule = s0 && s && Math.abs(s - addHours(s0, week * i)) < 60000;
+            var sameLength = !e || !e0 || Math.abs((e - s) - (e0 - s0)) < 60000;
+
+            row.toggleAttribute("data-follow", !s || (onSchedule && sameLength));
+        });
+    }
+
+    function applyWeekly() {
+        var rows = sessionRows();
+        var s0 = rows[0] ? valueOf(rows[0], "[data-session-start]") : null;
+
+        if (!s0) {
+            return;
+        }
+
+        var e0 = valueOf(rows[0], "[data-session-end]");
+        var hours = e0 && e0 > s0 ? (e0 - s0) / 3600000 : 2;
+
+        rows.forEach(function (row, i) {
+            if (i === 0 || !row.hasAttribute("data-follow")) {
+                return;
+            }
+
+            var start = row.querySelector("[data-session-start]");
+            var s = addHours(s0, week * i);
+            start.value = formatLocal(s);
+            start.dataset.prev = start.value;
+            row.querySelector("[data-session-end]").value = formatLocal(addHours(s, hours));
         });
     }
 
@@ -133,8 +193,24 @@
             sessions.appendChild(row);
             linkStartEnd(row);
             renumber();
+            markFollowers();
             dirty = true;
             row.querySelector("[data-session-start]").focus();
+        });
+
+        // İlk oturum değişince sonrakiler kayar; başka bir oturum elle değişince o oturum artık izlemez
+        sessions.addEventListener("change", function (event) {
+            if (!event.target.matches("[data-session-start], [data-session-end]")) {
+                return;
+            }
+
+            var row = event.target.closest("[data-session-row]");
+
+            if (row === sessionRows()[0]) {
+                applyWeekly();
+            } else if (row) {
+                row.removeAttribute("data-follow");
+            }
         });
 
         sessions.addEventListener("click", function (event) {
@@ -150,6 +226,7 @@
         });
 
         renumber();
+        markFollowers();
     } else {
         // Etkinlik: tek başlangıç/bitiş
         linkStartEnd(form);
@@ -403,6 +480,23 @@
     });
 
     form.addEventListener("input", function () { dirty = true; });
+
+    // Takvim çakışması yüzünden kaydedilmediyse: uyarıya kaydır; "Yine de kaydet" kutuyu işaretleyip gönderir
+    var blockingConflict = form.querySelector(".admin-conflicts.is-blocking");
+
+    if (blockingConflict) {
+        blockingConflict.scrollIntoView({ block: "start" });
+    }
+
+    form.querySelectorAll("[data-conflict-save]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            var ack = form.querySelector("[data-conflict-ack]");
+
+            if (ack) {
+                ack.checked = true;
+            }
+        });
+    });
 
     form.addEventListener("submit", function () {
         renumber();

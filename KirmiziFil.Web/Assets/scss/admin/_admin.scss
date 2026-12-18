@@ -3407,6 +3407,23 @@ $admin-tabbar-height: 64px;
     }
 }
 
+.admin-conflicts__stop {
+    color: $red-700;
+    font-size: $text-lg !important;
+}
+
+.admin-conflicts__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-8 $space-12;
+    margin-top: $space-12;
+}
+
+.admin-conflicts.is-blocking {
+    scroll-margin-top: $space-80;
+}
+
 /* ---------- Vegan menü (panel) ---------- */
 
 .menu-admin {

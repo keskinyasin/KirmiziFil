@@ -75,8 +75,8 @@ public abstract class WorkshopKindControllerBase : AdminControllerBase
         var start = day.AddHours(IsCourse ? 19 : 14);
         var form = new WorkshopFormModel();
 
-        // Kursta 4 haftalık bir program önerilir; tarihleri değiştirmek kolay.
-        var count = IsCourse ? 4 : 1;
+        // Kurs en az 2 dersle açılır ("+ Ders ekle" ile çoğaltılır); ilk dersin tarihi değişince diğerleri haftalık kayar.
+        var count = IsCourse ? MinCourseLessons : 1;
 
         for (var i = 0; i < count; i++)
         {
@@ -101,6 +101,7 @@ public abstract class WorkshopKindControllerBase : AdminControllerBase
         if (await ConflictsAsync(calendar, form, null, blocking: true) is { } conflicts)
         {
             var vm = BuildNewViewModel(form);
+            conflicts.PendingAction = saveAction;
             vm.Conflicts = conflicts;
             return View(EditView, vm);
         }
@@ -177,6 +178,7 @@ public abstract class WorkshopKindControllerBase : AdminControllerBase
             && await ConflictsAsync(calendar, form, id, blocking: true) is { } conflicts)
         {
             var vm = BuildViewModel(editor, form, reviewNote);
+            conflicts.PendingAction = saveAction;
             vm.Conflicts = conflicts;
             return View(EditView, vm);
         }
@@ -210,8 +212,16 @@ public abstract class WorkshopKindControllerBase : AdminControllerBase
             : RedirectToAction(nameof(Edit), new { id });
     }
 
+    /// <summary>Kurslarda en az bu kadar ders olmalı.</summary>
+    private const int MinCourseLessons = 2;
+
     private void ValidateCapacity(WorkshopFormModel form)
     {
+        if (IsCourse && form.Sessions.Count(s => s.StartDate is not null) < MinCourseLessons)
+        {
+            ModelState.AddModelError("", $"Kursta en az {MinCourseLessons} ders olmalı. Ders programına “+ Ders ekle” ile ders ekle (tek buluşmalık bir şeyse atölye olarak aç).");
+        }
+
         if (!form.UnlimitedCapacity && form.Capacity is null)
         {
             ModelState.AddModelError("Form.Capacity", "Kontenjanı yaz ya da \"Sınırsız\"ı işaretle.");

@@ -63,6 +63,7 @@ public class EventsController : AdminControllerBase
         if (await ConflictsAsync(calendar, form, null, blocking: true) is { } conflicts)
         {
             var vm = await BuildNewViewModelAsync(form);
+            conflicts.PendingAction = saveAction;
             vm.Conflicts = conflicts;
             return View("Edit", vm);
         }
@@ -131,6 +132,7 @@ public class EventsController : AdminControllerBase
             && await ConflictsAsync(calendar, form, id, blocking: true) is { } conflicts)
         {
             var vm = await BuildViewModelAsync(editor, form, reviewNote);
+            conflicts.PendingAction = saveAction;
             vm.Conflicts = conflicts;
             return View(vm);
         }
