@@ -461,7 +461,10 @@ public class ShareKitService : IShareKitService
             var parts = new List<string> { "KURS" };
 
             if (sessions.Count > 1) parts.Add($"{sessions.Count} DERS");
-            if (w.Level is CourseLevel level && level != CourseLevel.AllLevels) parts.Add(CourseLevels.Name(level).ToUpper(Turkish));
+            // "BAŞLANGIÇ" tek başına anlaşılmıyordu: "BAŞLANGIÇ SEVİYESİ", "HER SEVİYEYE UYGUN"
+            parts.Add((w.Level ?? CourseLevel.AllLevels) == CourseLevel.AllLevels
+                ? "HER SEVİYEYE UYGUN"
+                : (CourseLevels.Name(w.Level!.Value) + " seviyesi").ToUpper(Turkish));
 
             label = string.Join(" · ", parts);
         }

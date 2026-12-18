@@ -78,6 +78,11 @@ table {
   clear: both;
 }
 
+/* Panelden yüklenen logo (Görseller → Logo simgesi): yerleşik fil çiziminin yerini alır */
+img.logo-image {
+  object-fit: contain;
+}
+
 /* ==========================================
    BUTTON
 ========================================== */
@@ -6782,4 +6787,150 @@ ol.meeting-decision-list > li .meeting-decision__text::before {
     left: 0.5rem;
     max-width: none;
   }
+}
+/* ---------- Görseller (panel → Görseller) ---------- */
+.admin-images {
+  max-width: 1280px;
+  margin-bottom: 2.5rem;
+  scroll-margin-top: 5rem;
+}
+
+.admin-images__title {
+  margin-bottom: 1rem;
+  font-family: "League Spartan", sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.admin-images__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+.admin-image {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #E6E4DF;
+  border-radius: 0.75rem;
+  background-color: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  scroll-margin-top: 5rem;
+}
+.admin-image:target {
+  outline: 3px solid #E4B03A;
+  outline-offset: 2px;
+}
+
+.admin-image--custom {
+  border-color: #A2C4B2;
+}
+
+.admin-image__preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16/9;
+  padding: 0.75rem;
+  background-color: #F3F2EF;
+  background-image: linear-gradient(45deg, #E6E4DF 25%, transparent 25%, transparent 75%, #E6E4DF 75%), linear-gradient(45deg, #E6E4DF 25%, transparent 25%, transparent 75%, #E6E4DF 75%);
+  background-position: 0 0, 8px 8px;
+  background-size: 16px 16px;
+}
+.admin-image__preview img,
+.admin-image__preview .admin-image__logo {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.admin-image__preview .admin-image__logo {
+  width: 120px;
+  height: 120px;
+}
+.admin-image__preview img[hidden],
+.admin-image__preview .admin-image__logo[hidden] {
+  display: none;
+}
+
+.admin-image__preview--photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0.25rem;
+}
+
+.admin-image__preview--icon img {
+  width: 96px;
+  height: 96px;
+  border-radius: 22%;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.admin-image__empty {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #7D796F;
+}
+.admin-image__empty[hidden] {
+  display: none;
+}
+
+.admin-image__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+
+.admin-image__label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.admin-image__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+.admin-image__form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.admin-image__pick {
+  position: relative;
+  cursor: pointer;
+}
+.admin-image__pick input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.admin-image__pick:focus-within {
+  outline: 2px solid #2C6660;
+  outline-offset: 2px;
+}
+
+.admin-image__status {
+  flex-basis: 100%;
+  font-size: 0.75rem;
+  color: #605C54;
+}
+.admin-image__status:empty {
+  display: none;
 }

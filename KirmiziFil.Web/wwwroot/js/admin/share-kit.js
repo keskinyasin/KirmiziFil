@@ -341,9 +341,16 @@
         var y;
         if (L.label) {
             ctx.fillStyle = c.soft;
-            ctx.font = "600 " + L.labelSize + "px " + BODY;
-            // Rozetin altına taşmasın
-            letterSpaced(ctx, oneLine(ctx, L.label.toLocaleUpperCase("tr-TR"), center ? L.maxW - 340 : L.maxW - 190), x, L.top, 4);
+            // Rozetin altına taşmasın: uzun etiket ("KURS · 4 DERS · BAŞLANGIÇ SEVİYESİ") kesilmesin, yazı küçülsün
+            var labelText = L.label.toLocaleUpperCase("tr-TR");
+            var labelMax = center ? L.maxW - 340 : L.maxW - 190;
+            var labelSize = L.labelSize;
+            ctx.font = "600 " + labelSize + "px " + BODY;
+            while (labelSize > 20 && ctx.measureText(labelText).width + labelText.length * 4 > labelMax) {
+                labelSize -= 1;
+                ctx.font = "600 " + labelSize + "px " + BODY;
+            }
+            letterSpaced(ctx, oneLine(ctx, labelText, labelMax), x, L.top, 4);
             y = L.top + L.labelGap;
         } else {
             y = L.top - L.labelSize;

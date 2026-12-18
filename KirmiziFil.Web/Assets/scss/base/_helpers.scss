@@ -29,3 +29,8 @@
     display: table;
     clear: both;
 }
+
+/* Panelden yüklenen logo (Görseller → Logo simgesi): yerleşik fil çiziminin yerini alır */
+img.logo-image {
+    object-fit: contain;
+}

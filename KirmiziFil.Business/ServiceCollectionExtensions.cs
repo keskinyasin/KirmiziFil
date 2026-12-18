@@ -67,6 +67,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICommunityRepository, CommunityRepository>();
         services.AddScoped<IOrganizerAccessRepository, OrganizerAccessRepository>();
         services.AddScoped<IPaymentRepository, PaymentRepository>();
+        services.AddScoped<ISiteImageRepository, SiteImageRepository>();
         services.AddScoped<IMeetingRepository, MeetingRepository>();
         services.AddScoped<ISearchRepository, SearchRepository>();
 
@@ -96,6 +97,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICommunityService, CommunityService>();
         services.AddScoped<IOrganizerAccessService, OrganizerAccessService>();
         services.AddScoped<IPaymentService, PaymentService>();
+        services.AddScoped<ISiteImageService, SiteImageService>();
         services.AddScoped<IPaymentExpiryService, PaymentExpiryService>();
         services.AddScoped<KirmiziFil.Business.Cash.ICashService, KirmiziFil.Business.Cash.CashService>();
         services.AddScoped<KirmiziFil.Business.Cash.ICashExcelService, KirmiziFil.Business.Cash.CashExcelService>();

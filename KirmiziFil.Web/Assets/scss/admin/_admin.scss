@@ -5706,3 +5706,162 @@ $cash-tip: $mustard-700;
         max-width: none;
     }
 }
+
+/* ---------- Görseller (panel → Görseller) ---------- */
+
+.admin-images {
+    max-width: 1280px;
+    margin-bottom: $space-40;
+    scroll-margin-top: $space-80;
+}
+
+.admin-images__title {
+    margin-bottom: $space-16;
+    font-family: $font-heading;
+    font-size: $text-xl;
+    font-weight: $font-bold;
+}
+
+.admin-images__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: $space-16;
+}
+
+.admin-image {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    background-color: $color-surface;
+    box-shadow: $shadow-xs;
+    overflow: hidden;
+    scroll-margin-top: $space-80;
+
+    &:target {
+        outline: 3px solid $mustard-400;
+        outline-offset: 2px;
+    }
+}
+
+.admin-image--custom {
+    border-color: $green-300;
+}
+
+.admin-image__preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 16 / 9;
+    padding: $space-12;
+    // Saydam PNG'ler görünsün diye dama deseni
+    background-color: $neutral-100;
+    background-image:
+        linear-gradient(45deg, $neutral-200 25%, transparent 25%, transparent 75%, $neutral-200 75%),
+        linear-gradient(45deg, $neutral-200 25%, transparent 25%, transparent 75%, $neutral-200 75%);
+    background-position: 0 0, 8px 8px;
+    background-size: 16px 16px;
+
+    img,
+    .admin-image__logo {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+
+    .admin-image__logo {
+        width: 120px;
+        height: 120px;
+    }
+
+    img[hidden],
+    .admin-image__logo[hidden] {
+        display: none;
+    }
+}
+
+.admin-image__preview--photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: $radius-xs;
+}
+
+.admin-image__preview--icon img {
+    width: 96px;
+    height: 96px;
+    border-radius: 22%;
+    box-shadow: $shadow-xs;
+}
+
+.admin-image__empty {
+    font-size: $text-sm;
+    font-weight: $font-semibold;
+    color: $neutral-500;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.admin-image__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: $space-8;
+    padding: $space-16;
+}
+
+.admin-image__label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-8;
+    margin: 0;
+    font-size: $text-md;
+    font-weight: $font-bold;
+}
+
+.admin-image__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-8;
+    margin-top: auto;
+    padding-top: $space-8;
+}
+
+.admin-image__form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-8;
+}
+
+.admin-image__pick {
+    position: relative;
+    cursor: pointer;
+
+    input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    &:focus-within {
+        outline: 2px solid $petrol-500;
+        outline-offset: 2px;
+    }
+}
+
+.admin-image__status {
+    flex-basis: 100%;
+    font-size: $text-xs;
+    color: $color-text-muted;
+
+    &:empty {
+        display: none;
+    }
+}
