@@ -121,6 +121,30 @@ public class ImageStorage
         return full.StartsWith(root + System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) ? full : null;
     }
 
+    /// <summary>
+    /// App_Data altındaki (herkese açık olmayan) bir görseli wwwroot/uploads/&lt;folder&gt; altına kopyalar,
+    /// örn. ziyaretçinin gönderdiği yazının fotoğrafı blog kapağı olunca. Dosya yoksa null.
+    /// </summary>
+    public string? PublishPrivate(string? relative, string folder)
+    {
+        var source = PrivatePath(relative);
+
+        if (source is null || !File.Exists(source))
+        {
+            return null;
+        }
+
+        var now = DateTime.Now;
+        var relativeFolder = Path.Combine("uploads", folder, now.ToString("yyyy"), now.ToString("MM"));
+        var physicalFolder = Path.Combine(_environment.WebRootPath, relativeFolder);
+        Directory.CreateDirectory(physicalFolder);
+
+        var fileName = $"{Guid.NewGuid():N}{Path.GetExtension(source).ToLowerInvariant()}";
+        File.Copy(source, Path.Combine(physicalFolder, fileName));
+
+        return "/" + Path.Combine(relativeFolder, fileName).Replace('\\', '/');
+    }
+
     /// <summary>Site simgesi boyutları (tarayıcıda üretilir). Hepsi PNG olmalı; dosyalar aynı adla kaydedilir (…-16.png, …-512.png).</summary>
     public static readonly string[] IconSizes = { "16", "32", "180", "192", "512", "maskable-512" };
 

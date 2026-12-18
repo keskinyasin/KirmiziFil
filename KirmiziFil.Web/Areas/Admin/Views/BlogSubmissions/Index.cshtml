@@ -1,0 +1,65 @@
+﻿@model BlogSubmissionListViewModel
+
+@{
+    ViewData["Title"] = "Gelen yazılar";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+}
+
+<div class="admin-header">
+    <p><a asp-controller="Blog" asp-action="Index" class="admin-back">← Blog</a></p>
+    <h1 class="admin-header__title">Gelen yazılar</h1>
+    <p class="admin-header__text">
+        Ziyaretçilerin sitedeki <a href="/blog/yaz" target="_blank" rel="noopener">Blog'a yazı gönder</a> formundan gönderdiği yazılar.
+        Beğendiğin yazıyı “Blog taslağına çevir”; düzenleyip onaya gönder. Yönetici yayınlayınca gönderene e-posta gider.
+    </p>
+</div>
+
+<nav class="admin-tabs" aria-label="Durum">
+    <a asp-action="Index" class="admin-tabs__tab @(Model.Filter is null ? "admin-tabs__tab--active" : "")">Tümü</a>
+    @foreach (var status in BlogSubmissionLabels.Statuses)
+    {
+        <a asp-action="Index" asp-route-durum="@status"
+           class="admin-tabs__tab @(Model.Filter == status ? "admin-tabs__tab--active" : "")">
+            @BlogSubmissionLabels.Name(status)
+            @if (Model.CountOf(status) > 0)
+            {
+                <span class="admin-badge @(status == BlogSubmissionStatus.New ? "admin-badge--accent" : "")">@Model.CountOf(status)</span>
+            }
+        </a>
+    }
+</nav>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="admin-card">
+        <p class="admin-empty">Burada henüz yazı yok.</p>
+    </div>
+}
+else
+{
+    <div class="admin-card admin-card--flush">
+        <ul class="admin-messages">
+            @foreach (var item in Model.Items)
+            {
+                var excerpt = item.Text.Replace('\n', ' ');
+                <li>
+                    <a asp-action="Detail" asp-route-id="@item.Id"
+                       class="admin-message @(item.Status == BlogSubmissionStatus.New ? "admin-message--new" : "")">
+                        <span class="admin-message__meta">
+                            <span class="admin-badge @BlogSubmissionLabels.Badge(item.Status)">@BlogSubmissionLabels.Name(item.Status)</span>
+                            @if (item.Language == RegistrationLanguages.English)
+                            {
+                                <span class="admin-badge admin-badge--info">EN</span>
+                            }
+                            <span>@item.Name</span>
+                            <span>@item.WordCount kelime</span>
+                            <time datetime="@item.CreatedAt.ToString("s")">@item.CreatedAt.ToString("d MMM yyyy HH:mm", tr)</time>
+                        </span>
+                        <strong class="admin-message__text">@item.Title</strong>
+                        <span class="admin-message__text">@(excerpt.Length > 180 ? excerpt[..180] + "…" : excerpt)</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </div>
+}

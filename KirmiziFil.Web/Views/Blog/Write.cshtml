@@ -1,0 +1,114 @@
+﻿@model KirmiziFil.Web.ViewModels.BlogWritePageViewModel
+
+@{
+    ViewData["Title"] = L["Blog'a Yazı Gönder"];
+    ViewData["Description"] = SiteTextHtml.Plain(Model.Hero.Description);
+    var texts = await SiteContent.GetTextsAsync();
+}
+
+<partial name="_PageHero" model="Model.Hero" />
+
+<section class="suggestion blog-write" id="yaz" aria-labelledby="blog-write-title">
+
+    <div class="container suggestion__container">
+
+        <div class="suggestion__intro">
+
+            <h2 id="blog-write-title" class="suggestion__title">@L["Yazını gönder"]</h2>
+
+            @foreach (var paragraph in texts.Paragraphs("blog.write.intro"))
+            {
+                <p>@SiteTextHtml.Format(paragraph)</p>
+            }
+
+            <p class="suggestion__note"><strong>*</strong> @L["ile işaretli alanlar zorunludur."]</p>
+
+        </div>
+
+        <div class="suggestion__panel">
+
+            @if (Model.SubmitSucceeded)
+            {
+                <div class="form-alert form-alert--success" role="status">
+                    <strong>@L["Teşekkürler!"]</strong>
+                    @SiteTextHtml.Format(texts["blog.write.success"])
+                </div>
+            }
+
+            <form asp-controller="Blog" asp-action="Write" asp-fragment="yaz" method="post" enctype="multipart/form-data" class="form" data-blog-write>
+
+                <div class="form__row">
+
+                    <div class="form__group">
+                        <label asp-for="Form.Name" class="form__label">@L["Adın ve soyadın *"]</label>
+                        <input asp-for="Form.Name" class="form__input" autocomplete="name" required />
+                        <span class="repair-form__note">@L["Yazı bu adla yayınlanır."]</span>
+                        <span asp-validation-for="Form.Name" class="form__error"></span>
+                    </div>
+
+                    <div class="form__group">
+                        <label asp-for="Form.Email" class="form__label">@L["E-posta *"]</label>
+                        <input asp-for="Form.Email" type="email" class="form__input" autocomplete="email" required />
+                        <span class="repair-form__note">@L["Sitede görünmez."]</span>
+                        <span asp-validation-for="Form.Email" class="form__error"></span>
+                    </div>
+
+                </div>
+
+                <div class="form__group">
+                    <label asp-for="Form.Title" class="form__label">@L["Başlık *"]</label>
+                    <input asp-for="Form.Title" class="form__input" maxlength="150" required
+                           placeholder="@L["Örn. Annemin dikiş makinesini birlikte onardık"]" />
+                    <span asp-validation-for="Form.Title" class="form__error"></span>
+                </div>
+
+                <div class="form__group">
+                    <label asp-for="Form.Text" class="form__label">@L["Yazın *"]</label>
+                    <textarea asp-for="Form.Text" class="form__textarea blog-write__text" rows="16"
+                              minlength="@KirmiziFil.Web.ViewModels.BlogWriteFormModel.MinTextLength" maxlength="@KirmiziFil.Web.ViewModels.BlogWriteFormModel.MaxTextLength" required
+                              placeholder="@L["Paragrafları boş satırla ayır."]" data-count></textarea>
+                    <span class="repair-form__note blog-write__count" data-count-output
+                          data-min="@KirmiziFil.Web.ViewModels.BlogWriteFormModel.MinTextLength"
+                          data-template="@L["{0} karakter · {1} kelime"]"
+                          data-short="@L["En az {0} karakter (şu an {1})"]"></span>
+                    <span asp-validation-for="Form.Text" class="form__error"></span>
+                </div>
+
+                <div class="form__group">
+                    <label for="photo" class="form__label">@L["Fotoğraf (isteğe bağlı)"]</label>
+                    <input id="photo" name="photo" type="file" class="form__input" accept="image/jpeg,image/png,image/webp" />
+                    @Html.ValidationMessage("photo", new { @class = "form__error" })
+                    <span class="repair-form__note">@L["JPG, PNG veya WebP, en fazla 5 MB. Yazının kapak görseli olabilir; kendi çektiğin ya da kullanma hakkın olan bir fotoğraf olsun."]</span>
+                </div>
+
+                <div class="form__honeypot" aria-hidden="true">
+                    <label for="Form_Website">@L["Web sitesi"]</label>
+                    <input id="Form_Website" name="Form.Website" type="text" tabindex="-1" autocomplete="off" />
+                </div>
+
+                <div class="form__group">
+                    <label class="form__check">
+                        <input asp-for="Form.ConsentAccepted" class="form__checkbox" required />
+                        <span>
+                            @L["Yazının bana ait olduğunu, editörlerce düzenlenip adımla Kırmızı Fil blogunda yayınlanabileceğini kabul ediyorum. Bilgilerimin bu amaçla işlenmesine ilişkin"]
+                            <a href="/kvkk" target="_blank" rel="noopener">@L["Aydınlatma Metni"]</a>@L["'ni okudum ve anladım. *"]
+                        </span>
+                    </label>
+                    <span asp-validation-for="Form.ConsentAccepted" class="form__error"></span>
+                </div>
+
+                <button type="submit" class="btn btn--primary btn--lg form__submit" data-track="blog-write-submit">
+                    @L["Yazımı Gönder"]
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+
+@section Scripts {
+    <script src="~/js/blog-write.js" asp-append-version="true"></script>
+}

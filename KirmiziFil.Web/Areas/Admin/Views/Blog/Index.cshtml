@@ -21,7 +21,10 @@
             }
         </p>
     </div>
-    <a asp-action="Create" class="btn btn--primary btn--md">+ Yeni yazı</a>
+    <div class="admin-header__buttons">
+        <a asp-controller="BlogSubmissions" asp-action="Index" class="btn btn--outline btn--md">Gelen yazılar</a>
+        <a asp-action="Create" class="btn btn--primary btn--md">+ Yeni yazı</a>
+    </div>
 </div>
 
 <nav class="admin-tabs" aria-label="Durum">

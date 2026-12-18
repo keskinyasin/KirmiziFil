@@ -6934,3 +6934,31 @@ ol.meeting-decision-list > li .meeting-decision__text::before {
 .admin-image__status:empty {
   display: none;
 }
+
+/* ---------- Gelen blog yazıları ---------- */
+.admin-submission {
+  max-width: 1280px;
+}
+@media (min-width: 992px) {
+  .admin-submission {
+    grid-template-columns: 1.6fr 1fr;
+  }
+}
+
+.admin-submission__photo {
+  display: block;
+  max-width: 100%;
+  max-height: 420px;
+  margin-bottom: 1.5rem;
+  border-radius: 0.5rem;
+  object-fit: contain;
+}
+
+.admin-submission__text {
+  margin-bottom: 0;
+  font-size: 1rem;
+}
+
+.admin-submission__reply {
+  margin-top: 1rem;
+}

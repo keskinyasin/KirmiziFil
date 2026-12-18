@@ -9,6 +9,7 @@
 @inject KirmiziFil.Business.Services.IMeetingService MeetingService
 @inject KirmiziFil.Business.Services.ISecondHandService SecondHandService
 @inject KirmiziFil.Business.Services.ICommunityService CommunityService
+@inject KirmiziFil.Business.Services.IBlogSubmissionService BlogSubmissions
 
 @{
     var suggestionCounts = await SuggestionService.CountByStatusAsync();
@@ -20,6 +21,9 @@
     var newApplications = User.Can(EditorPermissions.Community) ? await CommunityService.CountNewAsync() : 0;
     var newDonations = User.Can(EditorPermissions.SecondHand)
         ? (await SecondHandService.CountDonationsAsync()).GetValueOrDefault(DonationStatus.New)
+        : 0;
+    var newBlogSubmissions = User.Can(EditorPermissions.Blog)
+        ? (await BlogSubmissions.CountByStatusAsync()).GetValueOrDefault(BlogSubmissionStatus.New)
         : 0;
     var unclearDecisions = User.Can(EditorPermissions.Meetings) ? await MeetingService.CountUnclearAsync() : 0;
     var currentUserId = int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var uid) ? uid : 0;
@@ -169,6 +173,14 @@
                     @if (pendingPosts > 0)
                     {
                         <span class="admin-nav__count" title="Onay bekleyen yazı">@pendingPosts</span>
+                    }
+                </a>
+                <a asp-area="Admin" asp-controller="BlogSubmissions" asp-action="Index"
+                   class="admin-nav__link @Active("BlogSubmissions")">
+                    Gelen yazılar
+                    @if (newBlogSubmissions > 0)
+                    {
+                        <span class="admin-nav__count" title="Ziyaretçiden yeni yazı">@newBlogSubmissions</span>
                     }
                 </a>
                 }

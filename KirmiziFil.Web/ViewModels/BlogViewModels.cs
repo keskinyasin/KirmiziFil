@@ -124,3 +124,56 @@ public class NewsletterFormModel
     /// <summary>Spam botları için gizli alan.</summary>
     public string? Website { get; set; }
 }
+
+/// <summary>/blog/yaz: ziyaretçinin blog yazısı gönderdiği sayfa.</summary>
+public class BlogWritePageViewModel
+{
+    public PageHeroViewModel Hero { get; set; } = new();
+
+    public BlogWriteFormModel Form { get; set; } = new();
+
+    public bool SubmitSucceeded { get; set; }
+}
+
+public class BlogWriteFormModel
+{
+    public const int MinTextLength = 300;
+    public const int MaxTextLength = 20000;
+
+    [Display(Name = "Adın ve soyadın")]
+    [Required(ErrorMessage = "Adını yaz; yazı bu adla yayınlanır.")]
+    [StringLength(100, MinimumLength = 2, ErrorMessage = "Adın {2} ile {1} karakter arasında olmalı.")]
+    public string Name { get; set; } = "";
+
+    [Display(Name = "E-posta")]
+    [Required(ErrorMessage = "E-posta adresini yaz; yazınla ilgili sana buradan ulaşacağız.")]
+    [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi yaz.")]
+    [StringLength(150, ErrorMessage = "En fazla {1} karakter yazabilirsin.")]
+    public string Email { get; set; } = "";
+
+    [Display(Name = "Başlık")]
+    [Required(ErrorMessage = "Yazına bir başlık ver.")]
+    [StringLength(150, MinimumLength = 5, ErrorMessage = "Başlık {2} ile {1} karakter arasında olmalı.")]
+    public string Title { get; set; } = "";
+
+    [Display(Name = "Yazın")]
+    [Required(ErrorMessage = "Yazını yaz.")]
+    [StringLength(MaxTextLength, MinimumLength = MinTextLength, ErrorMessage = "Yazın {2} ile {1} karakter arasında olmalı.")]
+    public string Text { get; set; } = "";
+
+    [Range(typeof(bool), "true", "true", ErrorMessage = "Devam etmek için onay kutusunu işaretlemelisin.")]
+    public bool ConsentAccepted { get; set; }
+
+    /// <summary>Gizli alan: doluysa gönderen büyük olasılıkla bir bot.</summary>
+    public string? Website { get; set; }
+
+    public BlogSubmissionCreateDto ToDto(string? photoPath, string? language) => new()
+    {
+        Name = Name,
+        Email = Email,
+        Title = Title,
+        Text = Text,
+        PhotoPath = photoPath,
+        Language = language
+    };
+}

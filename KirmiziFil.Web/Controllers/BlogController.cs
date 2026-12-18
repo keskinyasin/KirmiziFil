@@ -2,6 +2,7 @@ using KirmiziFil.Web.Localization;
 using System.Globalization;
 using KirmiziFil.Business.Services;
 using KirmiziFil.Dto;
+using KirmiziFil.Web.Services;
 using KirmiziFil.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,15 +18,95 @@ public class BlogController : Controller
 
     private static CultureInfo Turkish => SiteCulture.Dates;
 
+    private const string WriteSuccessKey = "BlogWriteSent";
+    private const string WriteFragment = "yaz";
+
     private readonly IBlogService _blogService;
     private readonly INewsletterService _newsletterService;
     private readonly ISiteContentService _siteContent;
+    private readonly IBlogSubmissionService _submissions;
+    private readonly ImageStorage _images;
 
-    public BlogController(IBlogService blogService, INewsletterService newsletterService, ISiteContentService siteContent)
+    public BlogController(
+        IBlogService blogService,
+        INewsletterService newsletterService,
+        ISiteContentService siteContent,
+        IBlogSubmissionService submissions,
+        ImageStorage images)
     {
         _blogService = blogService;
         _newsletterService = newsletterService;
         _siteContent = siteContent;
+        _submissions = submissions;
+        _images = images;
+    }
+
+    /// <summary>Ziyaretçi blog yazısı gönderir; editör düzenler, yönetici onaylayınca gönderenin adıyla yayınlanır.</summary>
+    [HttpGet("yaz")]
+    public async Task<IActionResult> Write()
+    {
+        var vm = await BuildWriteAsync(new BlogWriteFormModel());
+        vm.SubmitSucceeded = TempData[WriteSuccessKey] is true;
+        return View(vm);
+    }
+
+    [HttpPost("yaz")]
+    [ValidateAntiForgeryToken]
+    [RequestSizeLimit(ImageStorage.MaxBytes + 512 * 1024)]
+    public async Task<IActionResult> Write([Bind(Prefix = "Form")] BlogWriteFormModel form, IFormFile? photo)
+    {
+        // Gizli alan doluysa büyük olasılıkla bot: kaydetmeden başarılı gibi davran
+        if (!string.IsNullOrEmpty(form.Website))
+        {
+            TempData[WriteSuccessKey] = true;
+            return Redirect("/blog/yaz#" + WriteFragment);
+        }
+
+        string? photoPath = null;
+
+        if (ModelState.IsValid && photo is { Length: > 0 })
+        {
+            var (path, error) = await _images.SavePrivateAsync(photo, "blog-gonderi");
+
+            if (error is not null)
+            {
+                ModelState.AddModelError("photo", SiteCulture.T(error));
+            }
+
+            photoPath = path;
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(await BuildWriteAsync(form));
+        }
+
+        var language = SiteCulture.IsEnglish ? KirmiziFil.Entities.RegistrationLanguages.English : null;
+        await _submissions.CreateAsync(form.ToDto(photoPath, language));
+
+        TempData[WriteSuccessKey] = true;
+        return Redirect("/blog/yaz#" + WriteFragment);
+    }
+
+    private async Task<BlogWritePageViewModel> BuildWriteAsync(BlogWriteFormModel form)
+    {
+        var texts = await _siteContent.GetTextsAsync();
+
+        return new BlogWritePageViewModel
+        {
+            Hero = new PageHeroViewModel
+            {
+                Eyebrow = SiteCulture.T("Blog"),
+                Title = texts["blog.write.title"],
+                Description = texts["blog.write.description"],
+                Color = "blue",
+                PrimaryButtonText = SiteCulture.T("Hemen Yaz"),
+                PrimaryButtonUrl = "#" + WriteFragment,
+                SecondaryButtonText = SiteCulture.T("Yazıları Oku"),
+                SecondaryButtonUrl = "/blog"
+            },
+            Form = form
+        };
     }
 
     [HttpGet("")]
@@ -54,7 +135,9 @@ public class BlogController : Controller
             {
                 Title = texts["blog.hero.title"],
                 Description = texts["blog.hero.description"],
-                Color = "blue"
+                Color = "blue",
+                PrimaryButtonText = SiteCulture.T("Yazı Gönder"),
+                PrimaryButtonUrl = "/blog/yaz"
             },
 
             Search = q,

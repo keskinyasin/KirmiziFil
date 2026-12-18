@@ -162,3 +162,19 @@ $blog-colors: (
 .prose {
     @include prose;
 }
+
+/* ---------- Blog'a yazı gönder (/blog/yaz) ---------- */
+
+.blog-write__text {
+    min-height: 22rem;
+    line-height: 1.7;
+}
+
+.blog-write__count {
+    display: block;
+    font-variant-numeric: tabular-nums;
+
+    &.is-short {
+        color: $red-700;
+    }
+}

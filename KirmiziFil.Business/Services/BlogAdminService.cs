@@ -15,11 +15,13 @@ public partial class BlogAdminService : IBlogAdminService
 
     private readonly IBlogPostRepository _repository;
     private readonly IReviewNotifier _reviews;
+    private readonly IBlogSubmissionPublishNotifier _submissions;
 
-    public BlogAdminService(IBlogPostRepository repository, IReviewNotifier reviews)
+    public BlogAdminService(IBlogPostRepository repository, IReviewNotifier reviews, IBlogSubmissionPublishNotifier submissions)
     {
         _repository = repository;
         _reviews = reviews;
+        _submissions = submissions;
     }
 
     public async Task<IReadOnlyList<BlogPostAdminListItemDto>> GetAllAsync(ContentActorDto actor)
@@ -129,6 +131,8 @@ public partial class BlogAdminService : IBlogAdminService
         await _repository.SaveAsync();
         await _reviews.AfterContentSaveAsync(ShareTarget.Blog, post.Id, post.Title, post.CreatedByUserId,
             action, reviewNote, actor, wasPending);
+        // Ziyaretçiden gelen yazıysa ve yayınlandıysa gönderene "Yazın yayında" (bir kez)
+        await _submissions.AfterPostSavedAsync(post);
         return OperationResultDto.Ok(post.Id);
     }
 

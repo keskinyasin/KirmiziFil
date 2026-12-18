@@ -144,3 +144,25 @@ public class BlogPostFormModel
         ContentEn = ContentEn
     };
 }
+
+public class BlogSubmissionListViewModel
+{
+    public required IReadOnlyList<KirmiziFil.Dto.BlogSubmissionDto> Items { get; init; }
+
+    /// <summary>null: reddedilenler hariç hepsi.</summary>
+    public KirmiziFil.Entities.BlogSubmissionStatus? Filter { get; init; }
+
+    public required IReadOnlyDictionary<KirmiziFil.Entities.BlogSubmissionStatus, int> Counts { get; init; }
+
+    public int CountOf(KirmiziFil.Entities.BlogSubmissionStatus status) => Counts.GetValueOrDefault(status);
+}
+
+public class BlogSubmissionDetailViewModel
+{
+    public required KirmiziFil.Dto.BlogSubmissionDto Submission { get; init; }
+
+    /// <summary>Taslağa çevrildiyse blog yazısı hâlâ duruyor mu?</summary>
+    public bool PostExists { get; init; }
+
+    public bool HasPhoto { get; init; }
+}

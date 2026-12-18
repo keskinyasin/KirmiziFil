@@ -59,6 +59,7 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<int>, int>
 
     public DbSet<OrganizerAccess> OrganizerAccesses => Set<OrganizerAccess>();
     public DbSet<SiteImage> SiteImages => Set<SiteImage>();
+    public DbSet<BlogSubmission> BlogSubmissions => Set<BlogSubmission>();
     public DbSet<OrganizerMessage> OrganizerMessages => Set<OrganizerMessage>();
 
     // İkinci el
