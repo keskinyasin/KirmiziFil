@@ -80,6 +80,13 @@ public static class NotificationRequests
             "donation");
     }
 
+    public static NotificationRequest NewBlogSubmission(int id, string name, string title) => new(
+        NotificationType.BlogSubmissionNew,
+        "Ziyaretçiden blog yazısı",
+        $"{name.Trim()}: {title.Trim()}",
+        $"/admin/blog/gelen/{id}",
+        "blog-submission");
+
     public static NotificationRequest NewSuggestion(int id, string? name, string message)
     {
         var text = message.Trim().Replace("\r", " ").Replace("\n", " ");

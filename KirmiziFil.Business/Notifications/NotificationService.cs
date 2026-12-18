@@ -239,6 +239,68 @@ public class NotificationService : INotificationService
     }
 
     /// <summary>Kod isteği sitede yapılır: e-posta o anda seçili dilde gider.</summary>
+    public Task<bool> BlogSubmissionReceivedAsync(string to, string name, string title, bool english)
+    {
+        return english
+            ? SendAsync(to, name,
+                $"We received your post: {title}",
+                $"Hi {name},",
+                new[]
+                {
+                    $"Thank you for writing for the Kırmızı Fil blog! We received your post “{title}”.",
+                    "Our editors will read it and may make small edits. If it's published, we'll send you the link. This can take a few weeks; thanks for your patience."
+                },
+                null,
+                (PageUrl("/blog", true), "Visit the blog"),
+                "You received this email because you sent a post to the Kırmızı Fil blog.",
+                english: true)
+            : SendAsync(to, name,
+                $"Yazın bize ulaştı: {title}",
+                $"Merhaba {name},",
+                new[]
+                {
+                    $"Kırmızı Fil blogu için yazdığın için teşekkürler! “{title}” başlıklı yazın bize ulaştı.",
+                    "Editörlerimiz yazını okuyacak, gerekirse küçük düzenlemeler yapacak. Yayınlanırsa bağlantısını sana göndereceğiz. Bu birkaç hafta sürebilir; sabrın için teşekkürler."
+                },
+                null,
+                (Url("/blog"), "Bloga göz at"),
+                "Bu e-postayı Kırmızı Fil bloguna yazı gönderdiğin için aldın.");
+    }
+
+    public Task<bool> BlogSubmissionPublishedAsync(string to, string name, string title, string path, DateTime publishAt, bool english)
+    {
+        var later = publishAt > DateTime.Now.AddMinutes(5);
+
+        return english
+            ? SendAsync(to, name,
+                later ? $"Your post will be published: {title}" : $"Your post is live: {title}",
+                $"Hi {name},",
+                new[]
+                {
+                    later
+                        ? $"Great news: your post “{title}” will be published on the Kırmızı Fil blog on {publishAt.ToString("d MMMM, HH:mm", English)}, under your name."
+                        : $"Great news: your post “{title}” is now live on the Kırmızı Fil blog, under your name.",
+                    "Thank you for sharing it with us. Feel free to share the link with your friends!"
+                },
+                null,
+                (PageUrl(path, true), "Read your post"),
+                "You received this email because you sent a post to the Kırmızı Fil blog.",
+                english: true)
+            : SendAsync(to, name,
+                later ? $"Yazın yayınlanacak: {title}" : $"Yazın yayında: {title}",
+                $"Merhaba {name},",
+                new[]
+                {
+                    later
+                        ? $"Güzel haber: “{title}” başlıklı yazın {publishAt.ToString("d MMMM, HH:mm", Turkish)}'te Kırmızı Fil blogunda senin adınla yayınlanacak."
+                        : $"Güzel haber: “{title}” başlıklı yazın Kırmızı Fil blogunda senin adınla yayında.",
+                    "Bizimle paylaştığın için teşekkürler. Bağlantıyı arkadaşlarınla paylaşabilirsin!"
+                },
+                null,
+                (Url(path), "Yazını oku"),
+                "Bu e-postayı Kırmızı Fil bloguna yazı gönderdiğin için aldın.");
+    }
+
     public Task<bool> VisitorCodeAsync(string email, string code)
     {
         var en = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == RegistrationLanguages.English;

@@ -45,6 +45,12 @@ public interface INotificationService
     /// <summary>Rezervasyon ücreti süresinde gelmedi, kayıt iptal edildi.</summary>
     Task<bool> PaymentExpiredAsync(ActivityInfo activity, IRegistration registration);
 
+    /// <summary>Ziyaretçiye: blog yazın bize ulaştı.</summary>
+    Task<bool> BlogSubmissionReceivedAsync(string to, string name, string title, bool english);
+
+    /// <summary>Ziyaretçiye: gönderdiğin yazı yayında (publishAt ileri bir tarihse o gün yayına girecek).</summary>
+    Task<bool> BlogSubmissionPublishedAsync(string to, string name, string title, string path, DateTime publishAt, bool english);
+
     /// <summary>Yöneticilere: asgari katılımcıya ulaşılmadı, karar zamanı geldi.</summary>
     Task DecisionDueAsync(ActivityInfo activity, int confirmed, int minimum, IEnumerable<string> adminEmails);
 }

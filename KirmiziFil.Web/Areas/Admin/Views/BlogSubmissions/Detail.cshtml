@@ -1,0 +1,131 @@
+﻿@model BlogSubmissionDetailViewModel
+
+@{
+    var s = Model.Submission;
+    ViewData["Title"] = s.Title;
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var replySubject = Uri.EscapeDataString("Kırmızı Fil blogu – “" + s.Title + "” yazın hakkında");
+    var converted = s.BlogPostId is not null && Model.PostExists;
+}
+
+<div class="admin-header">
+    <p><a asp-action="Index" class="admin-back">← Gelen yazılar</a></p>
+    <h1 class="admin-header__title">@s.Title</h1>
+    <p class="admin-header__text">
+        <span class="admin-badge @BlogSubmissionLabels.Badge(s.Status)">@BlogSubmissionLabels.Name(s.Status)</span>
+        @s.Name · <a href="mailto:@s.Email">@s.Email</a>
+        · @s.CreatedAt.ToString("d MMMM yyyy HH:mm", tr)
+        · @s.WordCount kelime
+        @if (s.Language == RegistrationLanguages.English)
+        {
+            <text> · <span class="admin-badge admin-badge--info">EN</span> İngilizce sitedeyken gönderdi; e-postalar İngilizce gider.</text>
+        }
+    </p>
+</div>
+
+<div class="admin-columns admin-submission">
+
+    <div>
+        <div class="admin-card">
+            @if (Model.HasPhoto)
+            {
+                <img class="admin-submission__photo" src="/admin/blog/gelen/@s.Id/foto" alt="Gönderilen fotoğraf" />
+            }
+            <div class="admin-quote admin-submission__text">@s.Text</div>
+        </div>
+    </div>
+
+    <div>
+
+        <div class="admin-card">
+            <h2 class="admin-card__title">Blog'a taşı</h2>
+
+            @if (converted)
+            {
+                <p>Bu yazı blog taslağına çevrildi. Düzenlemeyi ve onayı blog ekranından yap.</p>
+                if (s.PublishedNoticeSentAt is { } sent)
+                {
+                    <p class="admin-hint">“Yazın yayında” e-postası @sent.ToString("d MMMM HH:mm", tr)'de gönderildi.</p>
+                }
+                else
+                {
+                    <p class="admin-hint">Yönetici yayınladığında gönderene “Yazın yayında” e-postası kendiliğinden gider.</p>
+                }
+                <p><a href="/admin/blog/@s.BlogPostId" class="btn btn--primary btn--sm">Blog yazısını aç</a></p>
+            }
+            else if (s.Status == BlogSubmissionStatus.Rejected)
+            {
+                <p class="admin-hint">“Yayınlanmayacak” olarak işaretli. Fikrini değiştirirsen aşağıdan durumu “Okundu” yap.</p>
+            }
+            else
+            {
+                if (s.BlogPostId is not null)
+                {
+                    <p class="admin-hint">Önceki taslak silinmiş; yeniden çevirebilirsin.</p>
+                }
+                <p>
+                    Gönderenin adıyla (<strong>@s.Name</strong>), “@KirmiziFil.Business.Services.BlogSubmissionService.Category” kategorisinde bir blog taslağı oluşturur.
+                    Metin olduğu gibi aktarılır; başlık, kısa tanıtım ve biçimi taslakta düzenlersin.
+                </p>
+                <form asp-action="Convert" asp-route-id="@s.Id" method="post" class="form">
+                    @if (Model.HasPhoto)
+                    {
+                        <label class="form__check">
+                            <input type="checkbox" name="usePhoto" value="true" class="form__checkbox" checked />
+                            <span>Fotoğrafı kapak görseli yap</span>
+                        </label>
+                        <input type="hidden" name="usePhoto" value="false" />
+                    }
+                    <button type="submit" class="btn btn--primary btn--md">Blog taslağına çevir</button>
+                </form>
+            }
+
+            <p class="admin-submission__reply">
+                <a href="@($"mailto:{s.Email}?subject={replySubject}")" class="btn btn--outline btn--sm">Gönderene e-posta yaz</a>
+            </p>
+        </div>
+
+        <div class="admin-card">
+            <h2 class="admin-card__title">Durum ve not</h2>
+
+            <form asp-action="Detail" asp-route-id="@s.Id" method="post" class="form">
+                @if (!converted && s.Status != BlogSubmissionStatus.Published)
+                {
+                    <div class="form__group">
+                        <label for="status" class="form__label">Durum</label>
+                        <select id="status" name="status" class="form__select">
+                            <option value="@BlogSubmissionStatus.Read" selected="@(s.Status != BlogSubmissionStatus.Rejected)">Okundu (karar verilmedi)</option>
+                            <option value="@BlogSubmissionStatus.Rejected" selected="@(s.Status == BlogSubmissionStatus.Rejected)">Yayınlanmayacak</option>
+                        </select>
+                        <span class="admin-hint">“Yayınlanmayacak” gönderene e-posta göndermez; istersen yukarıdan kendin yaz.</span>
+                    </div>
+                }
+                else
+                {
+                    <input type="hidden" name="status" value="@BlogSubmissionStatus.Read" />
+                }
+
+                <div class="form__group">
+                    <label for="adminNote" class="form__label">Ekip notu</label>
+                    <textarea id="adminNote" name="adminNote" class="form__textarea" rows="3" maxlength="1000"
+                              placeholder="Örn. Mart sayısına uygun, kısaltılmalı.">@s.AdminNote</textarea>
+                    <span class="admin-hint">Yalnızca panel kullanıcıları görür.</span>
+                </div>
+
+                <div>
+                    <button type="submit" class="btn btn--primary btn--sm">Kaydet</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="admin-danger">
+            <form asp-action="Delete" asp-route-id="@s.Id" method="post"
+                  onsubmit="return confirm('Gönderi, gönderenin adı, e-postası ve fotoğrafı silinsin mi? Blogdaki taslak / yazı (varsa) silinmez.');">
+                <button type="submit" class="btn btn--outline btn--sm">Gönderiyi sil</button>
+            </form>
+            <p class="admin-hint">Gönderen bilgilerinin silinmesini isterse (KVKK) buradan sil.</p>
+        </div>
+
+    </div>
+
+</div>

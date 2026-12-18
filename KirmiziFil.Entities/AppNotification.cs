@@ -69,7 +69,10 @@ public enum NotificationType
     DonationNew,
 
     /// <summary>Gönüllü ya da destekçi üye başvurusu (yöneticiler ve "Topluluk" izni olan editörler).</summary>
-    CommunityApplicationNew
+    CommunityApplicationNew,
+
+    /// <summary>Ziyaretçi blog yazısı gönderdi (yöneticiler ve "Blog" izni olan editörler).</summary>
+    BlogSubmissionNew
 }
 
 [Flags]
