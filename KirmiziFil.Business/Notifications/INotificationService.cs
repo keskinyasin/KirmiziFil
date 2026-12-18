@@ -39,6 +39,12 @@ public interface INotificationService
     Task<bool> OrganizerMessageAsync(ActivityInfo activity, string to, string toName, string organizerName, string organizerEmail,
         string subject, string message, bool english = false);
 
+    /// <summary>Rezervasyon ücreti alındı ("Ödendi" işaretlendi): yerin kesin.</summary>
+    Task<bool> PaymentConfirmedAsync(ActivityInfo activity, IRegistration registration);
+
+    /// <summary>Rezervasyon ücreti süresinde gelmedi, kayıt iptal edildi.</summary>
+    Task<bool> PaymentExpiredAsync(ActivityInfo activity, IRegistration registration);
+
     /// <summary>Yöneticilere: asgari katılımcıya ulaşılmadı, karar zamanı geldi.</summary>
     Task DecisionDueAsync(ActivityInfo activity, int confirmed, int minimum, IEnumerable<string> adminEmails);
 }

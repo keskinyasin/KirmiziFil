@@ -29,6 +29,32 @@ public interface IRegistration
 
     /// <summary>Kayıt sırasında sitede seçili dil: "en" ya da boş (Türkçe). E-postalar bu dilde gider.</summary>
     string? Language { get; set; }
+
+    // ---- Rezervasyon ücreti (havale/EFT)
+
+    /// <summary>Kayıt anındaki rezervasyon ücreti; boşsa ödeme beklenmez.</summary>
+    decimal? DepositAmount { get; set; }
+
+    /// <summary>Onaylı kayıtta ödemenin son zamanı; geçince kayıt kendiliğinden iptal edilir.</summary>
+    DateTime? PaymentDueAt { get; set; }
+
+    /// <summary>Ekip "Ödendi" dediğinde.</summary>
+    DateTime? PaidAt { get; set; }
+
+    /// <summary>"Rezervasyon ücreti iade edilmez" kutusunun işaretlendiği an.</summary>
+    DateTime? DepositTermsAcceptedAt { get; set; }
+}
+
+/// <summary>Rezervasyon ücreti yardımcıları.</summary>
+public static class RegistrationPayments
+{
+    /// <summary>Onaylı, rezervasyon ücreti var ve henüz ödendi işaretlenmedi.</summary>
+    public static bool IsAwaiting(IRegistration r) =>
+        r.Status == RegistrationStatus.Confirmed && r.DepositAmount > 0 && r.PaidAt is null;
+
+    /// <summary>Havale açıklamasına yazılacak kod, örn. "KF-A1003-45" (A: atölye/kurs, E: etkinlik).</summary>
+    public static string Reference(bool isEvent, int activityId, int registrationId) =>
+        $"KF-{(isEvent ? "E" : "A")}{activityId}-{registrationId}";
 }
 
 public static class RegistrationLanguages
@@ -42,6 +68,9 @@ public static class RegistrationCancellers
 {
     public const string Visitor = "Visitor";
     public const string Panel = "Panel";
+
+    /// <summary>Rezervasyon ücreti süresinde ödenmediği için kendiliğinden.</summary>
+    public const string Payment = "Payment";
 }
 
 public static class RegistrationSources

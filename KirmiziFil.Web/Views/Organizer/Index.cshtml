@@ -128,6 +128,10 @@
                         <li class="organizer-person" id="r@(person.Id)">
                             <div class="organizer-person__info">
                                 <strong class="organizer-person__name">@person.FullName @if (person.Language == "en") { <span class="organizer-lang" title="English">EN</span> }</strong>
+                                @if (person.DepositAmount > 0)
+                                {
+                                    <span class="organizer-pay @(person.PaidAt is null ? "is-waiting" : "is-paid")">@(person.PaidAt is null ? L["Rezervasyon ödemesi bekleniyor"] : L["Rezervasyon ödendi"])</span>
+                                }
                                 @if (!string.IsNullOrEmpty(person.Phone))
                                 {
                                     <span class="organizer-person__contact">@person.Phone</span>

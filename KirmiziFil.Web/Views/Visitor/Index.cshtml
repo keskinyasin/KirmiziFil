@@ -146,6 +146,17 @@
                                     <p class="visitor-card__where">@r.Location</p>
                                 }
                                 <span class="visitor-card__status">@StatusText(r)</span>
+                                @if (r.Payment is { } payment && !r.ActivityCancelled)
+                                {
+                                    if (payment.IsPaid)
+                                    {
+                                        <span class="visitor-card__paid">@L["Rezervasyon ücreti ödendi"]</span>
+                                    }
+                                    else if (payment.DueAt is not null)
+                                    {
+                                        <partial name="_PaymentBox" model="payment" />
+                                    }
+                                }
                             </div>
                             @if (r.CanCancel)
                             {

@@ -74,6 +74,10 @@ public class WorkshopFormModel
     [Range(0, 100000, ErrorMessage = "Ücret 0 ile 100.000 arasında olmalı (ücretsizse 0).")]
     public decimal Price { get; set; }
 
+    [Display(Name = "Rezervasyon ücreti (₺)")]
+    [Range(0, 100000, ErrorMessage = "Rezervasyon ücreti 0 ile 100.000 arasında olmalı (yoksa boş bırak).")]
+    public decimal? DepositAmount { get; set; }
+
     [Display(Name = "Kontenjan")]
     [Range(1, 1000, ErrorMessage = "Kontenjan 1 ile 1000 arasında olmalı.")]
     public int? Capacity { get; set; } = 12;
@@ -141,6 +145,7 @@ public class WorkshopFormModel
         Instructor = dto.Instructor,
         Location = dto.Location,
         Price = dto.Price,
+        DepositAmount = dto.DepositAmount,
         Capacity = dto.Capacity,
         UnlimitedCapacity = dto.Capacity is null,
         ImageUrl = dto.ImageUrl,
@@ -170,6 +175,7 @@ public class WorkshopFormModel
         Instructor = Instructor,
         Location = Location,
         Price = Price,
+        DepositAmount = DepositAmount,
         Capacity = UnlimitedCapacity ? null : Capacity,
         ImageUrl = ImageUrl,
         ImageContain = ImageContain,

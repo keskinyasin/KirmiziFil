@@ -21,6 +21,12 @@ public interface IRegistrationAdminService
     /// <summary>Bekleme listesindeki kaydı onaylar. Yer yoksa yalnızca overCapacity ile.</summary>
     Task<OperationResultDto> ConfirmAsync(RegistrationTarget target, int id, int registrationId, bool overCapacity);
 
+    /// <summary>Rezervasyon ücreti: paid true "Ödendi" (kişiye onay e-postası), false işareti kaldırır (süre yeniden başlar).</summary>
+    Task<OperationResultDto> SetPaidAsync(RegistrationTarget target, int id, int registrationId, bool paid);
+
+    /// <summary>Süresinde ödenmeyen rezervasyonu iptal eder, kişiye haber verir ve sıradakini bekleme listesinden alır.</summary>
+    Task<OperationResultDto> CancelForNonPaymentAsync(RegistrationTarget target, int id, int registrationId);
+
     Task<OperationResultDto> SetAttendanceAsync(RegistrationTarget target, int id, int registrationId, bool? attended);
 
     /// <summary>Atölye/etkinliği iptal eder; onaylı ve bekleme listesindekilere mesajı e-postayla gönderir.</summary>

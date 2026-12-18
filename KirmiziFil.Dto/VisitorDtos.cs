@@ -33,6 +33,9 @@ public class VisitorRegistrationDto
 
     public DateTime RegisteredAt { get; set; }
 
+    /// <summary>Rezervasyon ücreti bilgisi (yoksa boş). Ödeme bekleniyorsa IBAN, kod ve son zaman.</summary>
+    public PaymentInfoDto? Payment { get; set; }
+
     public bool IsPast => (EndsAt ?? StartsAt) is DateTime end && end < DateTime.Now;
 
     /// <summary>Ziyaretçi kendisi iptal edebilir: başlamadan önce ve aktif kayıtsa.</summary>

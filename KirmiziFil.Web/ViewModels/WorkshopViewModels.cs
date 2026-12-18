@@ -44,6 +44,9 @@ public class WorkshopDetailViewModel
 
     /// <summary>Kayıt sonrası "hatırlatmayı telefona al" için imzalı belirteç.</summary>
     public string? ReminderToken { get; set; }
+
+    /// <summary>Kayıttan sonra gösterilecek rezervasyon ödeme bilgisi (ödeme bekleniyorsa).</summary>
+    public KirmiziFil.Dto.PaymentInfoDto? Payment { get; set; }
 }
 
 /// <summary>Kart ve detay sayfası için atölyenin biçimlendirilmiş hâli.</summary>
@@ -66,6 +69,11 @@ public class WorkshopInfo
     public string? Location { get; set; }
     public string PriceText { get; set; } = "";
     public bool IsFree { get; set; }
+    public decimal Price { get; set; }
+
+    /// <summary>Rezervasyon ücreti (yoksa boş).</summary>
+    public decimal? DepositAmount { get; set; }
+
     public string DateText { get; set; } = "";
 
     /// <summary>İlk oturumun başlangıcı (ay gruplaması için).</summary>
@@ -138,6 +146,8 @@ public class WorkshopInfo
             Location = entity.Location,
             IsFree = entity.Price <= 0,
             PriceText = entity.Price <= 0 ? T("Ücretsiz") : entity.Price.ToString("C0", Money),
+            Price = entity.Price,
+            DepositAmount = entity.DepositAmount > 0 ? entity.DepositAmount : null,
             DateText = first is null ? T("Tarih yakında") : FormatSession(first),
             FirstStart = first?.StartDate,
             SessionCountText = sessions.Count > 1 ? F(isCourse ? "{0} ders" : "{0} oturum", sessions.Count) : null,

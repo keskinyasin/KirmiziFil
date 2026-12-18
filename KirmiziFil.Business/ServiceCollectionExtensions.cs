@@ -66,6 +66,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ISecondHandRepository, SecondHandRepository>();
         services.AddScoped<ICommunityRepository, CommunityRepository>();
         services.AddScoped<IOrganizerAccessRepository, OrganizerAccessRepository>();
+        services.AddScoped<IPaymentRepository, PaymentRepository>();
         services.AddScoped<IMeetingRepository, MeetingRepository>();
         services.AddScoped<ISearchRepository, SearchRepository>();
 
@@ -94,6 +95,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ISecondHandService, SecondHandService>();
         services.AddScoped<ICommunityService, CommunityService>();
         services.AddScoped<IOrganizerAccessService, OrganizerAccessService>();
+        services.AddScoped<IPaymentService, PaymentService>();
+        services.AddScoped<IPaymentExpiryService, PaymentExpiryService>();
         services.AddScoped<KirmiziFil.Business.Cash.ICashService, KirmiziFil.Business.Cash.CashService>();
         services.AddScoped<KirmiziFil.Business.Cash.ICashExcelService, KirmiziFil.Business.Cash.CashExcelService>();
         services.AddScoped<IMeetingService, MeetingService>();
@@ -119,6 +122,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IVisitorService, VisitorService>();
         services.AddScoped<IReminderService, ReminderService>();
         services.AddHostedService<ReminderWorker>();
+        services.AddHostedService<PaymentExpiryWorker>();
         services.AddSingleton<Analytics.VisitorHasher>();
 
         return services;

@@ -13,12 +13,14 @@ public class WorkshopAdminService : IWorkshopAdminService
     private readonly IWorkshopRepository _repository;
     private readonly INotificationService _notifications;
     private readonly IReviewNotifier _reviews;
+    private readonly IPaymentService _payments;
 
-    public WorkshopAdminService(IWorkshopRepository repository, INotificationService notifications, IReviewNotifier reviews)
+    public WorkshopAdminService(IWorkshopRepository repository, INotificationService notifications, IReviewNotifier reviews, IPaymentService payments)
     {
         _repository = repository;
         _notifications = notifications;
         _reviews = reviews;
+        _payments = payments;
     }
 
     public async Task<IReadOnlyList<WorkshopAdminListItemDto>> GetAllAsync(ContentActorDto actor, WorkshopKind kind = WorkshopKind.Workshop)
@@ -88,6 +90,7 @@ public class WorkshopAdminService : IWorkshopAdminService
                 Instructor = w.Instructor,
                 Location = w.Location,
                 Price = w.Price,
+                DepositAmount = w.DepositAmount,
                 Capacity = w.Capacity,
                 ImageUrl = w.ImageUrl,
                 ImageContain = w.ImageContain,
@@ -166,11 +169,12 @@ public class WorkshopAdminService : IWorkshopAdminService
 
         if (promoted.Count > 0)
         {
-            await _notifications.PromotedAsync(
-                new ActivityInfo(RegistrationTarget.Workshop, workshop.Id, workshop.Title,
-                    ActivityKinds.PublicPath(workshop.Kind, workshop.Slug),
-                    workshop.Sessions.Min(s => s.StartDate), workshop.Location, workshop.Kind == WorkshopKind.Course),
-                promoted);
+            var activity = new ActivityInfo(RegistrationTarget.Workshop, workshop.Id, workshop.Title,
+                ActivityKinds.PublicPath(workshop.Kind, workshop.Slug),
+                workshop.Sessions.Min(s => s.StartDate), workshop.Location, workshop.Kind == WorkshopKind.Course);
+
+            await _payments.StartAsync(activity, promoted);
+            await _notifications.PromotedAsync(activity, promoted);
         }
 
         return new OperationResultDto
@@ -269,6 +273,16 @@ public class WorkshopAdminService : IWorkshopAdminService
             return "Ücret negatif olamaz.";
         }
 
+        if (dto.DepositAmount is decimal deposit && deposit > 0 && dto.Price > 0 && deposit > dto.Price)
+        {
+            return "Rezervasyon ücreti toplam ücretten büyük olamaz (toplam ücretten düşülür).";
+        }
+
+        if (dto.DepositAmount < 0)
+        {
+            return "Rezervasyon ücreti negatif olamaz (yoksa boş bırak).";
+        }
+
         var ruleError = ValidateMinimum(dto.MinParticipants, dto.DecisionHoursBefore, dto.Capacity);
 
         if (ruleError is not null)
@@ -291,6 +305,7 @@ public class WorkshopAdminService : IWorkshopAdminService
         w.Instructor = Clean(dto.Instructor);
         w.Location = Clean(dto.Location);
         w.Price = dto.Price;
+        w.DepositAmount = dto.DepositAmount > 0 ? dto.DepositAmount : null;
         w.Capacity = dto.Capacity;
         CoverImage.Apply(w, dto.ImageUrl, dto.ImageContain, dto.ImageFocus);
         ApplyMinimum(w, dto.MinParticipants, dto.DecisionHoursBefore);

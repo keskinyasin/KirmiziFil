@@ -28,6 +28,9 @@ public class EventDetailViewModel
 
     /// <summary>Kayıt sonrası "hatırlatmayı telefona al" için imzalı belirteç.</summary>
     public string? ReminderToken { get; set; }
+
+    /// <summary>Kayıttan sonra gösterilecek rezervasyon ödeme bilgisi (ödeme bekleniyorsa).</summary>
+    public KirmiziFil.Dto.PaymentInfoDto? Payment { get; set; }
 }
 
 /// <summary>Kart ve detay sayfası için etkinliğin biçimlendirilmiş hâli.</summary>
@@ -49,6 +52,11 @@ public class EventInfo
     public string DateText { get; set; } = "";
     public string PriceText { get; set; } = "";
     public bool IsFree { get; set; }
+    public decimal Price { get; set; }
+
+    /// <summary>Rezervasyon ücreti (yalnızca kayıt alınan etkinlikte; yoksa boş).</summary>
+    public decimal? DepositAmount { get; set; }
+
     public ParticipationType Participation { get; set; }
     public int? Capacity { get; set; }
     public int? SpotsLeft { get; set; }
@@ -99,6 +107,8 @@ public class EventInfo
             DateText = dateText,
             IsFree = entity.Price <= 0,
             PriceText = entity.Price <= 0 ? T("Ücretsiz") : entity.Price.ToString("C0", Money),
+            Price = entity.Price,
+            DepositAmount = entity.Participation == ParticipationType.Registration && entity.DepositAmount > 0 ? entity.DepositAmount : null,
             Participation = entity.Participation,
             Capacity = hasCapacity ? entity.Capacity : null,
             SpotsLeft = hasCapacity ? Math.Max(0, entity.Capacity!.Value - confirmedCount) : null,

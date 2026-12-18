@@ -456,5 +456,22 @@
   "Aradığını bulamadık": "We couldn't find what you're looking for",
   "Atölye, kurs, etkinlik, blog yazısı, ikinci el eşya ve menüde arayabilirsin. Örneğin": "You can search workshops, courses, events, blog posts, second-hand items and the menu. For example",
   "Kırmızı Fil'de ara": "Search Kırmızı Fil",
-  "Ne arıyorsun?": "What are you looking for?"
+  "Ne arıyorsun?": "What are you looking for?",
+  "Alıcı": "Recipient",
+  "Açıklamaya kodu mutlaka yaz; ödemeni böyle eşleştiriyoruz. Süresinde ödenmezse kaydın kendiliğinden iptal olur ve yer sıradaki kişiye geçer. Rezervasyon ücreti iade edilmez.": "Be sure to write the code in the transfer description; that's how we match your payment. If it isn't paid in time, your registration is cancelled automatically and the place goes to the next person. The reservation fee is non-refundable.",
+  "Devam etmek için rezervasyon ücretinin iade edilmediğini kabul ettiğini işaretlemelisin.": "To continue, please tick the box to confirm you accept that the reservation fee is non-refundable.",
+  "Havale açıklaması": "Transfer description",
+  "Kayıttan sonra IBAN ve havale açıklamasına yazacağın kodu göstereceğiz; aynı bilgiler e-postayla da gelir.": "After you register we'll show the IBAN and the code to write in the transfer description; you'll also get them by email.",
+  "Rezervasyon ödeme bilgilerin aşağıda; aynıları e-postanda.": "Your reservation payment details are below; they're also in your email.",
+  "Rezervasyon ödemesi bekleniyor": "Reservation payment pending",
+  "Rezervasyon ödendi": "Reservation paid",
+  "Rezervasyon ücreti ödendi": "Reservation fee paid",
+  "Rezervasyon ücreti:": "Reservation fee:",
+  "Rezervasyon ücretinin iade edilmediğini kabul ediyorum. *": "I accept that the reservation fee is non-refundable. *",
+  "Son ödeme: {0}": "Pay by: {0}",
+  "Toplam {0} ücretten düşülür; kalan {1} buluşmada ödenir.": "It is deducted from the total price of {0}; the remaining {1} is paid at the gathering.",
+  "Tutar": "Amount",
+  "Yerini kesinleştirmek için rezervasyon ücretini öde": "Pay the reservation fee to confirm your place",
+  "d MMMM dddd, HH:mm": "d MMMM dddd, HH:mm",
+  "dddd d MMMM, HH:mm": "dddd d MMMM, HH:mm"
 }

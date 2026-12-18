@@ -16,13 +16,16 @@ public class RegistrationAdminService : IRegistrationAdminService
     private readonly IEventRepository _events;
     private readonly INotificationService _notifications;
     private readonly INotificationCenter _center;
+    private readonly IPaymentService _payments;
 
-    public RegistrationAdminService(IWorkshopRepository workshops, IEventRepository events, INotificationService notifications, INotificationCenter center)
+    public RegistrationAdminService(IWorkshopRepository workshops, IEventRepository events, INotificationService notifications,
+        INotificationCenter center, IPaymentService payments)
     {
         _workshops = workshops;
         _events = events;
         _notifications = notifications;
         _center = center;
+        _payments = payments;
     }
 
     public async Task<RegistrationListDto?> GetListAsync(RegistrationTarget target, int id)
@@ -50,6 +53,11 @@ public class RegistrationAdminService : IRegistrationAdminService
             Attended = r.Attended,
             StatusChangedAt = r.StatusChangedAt,
             Language = r.Language,
+            CancelledBy = r.CancelledBy,
+            DepositAmount = r.DepositAmount,
+            PaymentDueAt = r.PaymentDueAt,
+            PaidAt = r.PaidAt,
+            PaymentReference = r.DepositAmount > 0 ? RegistrationPayments.Reference(target == RegistrationTarget.Event, id, r.Id) : null,
             QueuePosition = r.Status == RegistrationStatus.Waitlisted ? ++queue : null
         }).ToList();
 
@@ -105,6 +113,7 @@ public class RegistrationAdminService : IRegistrationAdminService
             r.Note = string.IsNullOrWhiteSpace(dto.Note) ? null : dto.Note.Trim();
             r.Source = RegistrationSources.Panel;
             r.ConsentGivenAt = now;
+            r.DepositAmount = info.DepositAmount > 0 ? info.DepositAmount : null;
         }
 
         try
@@ -147,6 +156,7 @@ public class RegistrationAdminService : IRegistrationAdminService
                 }
             }
 
+            await _payments.StartAsync(ActivityInfo.From(info), new[] { added });
             await _notifications.RegistrationCreatedAsync(ActivityInfo.From(info), added);
 
             return OperationResultDto.Ok(status == RegistrationStatus.Confirmed
@@ -192,6 +202,7 @@ public class RegistrationAdminService : IRegistrationAdminService
 
             if (promoted.Count > 0)
             {
+                await _payments.StartAsync(activity, promoted);
                 await _notifications.PromotedAsync(activity, promoted);
                 message += $" Bekleme listesinden alındı: {string.Join(", ", promoted.Select(p => p.FullName))}.";
             }
@@ -242,6 +253,12 @@ public class RegistrationAdminService : IRegistrationAdminService
         registration.CancelledBy = null;
         registration.CreatedAt = registration.Status == RegistrationStatus.Waitlisted ? DateTime.Now : registration.CreatedAt;
 
+        // Ödenmemiş rezervasyon geri alınınca ödeme süresi yeniden başlar
+        if (registration.PaidAt is null)
+        {
+            registration.PaymentDueAt = null;
+        }
+
         try
         {
             await SaveAsync(target);
@@ -250,6 +267,8 @@ public class RegistrationAdminService : IRegistrationAdminService
         {
             return OperationResultDto.Fail("Bu e-posta adresiyle aktif başka bir kayıt var.");
         }
+
+        await _payments.StartAsync(ActivityInfo.From(info), new[] { registration });
 
         return OperationResultDto.Ok(registration.Status == RegistrationStatus.Confirmed
             ? $"{registration.FullName} kaydı geri alındı (onaylı)."
@@ -280,6 +299,7 @@ public class RegistrationAdminService : IRegistrationAdminService
         registration.StatusChangedAt = DateTime.Now;
         await SaveAsync(target);
 
+        await _payments.StartAsync(ActivityInfo.From(info), new[] { registration });
         await _notifications.PromotedAsync(ActivityInfo.From(info), new[] { registration });
 
         return OperationResultDto.Ok($"{registration.FullName} onaylandı.");
@@ -296,6 +316,99 @@ public class RegistrationAdminService : IRegistrationAdminService
 
         registration.Attended = attended;
         await SaveAsync(target);
+        return OperationResultDto.Ok();
+    }
+
+    public async Task<OperationResultDto> SetPaidAsync(RegistrationTarget target, int id, int registrationId, bool paid)
+    {
+        var info = await GetInfoAsync(target, id);
+        var registration = await GetRegistrationAsync(target, id, registrationId);
+
+        if (info is null || registration is null)
+        {
+            return OperationResultDto.Fail("Kayıt bulunamadı.");
+        }
+
+        if (!(registration.DepositAmount > 0))
+        {
+            return OperationResultDto.Fail("Bu kayıtta rezervasyon ücreti yok.");
+        }
+
+        var activity = ActivityInfo.From(info);
+
+        if (paid)
+        {
+            if (registration.PaidAt is not null)
+            {
+                return OperationResultDto.Ok("Zaten ödendi olarak işaretli.");
+            }
+
+            if (registration.Status == RegistrationStatus.Cancelled)
+            {
+                return OperationResultDto.Fail("Kayıt iptal edilmiş. Önce “Geri al” ile kaydı geri al, sonra ödendi olarak işaretle.");
+            }
+
+            registration.PaidAt = DateTime.Now;
+            await SaveAsync(target);
+
+            if (registration.Status == RegistrationStatus.Confirmed)
+            {
+                await _notifications.PaymentConfirmedAsync(activity, registration);
+            }
+
+            return OperationResultDto.Ok(string.IsNullOrWhiteSpace(registration.Email)
+                ? $"{registration.FullName}: ödendi olarak işaretlendi."
+                : $"{registration.FullName}: ödendi olarak işaretlendi, kişiye onay e-postası gönderildi.");
+        }
+
+        if (registration.PaidAt is null)
+        {
+            return OperationResultDto.Ok("Zaten ödenmedi olarak görünüyor.");
+        }
+
+        // Yanlışlıkla "Ödendi" dendiyse: ödeme süresi yeniden başlar (e-posta gönderilmez)
+        registration.PaidAt = null;
+        registration.PaymentDueAt = null;
+        await SaveAsync(target);
+        await _payments.StartAsync(activity, new[] { registration });
+
+        return OperationResultDto.Ok($"{registration.FullName}: ödeme işareti kaldırıldı; ödeme süresi yeniden başladı.");
+    }
+
+    public async Task<OperationResultDto> CancelForNonPaymentAsync(RegistrationTarget target, int id, int registrationId)
+    {
+        var info = await GetInfoAsync(target, id);
+        var registration = await GetRegistrationAsync(target, id, registrationId);
+
+        if (info is null || registration is null)
+        {
+            return OperationResultDto.Fail("Kayıt bulunamadı.");
+        }
+
+        // Bu arada ödendi denmiş ya da süre uzatılmış olabilir
+        if (!RegistrationPayments.IsAwaiting(registration) || registration.PaymentDueAt is null || registration.PaymentDueAt > DateTime.Now)
+        {
+            return OperationResultDto.Fail("Ödeme bekleyen, süresi dolmuş bir kayıt değil.");
+        }
+
+        registration.Status = RegistrationStatus.Cancelled;
+        registration.StatusChangedAt = DateTime.Now;
+        registration.CancelledBy = RegistrationCancellers.Payment;
+        await SaveAsync(target);
+
+        var activity = ActivityInfo.From(info);
+        await _notifications.PaymentExpiredAsync(activity, registration);
+
+        var promoted = await PromoteAsync(target, id, info.Capacity);
+
+        if (promoted.Count > 0)
+        {
+            await _payments.StartAsync(activity, promoted);
+            await _notifications.PromotedAsync(activity, promoted);
+        }
+
+        await _center.NotifyAsync(NotificationRequests.RegistrationCancelledForPayment(activity, registration, promoted.Count));
+
         return OperationResultDto.Ok();
     }
 
@@ -415,6 +528,7 @@ public class RegistrationAdminService : IRegistrationAdminService
                 SessionCount = w.Sessions.Count,
                 Location = w.Location,
                 Capacity = w.Capacity,
+                DepositAmount = w.DepositAmount,
                 IsPublished = w.IsPublished,
                 MinParticipants = w.MinParticipants,
                 DecisionAt = ActivityRules.DecisionAt(w, w.Sessions.Count > 0 ? w.Sessions.Min(s => s.StartDate) : null),
@@ -437,6 +551,7 @@ public class RegistrationAdminService : IRegistrationAdminService
             Location = e.Location,
             Capacity = e.Participation == ParticipationType.Registration ? e.Capacity : null,
             AcceptsRegistrations = e.Participation != ParticipationType.None,
+            DepositAmount = e.Participation == ParticipationType.Registration ? e.DepositAmount : null,
             IsPublished = e.IsPublished,
             MinParticipants = e.MinParticipants,
             DecisionAt = ActivityRules.DecisionAt(e, e.StartDate),

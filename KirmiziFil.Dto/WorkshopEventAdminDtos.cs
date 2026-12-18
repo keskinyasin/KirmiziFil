@@ -51,6 +51,9 @@ public class WorkshopEditDto
     public string? Instructor { get; set; }
     public string? Location { get; set; }
     public decimal Price { get; set; }
+    
+    /// <summary>Rezervasyon ücreti (havale/EFT, toplam ücretten düşülür); boşsa yok.</summary>
+    public decimal? DepositAmount { get; set; }
 
     /// <summary>null = sınırsız</summary>
     public int? Capacity { get; set; }
@@ -121,6 +124,9 @@ public class EventEditDto
     public DateTime? EndDate { get; set; }
     public string? Location { get; set; }
     public decimal Price { get; set; }
+    
+    /// <summary>Rezervasyon ücreti (havale/EFT, toplam ücretten düşülür); boşsa yok.</summary>
+    public decimal? DepositAmount { get; set; }
     public ParticipationType Participation { get; set; }
     public int? Capacity { get; set; }
     public string? ImageUrl { get; set; }

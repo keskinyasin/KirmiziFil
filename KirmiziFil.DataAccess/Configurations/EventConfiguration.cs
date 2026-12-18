@@ -18,6 +18,7 @@ public class EventConfiguration : IEntityTypeConfiguration<Event>
         builder.Property(e => e.SummaryEn).HasMaxLength(300);
         builder.Property(e => e.LocationEn).HasMaxLength(200);
         builder.Property(e => e.Price).HasPrecision(10, 2);
+        builder.Property(e => e.DepositAmount).HasPrecision(10, 2);
 
         builder.Property(e => e.Participation)
             .HasConversion<string>()

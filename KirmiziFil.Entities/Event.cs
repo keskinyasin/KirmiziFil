@@ -33,6 +33,11 @@ public class Event : BaseEntity, IReviewable, IHasCoverImage, IActivity
     /// <summary>0 = ücretsiz</summary>
     public decimal Price { get; set; }
 
+    /// <summary>
+    /// Rezervasyon ücreti (havale/EFT ile, süresi içinde); boşsa alınmaz. Toplam ücretten düşülür, iade edilmez.
+    /// </summary>
+    public decimal? DepositAmount { get; set; }
+
     public ParticipationType Participation { get; set; } = ParticipationType.None;
 
     /// <summary>Yalnızca Participation = Registration iken kullanılır.</summary>

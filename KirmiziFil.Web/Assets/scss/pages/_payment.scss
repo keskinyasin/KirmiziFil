@@ -1,0 +1,129 @@
+﻿/* ==========================================
+   REZERVASYON ÜCRETİ (kayıt formu notu, ödeme kutusu, Kayıtlarım)
+========================================== */
+
+@use "../abstracts/colors" as *;
+@use "../abstracts/spacing" as *;
+@use "../abstracts/typography" as *;
+@use "../abstracts/radius" as *;
+
+.deposit-notice {
+    display: flex;
+    flex-direction: column;
+    gap: $space-8;
+    margin-bottom: $space-16;
+    padding: $space-16;
+    border-left: 4px solid $mustard-500;
+    border-radius: $radius-xs;
+    background-color: rgba($mustard-100, .8);
+
+    p {
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    .form__check {
+        margin-top: $space-4;
+    }
+}
+
+.deposit-notice__title {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    strong {
+        font-size: $text-lg;
+    }
+}
+
+.deposit-notice__text {
+    color: $color-text-muted;
+    font-size: $text-sm;
+}
+
+.payment-box {
+    display: flex;
+    flex-direction: column;
+    gap: $space-12;
+    margin: $space-16 0;
+    padding: $space-16 $space-24;
+    border: 2px solid $mustard-500;
+    border-radius: $radius-sm;
+    background-color: #fff;
+
+    p {
+        margin: 0;
+    }
+}
+
+.payment-box__title {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    strong {
+        font-size: $text-lg;
+    }
+
+    span {
+        color: $red-700;
+        font-weight: $font-semibold;
+    }
+}
+
+.payment-box__list {
+    display: grid;
+    gap: $space-8;
+    margin: 0;
+
+    div {
+        display: grid;
+        grid-template-columns: 9rem minmax(0, 1fr);
+        gap: $space-8;
+        align-items: baseline;
+    }
+
+    dt {
+        color: $color-text-muted;
+        font-size: $text-sm;
+    }
+
+    dd {
+        margin: 0;
+        font-weight: $font-semibold;
+        overflow-wrap: anywhere;
+    }
+
+    code {
+        padding: 2px 6px;
+        border-radius: 4px;
+        background-color: $neutral-100;
+        font-size: .95em;
+        user-select: all;
+    }
+
+    @media (max-width: 480px) {
+        div {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+    }
+}
+
+.payment-box__note {
+    color: $color-text-muted;
+    font-size: $text-sm;
+    line-height: 1.6;
+}
+
+.visitor-card__paid {
+    display: inline-block;
+    margin-top: $space-8;
+    padding: 2px 10px;
+    border-radius: $radius-pill;
+    background-color: $green-100;
+    color: $green-800;
+    font-size: $text-xs;
+    font-weight: $font-bold;
+}

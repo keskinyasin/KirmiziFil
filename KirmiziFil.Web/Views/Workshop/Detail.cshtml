@@ -175,10 +175,16 @@
                     {
                         <div class="form-alert form-alert--success" role="status">
                             <strong>@L["Kaydın tamam, görüşmek üzere!"]</strong>
-                            @(w.IsFree
-                                ? L["Onay e-postası yolda."]
-                                : L["Ödeme ve detaylar için e-posta ile seninle iletişime geçeceğiz."])
+                            @(Model.Payment is not null
+                                ? L["Rezervasyon ödeme bilgilerin aşağıda; aynıları e-postanda."]
+                                : w.IsFree
+                                    ? L["Onay e-postası yolda."]
+                                    : L["Ödeme ve detaylar için e-posta ile seninle iletişime geçeceğiz."])
                         </div>
+                        if (Model.Payment is not null)
+                        {
+                            <partial name="_PaymentBox" model="Model.Payment" />
+                        }
                         <partial name="_ReminderPrompt" model="Model.ReminderToken" />
                     }
                     else if (Model.RegistrationResult == "Waitlisted")
@@ -239,6 +245,11 @@
                                 <label for="Form_Website">@L["Web sitesi"]</label>
                                 <input id="Form_Website" name="Form.Website" type="text" tabindex="-1" autocomplete="off" />
                             </div>
+
+                            @if (w.DepositAmount is decimal deposit)
+                            {
+                                <partial name="_DepositNotice" model="new KirmiziFil.Web.Helpers.DepositNoticeViewModel(deposit, w.Price, Model.Form.DepositTermsAccepted)" />
+                            }
 
                             <div class="form__group">
                                 <label class="form__check">

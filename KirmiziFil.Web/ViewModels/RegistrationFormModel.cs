@@ -29,6 +29,9 @@ public class RegistrationFormModel
     [Range(typeof(bool), "true", "true", ErrorMessage = "Devam etmek için aydınlatma metnini okuduğunu işaretlemelisin.")]
     public bool ConsentAccepted { get; set; }
 
+    /// <summary>Rezervasyon ücreti varsa "iade edilmez" kutusu (zorunluluğu controller kontrol eder).</summary>
+    public bool DepositTermsAccepted { get; set; }
+
     /// <summary>Spam botları için gizli alan.</summary>
     public string? Website { get; set; }
 
@@ -39,7 +42,8 @@ public class RegistrationFormModel
             FullName = FullName,
             Email = Email,
             Phone = Phone,
-            Note = Note
+            Note = Note,
+            DepositTermsAccepted = DepositTermsAccepted
         };
     }
 }

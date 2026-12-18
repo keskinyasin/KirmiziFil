@@ -14,6 +14,10 @@ public class EventRegistrationConfiguration : IEntityTypeConfiguration<EventRegi
         builder.Property(r => r.Note).HasMaxLength(500);
         builder.Property(r => r.CancelledBy).HasMaxLength(10);
         builder.Property(r => r.Language).HasMaxLength(5);
+        builder.Property(r => r.DepositAmount).HasPrecision(10, 2);
+
+        // Süresi dolan ödemeleri bulmak için
+        builder.HasIndex(r => new { r.Status, r.PaymentDueAt });
         builder.Property(r => r.Source).HasMaxLength(20).IsRequired().HasDefaultValue(RegistrationSources.Site);
 
         builder.Property(r => r.Status)

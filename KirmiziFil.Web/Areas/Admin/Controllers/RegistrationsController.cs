@@ -91,6 +91,11 @@ public class RegistrationsController : AdminControllerBase
     public Task<IActionResult> Confirm(string kind, int id, int registrationId, bool overCapacity) =>
         RunAsync(kind, id, registrationId, () => _registrations.ConfirmAsync(TargetOf(kind), id, registrationId, overCapacity));
 
+    /// <summary>Rezervasyon ücreti: "Ödendi" (kişiye onay e-postası) ya da işareti kaldır.</summary>
+    [HttpPost("{registrationId:int}/odeme")]
+    public Task<IActionResult> Payment(string kind, int id, int registrationId, bool paid) =>
+        RunAsync(kind, id, registrationId, () => _registrations.SetPaidAsync(TargetOf(kind), id, registrationId, paid));
+
     [HttpPost("{registrationId:int}/yoklama")]
     public Task<IActionResult> Attendance(string kind, int id, int registrationId, bool? attended) =>
         RunAsync(kind, id, registrationId, () => _registrations.SetAttendanceAsync(TargetOf(kind), id, registrationId, attended), quiet: true);
@@ -197,7 +202,7 @@ public class RegistrationsController : AdminControllerBase
         }
 
         var csv = new StringBuilder();
-        csv.AppendLine("Sıra;Ad Soyad;E-posta;Telefon;Durum;Kayıt tarihi;Kaynak;Yoklama;Not");
+        csv.AppendLine("Sıra;Ad Soyad;E-posta;Telefon;Durum;Kayıt tarihi;Kaynak;Yoklama;Rezervasyon ücreti;Ödeme;Havale kodu;Not");
 
         var order = 0;
 
@@ -213,6 +218,10 @@ public class RegistrationsController : AdminControllerBase
             };
 
             var attendance = r.Attended switch { true => "Geldi", false => "Gelmedi", _ => "" };
+            var payment = !(r.DepositAmount > 0) ? ""
+                : r.PaidAt is DateTime paidAt ? "Ödendi " + paidAt.ToString("dd.MM.yyyy HH:mm", Turkish)
+                : r.Status == RegistrationStatus.Confirmed ? "Bekleniyor" + (r.PaymentDueAt is DateTime due ? " (son " + due.ToString("dd.MM.yyyy HH:mm", Turkish) + ")" : "")
+                : "";
 
             csv.AppendLine(string.Join(";",
                 ++order,
@@ -223,6 +232,9 @@ public class RegistrationsController : AdminControllerBase
                 r.CreatedAt.ToString("dd.MM.yyyy HH:mm", Turkish),
                 Cell(r.Source == RegistrationSources.Panel ? "Elle eklendi" : "Site"),
                 attendance,
+                r.DepositAmount > 0 ? r.DepositAmount.Value.ToString("0.##", Turkish) : "",
+                Cell(payment),
+                Cell(r.PaymentReference),
                 Cell(r.Note)));
         }
 

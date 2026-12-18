@@ -11,12 +11,14 @@ public class EventAdminService : IEventAdminService
     private readonly IEventRepository _repository;
     private readonly INotificationService _notifications;
     private readonly IReviewNotifier _reviews;
+    private readonly IPaymentService _payments;
 
-    public EventAdminService(IEventRepository repository, INotificationService notifications, IReviewNotifier reviews)
+    public EventAdminService(IEventRepository repository, INotificationService notifications, IReviewNotifier reviews, IPaymentService payments)
     {
         _repository = repository;
         _notifications = notifications;
         _reviews = reviews;
+        _payments = payments;
     }
 
     public async Task<IReadOnlyList<EventAdminListItemDto>> GetAllAsync(ContentActorDto actor)
@@ -79,6 +81,7 @@ public class EventAdminService : IEventAdminService
                 EndDate = e.EndDate,
                 Location = e.Location,
                 Price = e.Price,
+                DepositAmount = e.DepositAmount,
                 Participation = e.Participation,
                 Capacity = e.Capacity,
                 ImageUrl = e.ImageUrl,
@@ -178,9 +181,9 @@ public class EventAdminService : IEventAdminService
 
             if (promoted.Count > 0)
             {
-                await _notifications.PromotedAsync(
-                    new ActivityInfo(RegistrationTarget.Event, item.Id, item.Title, "/etkinlikler/" + item.Slug, item.StartDate, item.Location),
-                    promoted);
+                var activity = new ActivityInfo(RegistrationTarget.Event, item.Id, item.Title, "/etkinlikler/" + item.Slug, item.StartDate, item.Location);
+                await _payments.StartAsync(activity, promoted);
+                await _notifications.PromotedAsync(activity, promoted);
 
                 message = $"Bekleme listesinden onaylandı: {string.Join(", ", promoted.Select(p => p.FullName))}.";
             }
@@ -258,6 +261,16 @@ public class EventAdminService : IEventAdminService
             return "Ücret negatif olamaz.";
         }
 
+        if (dto.DepositAmount is decimal deposit && deposit > 0 && dto.Price > 0 && deposit > dto.Price)
+        {
+            return "Rezervasyon ücreti toplam ücretten büyük olamaz (toplam ücretten düşülür).";
+        }
+
+        if (dto.DepositAmount < 0)
+        {
+            return "Rezervasyon ücreti negatif olamaz (yoksa boş bırak).";
+        }
+
         var ruleError = dto.Participation == ParticipationType.None
             ? null
             : ValidateMinimum(dto.MinParticipants, dto.DecisionHoursBefore, capacity);
@@ -284,6 +297,9 @@ public class EventAdminService : IEventAdminService
         e.EndDate = dto.EndDate;
         e.Location = Clean(dto.Location);
         e.Price = dto.Price;
+
+        // Rezervasyon ücreti yalnızca kayıt alınan (kontenjanlı) etkinlikte
+        e.DepositAmount = dto.Participation == ParticipationType.Registration && dto.DepositAmount > 0 ? dto.DepositAmount : null;
 
         // İngilizce metinler (boşsa sitede Türkçesi görünür)
         var en = dto.English ?? new EnglishTextDto();

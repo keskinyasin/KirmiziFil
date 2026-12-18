@@ -13,12 +13,15 @@ public class EventService : IEventService
     private readonly IEventRepository _eventRepository;
     private readonly INotificationService _notifications;
     private readonly INotificationCenter _center;
+    private readonly IPaymentService _payments;
 
-    public EventService(IEventRepository eventRepository, INotificationService notifications, INotificationCenter center)
+    public EventService(IEventRepository eventRepository, INotificationService notifications, INotificationCenter center,
+        IPaymentService payments)
     {
         _eventRepository = eventRepository;
         _notifications = notifications;
         _center = center;
+        _payments = payments;
     }
 
     public async Task<IReadOnlyList<EventDto>> GetUpcomingEventsAsync(int count, string? category = null)
@@ -69,7 +72,9 @@ public class EventService : IEventService
             Phone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim(),
             Note = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim(),
             ConsentGivenAt = DateTime.Now,
-            Language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == RegistrationLanguages.English ? RegistrationLanguages.English : null
+            Language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == RegistrationLanguages.English ? RegistrationLanguages.English : null,
+            DepositAmount = ev.DepositAmount > 0 ? ev.DepositAmount : null,
+            DepositTermsAcceptedAt = ev.DepositAmount > 0 && request.DepositTermsAccepted ? DateTime.Now : null
         };
 
         var capacity = ev.Participation == ParticipationType.Registration ? ev.Capacity : null;
@@ -80,6 +85,7 @@ public class EventService : IEventService
 
             var activity = new ActivityInfo(RegistrationTarget.Event, ev.Id, ev.Title, "/etkinlikler/" + ev.Slug, ev.StartDate, ev.Location);
 
+            await _payments.StartAsync(activity, new[] { registration });
             await _notifications.RegistrationCreatedAsync(activity, registration);
             await _center.NotifyAsync(NotificationRequests.NewRegistration(activity, registration));
 

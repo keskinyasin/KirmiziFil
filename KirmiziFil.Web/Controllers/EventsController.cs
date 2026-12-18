@@ -1,6 +1,8 @@
-using KirmiziFil.Web.Localization;
+﻿using KirmiziFil.Web.Localization;
 using System.Globalization;
 using KirmiziFil.Business.Services;
+using KirmiziFil.Entities;
+using KirmiziFil.Web.Helpers;
 using KirmiziFil.Business.Visitors;
 using KirmiziFil.Dto;
 using KirmiziFil.Web.ViewModels;
@@ -69,13 +71,15 @@ public class EventsController : Controller
         var vm = BuildDetail(ev, new RegistrationFormModel());
         vm.RegistrationResult = TempData[ResultKey] as string;
         vm.ReminderToken = TempData[VisitorKeys.ReminderToken] as string;
+        vm.Payment = PaymentNotice.Read(TempData);
 
         return View(vm);
     }
 
     [HttpPost("{slug}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Detail(string slug, [Bind(Prefix = "Form")] RegistrationFormModel form, [FromServices] IVisitorTokenService tokens)
+    public async Task<IActionResult> Detail(string slug, [Bind(Prefix = "Form")] RegistrationFormModel form, [FromServices] IVisitorTokenService tokens,
+        [FromServices] IPaymentService payments)
     {
         var ev = await _eventService.GetBySlugAsync(slug);
 
@@ -91,6 +95,12 @@ public class EventsController : Controller
             return RedirectToAction(nameof(Detail), null, new { slug }, FormFragment);
         }
 
+        // Rezervasyon ücreti varsa "iade edilmez" kutusu zorunlu
+        if (ev.DepositAmount > 0 && ev.Participation == ParticipationType.Registration && !form.DepositTermsAccepted)
+        {
+            ModelState.AddModelError("Form.DepositTermsAccepted", SiteCulture.T("Devam etmek için rezervasyon ücretinin iade edilmediğini kabul ettiğini işaretlemelisin."));
+        }
+
         if (ModelState.IsValid)
         {
             var result = await _eventService.RegisterAsync(slug, form.ToDto());
@@ -101,6 +111,7 @@ public class EventsController : Controller
                 case RegistrationResult.Waitlisted:
                     TempData[ResultKey] = result.ToString();
                     TempData[VisitorKeys.ReminderToken] = tokens.CreateActivityToken(RegistrationTarget.Event, ev.Id, form.Email);
+                    await PaymentNotice.StoreAsync(TempData, payments, RegistrationTarget.Event, ev.Id, form.Email);
                     return RedirectToAction(nameof(Detail), null, new { slug }, FormFragment);
 
                 case RegistrationResult.AlreadyRegistered:
