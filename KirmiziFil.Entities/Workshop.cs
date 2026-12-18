@@ -58,6 +58,11 @@ public class Workshop : BaseEntity, IReviewable, IHasCoverImage, IActivity
     /// <summary>0 = ücretsiz</summary>
     public decimal Price { get; set; }
 
+    /// <summary>
+    /// Rezervasyon ücreti (havale/EFT ile, süresi içinde); boşsa alınmaz. Toplam ücretten düşülür, iade edilmez.
+    /// </summary>
+    public decimal? DepositAmount { get; set; }
+
     /// <summary>null = sınırsız (herkesin kaydı onaylanır, bekleme listesi olmaz).</summary>
     public int? Capacity { get; set; }
 

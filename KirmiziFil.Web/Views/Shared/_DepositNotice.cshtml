@@ -1,0 +1,24 @@
+﻿@model KirmiziFil.Web.Helpers.DepositNoticeViewModel
+@{
+    var texts = await SiteContent.GetTextsAsync();
+    var money = KirmiziFil.Web.Localization.SiteCulture.Money;
+    string M(decimal v) => v.ToString(v == decimal.Truncate(v) ? "C0" : "C2", money);
+    var remaining = Model.Price - Model.Deposit;
+}
+<div class="deposit-notice">
+    <p class="deposit-notice__title">
+        <strong>@L["Rezervasyon ücreti:"] @M(Model.Deposit)</strong>
+        @if (Model.Price > 0 && remaining > 0)
+        {
+            <span>@KirmiziFil.Web.Localization.SiteCulture.F("Toplam {0} ücretten düşülür; kalan {1} buluşmada ödenir.", M(Model.Price), M(remaining))</span>
+        }
+    </p>
+    <p class="deposit-notice__text">@SiteTextHtml.Format(texts["payment.note"])</p>
+    <p class="deposit-notice__text">@L["Kayıttan sonra IBAN ve havale açıklamasına yazacağın kodu göstereceğiz; aynı bilgiler e-postayla da gelir."]</p>
+
+    <label class="form__check">
+        <input type="checkbox" name="Form.DepositTermsAccepted" value="true" class="form__checkbox" required checked="@Model.Accepted" />
+        <span>@L["Rezervasyon ücretinin iade edilmediğini kabul ediyorum. *"]</span>
+    </label>
+    @Html.ValidationMessage("Form.DepositTermsAccepted", new { @class = "form__error" })
+</div>

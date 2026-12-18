@@ -1,6 +1,7 @@
 ﻿using System.Globalization;
 using System.Net;
 using System.Text;
+using KirmiziFil.Business.Services;
 using KirmiziFil.Business.Visitors;
 using KirmiziFil.DataAccess.Repositories;
 using KirmiziFil.Dto;
@@ -25,6 +26,7 @@ public class NotificationService : INotificationService
     private readonly IVisitorTokenService _tokens;
     private readonly IWorkshopRepository _workshops;
     private readonly IEventRepository _events;
+    private readonly IPaymentService _payments;
     private readonly ILogger<NotificationService> _logger;
 
     public NotificationService(
@@ -33,6 +35,7 @@ public class NotificationService : INotificationService
         IVisitorTokenService tokens,
         IWorkshopRepository workshops,
         IEventRepository events,
+        IPaymentService payments,
         ILogger<NotificationService> logger)
     {
         _sender = sender;
@@ -40,7 +43,53 @@ public class NotificationService : INotificationService
         _tokens = tokens;
         _workshops = workshops;
         _events = events;
+        _payments = payments;
         _logger = logger;
+    }
+
+    public async Task<bool> PaymentConfirmedAsync(ActivityInfo activity, IRegistration registration)
+    {
+        var en = IsEnglish(registration);
+        activity = await ForLanguageAsync(activity, en);
+        var amount = Money(registration.DepositAmount ?? 0);
+
+        return await SendToAsync(registration,
+            en ? $"Payment received – your place is confirmed: {activity.Title}" : $"Ödemen alındı, yerin kesin: {activity.Title}",
+            Greeting(registration.FullName, en),
+            en
+                ? new[]
+                {
+                    $"We've received your reservation fee ({amount}) for {activity.Title}. Your place is confirmed!",
+                    "The fee is deducted from the total price; you pay the rest at the gathering."
+                }
+                : new[]
+                {
+                    $"{activity.Title} için rezervasyon ücretin ({amount}) bize ulaştı. Yerin kesinleşti!",
+                    "Bu tutar toplam ücretten düşülür; kalanını buluşmada ödersin."
+                },
+            activity, payment: false);
+    }
+
+    public async Task<bool> PaymentExpiredAsync(ActivityInfo activity, IRegistration registration)
+    {
+        var en = IsEnglish(registration);
+        activity = await ForLanguageAsync(activity, en);
+
+        return await SendToAsync(registration,
+            en ? $"Registration cancelled (no payment): {activity.Title}" : $"Ödeme gelmediği için kaydın iptal edildi: {activity.Title}",
+            Greeting(registration.FullName, en),
+            en
+                ? new[]
+                {
+                    $"We didn't receive the reservation fee for {activity.Title} in time, so your registration has been cancelled and the place has gone to the next person on the waiting list.",
+                    "If you have already paid or think this is a mistake, please write to us straight away; if there's still room, we'll restore your registration."
+                }
+                : new[]
+                {
+                    $"{activity.Title} için rezervasyon ücreti süresinde bize ulaşmadığı için kaydın iptal edildi ve yer bekleme listesindeki sıradaki kişiye geçti.",
+                    "Ödemeyi yaptıysan ya da bir yanlışlık olduğunu düşünüyorsan bize hemen yaz; yer varsa kaydını geri alırız."
+                },
+            activity, payment: false);
     }
 
     public async Task RegistrationCreatedAsync(ActivityInfo activity, IRegistration registration)
@@ -130,7 +179,7 @@ public class NotificationService : INotificationService
                 paragraphs.Insert(0, $"Hi {registration.FullName}, unfortunately {localized.Title} has been cancelled. Here is the message from the Kırmızı Fil team (in Turkish):");
             }
 
-            if (await SendToAsync(registration, en ? $"Cancelled: {localized.Title}" : $"İptal: {localized.Title}", null, paragraphs, localized))
+            if (await SendToAsync(registration, en ? $"Cancelled: {localized.Title}" : $"İptal: {localized.Title}", null, paragraphs, localized, payment: false))
             {
                 sent++;
             }
@@ -170,7 +219,7 @@ public class NotificationService : INotificationService
 
         await SendToAsync(registration,
             en ? $"Registration cancelled: {activity.Title}" : $"Kaydın iptal edildi: {activity.Title}",
-            Greeting(registration.FullName, en), paragraphs, activity);
+            Greeting(registration.FullName, en), paragraphs, activity, payment: false);
     }
 
     /// <summary>activity, subject ve intro çağıran tarafından kaydın dilinde hazırlanır (bkz. ReminderService).</summary>
@@ -278,20 +327,32 @@ public class NotificationService : INotificationService
             english: english);
     }
 
-    private Task<bool> SendToAsync(IRegistration registration, string subject, string? greeting, IEnumerable<string> paragraphs, ActivityInfo activity)
+    /// <param name="payment">Rezervasyon ücreti bekleniyorsa ödeme bilgisi (IBAN, tutar, kod, son zaman) eklensin mi?</param>
+    private async Task<bool> SendToAsync(IRegistration registration, string subject, string? greeting, IEnumerable<string> paragraphs,
+        ActivityInfo activity, bool payment = true)
     {
         if (string.IsNullOrWhiteSpace(registration.Email))
         {
-            return Task.FromResult(false);
+            return false;
         }
 
         var en = IsEnglish(registration);
         var noun = en ? NounEn(activity) : activity.Noun;
 
+        if (payment && RegistrationPayments.IsAwaiting(registration) && registration.PaymentDueAt is not null)
+        {
+            var info = _payments.Describe(activity, registration, await _payments.GetSettingsAsync());
+
+            if (info is not null)
+            {
+                paragraphs = paragraphs.Concat(PaymentParagraphs(info, en));
+            }
+        }
+
         // Kayıtlarını görmek, iptal etmek ve hatırlatmaları telefona almak için imzalı bağlantı
         var manage = PageUrl("/kayitlarim?t=" + Uri.EscapeDataString(_tokens.CreateEmailToken(registration.Email)), en);
 
-        return SendAsync(registration.Email, registration.FullName, subject, greeting, paragraphs, activity,
+        return await SendAsync(registration.Email, registration.FullName, subject, greeting, paragraphs, activity,
             (PageUrl(activity.PublicPath, en), en ? $"Open the {noun} page" : $"{Capitalize(noun)} sayfasını aç"),
             secondary: (manage, en
                 ? "My registrations: view or cancel your registrations, get reminders on your phone"
@@ -439,6 +500,28 @@ public class NotificationService : INotificationService
 
         return activity;
     }
+
+    private static IEnumerable<string> PaymentParagraphs(PaymentInfoDto info, bool english)
+    {
+        var amount = Money(info.Amount);
+        var due = info.DueAt!.Value;
+
+        if (english)
+        {
+            yield return $"Reservation fee: {amount}. To confirm your place, please pay by bank transfer by {due.ToString("dddd d MMMM, HH:mm", English)}:";
+            yield return $"IBAN: {info.Iban}\nRecipient: {info.Recipient}\nAmount: {amount}\nReference (write in the transfer description): {info.Reference}";
+            yield return "If the payment doesn't arrive in time, your registration is cancelled automatically and the place goes to the next person. The reservation fee is non-refundable; it is deducted from the total price.";
+        }
+        else
+        {
+            yield return $"Rezervasyon ücreti: {amount}. Yerini kesinleştirmek için {due.ToString("d MMMM dddd, HH:mm", Turkish)}'e kadar havale/EFT ile öde:";
+            yield return $"IBAN: {info.Iban}\nAlıcı: {info.Recipient}\nTutar: {amount}\nAçıklama (havale açıklamasına yaz): {info.Reference}";
+            yield return "Ödeme süresinde gelmezse kaydın kendiliğinden iptal olur ve yer sıradaki kişiye geçer. Rezervasyon ücreti iade edilmez; toplam ücretten düşülür.";
+        }
+    }
+
+    private static string Money(decimal amount) =>
+        amount.ToString(amount == decimal.Truncate(amount) ? "C0" : "C2", Turkish);
 
     private static string Pick(string? english, string fallback) => string.IsNullOrWhiteSpace(english) ? fallback : english;
 

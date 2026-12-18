@@ -15,6 +15,7 @@ public class WorkshopConfiguration : IEntityTypeConfiguration<Workshop>
         builder.Property(w => w.Instructor).HasMaxLength(100);
         builder.Property(w => w.Location).HasMaxLength(200);
         builder.Property(w => w.Price).HasPrecision(10, 2);
+        builder.Property(w => w.DepositAmount).HasPrecision(10, 2);
         builder.Property(w => w.Level).HasConversion<string>().HasMaxLength(20);
         builder.Property(w => w.AgeGroup).HasMaxLength(60);
         builder.Property(w => w.Prerequisites).HasMaxLength(500);

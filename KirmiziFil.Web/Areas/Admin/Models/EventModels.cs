@@ -73,6 +73,10 @@ public class EventFormModel
     [Range(0, 100000, ErrorMessage = "Ücret 0 ile 100.000 arasında olmalı (ücretsizse 0).")]
     public decimal Price { get; set; }
 
+    [Display(Name = "Rezervasyon ücreti (₺)")]
+    [Range(0, 100000, ErrorMessage = "Rezervasyon ücreti 0 ile 100.000 arasında olmalı (yoksa boş bırak).")]
+    public decimal? DepositAmount { get; set; }
+
     /// <summary>false: "Kayıt gerekmez", true: "Kayıt alınsın".</summary>
     public bool RequiresRegistration { get; set; }
 
@@ -120,6 +124,7 @@ public class EventFormModel
         EndDate = dto.EndDate,
         Location = dto.Location,
         Price = dto.Price,
+        DepositAmount = dto.DepositAmount,
         RequiresRegistration = dto.Participation != ParticipationType.None,
         UnlimitedCapacity = dto.Participation == ParticipationType.Rsvp,
         Capacity = dto.Capacity,
@@ -142,6 +147,7 @@ public class EventFormModel
         EndDate = EndDate,
         Location = Location,
         Price = Price,
+        DepositAmount = DepositAmount,
         Participation = Participation,
         Capacity = Participation == ParticipationType.Registration ? Capacity : null,
         ImageUrl = ImageUrl,

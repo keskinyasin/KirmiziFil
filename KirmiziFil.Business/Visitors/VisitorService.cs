@@ -41,13 +41,16 @@ public class VisitorService : IVisitorService
     private readonly IRegistrationAdminService _registrations;
     private readonly INotificationService _notifications;
     private readonly IMemoryCache _cache;
+    private readonly IPaymentService _payments;
 
-    public VisitorService(IVisitorRepository visitors, IRegistrationAdminService registrations, INotificationService notifications, IMemoryCache cache)
+    public VisitorService(IVisitorRepository visitors, IRegistrationAdminService registrations, INotificationService notifications, IMemoryCache cache,
+        IPaymentService payments)
     {
         _visitors = visitors;
         _registrations = registrations;
         _notifications = notifications;
         _cache = cache;
+        _payments = payments;
     }
 
     public async Task<VisitorRegistrationsDto> GetRegistrationsAsync(string email)
@@ -55,6 +58,7 @@ public class VisitorService : IVisitorService
         email = VisitorTokenService.Normalize(email);
         var now = DateTime.Now;
         var items = new List<VisitorRegistrationDto>();
+        PaymentSettingsDto? settings = null;
 
         foreach (var r in await _visitors.GetWorkshopRegistrationsAsync(email))
         {
@@ -76,7 +80,10 @@ public class VisitorService : IVisitorService
                 SessionCount = sessions.Count,
                 Status = r.Status,
                 ActivityCancelled = w.CancelledAt is not null,
-                RegisteredAt = r.CreatedAt
+                RegisteredAt = r.CreatedAt,
+                Payment = r.Status == RegistrationStatus.Confirmed
+                    ? _payments.Describe(new ActivityInfo(RegistrationTarget.Workshop, w.Id, "", "", null, null), r, settings ??= await _payments.GetSettingsAsync())
+                    : null
             });
         }
 
@@ -97,7 +104,10 @@ public class VisitorService : IVisitorService
                 SessionCount = 1,
                 Status = r.Status,
                 ActivityCancelled = e.CancelledAt is not null,
-                RegisteredAt = r.CreatedAt
+                RegisteredAt = r.CreatedAt,
+                Payment = r.Status == RegistrationStatus.Confirmed
+                    ? _payments.Describe(new ActivityInfo(RegistrationTarget.Event, e.Id, "", "", null, null), r, settings ??= await _payments.GetSettingsAsync())
+                    : null
             });
         }
 

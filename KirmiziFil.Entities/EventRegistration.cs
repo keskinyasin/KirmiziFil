@@ -31,4 +31,9 @@ public class EventRegistration : BaseEntity, IRegistration
 
     /// <summary>"en" ya da boş (Türkçe): e-postaların dili.</summary>
     public string? Language { get; set; }
+
+    public decimal? DepositAmount { get; set; }
+    public DateTime? PaymentDueAt { get; set; }
+    public DateTime? PaidAt { get; set; }
+    public DateTime? DepositTermsAcceptedAt { get; set; }
 }

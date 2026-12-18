@@ -28,6 +28,9 @@ public class RegistrationListDto
     /// <summary>null = sınırsız</summary>
     public int? Capacity { get; set; }
 
+    /// <summary>Rezervasyon ücreti (yoksa boş).</summary>
+    public decimal? DepositAmount { get; set; }
+
     /// <summary>Etkinlikte "Kayıt gerekmez" seçiliyse false.</summary>
     public bool AcceptsRegistrations { get; set; } = true;
 
@@ -72,6 +75,19 @@ public class RegistrationItemDto
 
     /// <summary>"en" ya da boş (Türkçe): e-postaların dili.</summary>
     public string? Language { get; set; }
+
+    /// <summary>İptal edildiyse kim: "Visitor", "Panel", "Payment" (ödeme gelmedi).</summary>
+    public string? CancelledBy { get; set; }
+
+    // ---- Rezervasyon ücreti
+    public decimal? DepositAmount { get; set; }
+    public DateTime? PaymentDueAt { get; set; }
+    public DateTime? PaidAt { get; set; }
+
+    /// <summary>Havale açıklaması, örn. "KF-A1003-45".</summary>
+    public string? PaymentReference { get; set; }
+
+    public bool AwaitingPayment => Status == RegistrationStatus.Confirmed && DepositAmount > 0 && PaidAt is null;
 
     /// <summary>Bekleme listesindeki sırası (1'den başlar).</summary>
     public int? QueuePosition { get; set; }

@@ -7,4 +7,7 @@ public class RegistrationRequestDto
     public string Email { get; set; } = "";
     public string? Phone { get; set; }
     public string? Note { get; set; }
+
+    /// <summary>Rezervasyon ücreti varsa "iade edilmez" kutusu işaretlendi mi?</summary>
+    public bool DepositTermsAccepted { get; set; }
 }

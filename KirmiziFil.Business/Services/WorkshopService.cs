@@ -13,12 +13,15 @@ public class WorkshopService : IWorkshopService
     private readonly IWorkshopRepository _workshopRepository;
     private readonly INotificationService _notifications;
     private readonly INotificationCenter _center;
+    private readonly IPaymentService _payments;
 
-    public WorkshopService(IWorkshopRepository workshopRepository, INotificationService notifications, INotificationCenter center)
+    public WorkshopService(IWorkshopRepository workshopRepository, INotificationService notifications, INotificationCenter center,
+        IPaymentService payments)
     {
         _workshopRepository = workshopRepository;
         _notifications = notifications;
         _center = center;
+        _payments = payments;
     }
 
     public async Task<IReadOnlyList<WorkshopDto>> GetOpenWorkshopsAsync(WorkshopKind kind = WorkshopKind.Workshop)
@@ -69,7 +72,9 @@ public class WorkshopService : IWorkshopService
             Phone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim(),
             Note = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim(),
             ConsentGivenAt = DateTime.Now,
-            Language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == RegistrationLanguages.English ? RegistrationLanguages.English : null
+            Language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == RegistrationLanguages.English ? RegistrationLanguages.English : null,
+            DepositAmount = workshop.DepositAmount > 0 ? workshop.DepositAmount : null,
+            DepositTermsAcceptedAt = workshop.DepositAmount > 0 && request.DepositTermsAccepted ? DateTime.Now : null
         };
 
         try
@@ -80,6 +85,7 @@ public class WorkshopService : IWorkshopService
                 ActivityKinds.PublicPath(workshop.Kind, workshop.Slug),
                 workshop.Sessions.Min(s => s.StartDate), workshop.Location, workshop.Kind == WorkshopKind.Course);
 
+            await _payments.StartAsync(activity, new[] { registration });
             await _notifications.RegistrationCreatedAsync(activity, registration);
             await _center.NotifyAsync(NotificationRequests.NewRegistration(activity, registration));
 
