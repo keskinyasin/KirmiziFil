@@ -1,5 +1,14 @@
 ﻿@model KirmiziFil.Web.ViewModels.PageHeroViewModel
 
+@{
+    // Panel → Görseller → Sayfa başlıkları: anahtar adresin ilk parçası ("/tamir" → "hero.tamir")
+    var segment = (Context.Request.Path.Value ?? "").Trim('/').Split('/')[0].ToLowerInvariant();
+    if (segment == "community") { segment = "topluluk"; }
+    var heroImage = segment.Length > 0
+        ? (await SiteImages.GetAsync()).Url(KirmiziFil.Business.Content.SiteImageKeys.Hero(segment))
+        : null;
+}
+
 <section class="page-hero page-hero--@Model.Color">
 
     <div class="container page-hero__container">
@@ -34,7 +43,14 @@
 
         </div>
 
-        <svg class="page-hero__icon" viewBox="0 0 80 80" aria-hidden="true"><use href="#icon-elephant" /></svg>
+        @if (heroImage is not null)
+        {
+            <img class="page-hero__icon page-hero__icon--image" src="@heroImage" alt="" decoding="async" />
+        }
+        else
+        {
+            <kf-logo class="page-hero__icon" viewbox="0 0 80 80" />
+        }
 
     </div>
 

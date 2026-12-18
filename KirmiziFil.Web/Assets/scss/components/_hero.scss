@@ -150,6 +150,14 @@
         margin: 0;
     }
 
+// Panelden yüklenen kart görseli (Görseller → Ana sayfa)
+.hero-card__image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+}
+
 .hero-card__body {
     flex: 1;
     position: relative;

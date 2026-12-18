@@ -88,6 +88,12 @@
     }
 }
 
+// Panelden yüklenen görsel (Görseller → Sayfa başlıkları): daireyi doldurur
+.page-hero__icon--image {
+    padding: 0;
+    object-fit: cover;
+}
+
 $page-hero-colors: (
     "red": $red-600,
     "green": $green-600,

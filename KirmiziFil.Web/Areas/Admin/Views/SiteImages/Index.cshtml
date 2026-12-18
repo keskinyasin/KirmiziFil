@@ -1,0 +1,97 @@
+﻿@model SiteImagesPageViewModel
+
+@{
+    ViewData["Title"] = "Görseller";
+}
+
+<div class="admin-header">
+    <h1 class="admin-header__title">Görseller</h1>
+    <p class="admin-header__text">
+        Logoyu, sekmedeki simgeyi ve sayfalardaki görselleri buradan değiştirebilirsin. Kaydettiğin anda sitede görünür.
+        JPG, PNG ya da WebP yükleyebilirsin; büyük fotoğraflar yüklemeden önce kendiliğinden küçültülür.
+    </p>
+</div>
+
+<nav class="admin-tabs" aria-label="Görsel grupları">
+    @foreach (var group in Model.Slots.GroupBy(s => s.Definition.Group))
+    {
+        <a href="#grup-@group.First().Definition.Key.Replace('.', '-')" class="admin-tabs__tab">@group.Key</a>
+    }
+</nav>
+
+@foreach (var group in Model.Slots.GroupBy(s => s.Definition.Group))
+{
+    <section class="admin-images" id="grup-@group.First().Definition.Key.Replace('.', '-')">
+        <h2 class="admin-images__title">@group.Key</h2>
+
+        <div class="admin-images__grid">
+            @foreach (var slot in group)
+            {
+                var d = slot.Definition;
+                var removable = d.DefaultUrl is null && d.Kind != SiteImageKind.Logo;
+
+                <article class="admin-image @(slot.IsCustom ? "admin-image--custom" : "")" id="@SiteImagesController.Anchor(d.Key)">
+
+                    <div class="admin-image__preview admin-image__preview--@d.Kind.ToString().ToLowerInvariant()">
+                        @if (d.Kind == SiteImageKind.Logo && !slot.IsCustom)
+                        {
+                            <kf-logo class="admin-image__logo" viewbox="0 0 80 80" />
+                            <img alt="" hidden data-preview />
+                        }
+                        else if (slot.Url is not null)
+                        {
+                            <img src="@slot.Url" alt="" loading="lazy" data-preview />
+                        }
+                        else
+                        {
+                            <span class="admin-image__empty">Görsel yok</span>
+                            <img alt="" hidden data-preview />
+                        }
+                    </div>
+
+                    <div class="admin-image__body">
+                        <h3 class="admin-image__label">
+                            @d.Label
+                            @if (slot.IsCustom)
+                            {
+                                <span class="admin-badge admin-badge--success">Değiştirildi</span>
+                            }
+                            else if (!removable)
+                            {
+                                <span class="admin-badge admin-badge--muted">Varsayılan</span>
+                            }
+                        </h3>
+                        <p class="admin-hint">@d.Hint</p>
+
+                        <div class="admin-image__actions">
+                            <form asp-action="Upload" method="post" enctype="multipart/form-data" class="admin-image__form"
+                                  data-site-image="@d.Kind.ToString().ToLowerInvariant()">
+                                <input type="hidden" name="key" value="@d.Key" />
+                                <label class="btn btn--outline btn--sm admin-image__pick">
+                                    @(slot.Url is null && removable ? "Görsel ekle" : "Değiştir")
+                                    <input type="file" name="file" accept="image/jpeg,image/png,image/webp" required />
+                                </label>
+                                <button type="submit" class="btn btn--primary btn--sm" data-save hidden>Kaydet</button>
+                                <span class="admin-image__status" data-status></span>
+                            </form>
+
+                            @if (slot.IsCustom)
+                            {
+                                <form asp-action="Reset" method="post" class="admin-image__reset"
+                                      data-confirm="@(removable ? "Görsel kaldırılsın mı?" : "Varsayılan görsele dönülsün mü?")">
+                                    <input type="hidden" name="key" value="@d.Key" />
+                                    <button type="submit" class="btn btn--outline btn--sm">@(removable ? "Kaldır" : "Varsayılana dön")</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+
+                </article>
+            }
+        </div>
+    </section>
+}
+
+@section Scripts {
+    <script src="~/js/admin/site-images.js" asp-append-version="true"></script>
+}

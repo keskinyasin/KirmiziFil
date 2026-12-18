@@ -80,7 +80,7 @@
         @* Telefonda üst şerit (geniş ekranda kenar çubuğu var) *@
         <header class="admin-topbar">
             <a href="/admin" class="admin-topbar__brand">
-                <svg class="admin-topbar__logo" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-elephant" /></svg>
+                <kf-logo class="admin-topbar__logo" viewbox="0 0 64 64" />
                 <span>Kırmızı Fil</span>
             </a>
             <span class="admin-topbar__title">@ViewData["Title"]</span>
@@ -99,7 +99,7 @@
 
             <div class="admin-sidebar__head">
                 <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="admin-sidebar__brand">
-                    <svg class="admin-sidebar__logo" viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-elephant" /></svg>
+                    <kf-logo class="admin-sidebar__logo" viewbox="0 0 64 64" />
                     <span>Kırmızı Fil<small>Yönetim</small></span>
                 </a>
                 <a href="/admin/bildirimler" class="admin-bell" aria-label="@bellLabel">
@@ -259,6 +259,8 @@
                 @if (isAdmin)
                 {
                     <span class="admin-nav__title">Ayarlar</span>
+                    <a asp-area="Admin" asp-controller="SiteImages" asp-action="Index"
+                       class="admin-nav__link @Active("SiteImages")">Görseller</a>
                     <a asp-area="Admin" asp-controller="Users" asp-action="Index"
                        class="admin-nav__link @Active("Users")">Kullanıcılar</a>
                 }

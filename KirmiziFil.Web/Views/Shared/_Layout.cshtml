@@ -12,10 +12,12 @@
             metaDescription = L["Kırmızı Fil - Tamir, İkinci El, Atölye, Vegan Food ve Topluluk Platformu"];
         }
         var canonicalUrl = siteRoot + Context.Request.PathBase + Context.Request.Path;
+        var siteImages = await SiteImages.GetAsync();
         var ogImage = ViewData["OgImage"] as string;
         if (string.IsNullOrWhiteSpace(ogImage))
         {
-            ogImage = "/images/hero/elephant.png";
+            // Panel → Görseller → Paylaşım görseli
+            ogImage = siteImages.Url(KirmiziFil.Business.Content.SiteImageKeys.Share) ?? "/images/hero/elephant.png";
         }
         if (!ogImage.StartsWith("http", StringComparison.OrdinalIgnoreCase))
         {
@@ -59,10 +61,11 @@
     <meta name="apple-mobile-web-app-title" content="Kırmızı Fil" />
     
     <!-- Icons & Favicon -->
-    <link rel="icon" type="image/png" sizes="32x32" href="~/icons/favicon-32.png" asp-append-version="true" />
-    <link rel="icon" type="image/png" sizes="16x16" href="~/icons/favicon-16.png" asp-append-version="true" />
-    <link rel="apple-touch-icon" href="~/icons/icon-180.png" asp-append-version="true" />
-    <link rel="manifest" href="~/manifest.json" />
+    @* Panel → Görseller → Site simgesi *@
+    <link rel="icon" type="image/png" sizes="32x32" href="@siteImages.Icon(32)" />
+    <link rel="icon" type="image/png" sizes="16x16" href="@siteImages.Icon(16)" />
+    <link rel="apple-touch-icon" href="@siteImages.Icon(180)" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     
     <partial name="_Styles" />
 
