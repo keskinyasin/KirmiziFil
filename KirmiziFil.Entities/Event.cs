@@ -38,6 +38,9 @@ public class Event : BaseEntity, IReviewable, IHasCoverImage, IActivity
     /// </summary>
     public decimal? DepositAmount { get; set; }
 
+    /// <summary>Ücret taksitle ödenebiliyorsa taksit sayısı (Price toplam ücrettir); boşsa taksit yok.</summary>
+    public int? InstallmentCount { get; set; }
+
     public ParticipationType Participation { get; set; } = ParticipationType.None;
 
     /// <summary>Yalnızca Participation = Registration iken kullanılır.</summary>

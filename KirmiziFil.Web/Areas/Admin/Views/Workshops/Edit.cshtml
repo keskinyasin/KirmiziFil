@@ -307,15 +307,15 @@
             <partial name="_MinimumRule" model="@(new MinimumRuleViewModel { MinParticipants = Model.Form.MinParticipants, DecisionHoursBefore = Model.Form.DecisionHoursBefore, Error = ViewData.ModelState["Form.MinParticipants"]?.Errors.FirstOrDefault()?.ErrorMessage })" />
 
             <div class="form__group">
-                <label asp-for="Form.Price" class="form__label">@(c ? "Toplam ücret (₺)" : "Ücret (₺)")</label>
-                <input asp-for="Form.Price" class="form__input" type="number" min="0" step="0.01" />
-                <span class="admin-hint">Ücretsizse 0 yaz.@(c ? " Kursun tamamı için toplam ücret." : "")</span>
+                <label asp-for="Form.Price" class="form__label">@(c ? "Toplam ücret (TL)" : "Ücret (TL)")</label>
+                <input asp-for="Form.Price" asp-format="{0:0}" class="form__input" type="number" min="0" step="1" inputmode="numeric" />
+                <span class="admin-hint">Ücretsizse 0 yaz.@(c ? " Kursun tamamı için toplam ücret." : "") Küsurat yok; sitede "3.900 TL" gibi görünür.</span>
                 <span asp-validation-for="Form.Price" class="form__error"></span>
             </div>
 
             <div class="form__group">
                 <label asp-for="Form.DepositAmount" class="form__label"></label>
-                <input asp-for="Form.DepositAmount" class="form__input" type="number" min="0" step="0.01" placeholder="Yoksa boş bırak" />
+                <input asp-for="Form.DepositAmount" asp-format="{0:0}" class="form__input" type="number" min="0" step="1" inputmode="numeric" placeholder="Yoksa boş bırak" />
                 <span class="admin-hint">
                     Kayıt olan, yerini ayırmak için bu tutarı havale/EFT ile öder; toplam ücretten düşülür ve iade edilmez.
                     Süresi içinde ödenmezse kayıt kendiliğinden iptal olur. IBAN ve süre: Sayfa Metinleri → Ödeme.
@@ -323,15 +323,15 @@
                 <span asp-validation-for="Form.DepositAmount" class="form__error"></span>
             </div>
 
+            <div class="form__group">
+                <label asp-for="Form.InstallmentCount" class="form__label"></label>
+                <input asp-for="Form.InstallmentCount" class="form__input" type="number" min="2" max="24" step="1" placeholder="Taksit yoksa boş bırak" />
+                <span class="admin-hint">Sitede ve paylaşımlarda "3 × 1.300 TL taksit" gibi görünür (toplam ücret ÷ taksit sayısı).</span>
+                <span asp-validation-for="Form.InstallmentCount" class="form__error"></span>
+            </div>
+
             @if (c)
             {
-                <div class="form__group">
-                    <label asp-for="Form.InstallmentCount" class="form__label"></label>
-                    <input asp-for="Form.InstallmentCount" class="form__input" type="number" min="2" max="24" placeholder="Taksit yoksa boş bırak" />
-                    <span class="admin-hint">Sitede "3 taksit × ₺1.500" gibi görünür.</span>
-                    <span asp-validation-for="Form.InstallmentCount" class="form__error"></span>
-                </div>
-
                 <div class="form__group">
                     <label asp-for="Form.PricingNote" class="form__label"></label>
                     <input asp-for="Form.PricingNote" class="form__input" placeholder="Örn. Malzeme dahil · aylık ödeme" />

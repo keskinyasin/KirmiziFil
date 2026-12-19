@@ -582,8 +582,7 @@ public class NotificationService : INotificationService
         }
     }
 
-    private static string Money(decimal amount) =>
-        amount.ToString(amount == decimal.Truncate(amount) ? "C0" : "C2", Turkish);
+    private static string Money(decimal amount) => MoneyFormat.Tl(amount);
 
     private static string Pick(string? english, string fallback) => string.IsNullOrWhiteSpace(english) ? fallback : english;
 

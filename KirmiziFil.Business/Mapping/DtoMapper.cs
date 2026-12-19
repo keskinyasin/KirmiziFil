@@ -23,6 +23,7 @@ public static class DtoMapper
             IsTurkishOnly = ContentLang.IsMissing(entity.TitleEn),
             Price = entity.Price,
             DepositAmount = entity.DepositAmount,
+            InstallmentCount = entity.InstallmentCount,
             Participation = entity.Participation,
             Capacity = entity.Capacity,
             ImageUrl = entity.ImageUrl,

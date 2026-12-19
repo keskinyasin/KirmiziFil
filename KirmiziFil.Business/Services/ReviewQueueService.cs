@@ -265,7 +265,7 @@ public class ReviewQueueService : IReviewQueueService
             .Where(p => p.Length > 0)
             .ToList();
 
-    private static string Money(decimal price) => price <= 0 ? "Ücretsiz" : price.ToString("C0", Turkish);
+    private static string Money(decimal price) => price <= 0 ? "Ücretsiz" : MoneyFormat.Tl(price);
 
     private async Task<ReviewPreviewDto?> BlogPreviewAsync(int id)
     {
@@ -340,7 +340,7 @@ public class ReviewQueueService : IReviewQueueService
         if (!string.IsNullOrWhiteSpace(w.Location)) facts.Add(new("Yer", w.Location));
         facts.Add(new("Ücret", Money(w.Price)));
 
-        if (isCourse && ActivityKinds.InstallmentText(w.Price, w.InstallmentCount, Turkish) is string installments)
+        if (ActivityKinds.InstallmentText(w.Price, w.InstallmentCount) is string installments)
         {
             facts.Add(new("Taksit", installments));
         }
@@ -396,6 +396,11 @@ public class ReviewQueueService : IReviewQueueService
         if (!string.IsNullOrWhiteSpace(e.Category)) facts.Add(new("Kategori", e.Category));
         if (!string.IsNullOrWhiteSpace(e.Location)) facts.Add(new("Yer", e.Location));
         facts.Add(new("Ücret", Money(e.Price)));
+
+        if (ActivityKinds.InstallmentText(e.Price, e.InstallmentCount) is string eventInstallments)
+        {
+            facts.Add(new("Taksit", eventInstallments));
+        }
         facts.Add(new("Katılım", e.Participation switch
         {
             ParticipationType.None => "Kayıt gerekmez",

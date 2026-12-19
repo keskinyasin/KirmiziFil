@@ -56,7 +56,13 @@
                                     <li class="listing-card__sessions">@item.Location</li>
                                 }
                                 <li class="listing-card__meta-row">
-                                    <span class="listing-card__price">@item.PriceText</span>
+                                    <span class="listing-card__price">
+                                        @item.PriceText
+                                        @if (item.InstallmentText is not null)
+                                        {
+                                            <small>· @item.InstallmentText</small>
+                                        }
+                                    </span>
                                     <span class="listing-card__spots @(item.IsFull || item.IsCancelled ? "is-full" : "") @(item.Participation == ParticipationType.None ? "is-open" : "")">@item.ParticipationText</span>
                                 </li>
                             </ul>

@@ -70,11 +70,11 @@ public class WorkshopFormModel
     [StringLength(200, ErrorMessage = "En fazla {1} karakter.")]
     public string? Location { get; set; }
 
-    [Display(Name = "Ücret (₺)")]
+    [Display(Name = "Ücret (TL)")]
     [Range(0, 100000, ErrorMessage = "Ücret 0 ile 100.000 arasında olmalı (ücretsizse 0).")]
     public decimal Price { get; set; }
 
-    [Display(Name = "Rezervasyon ücreti (₺)")]
+    [Display(Name = "Rezervasyon ücreti (TL)")]
     [Range(0, 100000, ErrorMessage = "Rezervasyon ücreti 0 ile 100.000 arasında olmalı (yoksa boş bırak).")]
     public decimal? DepositAmount { get; set; }
 

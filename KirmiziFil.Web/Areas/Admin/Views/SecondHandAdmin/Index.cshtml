@@ -13,7 +13,7 @@
     int Count(SecondHandStatus? s) => s is SecondHandStatus st
         ? Model.Counts.GetValueOrDefault(st)
         : Model.Counts.GetValueOrDefault(SecondHandStatus.Available) + Model.Counts.GetValueOrDefault(SecondHandStatus.Reserved);
-    string Price(decimal? p) => p is decimal v ? v.ToString(v % 1 == 0 ? "C0" : "C2", tr) : "fiyat yok";
+    string Price(decimal? p) => MoneyFormat.Tl(p) ?? "fiyat yok";
     var back = Context.Request.Path + Context.Request.QueryString;
 }
 

@@ -4,7 +4,7 @@
     ViewData["Title"] = "Vegan menü";
     var tr = new System.Globalization.CultureInfo("tr-TR");
     string Hex(string key) => MenuColors.All.FirstOrDefault(c => c.Key == key).Hex ?? "#4F8065";
-    string Price(decimal? p) => p is decimal v ? v.ToString(v % 1 == 0 ? "C0" : "C2", tr) : "";
+    string Price(decimal? p) => MoneyFormat.Tl(p) ?? "";
 }
 
 <div class="admin-header admin-header--actions">

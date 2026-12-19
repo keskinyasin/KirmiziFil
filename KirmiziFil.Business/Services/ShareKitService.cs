@@ -400,7 +400,8 @@ public class ShareKitService : IShareKitService
 
         kit.ImageLabel = kit.Label;
         kit.ImageTitle = kit.Title;
-        kit.ImageDateLine = kit.DateLine;
+        // " | " görselde satır başı: gün(ler) bir satırda, saat altında
+        kit.ImageDateLine = kit.DateLine is null ? null : kit.TimeLine is null ? kit.DateLine : $"{kit.DateLine} | {kit.TimeLine}";
         kit.ImageLocation = kit.Location;
         kit.ImageExtras = string.Join(" · ", new[] { kit.PriceText, kit.SpotsText }.Where(s => !string.IsNullOrEmpty(s)));
         kit.ImageSummary = kit.Summary;
@@ -452,7 +453,7 @@ public class ShareKitService : IShareKitService
         var first = sessions.FirstOrDefault();
         var confirmed = (await _workshops.GetConfirmedCountsAsync(new[] { id })).GetValueOrDefault(id);
         var isCourse = w.Kind == WorkshopKind.Course;
-        var installments = isCourse ? ActivityKinds.InstallmentText(w.Price, w.InstallmentCount, Turkish) : null;
+        var installments = ActivityKinds.InstallmentText(w.Price, w.InstallmentCount);
 
         string label;
 
@@ -481,9 +482,10 @@ public class ShareKitService : IShareKitService
             Title = w.Title,
             Summary = w.Summary,
             Label = label,
-            DateLine = first is null ? null : DateLine(first.StartDate, first.EndDate),
+            DateLine = first is null ? null : SessionDates(sessions.Select(s => s.StartDate).ToList()),
+            TimeLine = first is null ? null : SessionTimes(sessions.Select(s => (s.StartDate, (DateTime?)s.EndDate)).ToList()),
             Location = w.Location,
-            PriceText = w.Price <= 0 ? "Ücretsiz" : installments is null ? w.Price.ToString("C0", Turkish) : $"{w.Price.ToString("C0", Turkish)} ({installments})",
+            PriceText = PriceText(w.Price, installments),
             SpotsText = SpotsText(w.Capacity, confirmed),
             ImageUrl = w.ImageUrl,
             ImageContain = w.ImageContain,
@@ -514,9 +516,12 @@ public class ShareKitService : IShareKitService
             Summary = e.Summary,
             Label = string.IsNullOrWhiteSpace(e.Category) ? "ETKİNLİK" : $"ETKİNLİK · {e.Category.ToUpper(Turkish)}",
             Category = e.Category,
-            DateLine = DateLine(e.StartDate, e.EndDate),
+            DateLine = e.EndDate is DateTime end && end.Date != e.StartDate.Date
+                ? $"{DayText(e.StartDate)} – {DayText(end)}"
+                : DayText(e.StartDate),
+            TimeLine = SessionTimes(new List<(DateTime, DateTime?)> { (e.StartDate, e.EndDate is DateTime en && en.Date == e.StartDate.Date ? en : null) }),
             Location = e.Location,
-            PriceText = e.Price <= 0 ? "Ücretsiz" : e.Price.ToString("C0", Turkish),
+            PriceText = PriceText(e.Price, ActivityKinds.InstallmentText(e.Price, e.InstallmentCount)),
             SpotsText = e.Participation switch
             {
                 ParticipationType.None => null,
@@ -576,7 +581,7 @@ public class ShareKitService : IShareKitService
     private static string XText(ShareKitDto k, IReadOnlyList<string> tags)
     {
         var url = WithSource(k.Url, "x", "social");
-        var head = k.DateLine is null ? k.Title : $"{k.Title} · {k.DateLine}";
+        var head = k.WhenText is null ? k.Title : $"{k.Title} · {k.WhenText}";
         var tail = string.Join(" ", tags.Take(2));
 
         // satır sonları da birer karakter sayılır
@@ -608,7 +613,7 @@ public class ShareKitService : IShareKitService
     private static string WhatsAppText(ShareKitDto k)
     {
         var url = WithSource(k.Url, "whatsapp", "social");
-        var head = k.DateLine is null ? k.Title : $"{k.Title} ({k.DateLine})";
+        var head = k.WhenText is null ? k.Title : $"{k.Title} ({k.WhenText})";
         return $"{head}\n{k.Summary?.Trim()}\n{url}".Trim();
     }
 
@@ -623,6 +628,7 @@ public class ShareKitService : IShareKitService
         }
 
         if (k.DateLine is not null) { sb.AppendLine("📅 " + k.DateLine); any = true; }
+        if (k.TimeLine is not null) { sb.AppendLine("🕒 " + k.TimeLine); any = true; }
         if (!string.IsNullOrWhiteSpace(k.Location)) { sb.AppendLine("📍 " + k.Location); any = true; }
         if (k.PriceText is not null) { sb.AppendLine("🎟️ " + k.PriceText); any = true; }
         if (k.SpotsText is not null) { sb.AppendLine("👥 " + k.SpotsText); any = true; }
@@ -665,11 +671,45 @@ public class ShareKitService : IShareKitService
         return tags.Distinct().ToList();
     }
 
-    private static string DateLine(DateTime start, DateTime? end)
+    /// <summary>"9 Ocak Cumartesi".</summary>
+    private static string DayText(DateTime day) => day.ToString("d MMMM dddd", Turkish);
+
+    /// <summary>
+    /// Ders/oturum günleri tek satırda: "9 / 16 / 23 / 30 Ocak Cumartesi"; ay değişirse "26 Aralık, 2 / 9 Ocak Cumartesi".
+    /// Günlerin hepsi aynı haftanın günüyse sona gün adı eklenir.
+    /// </summary>
+    private static string SessionDates(IReadOnlyList<DateTime> starts)
     {
-        var text = start.ToString("d MMMM dddd · HH:mm", Turkish);
-        return end is DateTime e && e.Date == start.Date ? $"{text}–{e:HH\\:mm}" : text;
+        if (starts.Count == 1)
+        {
+            return DayText(starts[0]);
+        }
+
+        var months = starts
+            .GroupBy(d => (d.Year, d.Month))
+            .Select(g => string.Join(" / ", g.Select(d => d.Day)) + " " + g.First().ToString("MMMM", Turkish));
+
+        var text = string.Join(", ", months);
+        var sameWeekday = starts.All(d => d.DayOfWeek == starts[0].DayOfWeek);
+
+        return sameWeekday ? $"{text} {starts[0].ToString("dddd", Turkish)}" : text;
     }
+
+    /// <summary>"Saat: 12.00–15.00"; dersler farklı saatlerdeyse ilk dersin saati.</summary>
+    private static string SessionTimes(IReadOnlyList<(DateTime Start, DateTime? End)> sessions)
+    {
+        var (start, end) = sessions[0];
+        var text = end is DateTime e && e.Date == start.Date
+            ? $"Saat: {start:HH\\.mm}–{e:HH\\.mm}"
+            : $"Saat: {start:HH\\.mm}";
+
+        var same = sessions.All(s => s.Start.TimeOfDay == start.TimeOfDay && s.End?.TimeOfDay == end?.TimeOfDay);
+        return same || sessions.Count == 1 ? text : text + " (ilk ders)";
+    }
+
+    /// <summary>"3.900 TL" ya da "3.900 TL (veya 3 × 1.300 TL taksit)"; 0 → "Ücretsiz".</summary>
+    private static string PriceText(decimal price, string? installments) =>
+        price <= 0 ? "Ücretsiz" : installments is null ? MoneyFormat.Tl(price) : $"{MoneyFormat.Tl(price)} (veya {installments})";
 
     private static string? SpotsText(int? capacity, int confirmed)
     {
@@ -683,8 +723,8 @@ public class ShareKitService : IShareKitService
         return left switch
         {
             <= 0 => "Kontenjan dolu · bekleme listesi açık",
-            <= 3 => $"Son {left} yer!",
-            _ => $"{capacity} kişilik"
+            _ when left < capacity && left <= 2 => $"{capacity} kişi ile sınırlıdır · son {left} yer",
+            _ => $"{capacity} kişi ile sınırlıdır"
         };
     }
 

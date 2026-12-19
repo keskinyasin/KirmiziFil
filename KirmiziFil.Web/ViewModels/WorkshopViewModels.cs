@@ -94,7 +94,7 @@ public class WorkshopInfo
     public string? AgeGroup { get; set; }
     public string? Prerequisites { get; set; }
 
-    /// <summary>Örn. "3 taksit × ₺1.500".</summary>
+    /// <summary>Örn. "3 × 1.300 TL taksit".</summary>
     public string? InstallmentText { get; set; }
 
     public string? PricingNote { get; set; }
@@ -136,7 +136,7 @@ public class WorkshopInfo
             LevelText = isCourse ? T(KirmiziFil.Entities.CourseLevels.Name(entity.Level ?? KirmiziFil.Entities.CourseLevel.AllLevels)) : null,
             AgeGroup = entity.AgeGroup,
             Prerequisites = entity.Prerequisites,
-            InstallmentText = isCourse ? Installments(ActivityKinds.InstallmentText(entity.Price, entity.InstallmentCount, Money)) : null,
+            InstallmentText = ActivityKinds.InstallmentText(entity.Price, entity.InstallmentCount, KirmiziFil.Web.Localization.SiteCulture.IsEnglish),
             PricingNote = entity.PricingNote,
             Lessons = sessions.Select(s => (FormatSession(s), string.IsNullOrWhiteSpace(s.Topic) ? null : s.Topic)).ToList(),
             Color = ColorFor(entity.Id),
@@ -145,7 +145,7 @@ public class WorkshopInfo
             Instructor = entity.Instructor,
             Location = entity.Location,
             IsFree = entity.Price <= 0,
-            PriceText = entity.Price <= 0 ? T("Ücretsiz") : entity.Price.ToString("C0", Money),
+            PriceText = entity.Price <= 0 ? T("Ücretsiz") : MoneyFormat.Tl(entity.Price),
             Price = entity.Price,
             DepositAmount = entity.DepositAmount > 0 ? entity.DepositAmount : null,
             DateText = first is null ? T("Tarih yakında") : FormatSession(first),
@@ -158,10 +158,6 @@ public class WorkshopInfo
             SpotsLeft = entity.Capacity is null ? null : Math.Max(0, entity.Capacity.Value - confirmedCount)
         };
     }
-
-    /// <summary>"3 taksit × ₺1.500" → İngilizcede "3 instalments × ₺1.500".</summary>
-    private static string? Installments(string? text) =>
-        text is null || !KirmiziFil.Web.Localization.SiteCulture.IsEnglish ? text : text.Replace(" taksit", " instalments");
 
     private static string FormatSession(WorkshopSessionDto s)
     {

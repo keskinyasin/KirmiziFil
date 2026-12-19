@@ -17,6 +17,7 @@ public class EventDto
     
     /// <summary>Rezervasyon ücreti (havale/EFT, toplam ücretten düşülür); boşsa yok.</summary>
     public decimal? DepositAmount { get; set; }
+    public int? InstallmentCount { get; set; }
     public ParticipationType Participation { get; set; }
     public int? Capacity { get; set; }
 

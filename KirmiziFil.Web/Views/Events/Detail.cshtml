@@ -77,7 +77,13 @@
 
                     <div class="listing-info__row">
                         <dt>@L["Ücret"]</dt>
-                        <dd>@e.PriceText</dd>
+                        <dd>
+                            @e.PriceText
+                            @if (e.InstallmentText is not null)
+                            {
+                                <small class="listing-info__sub">@e.InstallmentText</small>
+                            }
+                        </dd>
                     </div>
 
                     @if (!string.IsNullOrEmpty(e.Location))

@@ -137,9 +137,7 @@ public partial class SecondHandController : Controller
 
     private static SecondHandCard ToCard(SecondHandItemDto item, string? phone, string site)
     {
-        var price = item.Price is decimal p
-            ? p.ToString(p % 1 == 0 ? "C0" : "C2", SiteCulture.Money)
-            : SiteCulture.T("Fiyat için sor");
+        var price = MoneyFormat.Tl(item.Price) ?? SiteCulture.T("Fiyat için sor");
 
         string? reserve = null;
 

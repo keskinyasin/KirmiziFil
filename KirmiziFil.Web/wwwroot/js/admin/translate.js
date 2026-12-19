@@ -2,8 +2,9 @@
    Formlardaki "Türkçeden çevir" düğmesi ([data-translate]).
    Eşleşmeler: İngilizce alanda data-translate-from="#TürkçeAlanınId"; ders satırlarında [data-session-topic] → [data-session-topic-en].
    HTML içerik (blog): alanda data-translate-html. Dolu İngilizce alanların üzerine yazmadan önce sorar.
-   Otomatik: bir Türkçe alan değişince (alandan çıkınca) karşılığı boşsa ya da daha önce otomatik dolduysa
-   yalnızca o alan çevrilir. Elle yazılmış ya da kayıtlı İngilizceye dokunulmaz (data-auto-from yoksa).
+   Otomatik: bir Türkçe alan değişince (alandan çıkınca) İngilizce karşılığı yeniden çevrilir; kayıtlı İngilizce de
+   güncellenir. Tek istisna: bu sayfada İngilizce kutuya elle yazıldıysa (data-manual) o alana dokunulmaz.
+   Blog içeriği (Quill): Türkçe içerik düzenlendikten birkaç saniye sonra İngilizce içerik de güncellenir.
 */
 (function () {
     "use strict";
@@ -168,20 +169,17 @@
         }
 
         var text = read(source);
-        var auto = target.getAttribute("data-auto-from");
 
-        // Elle yazılmış (ya da kayıtlı) İngilizce: dokunma. Aynı metin zaten çevrildiyse: tekrar gönderme.
-        if ((!isEmpty(target) && auto === null) || auto === text) {
+        // Bu sayfada elle yazılmış İngilizce: dokunma. Aynı metin zaten çevrildiyse: tekrar gönderme.
+        if (target.hasAttribute("data-manual") || target.getAttribute("data-auto-from") === text) {
             return;
         }
 
         var status = statusOf(form);
 
         send(form, [text], false).then(function (texts) {
-            var stillAuto = isEmpty(target) || target.getAttribute("data-auto-from") !== null;
-
             // Bu arada Türkçe yine değiştiyse ya da İngilizce elle yazıldıysa bırak
-            if (texts[0] === undefined || !stillAuto || read(source) !== text) {
+            if (texts[0] === undefined || target.hasAttribute("data-manual") || read(source) !== text) {
                 return;
             }
 
@@ -193,13 +191,93 @@
         });
     });
 
-    // İngilizce kutuya elle yazılınca artık otomatik güncellenmez
+    // İngilizce kutuya elle yazılınca (bu sayfada) artık otomatik güncellenmez
     document.addEventListener("input", function (e) {
         var el = e.target;
 
-        if (el instanceof Element && el.hasAttribute("data-auto-from") && e.isTrusted) {
+        if (e.isTrusted && el instanceof Element && (el.hasAttribute("data-translate-from") || el.hasAttribute("data-session-topic-en"))) {
+            el.setAttribute("data-manual", "");
             el.removeAttribute("data-auto-from");
         }
     });
+
+    // ---------- Blog içeriği (Quill): Türkçe içerik değişince İngilizce içerik de güncellenir ----------
+
+    var RICH_DELAY = 4000;
+
+    function setupRich(target) {
+        var source = document.querySelector(target.getAttribute("data-translate-from"));
+        var form = target.closest("form");
+        var sourceQuill = source && editorOf(source);
+        var targetQuill = editorOf(target);
+
+        if (!form || !sourceQuill || !targetQuill || target.hasAttribute("data-rich-ready")) {
+            return !!target.hasAttribute("data-rich-ready");
+        }
+
+        target.setAttribute("data-rich-ready", "");
+
+        var timer = null;
+        var writing = false;
+        var manual = false;
+        var lastSent = null;
+
+        targetQuill.on("text-change", function (delta, old, origin) {
+            if (origin === "user" && !writing) {
+                manual = true;
+            }
+        });
+
+        sourceQuill.on("text-change", function (delta, old, origin) {
+            if (origin !== "user" || manual) {
+                return;
+            }
+
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+                var html = read(source);
+
+                if (manual || html === lastSent || isEmpty(source)) {
+                    return;
+                }
+
+                lastSent = html;
+                send(form, [html], true).then(function (texts) {
+                    if (texts[0] === undefined || manual || read(source) !== html) {
+                        return;
+                    }
+
+                    writing = true;
+                    try {
+                        write(target, texts[0]);
+                    } finally {
+                        writing = false;
+                    }
+                    statusOf(form).textContent = "✓ İngilizce içerik otomatik güncellendi.";
+                }).catch(function () { lastSent = null; });
+            }, RICH_DELAY);
+        });
+
+        return true;
+    }
+
+    // Editörler blog-editor.js'te kurulur; hazır olana kadar kısa süre bekle
+    function setupAllRich(tries) {
+        var pending = false;
+
+        document.querySelectorAll("[data-translate-html][data-translate-from]").forEach(function (target) {
+            if (!setupRich(target)) pending = true;
+        });
+
+        if (pending && tries > 0) {
+            setTimeout(function () { setupAllRich(tries - 1); }, 300);
+        }
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", function () { setupAllRich(20); });
+    } else {
+        setupAllRich(20);
+    }
 
 })();
