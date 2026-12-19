@@ -2,7 +2,7 @@
 @{
     var texts = await SiteContent.GetTextsAsync();
     var money = KirmiziFil.Web.Localization.SiteCulture.Money;
-    string M(decimal v) => v.ToString(v == decimal.Truncate(v) ? "C0" : "C2", money);
+    string M(decimal v) => KirmiziFil.Dto.MoneyFormat.Tl(v);
     var remaining = Model.Price - Model.Deposit;
 }
 <div class="deposit-notice">

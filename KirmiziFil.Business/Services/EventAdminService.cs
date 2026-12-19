@@ -82,6 +82,7 @@ public class EventAdminService : IEventAdminService
                 Location = e.Location,
                 Price = e.Price,
                 DepositAmount = e.DepositAmount,
+                InstallmentCount = e.InstallmentCount,
                 Participation = e.Participation,
                 Capacity = e.Capacity,
                 ImageUrl = e.ImageUrl,
@@ -271,6 +272,11 @@ public class EventAdminService : IEventAdminService
             return "Rezervasyon ücreti negatif olamaz (yoksa boş bırak).";
         }
 
+        if (dto.InstallmentCount is not null && (dto.InstallmentCount < 2 || dto.InstallmentCount > 24))
+        {
+            return "Taksit sayısı 2 ile 24 arasında olmalı (taksit yoksa boş bırak).";
+        }
+
         var ruleError = dto.Participation == ParticipationType.None
             ? null
             : ValidateMinimum(dto.MinParticipants, dto.DecisionHoursBefore, capacity);
@@ -296,10 +302,12 @@ public class EventAdminService : IEventAdminService
         e.StartDate = dto.StartDate;
         e.EndDate = dto.EndDate;
         e.Location = Clean(dto.Location);
-        e.Price = dto.Price;
+        // Fiyatlar küsuratsız (en yakın tam liraya yuvarlanır)
+        e.Price = MoneyFormat.Whole(dto.Price);
+        e.InstallmentCount = e.Price > 0 ? dto.InstallmentCount : null;
 
         // Rezervasyon ücreti yalnızca kayıt alınan (kontenjanlı) etkinlikte
-        e.DepositAmount = dto.Participation == ParticipationType.Registration && dto.DepositAmount > 0 ? dto.DepositAmount : null;
+        e.DepositAmount = dto.Participation == ParticipationType.Registration && dto.DepositAmount > 0 ? MoneyFormat.Whole(dto.DepositAmount) : null;
 
         // İngilizce metinler (boşsa sitede Türkçesi görünür)
         var en = dto.English ?? new EnglishTextDto();

@@ -24,14 +24,14 @@ public static class ActivityKinds
     public static string Noun(RegistrationTarget target, bool isCourse) =>
         target == RegistrationTarget.Event ? "etkinlik" : isCourse ? "kurs" : "atölye";
 
-    /// <summary>Taksit metni, örn. "3 taksit × ₺1.500".</summary>
-    public static string? InstallmentText(decimal price, int? installments, System.Globalization.CultureInfo culture)
+    /// <summary>Taksit metni, örn. "3 × 1.300 TL taksit" (english: "3 × 1.300 TL instalments").</summary>
+    public static string? InstallmentText(decimal price, int? installments, bool english = false)
     {
         if (installments is not int n || n < 2 || price <= 0)
         {
             return null;
         }
 
-        return $"{n} taksit × {Math.Ceiling(price / n).ToString("C0", culture)}";
+        return $"{n} × {MoneyFormat.Tl(Math.Ceiling(price / n))} {(english ? "instalments" : "taksit")}";
     }
 }

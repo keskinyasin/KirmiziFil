@@ -5,7 +5,7 @@
     ViewData["Title"] = L["Vegan Menü"];
     ViewData["Description"] = L["Kırmızı Fil Vegan Food menüsü: çorbalar, salatalar, ana yemekler, tatlılar ve içecekler."];
     var tr = new System.Globalization.CultureInfo("tr-TR");
-    string Price(decimal? p) => p is decimal v ? v.ToString(v % 1 == 0 ? "C0" : "C2", tr) : "";
+    string Price(decimal? p) => KirmiziFil.Dto.MoneyFormat.Tl(p) ?? "";
     string ColorClass(string key) => "menu-section--" + (MenuColors.IsValid(key) ? key : "green");
 }
 

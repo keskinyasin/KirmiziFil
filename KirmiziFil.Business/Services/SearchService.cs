@@ -330,7 +330,7 @@ public class SearchService : ISearchService
 
         foreach (var item in await _repository.GetMenuAsync())
         {
-            var price = item.Price is decimal p ? p.ToString(p % 1 == 0 ? "C0" : "C2", Turkish) : null;
+            var price = MoneyFormat.Tl(item.Price);
             var name = ContentLang.Pick(item.Name, item.NameEn);
             var categoryName = ContentLang.Pick(item.CategoryName, item.CategoryNameEn);
             var itemDescription = ContentLang.PickOptional(item.Description, item.DescriptionEn);
@@ -357,7 +357,7 @@ public class SearchService : ISearchService
         {
             var title = ContentLang.Pick(item.Title, item.TitleEn);
             var description = ContentLang.PickOptional(item.Description, item.DescriptionEn);
-            var price = item.Price is decimal p ? p.ToString(p % 1 == 0 ? "C0" : "C2", Turkish) : null;
+            var price = MoneyFormat.Tl(item.Price);
             var reserved = item.Status == SecondHandStatus.Reserved ? (ContentLang.IsEnglish ? "Reserved" : "Ayırtıldı") : null;
 
             entries.Add(new Entry

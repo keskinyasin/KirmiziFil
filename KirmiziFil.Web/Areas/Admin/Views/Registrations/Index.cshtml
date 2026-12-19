@@ -11,7 +11,7 @@
     var showForm = !ViewData.ModelState.IsValid;
     var hasDeposit = list.DepositAmount > 0 || list.Items.Any(i => i.DepositAmount > 0);
     var awaitingPayment = confirmed.Count(i => i.AwaitingPayment);
-    string MoneyText(decimal? v) => v is decimal d ? d.ToString(d == decimal.Truncate(d) ? "C0" : "C2", tr) : "";
+    string MoneyText(decimal? v) => MoneyFormat.Tl(v) ?? "";
 }
 
 <div class="admin-header admin-header--actions">

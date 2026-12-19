@@ -208,7 +208,7 @@ public static class SiteContentKeys
         new("membership.intro", "Topluluk Sayfası", "Destekçi üyelik – açıklama",
             "Kırmızı Fil'in ücretsiz tamir buluşmaları, takas günleri ve topluluk etkinlikleri destekçilerimiz sayesinde sürüyor. Düzenli küçük bir katkı bile büyük fark yaratıyor.", Multiline: true),
         new("membership.amount", "Topluluk Sayfası", "Destekçi üyelik – katkı tutarı",
-            "Önerilen katkı: aylık 100 ₺ ya da yıllık 1.000 ₺. Ne kadar verebiliyorsan o kadar, her katkı değerli.", Multiline: true),
+            "Önerilen katkı: aylık 100 TL ya da yıllık 1.000 TL. Ne kadar verebiliyorsan o kadar, her katkı değerli.", Multiline: true),
         new("membership.payment", "Topluluk Sayfası", "Destekçi üyelik – ödeme bilgisi (IBAN, alıcı, açıklama)",
             "Katkını mekânda ya da banka havalesiyle yapabilirsin.\n\nIBAN: [IBAN]\nAlıcı: [Unvan]\nAçıklama: \"Destekçi üyelik – Ad Soyad\"", Multiline: true),
         new("membership.form.title", "Topluluk Sayfası", "Destekçi üyelik formu – başlık",

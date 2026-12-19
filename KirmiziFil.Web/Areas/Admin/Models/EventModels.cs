@@ -69,13 +69,17 @@ public class EventFormModel
     [StringLength(200, ErrorMessage = "En fazla {1} karakter.")]
     public string? Location { get; set; }
 
-    [Display(Name = "Ücret (₺)")]
+    [Display(Name = "Ücret (TL)")]
     [Range(0, 100000, ErrorMessage = "Ücret 0 ile 100.000 arasında olmalı (ücretsizse 0).")]
     public decimal Price { get; set; }
 
-    [Display(Name = "Rezervasyon ücreti (₺)")]
+    [Display(Name = "Rezervasyon ücreti (TL)")]
     [Range(0, 100000, ErrorMessage = "Rezervasyon ücreti 0 ile 100.000 arasında olmalı (yoksa boş bırak).")]
     public decimal? DepositAmount { get; set; }
+
+    [Display(Name = "Taksit sayısı")]
+    [Range(2, 24, ErrorMessage = "Taksit sayısı 2 ile 24 arasında olmalı (taksit yoksa boş bırak).")]
+    public int? InstallmentCount { get; set; }
 
     /// <summary>false: "Kayıt gerekmez", true: "Kayıt alınsın".</summary>
     public bool RequiresRegistration { get; set; }
@@ -125,6 +129,7 @@ public class EventFormModel
         Location = dto.Location,
         Price = dto.Price,
         DepositAmount = dto.DepositAmount,
+        InstallmentCount = dto.InstallmentCount,
         RequiresRegistration = dto.Participation != ParticipationType.None,
         UnlimitedCapacity = dto.Participation == ParticipationType.Rsvp,
         Capacity = dto.Capacity,
@@ -148,6 +153,7 @@ public class EventFormModel
         Location = Location,
         Price = Price,
         DepositAmount = DepositAmount,
+        InstallmentCount = InstallmentCount,
         Participation = Participation,
         Capacity = Participation == ParticipationType.Registration ? Capacity : null,
         ImageUrl = ImageUrl,

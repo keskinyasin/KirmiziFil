@@ -19,8 +19,14 @@ public class ShareKitDto
     /// <summary>Görselin üst satırı, örn. "ATÖLYE" ya da "BLOG · REPAIR".</summary>
     public string Label { get; set; } = "";
 
-    /// <summary>Örn. "14 Aralık Cumartesi · 14:00" (blogda boş).</summary>
+    /// <summary>Gün(ler), örn. "9 / 16 / 23 / 30 Ocak Cumartesi" (blogda boş).</summary>
     public string? DateLine { get; set; }
+
+    /// <summary>Saat, örn. "Saat: 12.00–15.00" (blogda boş).</summary>
+    public string? TimeLine { get; set; }
+
+    /// <summary>Metinlerde tek satır: "9 / 16 / 23 / 30 Ocak Cumartesi · Saat: 12.00–15.00".</summary>
+    public string? WhenText => DateLine is null ? null : TimeLine is null ? DateLine : $"{DateLine} · {TimeLine}";
 
     /// <summary>Kategori adı olduğu gibi (etiketler için).</summary>
     public string? Category { get; set; }

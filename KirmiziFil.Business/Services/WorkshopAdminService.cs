@@ -257,7 +257,7 @@ public class WorkshopAdminService : IWorkshopAdminService
 
         var isCourse = w.Kind == WorkshopKind.Course;
 
-        if (isCourse && dto.InstallmentCount is not null && (dto.InstallmentCount < 2 || dto.InstallmentCount > 24))
+        if (dto.InstallmentCount is not null && (dto.InstallmentCount < 2 || dto.InstallmentCount > 24))
         {
             return "Taksit sayısı 2 ile 24 arasında olmalı (taksit yoksa boş bırak).";
         }
@@ -304,8 +304,10 @@ public class WorkshopAdminService : IWorkshopAdminService
         w.Description = dto.Description.Trim();
         w.Instructor = Clean(dto.Instructor);
         w.Location = Clean(dto.Location);
-        w.Price = dto.Price;
-        w.DepositAmount = dto.DepositAmount > 0 ? dto.DepositAmount : null;
+        // Fiyatlar küsuratsız (en yakın tam liraya yuvarlanır)
+        w.Price = MoneyFormat.Whole(dto.Price);
+        w.DepositAmount = dto.DepositAmount > 0 ? MoneyFormat.Whole(dto.DepositAmount) : null;
+        w.InstallmentCount = w.Price > 0 ? dto.InstallmentCount : null;
         w.Capacity = dto.Capacity;
         CoverImage.Apply(w, dto.ImageUrl, dto.ImageContain, dto.ImageFocus);
         ApplyMinimum(w, dto.MinParticipants, dto.DecisionHoursBefore);
@@ -314,7 +316,6 @@ public class WorkshopAdminService : IWorkshopAdminService
         w.Level = isCourse ? dto.Level ?? CourseLevel.AllLevels : null;
         w.AgeGroup = isCourse ? Clean(dto.AgeGroup) : null;
         w.Prerequisites = isCourse ? Clean(dto.Prerequisites) : null;
-        w.InstallmentCount = isCourse ? dto.InstallmentCount : null;
         w.PricingNote = isCourse ? Clean(dto.PricingNote) : null;
         w.CertificateEnabled = isCourse && dto.CertificateEnabled;
 

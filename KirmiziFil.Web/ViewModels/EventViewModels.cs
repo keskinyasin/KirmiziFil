@@ -51,6 +51,9 @@ public class EventInfo
     public string? Location { get; set; }
     public string DateText { get; set; } = "";
     public string PriceText { get; set; } = "";
+
+    /// <summary>Örn. "3 × 1.300 TL taksit"; taksit yoksa null.</summary>
+    public string? InstallmentText { get; set; }
     public bool IsFree { get; set; }
     public decimal Price { get; set; }
 
@@ -106,7 +109,8 @@ public class EventInfo
             Location = entity.Location,
             DateText = dateText,
             IsFree = entity.Price <= 0,
-            PriceText = entity.Price <= 0 ? T("Ücretsiz") : entity.Price.ToString("C0", Money),
+            PriceText = entity.Price <= 0 ? T("Ücretsiz") : MoneyFormat.Tl(entity.Price),
+            InstallmentText = ActivityKinds.InstallmentText(entity.Price, entity.InstallmentCount, KirmiziFil.Web.Localization.SiteCulture.IsEnglish),
             Price = entity.Price,
             DepositAmount = entity.Participation == ParticipationType.Registration && entity.DepositAmount > 0 ? entity.DepositAmount : null,
             Participation = entity.Participation,

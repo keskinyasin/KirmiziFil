@@ -80,10 +80,16 @@ public class MenuItemFormModel
             return true;
         }
 
-        // Binlik ayırıcı kullanılmaz varsayılır: "1.250" yerine "1250" yazılsın
-        if (decimal.TryParse(text.Replace(',', '.'), NumberStyles.Number, CultureInfo.InvariantCulture, out var value) && value >= 0)
+        // "85", "1.250", "1250" … fiyatlar küsuratsız (en yakın tam liraya yuvarlanır)
+        if (CashFormat.TryParseAmount(text, out var value))
         {
-            price = value;
+            price = MoneyFormat.Whole(value);
+            return true;
+        }
+
+        if (text == "0")
+        {
+            price = 0;
             return true;
         }
 
@@ -110,7 +116,7 @@ public class MenuItemFormModel
         Name = i.Name,
         Description = i.Description,
         Ingredients = i.Ingredients,
-        Price = i.Price?.ToString("0.##", CultureInfo.GetCultureInfo("tr-TR")),
+        Price = i.Price is decimal p ? MoneyFormat.Input(p) : null,
         Tags = MenuTagInfo.All.Where(t => i.Tags.HasFlag(t.Tag)).Select(t => t.Tag).ToList(),
         IsAvailable = i.IsAvailable,
         NameEn = i.NameEn,

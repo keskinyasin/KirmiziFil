@@ -218,11 +218,23 @@
         var dLine = Math.round(ds * 1.35);
         var dGap = isStory ? 44 : 30;
         var top = split + (band < 420 ? (isStory ? 84 : 72) : (isStory ? 110 : 96));
-        var details = [
+        var raw = [
             { text: data.dateLine, weight: 600, soft: false },
             { text: data.location, weight: 600, soft: false },
             { text: data.extras, weight: 500, soft: true }
         ].filter(function (d) { return d.text && String(d.text).trim(); });
+
+        // " | " satır başı (örn. günler | saat); uzun satır (adres) en fazla iki satıra kırılır
+        var details = [];
+        raw.forEach(function (d) {
+            ctx.font = d.weight + " " + ds + "px " + BODY;
+            String(d.text).split(/\s*\|\s*/).forEach(function (part) {
+                if (!part.trim()) return;
+                clamp(ctx, wrap(ctx, part.trim(), maxW), 2, maxW).forEach(function (line) {
+                    details.push({ text: line, weight: d.weight, soft: d.soft });
+                });
+            });
+        });
 
         var levels = isStory
             ? [{ hint: true, name: true, bottom: H - 300 }, { hint: false, name: true, bottom: H - 175 }, { hint: false, name: false, bottom: H - 60 }]

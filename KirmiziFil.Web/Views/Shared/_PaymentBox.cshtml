@@ -2,7 +2,7 @@
 @{
     var money = KirmiziFil.Web.Localization.SiteCulture.Money;
     var dates = KirmiziFil.Web.Localization.SiteCulture.Dates;
-    var amount = Model.Amount.ToString(Model.Amount == decimal.Truncate(Model.Amount) ? "C0" : "C2", money);
+    var amount = KirmiziFil.Dto.MoneyFormat.Tl(Model.Amount);
 }
 <div class="payment-box" role="status">
     <p class="payment-box__title">
