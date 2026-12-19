@@ -219,12 +219,13 @@ else if (!k.IsLive)
                     </div>
                     <div class="form__group">
                         <label class="form__label" for="sf-title">Başlık</label>
-                        <input class="form__input" id="sf-title" name="ImageTitle" value="@k.ImageTitle" maxlength="200" readonly="@readOnly" data-share-field="title" />
+                        <textarea class="form__textarea share-line-field" id="sf-title" name="ImageTitle" rows="2" maxlength="200" readonly="@readOnly" data-share-field="title">@k.ImageTitle</textarea>
+                        <span class="admin-hint">Alt satıra geçmesini istediğin yerde Enter'a bas. Basmazsan başlıktaki “:” işaretinden sonra alt satıra geçer.</span>
                     </div>
                     <div class="form__group">
                         <label class="form__label" for="sf-date">Tarih ve saat</label>
-                        <input class="form__input" id="sf-date" name="ImageDateLine" value="@k.ImageDateLine" maxlength="150" readonly="@readOnly" data-share-field="dateLine" />
-                        <span class="admin-hint">“|” işareti görselde alt satıra geçirir (günler | saat).</span>
+                        <textarea class="form__textarea share-line-field" id="sf-date" name="ImageDateLine" rows="2" maxlength="150" readonly="@readOnly" data-share-field="dateLine">@k.ImageDateLine</textarea>
+                        <span class="admin-hint">Her satır görselde ayrı satır olur (Enter ile alt satır).</span>
                     </div>
                     <div class="form__group">
                         <label class="form__label" for="sf-location">Yer</label>
