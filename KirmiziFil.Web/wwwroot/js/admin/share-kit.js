@@ -164,6 +164,32 @@
         return kept;
     }
 
+    // Başlık satırları: kutuda Enter'a basılan yerden (eski kayıtlarda "|") alt satıra geçilir.
+    // Satır başı yoksa ve başlıkta ":" varsa (örn. "Marangozluğa İlk Adım: 4 Haftalık Başlangıç Kursu") iki nokta üst üsteden sonra
+    // alt satıra geçilir; böylesi 3 satırı aşarsa normal kırılır.
+    var LINE_BREAK = /\s*(?:\r?\n|\|)\s*/;
+
+    function titleLines(ctx, title, maxWidth) {
+        var text = String(title || "").trim();
+
+        if (LINE_BREAK.test(text)) {
+            return text.split(LINE_BREAK).filter(Boolean).reduce(function (all, part) {
+                return all.concat(wrap(ctx, part, maxWidth));
+            }, []);
+        }
+
+        var colon = text.match(/^(.{4,}?:)\s+(.{4,})$/);
+
+        if (colon) {
+            var lines = wrap(ctx, colon[1], maxWidth).concat(wrap(ctx, colon[2], maxWidth));
+            if (lines.length <= 3) {
+                return lines;
+            }
+        }
+
+        return wrap(ctx, text, maxWidth);
+    }
+
     function oneLine(ctx, text, maxWidth) {
         return clamp(ctx, wrap(ctx, text, maxWidth), 1, maxWidth)[0] || "";
     }
@@ -228,7 +254,7 @@
         var details = [];
         raw.forEach(function (d) {
             ctx.font = d.weight + " " + ds + "px " + BODY;
-            String(d.text).split(/\s*\|\s*/).forEach(function (part) {
+            String(d.text).split(LINE_BREAK).forEach(function (part) {
                 if (!part.trim()) return;
                 clamp(ctx, wrap(ctx, part.trim(), maxW), 2, maxW).forEach(function (line) {
                     details.push({ text: line, weight: d.weight, soft: d.soft });
@@ -242,7 +268,7 @@
 
         function measure(size, count, bottom) {
             ctx.font = "700 " + size + "px " + HEADING;
-            var lines = wrap(ctx, data.title, maxW);
+            var lines = titleLines(ctx, data.title, maxW);
             var lineH = Math.round(size * 1.05);
             var y = label ? top + labelGap : top - labelSize;
             y += Math.min(lines.length, 3) * lineH;

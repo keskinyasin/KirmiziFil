@@ -400,8 +400,8 @@ public class ShareKitService : IShareKitService
 
         kit.ImageLabel = kit.Label;
         kit.ImageTitle = kit.Title;
-        // " | " görselde satır başı: gün(ler) bir satırda, saat altında
-        kit.ImageDateLine = kit.DateLine is null ? null : kit.TimeLine is null ? kit.DateLine : $"{kit.DateLine} | {kit.TimeLine}";
+        // Görselde gün(ler) bir satırda, saat altında
+        kit.ImageDateLine = kit.DateLine is null ? null : kit.TimeLine is null ? kit.DateLine : $"{kit.DateLine}\n{kit.TimeLine}";
         kit.ImageLocation = kit.Location;
         kit.ImageExtras = string.Join(" · ", new[] { kit.PriceText, kit.SpotsText }.Where(s => !string.IsNullOrEmpty(s)));
         kit.ImageSummary = kit.Summary;
