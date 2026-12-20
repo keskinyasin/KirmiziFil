@@ -110,7 +110,8 @@
 
             <div class="form__group">
                 <label asp-for="Form.Title" class="form__label"></label>
-                <input asp-for="Form.Title" class="form__input admin-editor__title" placeholder="Yazının başlığı" />
+                <textarea asp-for="Form.Title" class="form__input admin-editor__title admin-editor__title--lines" rows="2" placeholder="Yazının başlığı"></textarea>
+                <span class="admin-hint">Başlığı sitede ve paylaşım görselinde iki satıra bölmek istersen, bölmek istediğin yerde Enter'a bas.</span>
                 <span asp-validation-for="Form.Title" class="form__error"></span>
             </div>
 

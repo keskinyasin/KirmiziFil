@@ -10,6 +10,9 @@ public interface ISiteContentService
     /// </summary>
     Task<SiteTextsDto> GetTextsAsync();
 
+    /// <summary>Bir metnin Türkçesi ve İngilizcesi (dil seçiminden bağımsız; İngilizcesi yoksa Türkçesi).</summary>
+    Task<(string Turkish, string English)> GetBothAsync(string key);
+
     /// <summary>Admin paneli için tüm düzenlenebilir metinler, tanım sırasıyla. english: İngilizce değerler.</summary>
     Task<IReadOnlyList<SiteContentItemDto>> GetItemsAsync(bool english = false);
 

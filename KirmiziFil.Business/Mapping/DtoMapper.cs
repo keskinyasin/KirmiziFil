@@ -13,6 +13,7 @@ public static class DtoMapper
         {
             Id = entity.Id,
             Title = ContentLang.Pick(entity.Title, entity.TitleEn),
+            DisplayTitle = ContentLang.Pick(entity.DisplayTitle ?? entity.Title, entity.TitleEn),
             Slug = entity.Slug,
             Category = entity.Category,
             Summary = ContentLang.Pick(entity.Summary, entity.SummaryEn),
@@ -41,6 +42,7 @@ public static class DtoMapper
         {
             Id = entity.Id,
             Title = ContentLang.Pick(entity.Title, entity.TitleEn),
+            DisplayTitle = ContentLang.Pick(entity.DisplayTitle ?? entity.Title, entity.TitleEn),
             Slug = entity.Slug,
             Summary = ContentLang.Pick(entity.Summary, entity.SummaryEn),
             Description = ContentLang.Pick(entity.Description, entity.DescriptionEn),
@@ -86,6 +88,7 @@ public static class DtoMapper
     {
         dto.Id = entity.Id;
         dto.Title = ContentLang.Pick(entity.Title, entity.TitleEn);
+        dto.DisplayTitle = ContentLang.Pick(entity.DisplayTitle ?? entity.Title, entity.TitleEn);
         dto.Slug = entity.Slug;
         dto.Summary = ContentLang.Pick(entity.Summary, entity.SummaryEn);
         dto.IsTurkishOnly = ContentLang.IsMissing(entity.TitleEn);

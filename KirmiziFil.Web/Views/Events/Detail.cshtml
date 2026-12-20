@@ -27,7 +27,7 @@
         <div class="listing-detail__top @(e.Cover is not null ? "listing-detail__top--media" : "")">
 
             <header class="listing-detail__header">
-                <h1 class="listing-detail__title" lang="@(e.IsTurkishOnly ? "tr" : null)">@e.Title</h1>
+                <h1 class="listing-detail__title title-lines" lang="@(e.IsTurkishOnly ? "tr" : null)">@e.DisplayTitle</h1>
                 @if (e.IsTurkishOnly)
                 {
                     <partial name="_TurkishOnlyNote" />
@@ -86,11 +86,15 @@
                         </dd>
                     </div>
 
-                    @if (!string.IsNullOrEmpty(e.Location))
+                    @{
+                        // Yer boşsa varsayılan yer (Sayfa Metinleri → Etkinlik Yeri)
+                        var place = string.IsNullOrWhiteSpace(e.Location) ? (await SiteContent.GetTextsAsync())["activity.location"] : e.Location;
+                    }
+                    @if (!string.IsNullOrWhiteSpace(place))
                     {
                         <div class="listing-info__row">
                             <dt>@L["Yer"]</dt>
-                            <dd>@e.Location</dd>
+                            <dd class="title-lines">@place</dd>
                         </div>
                     }
 

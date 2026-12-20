@@ -25,6 +25,9 @@ public interface ITranslationService
 
     /// <param name="html">Metin HTML ise (blog içeriği) etiketler korunur.</param>
     Task<TranslationResult> ToEnglishAsync(IReadOnlyList<string> texts, bool html, CancellationToken cancellationToken = default);
+
+    /// <summary>İngilizce değiştirilince Türkçesi de güncellensin diye: İngilizceden Türkçeye.</summary>
+    Task<TranslationResult> ToTurkishAsync(IReadOnlyList<string> texts, bool html, CancellationToken cancellationToken = default);
 }
 
 public class DeepLTranslationService : ITranslationService
@@ -45,7 +48,14 @@ public class DeepLTranslationService : ITranslationService
 
     public bool IsConfigured => !string.IsNullOrWhiteSpace(_options.ApiKey);
 
-    public async Task<TranslationResult> ToEnglishAsync(IReadOnlyList<string> texts, bool html, CancellationToken cancellationToken = default)
+    public Task<TranslationResult> ToEnglishAsync(IReadOnlyList<string> texts, bool html, CancellationToken cancellationToken = default) =>
+        TranslateAsync(texts, html, "TR", "EN-GB", cancellationToken);
+
+    public Task<TranslationResult> ToTurkishAsync(IReadOnlyList<string> texts, bool html, CancellationToken cancellationToken = default) =>
+        TranslateAsync(texts, html, "EN", "TR", cancellationToken);
+
+    private async Task<TranslationResult> TranslateAsync(IReadOnlyList<string> texts, bool html, string source, string target,
+        CancellationToken cancellationToken)
     {
         if (!IsConfigured)
         {
@@ -62,22 +72,33 @@ public class DeepLTranslationService : ITranslationService
             return TranslationResult.Fail("Metin çok uzun; bölüm bölüm çevir.");
         }
 
-        // Düz metinde paragraflar (boş satırlar) korunsun diye paragraf paragraf çevrilir
+        // Düz metinde satırlar ve paragraflar korunsun diye satır satır çevrilir (boş satırlar gönderilmez: -1)
         var parts = new List<string>();
         var shape = new List<List<int>>();
 
         foreach (var text in texts)
         {
             var indexes = new List<int>();
-            var pieces = html ? new[] { text ?? "" } : (text ?? "").Replace("\r\n", "\n").Split("\n\n");
+            var pieces = html ? new[] { text ?? "" } : (text ?? "").Replace("\r\n", "\n").Split('\n');
 
             foreach (var piece in pieces)
             {
+                if (!html && piece.Trim().Length == 0)
+                {
+                    indexes.Add(-1);
+                    continue;
+                }
+
                 indexes.Add(parts.Count);
                 parts.Add(ProtectedNames.Protect(piece, html));
             }
 
             shape.Add(indexes);
+        }
+
+        if (parts.Count == 0)
+        {
+            return new TranslationResult(true, texts.Select(t => t ?? "").ToList(), null);
         }
 
         var key = _options.ApiKey!.Trim();
@@ -88,8 +109,8 @@ public class DeepLTranslationService : ITranslationService
             Content = JsonContent.Create(new DeepLRequest
             {
                 Text = parts,
-                SourceLang = "TR",
-                TargetLang = "EN-GB",
+                SourceLang = source,
+                TargetLang = target,
                 // Çevrilmeyecek adlar <x> ile işaretli (ProtectedNames); düz metin de XML olarak gider
                 TagHandling = html ? "html" : "xml",
                 IgnoreTags = new List<string> { ProtectedNames.Tag },
@@ -124,7 +145,9 @@ public class DeepLTranslationService : ITranslationService
             }
 
             var restored = translated.Select(t => ProtectedNames.Restore(t, html)).ToList();
-            var result = shape.Select(indexes => string.Join("\n\n", indexes.Select(i => restored[i]))).ToList();
+            var result = shape.Select(indexes => html
+                ? string.Join("", indexes.Select(i => restored[i]))
+                : string.Join("\n", indexes.Select(i => i < 0 ? "" : restored[i]))).ToList();
             return new TranslationResult(true, result, null);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)

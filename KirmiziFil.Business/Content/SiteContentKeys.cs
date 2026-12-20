@@ -10,6 +10,9 @@
 /// </summary>
 public static class SiteContentKeys
 {
+    /// <summary>Atölye, kurs ve etkinliklerin varsayılan yeri ("Ad - Adres"); yeni kayıtlarda kendiliğinden yazılır.</summary>
+    public const string DefaultLocation = "activity.location";
+
     public static readonly IReadOnlyList<SiteContentDefinition> All = new SiteContentDefinition[]
     {
         // ---- Ana Sayfa
@@ -296,6 +299,10 @@ public static class SiteContentKeys
             "Ne bağışlamak istediğini kısaca anlat; istersen bir fotoğraf ekle. Seninle telefon ya da e-posta ile iletişime geçeceğiz.", Multiline: true),
 
         // ---- Dilek ve Öneriler
+        // ---- Etkinlik yeri
+        new(DefaultLocation, "Etkinlik Yeri", "Varsayılan yer (yeni atölye, kurs ve etkinliklerde kendiliğinden yazılır): ilk satırda yerin adı, alt satırda adres",
+            "Kırmızı Fil Atölye\nKavaklıdere Mah. Bardacık Sok. No:14/B", Multiline: true),
+
         // ---- Blog'a yazı gönder (/blog/yaz)
         new("blog.write.title", "Blog'a Yazı Gönder", "Sayfa başlığı",
             "Sen de yaz."),

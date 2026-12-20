@@ -46,6 +46,11 @@ public class EventsController : AdminControllerBase
         var start = day.AddHours(19);
         var form = new EventFormModel { StartDate = start, EndDate = start.AddHours(2) };
 
+        // Her şey Kırmızı Fil'de: yer kendiliğinden yazılır, başka yerdeyse değiştirilir
+        var (location, locationEn) = await DefaultLocationAsync();
+        form.Location = location;
+        form.English.Location = locationEn;
+
         return View("Edit", await BuildNewViewModelAsync(form));
     }
 

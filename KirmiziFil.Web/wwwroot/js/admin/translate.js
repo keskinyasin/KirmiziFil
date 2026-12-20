@@ -2,9 +2,9 @@
    Formlardaki "Türkçeden çevir" düğmesi ([data-translate]).
    Eşleşmeler: İngilizce alanda data-translate-from="#TürkçeAlanınId"; ders satırlarında [data-session-topic] → [data-session-topic-en].
    HTML içerik (blog): alanda data-translate-html. Dolu İngilizce alanların üzerine yazmadan önce sorar.
-   Otomatik: bir Türkçe alan değişince (alandan çıkınca) İngilizce karşılığı yeniden çevrilir; kayıtlı İngilizce de
-   güncellenir. Tek istisna: bu sayfada İngilizce kutuya elle yazıldıysa (data-manual) o alana dokunulmaz.
-   Blog içeriği (Quill): Türkçe içerik düzenlendikten birkaç saniye sonra İngilizce içerik de güncellenir.
+   Senkron: bir Türkçe alan değişince (alandan çıkınca) İngilizcesi, İngilizce alan değişince Türkçesi yeniden çevrilir.
+   Blog içeriği (Quill): biri düzenlendikten birkaç saniye sonra diğeri de güncellenir.
+   Kaydederken sunucu da eşitler (Translation/EnglishSync).
 */
 (function () {
     "use strict";
@@ -32,6 +32,9 @@
         }
         if (el.isContentEditable) {
             el.innerHTML = text;
+        } else if (el instanceof HTMLInputElement) {
+            // Tek satırlık kutu: satır başları boşluk olsun (yoksa kelimeler bitişir)
+            el.value = String(text).replace(/\s*\r?\n\s*/g, " ");
         } else {
             el.value = text;
         }
@@ -148,57 +151,102 @@
         return form.querySelector("[data-translate-status]") || { textContent: "" };
     }
 
-    document.addEventListener("change", function (e) {
-        var source = e.target;
+    // Türkçe → İngilizce ya da İngilizce → Türkçe: karşı alan
+    function counterpart(field, form) {
+        var row = field.closest("[data-session-row]");
 
-        if (!(source instanceof HTMLInputElement || source instanceof HTMLTextAreaElement) || source.hasAttribute("data-translate-from")) {
+        if (row && field.matches("[data-session-topic]")) {
+            return { other: row.querySelector("[data-session-topic-en]"), to: "en" };
+        }
+
+        if (row && field.matches("[data-session-topic-en]")) {
+            return { other: row.querySelector("[data-session-topic]"), to: "tr" };
+        }
+
+        if (field.hasAttribute("data-translate-from")) {
+            if (field.hasAttribute("data-translate-html")) return null;
+            return { other: form.querySelector(field.getAttribute("data-translate-from")), to: "tr" };
+        }
+
+        var target = targetFor(field, form);
+        return target ? { other: target, to: "en" } : null;
+    }
+
+    function sendTo(form, texts, to) {
+        if (to === "en") return send(form, texts, false);
+
+        return fetch("/admin/ceviri", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "RequestVerificationToken": token(form) },
+            body: JSON.stringify({ texts: texts, html: false, to: "tr" })
+        }).then(function (r) {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.json();
+        }).then(function (data) {
+            if (data.error) throw new Error(data.error);
+            return data.texts || [];
+        });
+    }
+
+    // Senkron: Türkçe değişince İngilizcesi, İngilizce değişince Türkçesi kendiliğinden güncellenir.
+    // Kaydederken sunucu da aynısını yapar (çeviri yetişmeden kaydedilse bile).
+    document.addEventListener("change", function (e) {
+        var field = e.target;
+
+        // Yalnız kullanıcının değişikliği (çevirinin yazdığı değer yeniden çevrilmez: döngü olmasın)
+        if (!e.isTrusted || !(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) {
             return;
         }
 
-        var form = source.closest("form");
+        var form = field.closest("form");
 
         // Yalnızca English bölümü olan formlarda
         if (!form || !form.querySelector("[data-translate]")) {
             return;
         }
 
-        var target = targetFor(source, form);
+        var pair = counterpart(field, form);
 
-        if (!target || isEmpty(source)) {
+        if (!pair || !pair.other || isEmpty(field)) {
             return;
         }
 
-        var text = read(source);
+        var text = read(field);
 
-        // Bu sayfada elle yazılmış İngilizce: dokunma. Aynı metin zaten çevrildiyse: tekrar gönderme.
-        if (target.hasAttribute("data-manual") || target.getAttribute("data-auto-from") === text) {
+        // Aynı metin zaten çevrildiyse tekrar gönderme
+        if (field.getAttribute("data-synced") === text) {
             return;
         }
 
         var status = statusOf(form);
 
-        send(form, [text], false).then(function (texts) {
-            // Bu arada Türkçe yine değiştiyse ya da İngilizce elle yazıldıysa bırak
-            if (texts[0] === undefined || target.hasAttribute("data-manual") || read(source) !== text) {
+        sendTo(form, [text], pair.to).then(function (texts) {
+            // Bu arada metin yine değiştiyse bırak (yeni değişiklik kendi çevirisini yapar)
+            if (texts[0] === undefined || read(field) !== text) {
                 return;
             }
 
-            write(target, texts[0]);
-            target.setAttribute("data-auto-from", text);
-            status.textContent = "✓ İngilizcesi otomatik çevrildi.";
+            write(pair.other, texts[0]);
+            field.setAttribute("data-synced", text);
+            pair.other.setAttribute("data-synced", read(pair.other));
+            status.textContent = pair.to === "en" ? "✓ İngilizcesi otomatik güncellendi." : "✓ Türkçesi otomatik güncellendi.";
         }).catch(function () {
             // Çeviri servisi yoksa ya da hata verdiyse sessizce geç; "Türkçeden çevir" düğmesi hatayı gösterir
         });
     });
 
-    // İngilizce kutuya elle yazılınca (bu sayfada) artık otomatik güncellenmez
-    document.addEventListener("input", function (e) {
-        var el = e.target;
+    // ---------- Listeden seçilen alanlar (örn. seviye): İngilizcesi seçime göre gösterilir ----------
 
-        if (e.isTrusted && el instanceof Element && (el.hasAttribute("data-translate-from") || el.hasAttribute("data-session-topic-en"))) {
-            el.setAttribute("data-manual", "");
-            el.removeAttribute("data-auto-from");
-        }
+    document.querySelectorAll("[data-en-choice]").forEach(function (box) {
+        var select = document.querySelector(box.getAttribute("data-en-choice"));
+        var map = {};
+        try { map = JSON.parse(box.getAttribute("data-en-map") || "{}"); } catch (e) { /* boş kalır */ }
+
+        if (!select) return;
+
+        function sync() { box.value = map[select.value] || ""; }
+        select.addEventListener("change", sync);
+        sync();
     });
 
     // ---------- Blog içeriği (Quill): Türkçe içerik değişince İngilizce içerik de güncellenir ----------
@@ -217,47 +265,55 @@
 
         target.setAttribute("data-rich-ready", "");
 
-        var timer = null;
         var writing = false;
-        var manual = false;
-        var lastSent = null;
 
-        targetQuill.on("text-change", function (delta, old, origin) {
-            if (origin === "user" && !writing) {
-                manual = true;
-            }
-        });
+        // Türkçe içerik değişince İngilizcesi, İngilizce değişince Türkçesi (birkaç saniye sonra)
+        function link(fromEl, fromQuill, toEl, to) {
+            var timer = null;
+            var lastSent = null;
 
-        sourceQuill.on("text-change", function (delta, old, origin) {
-            if (origin !== "user" || manual) {
-                return;
-            }
-
-            clearTimeout(timer);
-            timer = setTimeout(function () {
-                var html = read(source);
-
-                if (manual || html === lastSent || isEmpty(source)) {
+            fromQuill.on("text-change", function (delta, old, origin) {
+                if (origin !== "user" || writing) {
                     return;
                 }
 
-                lastSent = html;
-                send(form, [html], true).then(function (texts) {
-                    if (texts[0] === undefined || manual || read(source) !== html) {
+                clearTimeout(timer);
+                timer = setTimeout(function () {
+                    var html = read(fromEl);
+
+                    if (html === lastSent || isEmpty(fromEl)) {
                         return;
                     }
 
-                    writing = true;
-                    try {
-                        write(target, texts[0]);
-                    } finally {
-                        writing = false;
-                    }
-                    statusOf(form).textContent = "✓ İngilizce içerik otomatik güncellendi.";
-                }).catch(function () { lastSent = null; });
-            }, RICH_DELAY);
-        });
+                    lastSent = html;
+                    fetch("/admin/ceviri", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json", "RequestVerificationToken": token(form) },
+                        body: JSON.stringify({ texts: [html], html: true, to: to })
+                    }).then(function (r) {
+                        if (!r.ok) throw new Error("HTTP " + r.status);
+                        return r.json();
+                    }).then(function (data) {
+                        var texts = data.texts || [];
 
+                        if (data.error || texts[0] === undefined || read(fromEl) !== html) {
+                            return;
+                        }
+
+                        writing = true;
+                        try {
+                            write(toEl, texts[0]);
+                        } finally {
+                            writing = false;
+                        }
+                        statusOf(form).textContent = to === "en" ? "✓ İngilizce içerik otomatik güncellendi." : "✓ Türkçe içerik otomatik güncellendi.";
+                    }).catch(function () { lastSent = null; });
+                }, RICH_DELAY);
+            });
+        }
+
+        link(source, sourceQuill, target, "en");
+        link(target, targetQuill, source, "tr");
         return true;
     }
 

@@ -169,7 +169,7 @@
     // alt satıra geçilir; böylesi 3 satırı aşarsa normal kırılır.
     var LINE_BREAK = /\s*(?:\r?\n|\|)\s*/;
 
-    function titleLines(ctx, title, maxWidth) {
+    function splitTitle(ctx, title, maxWidth) {
         var text = String(title || "").trim();
 
         if (LINE_BREAK.test(text)) {
@@ -268,7 +268,7 @@
 
         function measure(size, count, bottom) {
             ctx.font = "700 " + size + "px " + HEADING;
-            var lines = titleLines(ctx, data.title, maxW);
+            var lines = splitTitle(ctx, data.title, maxW);
             var lineH = Math.round(size * 1.05);
             var y = label ? top + labelGap : top - labelSize;
             y += Math.min(lines.length, 3) * lineH;
@@ -424,7 +424,10 @@
         // Hikâyenin alt kısmı: bağlantı ipucu, ad ve alan adı (yer varsa)
         if (L.level.hint) {
             ctx.font = "600 36px " + BODY;
-            var hint = data.fileName.indexOf("blog") === 0 ? "Yazının tamamı → bağlantıya dokun" : "Detaylar ve kayıt → bağlantıya dokun";
+            var blog = data.fileName.indexOf("blog") === 0;
+            var hint = data.english
+                ? (blog ? "Read the full post → tap the link" : "Details & sign-up → tap the link")
+                : (blog ? "Yazının tamamı → bağlantıya dokun" : "Detaylar ve kayıt → bağlantıya dokun");
             var hw = ctx.measureText(hint).width + 64;
             var hx = center ? (W - hw) / 2 : L.pad;
             var hy = H - 200;

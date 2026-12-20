@@ -37,7 +37,7 @@
 
                         <div class="listing-card__header">
                             <h3 class="listing-card__title" lang="@(item.IsTurkishOnly ? "tr" : null)">
-                                <a href="@item.Url">@item.Title</a>
+                                <a href="@item.Url" class="title-lines">@item.DisplayTitle</a>
                             </h3>
                             @if (item.IsTurkishOnly)
                             {

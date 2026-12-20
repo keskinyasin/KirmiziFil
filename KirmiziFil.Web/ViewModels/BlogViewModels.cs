@@ -60,6 +60,9 @@ public class BlogArticle
     private static CultureInfo Turkish => KirmiziFil.Web.Localization.SiteCulture.Dates;
 
     public string Title { get; set; } = "";
+
+    /// <summary>Başlık satırlarıyla (panelde Enter ile bölündüyse); görünümde "title-lines" sınıfıyla alt satıra geçer.</summary>
+    public string DisplayTitle { get; set; } = "";
     public string Summary { get; set; } = "";
     public string Category { get; set; } = "";
     public string CategoryUrl { get; set; } = "/blog";
@@ -84,6 +87,7 @@ public class BlogArticle
         return new BlogArticle
         {
             Title = dto.Title,
+            DisplayTitle = dto.DisplayTitle,
             Summary = dto.Summary,
             Category = dto.Category,
             CategoryUrl = "/blog?kategori=" + Uri.EscapeDataString(dto.Category),

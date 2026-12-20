@@ -4,6 +4,9 @@ public class Workshop : BaseEntity, IReviewable, IHasCoverImage, IActivity
 {
     public string Title { get; set; } = "";
 
+    /// <summary>Başlığın satırlı hali (panelde Enter ile bölündüyse, örn. "…:\n4 Haftalık…"); yoksa null. Title tek satırdır.</summary>
+    public string? DisplayTitle { get; set; }
+
     public string Slug { get; set; } = "";
 
     public string Summary { get; set; } = "";

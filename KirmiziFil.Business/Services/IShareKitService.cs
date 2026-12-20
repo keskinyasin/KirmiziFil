@@ -10,7 +10,8 @@ namespace KirmiziFil.Business.Services;
 public interface IShareKitService
 {
     /// <param name="baseUrl">Sitenin adresi, örn. https://kirmizifil.com</param>
-    Task<ShareKitDto?> GetAsync(ShareTarget target, int id, string baseUrl);
+    /// <param name="english">İngilizce yazılar (otomatik; kaydedilmez, görünüm Türkçe taslaktan).</param>
+    Task<ShareKitDto?> GetAsync(ShareTarget target, int id, string baseUrl, bool english = false);
 
     /// <summary>
     /// Kaydet / onaya gönder / onayla / düzeltme iste / otomatiğe dön.

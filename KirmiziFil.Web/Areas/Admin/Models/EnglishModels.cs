@@ -9,6 +9,12 @@ public sealed record EnglishField(string Name, string Label, string SourceId, st
     public string Id => Name.Replace('.', '_').Replace('[', '_').Replace(']', '_');
 }
 
+/// <summary>
+/// Listeden seçilen bir alanın İngilizcesi (yalnızca gösterilir): SelectId Türkçe listenin id'si,
+/// Map seçenek değeri → İngilizce ad (örn. "Beginner" → "Beginner").
+/// </summary>
+public sealed record EnglishChoice(string Label, string SelectId, IReadOnlyDictionary<string, string> Map, string? Current, string Hint);
+
 /// <summary>Formun "English" bölümü (_EnglishFields): alanlar ve "Türkçeden çevir" düğmesi.</summary>
 public sealed class EnglishFieldsViewModel
 {
@@ -19,6 +25,11 @@ public sealed class EnglishFieldsViewModel
 
     /// <summary>Bölümün altındaki ek açıklama (örn. ders konularının İngilizcesi programda).</summary>
     public string? Note { get; init; }
+
+    /// <summary>
+    /// Listeden seçilen alanların İngilizcesi (örn. seviye): elle yazılmaz, Türkçe seçime göre kendiliğinden gösterilir.
+    /// </summary>
+    public List<EnglishChoice> Choices { get; init; } = new();
 
     /// <summary>Blog: İngilizce içerik editörü (Quill, #editor-en). Değer temizlenmiş HTML; null ise editör yok.</summary>
     public string? RichContentHtml { get; init; }

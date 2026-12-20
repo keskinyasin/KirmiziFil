@@ -976,6 +976,14 @@
     font-weight: $font-bold;
 }
 
+// Başlık kutusu (Enter ile satır başı): iki satır yüksekliğinde, gerekirse büyür
+.admin .admin-editor__title--lines {
+    min-height: calc(2 * 1.3em + 1.25rem);
+    line-height: 1.3;
+    resize: vertical;
+    field-sizing: content;
+}
+
 .admin-editor__box {
     border: 1px solid $neutral-300;
     border-radius: $radius-xs;

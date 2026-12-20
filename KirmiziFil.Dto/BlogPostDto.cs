@@ -4,6 +4,15 @@ public class BlogPostDto
 {
     public int Id { get; set; }
     public string Title { get; set; } = "";
+
+    /// <summary>Başlık satırlarıyla (sitede alt satıra geçilir); satır başı yoksa Title.</summary>
+    public string DisplayTitle
+    {
+        get => string.IsNullOrEmpty(_displayTitle) ? Title : _displayTitle;
+        set => _displayTitle = value;
+    }
+
+    private string? _displayTitle;
     public string Slug { get; set; } = "";
     public string Summary { get; set; } = "";
     public string Category { get; set; } = "";

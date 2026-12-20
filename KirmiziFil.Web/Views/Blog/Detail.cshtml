@@ -18,7 +18,7 @@
 
             <a href="@p.CategoryUrl" class="article__category">@p.Category</a>
 
-            <h1 class="article__title" lang="@(p.IsTurkishOnly ? "tr" : null)">@p.Title</h1>
+            <h1 class="article__title title-lines" lang="@(p.IsTurkishOnly ? "tr" : null)">@p.DisplayTitle</h1>
             @if (p.IsTurkishOnly)
             {
                 <partial name="_TurkishOnlyNote" />

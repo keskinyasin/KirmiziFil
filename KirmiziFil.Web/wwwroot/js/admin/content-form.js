@@ -509,4 +509,36 @@
             event.returnValue = "";
         }
     });
+    // Sayı kutuları (ücret, kontenjan, taksit…): içindeki "0" yazmaya başlayınca kaybolsun (03900 olmasın)
+    document.addEventListener("focusin", function (event) {
+        var input = event.target;
+
+        if (input instanceof HTMLInputElement && input.type === "number" && input.value === "0" && !input.readOnly) {
+            // type=number'da select() her tarayıcıda çalışmıyor: kutuyu boşalt, çıkarken boş kalırsa 0'a dön
+            input.value = "";
+            input.setAttribute("data-was-zero", "");
+        }
+    });
+
+    document.addEventListener("focusout", function (event) {
+        var input = event.target;
+
+        if (input instanceof HTMLInputElement && input.hasAttribute("data-was-zero")) {
+            input.removeAttribute("data-was-zero");
+
+            if (input.value === "") {
+                input.value = "0";
+            }
+        }
+    });
+
+    // Başta kalan sıfırları at ("03900" → "3900")
+    document.addEventListener("input", function (event) {
+        var input = event.target;
+
+        if (input instanceof HTMLInputElement && input.type === "number" && /^0\d/.test(input.value)) {
+            input.value = String(Number(input.value));
+        }
+    });
+
 })();

@@ -1,5 +1,6 @@
 ﻿using KirmiziFil.Business.Content;
 using KirmiziFil.Business.Notifications;
+using KirmiziFil.Business.Translation;
 using KirmiziFil.DataAccess.Repositories;
 using KirmiziFil.Dto;
 using KirmiziFil.Entities;
@@ -12,9 +13,14 @@ public class EventAdminService : IEventAdminService
     private readonly INotificationService _notifications;
     private readonly IReviewNotifier _reviews;
     private readonly IPaymentService _payments;
+    private readonly ITranslationService _translation;
+    private readonly ISiteContentService _siteContent;
 
-    public EventAdminService(IEventRepository repository, INotificationService notifications, IReviewNotifier reviews, IPaymentService payments)
+    public EventAdminService(IEventRepository repository, INotificationService notifications, IReviewNotifier reviews,
+        IPaymentService payments, ITranslationService translation, ISiteContentService siteContent)
     {
+        _translation = translation;
+        _siteContent = siteContent;
         _repository = repository;
         _notifications = notifications;
         _reviews = reviews;
@@ -72,7 +78,7 @@ public class EventAdminService : IEventAdminService
             Waitlisted = c.Waitlisted,
             Item = new EventEditDto
             {
-                Title = e.Title,
+                Title = e.DisplayTitle ?? e.Title,
                 Slug = e.Slug,
                 Category = e.Category,
                 Summary = e.Summary,
@@ -286,6 +292,10 @@ public class EventAdminService : IEventAdminService
             return ruleError;
         }
 
+        // Başlıkta Enter ile satır başı: Title tek satır, satırlı hali DisplayTitle
+        var displayTitle = TitleText.Display(dto.Title);
+        dto.Title = TitleText.SingleLine(dto.Title);
+
         var (slug, slugError) = await ReviewWorkflow.ResolveSlugAsync(
             dto.Slug, dto.Title, candidate => _repository.SlugExistsAsync(candidate, id));
 
@@ -294,7 +304,27 @@ public class EventAdminService : IEventAdminService
             return slugError;
         }
 
+        // İngilizceyi Türkçeyle eşitle (Türkçe değiştiyse ve İngilizceye elle dokunulmadıysa ya da İngilizce boşsa)
+        var en = dto.English ??= new EnglishTextDto();
+        await new EnglishSync()
+            .Add(e.Title, dto.Title, e.TitleEn, en.Title, v => en.Title = v, v => { dto.Title = TitleText.SingleLine(v); displayTitle = null; })
+            .Add(e.Summary, dto.Summary, e.SummaryEn, en.Summary, v => en.Summary = v, v => dto.Summary = v)
+            .Add(e.Description, dto.Description, e.DescriptionEn, en.Description, v => en.Description = v, v => dto.Description = v)
+            .Add(e.Location, dto.Location, e.LocationEn, en.Location, v => en.Location = v, v => dto.Location = v)
+            .ApplyAsync(_translation);
+
+        // Yer Kırmızı Fil'in kendi adresiyse İngilizcesi her zaman Sayfa Metinleri → Etkinlik Yeri'nin İngilizcesi
+        var (defaultLocation, defaultLocationEn) = await _siteContent.GetBothAsync(SiteContentKeys.DefaultLocation);
+
+        if (SameText(dto.Location, defaultLocation))
+        {
+            // Kırmızı Fil'in adresi: Türkçe ve İngilizce her zaman Sayfa Metinleri'ndeki gibi (ad bir satırda, adres altında)
+            dto.Location = defaultLocation;
+            en.Location = defaultLocationEn;
+        }
+
         e.Title = dto.Title.Trim();
+        e.DisplayTitle = displayTitle;
         e.Slug = slug!;
         e.Category = dto.Category.Trim();
         e.Summary = dto.Summary.Trim();
@@ -310,7 +340,6 @@ public class EventAdminService : IEventAdminService
         e.DepositAmount = dto.Participation == ParticipationType.Registration && dto.DepositAmount > 0 ? MoneyFormat.Whole(dto.DepositAmount) : null;
 
         // İngilizce metinler (boşsa sitede Türkçesi görünür)
-        var en = dto.English ?? new EnglishTextDto();
         e.TitleEn = Clip(en.Title, 150);
         e.SummaryEn = Clip(en.Summary, 300);
         e.DescriptionEn = Clean(en.Description);
@@ -330,6 +359,14 @@ public class EventAdminService : IEventAdminService
 
         return null;
     }
+
+    /// <summary>Aynı yer mi? "Ad - Adres" ile "Ad↵Adres" aynı sayılır; boşluk ve büyük/küçük harf farkı önemsiz.</summary>
+    private static bool SameText(string? a, string? b) =>
+        string.Equals(PlaceKey(a), PlaceKey(b), StringComparison.OrdinalIgnoreCase);
+
+    private static string PlaceKey(string? value) =>
+        string.Join(" ", System.Text.RegularExpressions.Regex.Replace(value ?? "", @"\s*(?:[-–—]|\r?\n)\s*", " | ")
+            .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
     private static string? ValidateMinimum(int? minimum, int? hours, int? capacity)
     {
