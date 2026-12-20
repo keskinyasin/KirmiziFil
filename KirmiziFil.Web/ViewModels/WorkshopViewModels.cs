@@ -79,6 +79,12 @@ public class WorkshopInfo
 
     public string DateText { get; set; } = "";
 
+    /// <summary>Gün(ler) tek satırda, örn. "9 / 16 / 23 / 30 Ocak Cumartesi" (paylaşım görseliyle aynı).</summary>
+    public string DaysText { get; set; } = "";
+
+    /// <summary>Örn. "Saat: 12.00–15.00".</summary>
+    public string TimeText { get; set; } = "";
+
     /// <summary>İlk oturumun başlangıcı (ay gruplaması için).</summary>
     public DateTime? FirstStart { get; set; }
     public string? SessionCountText { get; set; }
@@ -137,7 +143,7 @@ public class WorkshopInfo
             Slug = entity.Slug,
             Url = ActivityKinds.PublicPath(entity.Kind, entity.Slug),
             IsCourse = isCourse,
-            LevelText = isCourse ? T(KirmiziFil.Entities.CourseLevels.Name(entity.Level ?? KirmiziFil.Entities.CourseLevel.AllLevels)) : null,
+            LevelText = isCourse ? ActivityDates.Level(entity.Level, KirmiziFil.Web.Localization.SiteCulture.IsEnglish) : null,
             AgeGroup = entity.AgeGroup,
             Prerequisites = entity.Prerequisites,
             InstallmentText = ActivityKinds.InstallmentText(entity.Price, entity.InstallmentCount, KirmiziFil.Web.Localization.SiteCulture.IsEnglish),
@@ -153,6 +159,8 @@ public class WorkshopInfo
             Price = entity.Price,
             DepositAmount = entity.DepositAmount > 0 ? entity.DepositAmount : null,
             DateText = first is null ? T("Tarih yakında") : FormatSession(first),
+            DaysText = first is null ? T("Tarih yakında") : ActivityDates.Days(sessions.Select(s => s.StartDate).ToList(), KirmiziFil.Web.Localization.SiteCulture.IsEnglish),
+            TimeText = first is null ? "" : ActivityDates.Times(sessions.Select(s => (s.StartDate, (DateTime?)s.EndDate)).ToList(), KirmiziFil.Web.Localization.SiteCulture.IsEnglish),
             FirstStart = first?.StartDate,
             SessionCountText = sessions.Count > 1 ? F(isCourse ? "{0} ders" : "{0} oturum", sessions.Count) : null,
             Sessions = sessions.Select(FormatSession).ToList(),

@@ -50,7 +50,8 @@
                             <p class="listing-card__summary">@item.Summary</p>
 
                             <ul class="listing-card__meta">
-                                <li>@item.DateText</li>
+                                <li>@item.DaysText</li>
+                                <li>@item.TimeText</li>
                                 @if (!string.IsNullOrEmpty(item.Location))
                                 {
                                     <li class="listing-card__sessions title-lines">@item.Location</li>

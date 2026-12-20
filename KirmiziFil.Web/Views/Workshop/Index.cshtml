@@ -62,12 +62,16 @@
 
                             <ul class="listing-card__meta">
                                 <li>
-                                    @item.DateText
+                                    @item.DaysText
                                     @if (item.SessionCountText is not null)
                                     {
                                         <span class="listing-card__sessions">· @item.SessionCountText</span>
                                     }
                                 </li>
+                                @if (!string.IsNullOrEmpty(item.TimeText))
+                                {
+                                    <li>@item.TimeText</li>
+                                }
                                 <li class="listing-card__meta-row">
                                     <span class="listing-card__price">
                                         @item.PriceText

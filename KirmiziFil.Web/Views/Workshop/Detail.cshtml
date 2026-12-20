@@ -100,6 +100,17 @@
                 <dl class="listing-info">
 
                     <div class="listing-info__row">
+                        <dt>@L[w.Sessions.Count > 1 ? "Tarihler" : "Tarih"]</dt>
+                        <dd>
+                            @w.DaysText
+                            @if (!string.IsNullOrEmpty(w.TimeText))
+                            {
+                                <small class="listing-info__sub">@w.TimeText</small>
+                            }
+                        </dd>
+                    </div>
+
+                    <div class="listing-info__row">
                         <dt>@L["Ücret"]</dt>
                         <dd>
                             @w.PriceText
