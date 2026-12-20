@@ -3,6 +3,7 @@ using KirmiziFil.Dto;
 using KirmiziFil.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace KirmiziFil.Web.Areas.Admin.Controllers;
 
@@ -39,6 +40,11 @@ public abstract class AdminControllerBase : Controller
         ContentSaveAction.RequestChanges => "Düzeltme isteği editöre iletildi.",
         _ => "Taslak kaydedildi."
     };
+
+    /// <summary>Yeni atölye, kurs ve etkinlikte kendiliğinden yazılan yer (Sayfa Metinleri → Etkinlik Yeri): Türkçe ve İngilizce.</summary>
+    protected Task<(string Turkish, string English)> DefaultLocationAsync() =>
+        HttpContext.RequestServices.GetRequiredService<KirmiziFil.Business.Services.ISiteContentService>()
+            .GetBothAsync(KirmiziFil.Business.Content.SiteContentKeys.DefaultLocation);
 
     /// <summary>Yönlendirmeden sonra sayfanın üstünde gösterilecek mesaj.</summary>
     protected void Flash(string message, bool isError = false)

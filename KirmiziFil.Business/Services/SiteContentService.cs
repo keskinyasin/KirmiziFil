@@ -52,6 +52,13 @@ public class SiteContentService : ISiteContentService
         return new SiteTextsDto(values);
     }
 
+    public async Task<(string Turkish, string English)> GetBothAsync(string key)
+    {
+        var turkish = (await GetItemsAsync()).FirstOrDefault(i => i.Key == key)?.Value ?? "";
+        var english = (await GetItemsAsync(english: true)).FirstOrDefault(i => i.Key == key)?.Value;
+        return (turkish, string.IsNullOrWhiteSpace(english) ? turkish : english);
+    }
+
     public async Task<IReadOnlyList<SiteContentItemDto>> GetItemsAsync(bool english = false)
     {
         var overrides = await GetOverridesAsync();

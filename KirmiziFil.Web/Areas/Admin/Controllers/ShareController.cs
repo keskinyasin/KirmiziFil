@@ -34,9 +34,10 @@ public class ShareController : AdminControllerBase
     };
 
     [HttpGet("")]
-    public async Task<IActionResult> Index(string kind, int id)
+    public async Task<IActionResult> Index(string kind, int id, string? dil)
     {
-        var kit = await _shareKit.GetAsync(TargetOf(kind), id, BaseUrl);
+        var english = dil == "en";
+        var kit = await _shareKit.GetAsync(TargetOf(kind), id, BaseUrl, english);
 
         if (kit is null)
         {
@@ -67,6 +68,7 @@ public class ShareController : AdminControllerBase
         {
             Kit = kit,
             EditUrl = $"/admin/{kind}/{id}",
+            PageUrl = $"/admin/paylas/{kind}/{id}",
             Domain = Request.Host.Host.Replace("www.", ""),
             IsAdmin = isAdmin,
             CanEdit = User.Can(EditorPermissions.ShareEdit),

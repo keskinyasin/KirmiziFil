@@ -9,6 +9,7 @@ public class EventConfiguration : IEntityTypeConfiguration<Event>
     public void Configure(EntityTypeBuilder<Event> builder)
     {
         builder.Property(e => e.Title).HasMaxLength(150).IsRequired();
+        builder.Property(e => e.DisplayTitle).HasMaxLength(160);
         builder.Property(e => e.Slug).HasMaxLength(180).IsRequired();
         builder.Property(e => e.Category).HasMaxLength(40).IsRequired();
         builder.Property(e => e.Summary).HasMaxLength(300).IsRequired();

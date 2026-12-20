@@ -34,3 +34,8 @@
 img.logo-image {
     object-fit: contain;
 }
+
+/* Başlıkta satır başı (panelde Enter ile bölünen başlıklar): \n alt satıra geçer */
+.title-lines {
+    white-space: pre-line;
+}

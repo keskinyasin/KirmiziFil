@@ -9,6 +9,9 @@ public class ShareKitPageViewModel
     /// <summary>Düzenleme sayfasının adresi (geri dönüş için).</summary>
     public string EditUrl { get; set; } = "";
 
+    /// <summary>Bu sayfanın adresi (Türkçe / English sekmeleri için).</summary>
+    public string PageUrl { get; set; } = "";
+
     /// <summary>Sitenin alan adı, görselin altında yazar (örn. kirmizifil.com).</summary>
     public string Domain { get; set; } = "";
 

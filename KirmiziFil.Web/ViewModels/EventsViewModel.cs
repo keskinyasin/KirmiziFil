@@ -24,7 +24,7 @@ public class EventItem
 
     public static EventItem FromDto(EventDto dto)
     {
-        return Create(dto.Title, dto.StartDate, $"/etkinlikler/{dto.Slug}");
+        return Create(dto.DisplayTitle, dto.StartDate, $"/etkinlikler/{dto.Slug}");
     }
 
     /// <summary>Ana sayfadaki "Yaklaşan Atölyeler" için: ilk oturumun tarihi gösterilir.</summary>
@@ -34,7 +34,7 @@ public class EventItem
             ? workshop.Sessions.Min(s => s.StartDate)
             : DateTime.MinValue;
 
-        return Create(workshop.Title, start, ActivityKinds.PublicPath(workshop.Kind, workshop.Slug));
+        return Create(workshop.DisplayTitle, start, ActivityKinds.PublicPath(workshop.Kind, workshop.Slug));
     }
 
     private static EventItem Create(string title, DateTime start, string url)

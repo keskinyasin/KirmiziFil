@@ -37,7 +37,7 @@
 
                         <div class="listing-card__header">
                             <h4 class="listing-card__title" lang="@(item.IsTurkishOnly ? "tr" : null)">
-                                <a href="@item.Url">@item.Title</a>
+                                <a href="@item.Url" class="title-lines">@item.DisplayTitle</a>
                             </h4>
                             @if (item.IsTurkishOnly)
                             {
@@ -53,7 +53,7 @@
                                 <li>@item.DateText</li>
                                 @if (!string.IsNullOrEmpty(item.Location))
                                 {
-                                    <li class="listing-card__sessions">@item.Location</li>
+                                    <li class="listing-card__sessions title-lines">@item.Location</li>
                                 }
                                 <li class="listing-card__meta-row">
                                     <span class="listing-card__price">

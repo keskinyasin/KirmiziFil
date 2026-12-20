@@ -1,6 +1,7 @@
 ﻿using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
+using KirmiziFil.Business.Content;
 using KirmiziFil.Business.Notifications;
 using KirmiziFil.DataAccess.Repositories;
 using KirmiziFil.Dto;
@@ -12,6 +13,7 @@ namespace KirmiziFil.Business.Services;
 public class ShareKitService : IShareKitService
 {
     private static readonly CultureInfo Turkish = new("tr-TR");
+    private static readonly CultureInfo English = new("en-GB");
     private static readonly string[] Colors = ["red", "green", "yellow", "blue"];
 
     /// <summary>X bağlantıları uzunluğundan bağımsız 23 karakter sayar.</summary>
@@ -35,6 +37,7 @@ public class ShareKitService : IShareKitService
     private readonly IShareDraftRepository _drafts;
     private readonly UserManager<AppUser> _users;
     private readonly IReviewNotifier _reviews;
+    private readonly ISiteContentService _siteContent;
 
     public ShareKitService(
         IBlogPostRepository posts,
@@ -42,9 +45,11 @@ public class ShareKitService : IShareKitService
         IEventRepository events,
         IShareDraftRepository drafts,
         UserManager<AppUser> users,
-        IReviewNotifier reviews)
+        IReviewNotifier reviews,
+        ISiteContentService siteContent)
     {
         _reviews = reviews;
+        _siteContent = siteContent;
         _posts = posts;
         _workshops = workshops;
         _events = events;
@@ -52,9 +57,9 @@ public class ShareKitService : IShareKitService
         _users = users;
     }
 
-    public async Task<ShareKitDto?> GetAsync(ShareTarget target, int id, string baseUrl)
+    public async Task<ShareKitDto?> GetAsync(ShareTarget target, int id, string baseUrl, bool english = false)
     {
-        var kit = await BuildAutoAsync(target, id, baseUrl);
+        var kit = await BuildAutoAsync(target, id, baseUrl, english);
 
         if (kit is null)
         {
@@ -65,7 +70,15 @@ public class ShareKitService : IShareKitService
 
         if (draft is not null)
         {
-            ApplyDraft(kit, draft);
+            // İngilizcede yazılar otomatik (kaydedilmez); renk, yakınlaştırma ve yerleşim Türkçe taslaktan gelir
+            if (english)
+            {
+                ApplyLook(kit, draft);
+            }
+            else
+            {
+                ApplyDraft(kit, draft);
+            }
 
             if (draft.UpdatedByUserId is int userId)
             {
@@ -227,6 +240,18 @@ public class ShareKitService : IShareKitService
         kit.XText = draft.XText ?? kit.XText;
         kit.WhatsAppText = draft.WhatsAppText ?? kit.WhatsAppText;
 
+        ApplyLook(kit, draft);
+
+        kit.HasDraft = true;
+        kit.DraftStatus = draft.Status;
+        kit.ReviewNote = draft.ReviewNote;
+        kit.DraftUpdatedAt = draft.UpdatedAt;
+        kit.SubmittedAt = draft.SubmittedAt;
+    }
+
+    /// <summary>Taslaktan yalnız görünüm: renk, bölme, yakınlaştırma, odak, başlık boyutu, hizalama.</summary>
+    private static void ApplyLook(ShareKitDto kit, ShareDraft draft)
+    {
         kit.ImageColor = draft.ImageColor ?? kit.ImageColor;
         kit.PostSplit = draft.PostSplit ?? kit.PostSplit;
         kit.StorySplit = draft.StorySplit;
@@ -235,12 +260,6 @@ public class ShareKitService : IShareKitService
         kit.ImageFocusY = draft.ImageFocusY ?? kit.ImageFocusY;
         kit.TitleScale = draft.TitleScale ?? kit.TitleScale;
         kit.TextAlign = draft.TextAlign ?? kit.TextAlign;
-
-        kit.HasDraft = true;
-        kit.DraftStatus = draft.Status;
-        kit.ReviewNote = draft.ReviewNote;
-        kit.DraftUpdatedAt = draft.UpdatedAt;
-        kit.SubmittedAt = draft.SubmittedAt;
     }
 
     /// <summary>
@@ -374,15 +393,15 @@ public class ShareKitService : IShareKitService
 
     // ---------------- Otomatik paket ----------------
 
-    private async Task<ShareKitDto?> BuildAutoAsync(ShareTarget target, int id, string baseUrl)
+    private async Task<ShareKitDto?> BuildAutoAsync(ShareTarget target, int id, string baseUrl, bool english = false)
     {
         baseUrl = baseUrl.TrimEnd('/');
 
         var kit = target switch
         {
-            ShareTarget.Blog => await FromBlogAsync(id, baseUrl),
-            ShareTarget.Workshop => await FromWorkshopAsync(id, baseUrl),
-            _ => await FromEventAsync(id, baseUrl)
+            ShareTarget.Blog => await FromBlogAsync(id, baseUrl, english),
+            ShareTarget.Workshop => await FromWorkshopAsync(id, baseUrl, english),
+            _ => await FromEventAsync(id, baseUrl, english)
         };
 
         if (kit is null)
@@ -391,18 +410,19 @@ public class ShareKitService : IShareKitService
         }
 
         var tags = Hashtags(kit);
-        kit.InstagramStoryUrl = WithSource(kit.Url, "instagram", "story");
-        kit.FacebookUrl = WithSource(kit.Url, "facebook", "social");
+        kit.InstagramStoryUrl = WithSource(kit, "instagram", "story");
+        kit.FacebookUrl = WithSource(kit, "facebook", "social");
         kit.InstagramCaption = InstagramCaption(kit, tags);
         kit.FacebookText = FacebookText(kit, tags);
         kit.XText = XText(kit, tags);
         kit.WhatsAppText = WhatsAppText(kit);
 
         kit.ImageLabel = kit.Label;
-        kit.ImageTitle = kit.Title;
+        kit.ImageTitle = kit.DisplayTitle ?? kit.Title;
         // Görselde gün(ler) bir satırda, saat altında
         kit.ImageDateLine = kit.DateLine is null ? null : kit.TimeLine is null ? kit.DateLine : $"{kit.DateLine}\n{kit.TimeLine}";
-        kit.ImageLocation = kit.Location;
+        // "Kırmızı Fil Atölye - Kavaklıdere Mah. …": yerin adı bir satırda, adres altında
+        kit.ImageLocation = LocationLines(kit.Location, kit.IsEnglish);
         kit.ImageExtras = string.Join(" · ", new[] { kit.PriceText, kit.SpotsText }.Where(s => !string.IsNullOrEmpty(s)));
         kit.ImageSummary = kit.Summary;
 
@@ -414,7 +434,7 @@ public class ShareKitService : IShareKitService
 
     // ---------------- Kaynaklar ----------------
 
-    private async Task<ShareKitDto?> FromBlogAsync(int id, string baseUrl)
+    private async Task<ShareKitDto?> FromBlogAsync(int id, string baseUrl, bool en)
     {
         var p = await _posts.GetByIdAsync(id);
 
@@ -423,13 +443,17 @@ public class ShareKitService : IShareKitService
             return null;
         }
 
+        var hasEnglish = en && !string.IsNullOrWhiteSpace(p.TitleEn);
+
         return new ShareKitDto
         {
             Target = ShareTarget.Blog,
+            IsEnglish = en,
             Id = p.Id,
-            Title = p.Title,
-            Summary = p.Summary,
-            Label = $"BLOG · {p.Category.ToUpper(Turkish)}",
+            Title = hasEnglish ? p.TitleEn! : p.Title,
+            DisplayTitle = hasEnglish ? null : p.DisplayTitle,
+            Summary = Pick(en, p.SummaryEn, p.Summary),
+            Label = en ? "BLOG" : $"BLOG · {p.Category.ToUpper(Turkish)}",
             Category = p.Category,
             ImageUrl = p.ImageUrl,
             ImageContain = p.ImageContain,
@@ -440,7 +464,7 @@ public class ShareKitService : IShareKitService
         };
     }
 
-    private async Task<ShareKitDto?> FromWorkshopAsync(int id, string baseUrl)
+    private async Task<ShareKitDto?> FromWorkshopAsync(int id, string baseUrl, bool en)
     {
         var w = await _workshops.GetByIdAsync(id);
 
@@ -453,40 +477,55 @@ public class ShareKitService : IShareKitService
         var first = sessions.FirstOrDefault();
         var confirmed = (await _workshops.GetConfirmedCountsAsync(new[] { id })).GetValueOrDefault(id);
         var isCourse = w.Kind == WorkshopKind.Course;
-        var installments = ActivityKinds.InstallmentText(w.Price, w.InstallmentCount);
+        var installments = ActivityKinds.InstallmentText(w.Price, w.InstallmentCount, en);
+        var hasEnglish = en && !string.IsNullOrWhiteSpace(w.TitleEn);
 
         string label;
 
         if (isCourse)
         {
-            var parts = new List<string> { "KURS" };
+            var parts = new List<string> { en ? "COURSE" : "KURS" };
 
-            if (sessions.Count > 1) parts.Add($"{sessions.Count} DERS");
+            if (sessions.Count > 1) parts.Add(en ? $"{sessions.Count} LESSONS" : $"{sessions.Count} DERS");
+
+            var level = w.Level ?? CourseLevel.AllLevels;
             // "BAŞLANGIÇ" tek başına anlaşılmıyordu: "BAŞLANGIÇ SEVİYESİ", "HER SEVİYEYE UYGUN"
-            parts.Add((w.Level ?? CourseLevel.AllLevels) == CourseLevel.AllLevels
-                ? "HER SEVİYEYE UYGUN"
-                : (CourseLevels.Name(w.Level!.Value) + " seviyesi").ToUpper(Turkish));
+            parts.Add(en
+                ? level switch
+                {
+                    CourseLevel.Beginner => "BEGINNER LEVEL",
+                    CourseLevel.Intermediate => "INTERMEDIATE LEVEL",
+                    CourseLevel.Advanced => "ADVANCED LEVEL",
+                    _ => "ALL LEVELS WELCOME"
+                }
+                : level == CourseLevel.AllLevels
+                    ? "HER SEVİYEYE UYGUN"
+                    : (CourseLevels.Name(level) + " seviyesi").ToUpper(Turkish));
 
             label = string.Join(" · ", parts);
         }
         else
         {
-            label = sessions.Count > 1 ? $"ATÖLYE · {sessions.Count} BULUŞMA" : "ATÖLYE";
+            label = en
+                ? sessions.Count > 1 ? $"WORKSHOP · {sessions.Count} SESSIONS" : "WORKSHOP"
+                : sessions.Count > 1 ? $"ATÖLYE · {sessions.Count} BULUŞMA" : "ATÖLYE";
         }
 
         return new ShareKitDto
         {
             Target = ShareTarget.Workshop,
+            IsEnglish = en,
             IsCourse = isCourse,
             Id = w.Id,
-            Title = w.Title,
-            Summary = w.Summary,
+            Title = hasEnglish ? w.TitleEn! : w.Title,
+            DisplayTitle = hasEnglish ? null : w.DisplayTitle,
+            Summary = Pick(en, w.SummaryEn, w.Summary),
             Label = label,
-            DateLine = first is null ? null : SessionDates(sessions.Select(s => s.StartDate).ToList()),
-            TimeLine = first is null ? null : SessionTimes(sessions.Select(s => (s.StartDate, (DateTime?)s.EndDate)).ToList()),
-            Location = w.Location,
-            PriceText = PriceText(w.Price, installments),
-            SpotsText = SpotsText(w.Capacity, confirmed),
+            DateLine = first is null ? null : SessionDates(sessions.Select(s => s.StartDate).ToList(), en),
+            TimeLine = first is null ? null : SessionTimes(sessions.Select(s => (s.StartDate, (DateTime?)s.EndDate)).ToList(), en),
+            Location = await LocationAsync(w.Location, w.LocationEn, en),
+            PriceText = PriceText(w.Price, installments, en),
+            SpotsText = SpotsText(w.Capacity, confirmed, en),
             ImageUrl = w.ImageUrl,
             ImageContain = w.ImageContain,
             ImageFocus = w.ImageFocus,
@@ -497,7 +536,7 @@ public class ShareKitService : IShareKitService
         };
     }
 
-    private async Task<ShareKitDto?> FromEventAsync(int id, string baseUrl)
+    private async Task<ShareKitDto?> FromEventAsync(int id, string baseUrl, bool en)
     {
         var e = await _events.GetByIdAsync(id);
 
@@ -507,26 +546,30 @@ public class ShareKitService : IShareKitService
         }
 
         var confirmed = (await _events.GetConfirmedCountsAsync(new[] { id })).GetValueOrDefault(id);
+        var hasEnglish = en && !string.IsNullOrWhiteSpace(e.TitleEn);
+        var multiDay = e.EndDate is DateTime end && end.Date != e.StartDate.Date;
 
         return new ShareKitDto
         {
             Target = ShareTarget.Event,
+            IsEnglish = en,
             Id = e.Id,
-            Title = e.Title,
-            Summary = e.Summary,
-            Label = string.IsNullOrWhiteSpace(e.Category) ? "ETKİNLİK" : $"ETKİNLİK · {e.Category.ToUpper(Turkish)}",
+            Title = hasEnglish ? e.TitleEn! : e.Title,
+            DisplayTitle = hasEnglish ? null : e.DisplayTitle,
+            Summary = Pick(en, e.SummaryEn, e.Summary),
+            Label = en
+                ? "EVENT"
+                : string.IsNullOrWhiteSpace(e.Category) ? "ETKİNLİK" : $"ETKİNLİK · {e.Category.ToUpper(Turkish)}",
             Category = e.Category,
-            DateLine = e.EndDate is DateTime end && end.Date != e.StartDate.Date
-                ? $"{DayText(e.StartDate)} – {DayText(end)}"
-                : DayText(e.StartDate),
-            TimeLine = SessionTimes(new List<(DateTime, DateTime?)> { (e.StartDate, e.EndDate is DateTime en && en.Date == e.StartDate.Date ? en : null) }),
-            Location = e.Location,
-            PriceText = PriceText(e.Price, ActivityKinds.InstallmentText(e.Price, e.InstallmentCount)),
+            DateLine = multiDay ? $"{DayText(e.StartDate, en)} – {DayText(e.EndDate!.Value, en)}" : DayText(e.StartDate, en),
+            TimeLine = SessionTimes(new List<(DateTime, DateTime?)> { (e.StartDate, multiDay ? null : e.EndDate) }, en),
+            Location = await LocationAsync(e.Location, e.LocationEn, en),
+            PriceText = PriceText(e.Price, ActivityKinds.InstallmentText(e.Price, e.InstallmentCount, en), en),
             SpotsText = e.Participation switch
             {
                 ParticipationType.None => null,
-                ParticipationType.Rsvp => "Katılımını bildir",
-                _ => SpotsText(e.Capacity, confirmed)
+                ParticipationType.Rsvp => en ? "Let us know you're coming" : "Katılımını bildir",
+                _ => SpotsText(e.Capacity, confirmed, en)
             },
             ImageUrl = e.ImageUrl,
             ImageContain = e.ImageContain,
@@ -537,6 +580,30 @@ public class ShareKitService : IShareKitService
             IsCancelled = e.CancelledAt is not null
         };
     }
+
+    private static string Pick(bool en, string? english, string turkish) =>
+        en && !string.IsNullOrWhiteSpace(english) ? english! : turkish;
+
+    /// <summary>
+    /// Yer; boşsa ya da Kırmızı Fil'in kendi adresiyse varsayılan yer (Sayfa Metinleri → Etkinlik Yeri, Türkçe / İngilizce).
+    /// </summary>
+    private async Task<string?> LocationAsync(string? turkish, string? english, bool en)
+    {
+        var (defaultTurkish, defaultEnglish) = await _siteContent.GetBothAsync(SiteContentKeys.DefaultLocation);
+        var isDefault = string.IsNullOrWhiteSpace(turkish)
+            || string.Equals(PlaceKey(turkish), PlaceKey(defaultTurkish), StringComparison.OrdinalIgnoreCase);
+
+        var value = isDefault
+            ? (en ? defaultEnglish : defaultTurkish)
+            : (en && !string.IsNullOrWhiteSpace(english) ? english : turkish);
+
+        return string.IsNullOrWhiteSpace(value) ? null : value;
+    }
+
+    /// <summary>"Ad - Adres" ile "Ad↵Adres" aynı sayılır.</summary>
+    private static string PlaceKey(string? value) =>
+        string.Join(" ", Regex.Replace(value ?? "", @"\s*(?:[-–—]|\r?\n)\s*", " | ")
+            .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
     // ---------------- Metinler ----------------
 
@@ -552,9 +619,9 @@ public class ShareKitService : IShareKitService
 
         AppendDetails(sb, k);
 
-        sb.AppendLine(k.Target == ShareTarget.Blog
-            ? "Yazının tamamı profilimizdeki bağlantıda."
-            : "Detaylar ve kayıt profilimizdeki bağlantıda.");
+        sb.AppendLine(k.IsEnglish
+            ? k.Target == ShareTarget.Blog ? "Read the full post via the link in our bio." : "Details and sign-up via the link in our bio."
+            : k.Target == ShareTarget.Blog ? "Yazının tamamı profilimizdeki bağlantıda." : "Detaylar ve kayıt profilimizdeki bağlantıda.");
 
         sb.AppendLine().Append(string.Join(" ", tags));
         return sb.ToString().Trim();
@@ -572,7 +639,9 @@ public class ShareKitService : IShareKitService
 
         AppendDetails(sb, k);
 
-        sb.AppendLine(k.Target == ShareTarget.Blog ? "Yazının tamamı: " + k.FacebookUrl : "Detaylar ve kayıt: " + k.FacebookUrl);
+        sb.AppendLine((k.IsEnglish
+            ? k.Target == ShareTarget.Blog ? "Read the full post: " : "Details and sign-up: "
+            : k.Target == ShareTarget.Blog ? "Yazının tamamı: " : "Detaylar ve kayıt: ") + k.FacebookUrl);
         sb.AppendLine().Append(string.Join(" ", tags.Take(4)));
         return sb.ToString().Trim();
     }
@@ -580,7 +649,7 @@ public class ShareKitService : IShareKitService
     /// <summary>280 karakteri aşmayacak şekilde: başlık, tarih, kısaltılmış özet, bağlantı, iki etiket.</summary>
     private static string XText(ShareKitDto k, IReadOnlyList<string> tags)
     {
-        var url = WithSource(k.Url, "x", "social");
+        var url = WithSource(k, "x", "social");
         var head = k.WhenText is null ? k.Title : $"{k.Title} · {k.WhenText}";
         var tail = string.Join(" ", tags.Take(2));
 
@@ -612,7 +681,7 @@ public class ShareKitService : IShareKitService
 
     private static string WhatsAppText(ShareKitDto k)
     {
-        var url = WithSource(k.Url, "whatsapp", "social");
+        var url = WithSource(k, "whatsapp", "social");
         var head = k.WhenText is null ? k.Title : $"{k.Title} ({k.WhenText})";
         return $"{head}\n{k.Summary?.Trim()}\n{url}".Trim();
     }
@@ -623,7 +692,7 @@ public class ShareKitService : IShareKitService
 
         if (k.IsCancelled)
         {
-            sb.AppendLine("❌ İPTAL EDİLDİ");
+            sb.AppendLine(k.IsEnglish ? "❌ CANCELLED" : "❌ İPTAL EDİLDİ");
             any = true;
         }
 
@@ -645,8 +714,8 @@ public class ShareKitService : IShareKitService
 
         tags.Add(k.Target switch
         {
-            ShareTarget.Workshop => k.IsCourse ? "#kurs" : "#atölye",
-            ShareTarget.Event => "#etkinlik",
+            ShareTarget.Workshop => k.IsEnglish ? (k.IsCourse ? "#course" : "#workshop") : (k.IsCourse ? "#kurs" : "#atölye"),
+            ShareTarget.Event => k.IsEnglish ? "#event" : "#etkinlik",
             _ => "#blog"
         });
 
@@ -671,63 +740,115 @@ public class ShareKitService : IShareKitService
         return tags.Distinct().ToList();
     }
 
-    /// <summary>"9 Ocak Cumartesi".</summary>
-    private static string DayText(DateTime day) => day.ToString("d MMMM dddd", Turkish);
+    /// <summary>
+    /// "Kırmızı Fil Atölye - Kavaklıdere Mah. …" → "KIRMIZI FİL ATÖLYE\nKavaklıdere Mah. …": yerin adı büyük harfle bir satırda,
+    /// adres altında (ilk " - " ya da " – " işaretinden bölünür). İşaret yoksa olduğu gibi.
+    /// </summary>
+    private static string? LocationLines(string? location, bool en)
+    {
+        if (string.IsNullOrWhiteSpace(location))
+        {
+            return location;
+        }
+
+        // Satır başı varsa ilk satır yerin adı; yoksa ilk " - " işaretinden bölünür
+        var text = location.Trim().Replace("\r\n", "\n");
+        var match = text.Contains('\n')
+            ? Regex.Match(text, @"^([^\n]+)\n([\s\S]+)$")
+            : Regex.Match(text, @"^(.{3,}?)\s+[-–—]\s+(.{3,})$");
+        return match.Success
+            ? $"{match.Groups[1].Value.Trim().ToUpper(Turkish)}\n{match.Groups[2].Value.Trim()}"
+            : text;
+    }
+
+    /// <summary>TR: "9 Ocak Cumartesi" · EN: "Saturday 9 January".</summary>
+    private static string DayText(DateTime day, bool en) =>
+        en ? day.ToString("dddd d MMMM", English) : day.ToString("d MMMM dddd", Turkish);
 
     /// <summary>
-    /// Ders/oturum günleri tek satırda: "9 / 16 / 23 / 30 Ocak Cumartesi"; ay değişirse "26 Aralık, 2 / 9 Ocak Cumartesi".
-    /// Günlerin hepsi aynı haftanın günüyse sona gün adı eklenir.
+    /// Ders/oturum günleri tek satırda. TR: "9 / 16 / 23 / 30 Ocak Cumartesi" (ay değişirse "26 Aralık, 2 / 9 Ocak Cumartesi").
+    /// EN: "Saturdays 9 / 16 / 23 / 30 January". Günlerin hepsi aynı haftanın günüyse gün adı eklenir.
     /// </summary>
-    private static string SessionDates(IReadOnlyList<DateTime> starts)
+    private static string SessionDates(IReadOnlyList<DateTime> starts, bool en)
     {
         if (starts.Count == 1)
         {
-            return DayText(starts[0]);
+            return DayText(starts[0], en);
         }
 
+        var culture = en ? English : Turkish;
         var months = starts
             .GroupBy(d => (d.Year, d.Month))
-            .Select(g => string.Join(" / ", g.Select(d => d.Day)) + " " + g.First().ToString("MMMM", Turkish));
+            .Select(g => string.Join(" / ", g.Select(d => d.Day)) + " " + g.First().ToString("MMMM", culture));
 
         var text = string.Join(", ", months);
         var sameWeekday = starts.All(d => d.DayOfWeek == starts[0].DayOfWeek);
 
-        return sameWeekday ? $"{text} {starts[0].ToString("dddd", Turkish)}" : text;
+        if (!sameWeekday)
+        {
+            return text;
+        }
+
+        return en ? $"{starts[0].ToString("dddd", English)}s {text}" : $"{text} {starts[0].ToString("dddd", Turkish)}";
     }
 
-    /// <summary>"Saat: 12.00–15.00"; dersler farklı saatlerdeyse ilk dersin saati.</summary>
-    private static string SessionTimes(IReadOnlyList<(DateTime Start, DateTime? End)> sessions)
+    /// <summary>TR "Saat: 12.00–15.00" · EN "Time: 12.00–15.00"; dersler farklı saatlerdeyse ilk dersin saati.</summary>
+    private static string SessionTimes(IReadOnlyList<(DateTime Start, DateTime? End)> sessions, bool en)
     {
         var (start, end) = sessions[0];
+        var prefix = en ? "Time" : "Saat";
         var text = end is DateTime e && e.Date == start.Date
-            ? $"Saat: {start:HH\\.mm}–{e:HH\\.mm}"
-            : $"Saat: {start:HH\\.mm}";
+            ? $"{prefix}: {start:HH\\.mm}–{e:HH\\.mm}"
+            : $"{prefix}: {start:HH\\.mm}";
 
         var same = sessions.All(s => s.Start.TimeOfDay == start.TimeOfDay && s.End?.TimeOfDay == end?.TimeOfDay);
-        return same || sessions.Count == 1 ? text : text + " (ilk ders)";
+        return same || sessions.Count == 1 ? text : text + (en ? " (first lesson)" : " (ilk ders)");
     }
 
-    /// <summary>"3.900 TL" ya da "3.900 TL (veya 3 × 1.300 TL taksit)"; 0 → "Ücretsiz".</summary>
-    private static string PriceText(decimal price, string? installments) =>
-        price <= 0 ? "Ücretsiz" : installments is null ? MoneyFormat.Tl(price) : $"{MoneyFormat.Tl(price)} (veya {installments})";
+    /// <summary>"3.900 TL" ya da "3.900 TL (veya 3 × 1.300 TL taksit)"; 0 → "Ücretsiz" / "Free".</summary>
+    private static string PriceText(decimal price, string? installments, bool en)
+    {
+        if (price <= 0)
+        {
+            return en ? "Free" : "Ücretsiz";
+        }
 
-    private static string? SpotsText(int? capacity, int confirmed)
+        return installments is null
+            ? MoneyFormat.Tl(price)
+            : $"{MoneyFormat.Tl(price)} ({(en ? "or" : "veya")} {installments})";
+    }
+
+    private static string? SpotsText(int? capacity, int confirmed, bool en)
     {
         if (capacity is null)
         {
-            return "Kontenjan sınırsız";
+            return en ? "Unlimited spots" : "Kontenjan sınırsız";
         }
 
         var left = capacity.Value - confirmed;
 
-        return left switch
+        if (left <= 0)
         {
-            <= 0 => "Kontenjan dolu · bekleme listesi açık",
-            _ when left < capacity && left <= 2 => $"{capacity} kişi ile sınırlıdır · son {left} yer",
-            _ => $"{capacity} kişi ile sınırlıdır"
-        };
+            return en ? "Fully booked · waiting list open" : "Kontenjan dolu · bekleme listesi açık";
+        }
+
+        var limited = en ? $"Limited to {capacity} people" : $"{capacity} kişi ile sınırlıdır";
+
+        return left < capacity && left <= 2
+            ? limited + (en ? $" · only {left} left" : $" · son {left} yer")
+            : limited;
     }
 
-    private static string WithSource(string url, string source, string medium) =>
-        $"{url}?utm_source={source}&utm_medium={medium}";
+    /// <summary>Kaynak etiketli bağlantı; İngilizcede site önce İngilizceye geçer, sonra sayfa açılır.</summary>
+    private static string WithSource(ShareKitDto kit, string source, string medium)
+    {
+        var url = $"{kit.Url}?utm_source={source}&utm_medium={medium}";
+
+        if (!kit.IsEnglish || !Uri.TryCreate(url, UriKind.Absolute, out var uri))
+        {
+            return url;
+        }
+
+        return $"{uri.GetLeftPart(UriPartial.Authority)}/dil/en?donus={Uri.EscapeDataString(uri.PathAndQuery)}";
+    }
 }

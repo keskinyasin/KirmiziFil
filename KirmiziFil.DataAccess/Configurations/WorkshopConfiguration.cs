@@ -9,6 +9,7 @@ public class WorkshopConfiguration : IEntityTypeConfiguration<Workshop>
     public void Configure(EntityTypeBuilder<Workshop> builder)
     {
         builder.Property(w => w.Title).HasMaxLength(150).IsRequired();
+        builder.Property(w => w.DisplayTitle).HasMaxLength(160);
         builder.Property(w => w.Slug).HasMaxLength(180).IsRequired();
         builder.Property(w => w.Summary).HasMaxLength(300).IsRequired();
         builder.Property(w => w.Description).IsRequired();

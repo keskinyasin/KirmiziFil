@@ -137,6 +137,7 @@ public static class SiteContentKeysEn
         ["suggestions.hero.description"] = "Have a workshop idea, an event suggestion, a wish or some criticism? Write to us and we will consider it together.",
         ["suggestions.form.title"] = "Write to us",
         ["suggestions.form.intro"] = "You don't have to give your name or e-mail. Leave your e-mail if you would like a reply; only the Kırmızı Fil team reads your message.",
+        ["activity.location"] = "Kırmızı Fil Workshop\nKavaklıdere Mah. Bardacık Sok. No:14/B",
         ["blog.write.title"] = "Write for us.",
         ["blog.write.description"] = "A repair story, something you learned at a workshop, a note from the neighbourhood or an idea about circular living? Write it, send it; our editors will read it.",
         ["blog.write.intro"] = "Plain text is enough; separate paragraphs with an empty line. Our editors read your post and may make small edits.\n\nIf it's published, it appears **under your name** and we e-mail you the link. We may not be able to publish every post, and it can take a few weeks.\n\nYour e-mail isn't shown on the site; we only use it to contact you about your post.",

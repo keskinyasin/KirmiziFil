@@ -20,6 +20,9 @@ public class TranslateController : AdminControllerBase
 
         /// <summary>Metinler HTML (blog içeriği).</summary>
         public bool Html { get; set; }
+
+        /// <summary>"en" (varsayılan: Türkçeden İngilizceye) ya da "tr" (İngilizceden Türkçeye).</summary>
+        public string? To { get; set; }
     }
 
     [HttpPost("")]
@@ -30,7 +33,9 @@ public class TranslateController : AdminControllerBase
             return BadRequest(new { error = "Çevrilecek metin yok." });
         }
 
-        var result = await _translation.ToEnglishAsync(request.Texts, request.Html, cancellationToken);
+        var result = request.To == "tr"
+            ? await _translation.ToTurkishAsync(request.Texts, request.Html, cancellationToken)
+            : await _translation.ToEnglishAsync(request.Texts, request.Html, cancellationToken);
 
         return result.Succeeded
             ? Json(new { texts = result.Texts })

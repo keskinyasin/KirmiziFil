@@ -25,6 +25,9 @@ public class BlogPostItem
     };
 
     public string Title { get; set; } = "";
+
+    /// <summary>Başlık satırlarıyla (panelde Enter ile bölündüyse); görünümde "title-lines" sınıfıyla alt satıra geçer.</summary>
+    public string DisplayTitle { get; set; } = "";
     public string Summary { get; set; } = "";
     public string Category { get; set; } = "";
     public string Color { get; set; } = "red";
@@ -44,6 +47,7 @@ public class BlogPostItem
         return new BlogPostItem
         {
             Title = entity.Title,
+            DisplayTitle = entity.DisplayTitle,
             IsTurkishOnly = entity.IsTurkishOnly,
             Summary = entity.Summary,
             Category = entity.Category,

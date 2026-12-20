@@ -83,6 +83,11 @@ img.logo-image {
   object-fit: contain;
 }
 
+/* Başlıkta satır başı (panelde Enter ile bölünen başlıklar): \n alt satıra geçer */
+.title-lines {
+  white-space: pre-line;
+}
+
 /* ==========================================
    BUTTON
 ========================================== */
@@ -2129,6 +2134,13 @@ img.logo-image {
   font-family: "League Spartan", sans-serif;
   font-size: 1.5rem;
   font-weight: 700;
+}
+
+.admin .admin-editor__title--lines {
+  min-height: calc(2.6em + 1.25rem);
+  line-height: 1.3;
+  resize: vertical;
+  field-sizing: content;
 }
 
 .admin-editor__box {

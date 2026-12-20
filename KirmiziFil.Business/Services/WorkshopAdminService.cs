@@ -1,5 +1,6 @@
 ﻿using KirmiziFil.Business.Content;
 using KirmiziFil.Business.Notifications;
+using KirmiziFil.Business.Translation;
 using KirmiziFil.DataAccess.Repositories;
 using KirmiziFil.Dto;
 using KirmiziFil.Entities;
@@ -14,9 +15,14 @@ public class WorkshopAdminService : IWorkshopAdminService
     private readonly INotificationService _notifications;
     private readonly IReviewNotifier _reviews;
     private readonly IPaymentService _payments;
+    private readonly ITranslationService _translation;
+    private readonly ISiteContentService _siteContent;
 
-    public WorkshopAdminService(IWorkshopRepository repository, INotificationService notifications, IReviewNotifier reviews, IPaymentService payments)
+    public WorkshopAdminService(IWorkshopRepository repository, INotificationService notifications, IReviewNotifier reviews,
+        IPaymentService payments, ITranslationService translation, ISiteContentService siteContent)
     {
+        _translation = translation;
+        _siteContent = siteContent;
         _repository = repository;
         _notifications = notifications;
         _reviews = reviews;
@@ -83,7 +89,7 @@ public class WorkshopAdminService : IWorkshopAdminService
                 PricingNote = w.PricingNote,
                 CertificateEnabled = w.CertificateEnabled,
                 CertificateMinAttendance = w.CertificateMinAttendance,
-                Title = w.Title,
+                Title = w.DisplayTitle ?? w.Title,
                 Slug = w.Slug,
                 Summary = w.Summary,
                 Description = w.Description,
@@ -290,6 +296,10 @@ public class WorkshopAdminService : IWorkshopAdminService
             return ruleError;
         }
 
+        // Başlıkta Enter ile satır başı: Title tek satır, satırlı hali DisplayTitle
+        var displayTitle = TitleText.Display(dto.Title);
+        dto.Title = TitleText.SingleLine(dto.Title);
+
         var (slug, slugError) = await ReviewWorkflow.ResolveSlugAsync(
             dto.Slug, dto.Title, candidate => _repository.SlugExistsAsync(candidate, id));
 
@@ -298,7 +308,41 @@ public class WorkshopAdminService : IWorkshopAdminService
             return slugError;
         }
 
+        // İngilizceyi Türkçeyle eşitle (Türkçe değiştiyse ve İngilizceye elle dokunulmadıysa ya da İngilizce boşsa)
+        var en = dto.English ??= new EnglishTextDto();
+        var sync = new EnglishSync()
+            .Add(w.Title, dto.Title, w.TitleEn, en.Title, v => en.Title = v, v => { dto.Title = TitleText.SingleLine(v); displayTitle = null; })
+            .Add(w.Summary, dto.Summary, w.SummaryEn, en.Summary, v => en.Summary = v, v => dto.Summary = v)
+            .Add(w.Description, dto.Description, w.DescriptionEn, en.Description, v => en.Description = v, v => dto.Description = v)
+            .Add(w.Location, dto.Location, w.LocationEn, en.Location, v => en.Location = v, v => dto.Location = v);
+
+        if (isCourse)
+        {
+            sync.Add(w.AgeGroup, dto.AgeGroup, w.AgeGroupEn, en.AgeGroup, v => en.AgeGroup = v, v => dto.AgeGroup = v)
+                .Add(w.Prerequisites, dto.Prerequisites, w.PrerequisitesEn, en.Prerequisites, v => en.Prerequisites = v, v => dto.Prerequisites = v)
+                .Add(w.PricingNote, dto.PricingNote, w.PricingNoteEn, en.PricingNote, v => en.PricingNote = v, v => dto.PricingNote = v);
+
+            foreach (var s in sessions)
+            {
+                var old = s.Id is int sid ? w.Sessions.FirstOrDefault(x => x.Id == sid) : null;
+                sync.Add(old?.Topic, s.Topic, old?.TopicEn, s.TopicEn, v => s.TopicEn = v, v => s.Topic = v);
+            }
+        }
+
+        await sync.ApplyAsync(_translation);
+
+        // Yer Kırmızı Fil'in kendi adresiyse İngilizcesi her zaman Sayfa Metinleri → Etkinlik Yeri'nin İngilizcesi
+        var (defaultLocation, defaultLocationEn) = await _siteContent.GetBothAsync(SiteContentKeys.DefaultLocation);
+
+        if (SameText(dto.Location, defaultLocation))
+        {
+            // Kırmızı Fil'in adresi: Türkçe ve İngilizce her zaman Sayfa Metinleri'ndeki gibi (ad bir satırda, adres altında)
+            dto.Location = defaultLocation;
+            en.Location = defaultLocationEn;
+        }
+
         w.Title = dto.Title.Trim();
+        w.DisplayTitle = displayTitle;
         w.Slug = slug!;
         w.Summary = dto.Summary.Trim();
         w.Description = dto.Description.Trim();
@@ -320,7 +364,6 @@ public class WorkshopAdminService : IWorkshopAdminService
         w.CertificateEnabled = isCourse && dto.CertificateEnabled;
 
         // İngilizce metinler (boşsa sitede Türkçesi görünür)
-        var en = dto.English ?? new EnglishTextDto();
         w.TitleEn = Clip(en.Title, 150);
         w.SummaryEn = Clip(en.Summary, 300);
         w.DescriptionEn = Clean(en.Description);
@@ -357,6 +400,14 @@ public class WorkshopAdminService : IWorkshopAdminService
 
         return null;
     }
+
+    /// <summary>Aynı yer mi? "Ad - Adres" ile "Ad↵Adres" aynı sayılır; boşluk ve büyük/küçük harf farkı önemsiz.</summary>
+    private static bool SameText(string? a, string? b) =>
+        string.Equals(PlaceKey(a), PlaceKey(b), StringComparison.OrdinalIgnoreCase);
+
+    private static string PlaceKey(string? value) =>
+        string.Join(" ", System.Text.RegularExpressions.Regex.Replace(value ?? "", @"\s*(?:[-–—]|\r?\n)\s*", " | ")
+            .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
     private static string? ValidateMinimum(int? minimum, int? hours, int? capacity)
     {

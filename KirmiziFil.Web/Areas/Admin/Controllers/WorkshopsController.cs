@@ -69,11 +69,16 @@ public abstract class WorkshopKindControllerBase : AdminControllerBase
 
     /// <param name="tarih">Takvimden bir güne tıklanınca o gün (yyyy-MM-dd).</param>
     [HttpGet("yeni")]
-    public IActionResult Create(DateTime? tarih)
+    public async Task<IActionResult> Create(DateTime? tarih)
     {
         var day = tarih?.Date is DateTime d && d >= DateTime.Today ? d : DateTime.Today.AddDays(7);
         var start = day.AddHours(IsCourse ? 19 : 14);
         var form = new WorkshopFormModel();
+
+        // Her şey Kırmızı Fil'de: yer kendiliğinden yazılır, başka yerdeyse değiştirilir
+        var (location, locationEn) = await DefaultLocationAsync();
+        form.Location = location;
+        form.English.Location = locationEn;
 
         // Kurs en az 2 dersle açılır ("+ Ders ekle" ile çoğaltılır); ilk dersin tarihi değişince diğerleri haftalık kayar.
         var count = IsCourse ? MinCourseLessons : 1;

@@ -10,6 +10,8 @@
         ShareTarget.Event => "etkinlik",
         _ => "yazı"
     };
+    var english = k.IsEnglish;
+    // İngilizce yazılar otomatik üretilir ve kaydedilmez: kutular yalnız bu görsel için değiştirilebilir
     var readOnly = !Model.CanEdit;
     var imageData = new
     {
@@ -34,8 +36,9 @@
         cancelled = k.IsCancelled,
         domain = Model.Domain,
         logo = Url.Content("~/images/hero/elephant.png"),
-        fileName = k.Target.ToString().ToLowerInvariant() + "-" + k.Id,
-        canPublish = Model.CanPublish
+        fileName = k.Target.ToString().ToLowerInvariant() + "-" + k.Id + (english ? "-en" : ""),
+        canPublish = Model.CanPublish,
+        english
     };
     var swatches = new[]
     {
@@ -81,6 +84,19 @@ else if (!k.IsLive)
     <div class="form-alert form-alert--info admin-flash" role="status">
         Bu @kindNoun henüz sitede görünmüyor. Paylaşımı hazırlayabilirsin ama bağlantılar yayına girene kadar açılmaz.
     </div>
+}
+
+<nav class="admin-lang" aria-label="Dil">
+    <a href="@Model.PageUrl" class="admin-lang__tab" aria-current="@(english ? null : "page")">Türkçe</a>
+    <a href="@(Model.PageUrl)?dil=en" class="admin-lang__tab" aria-current="@(english ? "page" : null)">English</a>
+</nav>
+
+@if (english)
+{
+    <p class="admin-hint admin-hint--box">
+        İngilizce görsel ve metinler içeriğin İngilizcesinden (English bölümü) otomatik üretilir; renk, yakınlaştırma ve yerleşim Türkçe paylaşımdan gelir.
+        Kutularda yaptığın değişiklikler yalnız bu görsel içindir, <strong>kaydedilmez</strong>. Kalıcı değişiklik için içeriğin English bölümünü düzenle.
+    </p>
 }
 
 <div class="admin-card share-kit__status">
@@ -229,7 +245,8 @@ else if (!k.IsLive)
                     </div>
                     <div class="form__group">
                         <label class="form__label" for="sf-location">Yer</label>
-                        <input class="form__input" id="sf-location" name="ImageLocation" value="@k.ImageLocation" maxlength="150" readonly="@readOnly" data-share-field="location" />
+                        <textarea class="form__textarea share-line-field" id="sf-location" name="ImageLocation" rows="2" maxlength="150" readonly="@readOnly" data-share-field="location">@k.ImageLocation</textarea>
+                        <span class="admin-hint">Her satır görselde ayrı satır olur (Enter ile alt satır).</span>
                     </div>
                     <div class="form__group">
                         <label class="form__label" for="sf-extras">Ücret / kontenjan</label>
@@ -322,7 +339,7 @@ else if (!k.IsLive)
 
 </div>
 
-@if (Model.CanEdit || Model.IsAdmin)
+@if (!english && (Model.CanEdit || Model.IsAdmin))
 {
     <div class="share-kit__bar">
         @if (Model.IsAdmin)

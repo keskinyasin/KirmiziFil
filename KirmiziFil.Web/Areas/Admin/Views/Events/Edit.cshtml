@@ -50,7 +50,8 @@
 
             <div class="form__group">
                 <label asp-for="Form.Title" class="form__label"></label>
-                <input asp-for="Form.Title" class="form__input admin-editor__title" placeholder="Örn. Vegan Brunch" />
+                <textarea asp-for="Form.Title" class="form__input admin-editor__title admin-editor__title--lines" rows="2" placeholder="Örn. Vegan Brunch"></textarea>
+                <span class="admin-hint">Başlığı sitede ve paylaşım görselinde iki satıra bölmek istersen, bölmek istediğin yerde Enter'a bas.</span>
                 <span asp-validation-for="Form.Title" class="form__error"></span>
             </div>
 
@@ -80,7 +81,7 @@
                     new("Form.English.Title", "Title", "Form_Title", en.Title, 150, Placeholder: "E.g. Vegan Brunch"),
                     new("Form.English.Summary", "Summary", "Form_Summary", en.Summary, 300, Rows: 2),
                     new("Form.English.Description", "Description", "Form_Description", en.Description, 6000, Rows: 8),
-                    new("Form.English.Location", "Location", "Form_Location", en.Location, 200)
+                    new("Form.English.Location", "Location", "Form_Location", en.Location, 200, Rows: 2)
                 }
             };
         }
@@ -105,7 +106,9 @@
 
             <div class="form__group">
                 <label asp-for="Form.Location" class="form__label"></label>
-                <input asp-for="Form.Location" class="form__input" placeholder="Örn. Kırmızı Fil – bahçe" />
+                <textarea asp-for="Form.Location" class="form__textarea" rows="2" maxlength="200"
+                          placeholder="Kırmızı Fil Atölye&#10;Kavaklıdere Mah. Bardacık Sok. No:14/B"></textarea>
+                <span class="admin-hint">İlk satırda yerin adı, alt satırda adres (Enter ile). Kırmızı Fil dışında bir yerdeyse değiştir; İngilizcesi de kendiliğinden güncellenir.</span>
                 <span asp-validation-for="Form.Location" class="form__error"></span>
             </div>
 

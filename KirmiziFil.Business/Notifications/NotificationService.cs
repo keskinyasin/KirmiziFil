@@ -608,7 +608,8 @@ public class NotificationService : INotificationService
 
         if (!string.IsNullOrWhiteSpace(activity.Location))
         {
-            details.Add(activity.Location);
+            // Yer iki satır olabilir ("Kırmızı Fil Atölye↵Adres"): e-postada tek satır
+            details.Add(System.Text.RegularExpressions.Regex.Replace(activity.Location.Trim(), @"\s*\r?\n\s*", ", "));
         }
 
         return details;

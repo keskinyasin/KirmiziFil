@@ -9,6 +9,7 @@ public class BlogPostConfiguration : IEntityTypeConfiguration<BlogPost>
     public void Configure(EntityTypeBuilder<BlogPost> builder)
     {
         builder.Property(b => b.Title).HasMaxLength(200).IsRequired();
+        builder.Property(b => b.DisplayTitle).HasMaxLength(210);
         builder.Property(b => b.Slug).HasMaxLength(220).IsRequired();
         builder.Property(b => b.Summary).HasMaxLength(500).IsRequired();
         builder.Property(b => b.Content).IsRequired();

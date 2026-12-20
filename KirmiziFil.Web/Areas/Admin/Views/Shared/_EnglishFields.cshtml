@@ -14,7 +14,7 @@
         {
             <span class="admin-badge admin-badge--muted">EN eksik</span>
         }
-        <span class="admin-english__hint">Sitede EN seçilince görünür. Türkçe bir alanı değiştirdiğinde İngilizcesi de kendiliğinden güncellenir (kayıtlı İngilizce dahil). Bu sayfada İngilizce kutuya elle yazdığın alana dokunulmaz. Boş kalan alanda sitede Türkçesi görünür.</span>
+        <span class="admin-english__hint">Sitede EN seçilince görünür. Türkçe ve İngilizce senkron: birini değiştirince diğeri de kendiliğinden güncellenir (kaydederken de eşitlenir). Boş kalan alanda sitede Türkçesi görünür.</span>
     </summary>
 
     <div class="admin-english__actions">
@@ -36,6 +36,17 @@
                 <input class="form__input" id="@f.Id" name="@f.Name" value="@f.Value" maxlength="@f.MaxLength"
                        placeholder="@f.Placeholder" data-translate-from="@("#" + f.SourceId)" lang="en" />
             }
+        </div>
+    }
+
+    @foreach (var choice in Model.Choices)
+    {
+        <div class="form__group">
+            <span class="form__label">@choice.Label</span>
+            <input class="form__input" value="@(choice.Current is not null && choice.Map.TryGetValue(choice.Current, out var currentEn) ? currentEn : "")"
+                   readonly tabindex="-1" lang="en"
+                   data-en-choice="@("#" + choice.SelectId)" data-en-map="@System.Text.Json.JsonSerializer.Serialize(choice.Map)" />
+            <span class="admin-hint">@choice.Hint</span>
         </div>
     }
 

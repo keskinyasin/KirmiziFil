@@ -7,6 +7,9 @@ public class ShareKitDto
 {
     public ShareTarget Target { get; set; }
 
+    /// <summary>İngilizce paylaşım (yazılar otomatik, kaydedilmez).</summary>
+    public bool IsEnglish { get; set; }
+
     /// <summary>Atölye altyapısındaki bir kurs mu? (adresler ve etiketler için)</summary>
     public bool IsCourse { get; set; }
 
@@ -14,6 +17,10 @@ public class ShareKitDto
     public string AdminSlug => ActivityKinds.AdminSlug(Target, IsCourse);
     public int Id { get; set; }
     public string Title { get; set; } = "";
+
+    /// <summary>Başlığın satırlı hali (panelde Enter ile bölündüyse); görselin varsayılan başlığı.</summary>
+    public string? DisplayTitle { get; set; }
+
     public string Summary { get; set; } = "";
 
     /// <summary>Görselin üst satırı, örn. "ATÖLYE" ya da "BLOG · REPAIR".</summary>

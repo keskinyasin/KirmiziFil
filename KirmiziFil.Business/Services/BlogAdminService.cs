@@ -2,6 +2,7 @@
 using System.Text.RegularExpressions;
 using KirmiziFil.Business.Content;
 using KirmiziFil.Business.Notifications;
+using KirmiziFil.Business.Translation;
 using KirmiziFil.DataAccess.Repositories;
 using KirmiziFil.Dto;
 using KirmiziFil.Entities;
@@ -16,9 +17,12 @@ public partial class BlogAdminService : IBlogAdminService
     private readonly IBlogPostRepository _repository;
     private readonly IReviewNotifier _reviews;
     private readonly IBlogSubmissionPublishNotifier _submissions;
+    private readonly ITranslationService _translation;
 
-    public BlogAdminService(IBlogPostRepository repository, IReviewNotifier reviews, IBlogSubmissionPublishNotifier submissions)
+    public BlogAdminService(IBlogPostRepository repository, IReviewNotifier reviews, IBlogSubmissionPublishNotifier submissions,
+        ITranslationService translation)
     {
+        _translation = translation;
         _repository = repository;
         _reviews = reviews;
         _submissions = submissions;
@@ -63,7 +67,7 @@ public partial class BlogAdminService : IBlogAdminService
             CanEdit = CanEdit(post, actor),
             Post = new BlogPostEditDto
             {
-                Title = post.Title,
+                Title = post.DisplayTitle ?? post.Title,
                 Slug = post.Slug,
                 Summary = post.Summary,
                 Category = post.Category,
@@ -202,6 +206,10 @@ public partial class BlogAdminService : IBlogAdminService
             return "Yazının içeriği boş olamaz.";
         }
 
+        // Başlıkta Enter ile satır başı: Title tek satır, satırlı hali DisplayTitle
+        var displayTitle = TitleText.Display(dto.Title);
+        dto.Title = TitleText.SingleLine(dto.Title);
+
         var (slug, slugError) = await ReviewWorkflow.ResolveSlugAsync(
             dto.Slug, dto.Title, candidate => _repository.SlugExistsAsync(candidate, id));
 
@@ -210,7 +218,16 @@ public partial class BlogAdminService : IBlogAdminService
             return slugError;
         }
 
+        // İngilizceyi Türkçeyle eşitle (Türkçe değiştiyse ve İngilizceye elle dokunulmadıysa ya da İngilizce boşsa)
+        await new EnglishSync()
+            .Add(post.Title, dto.Title, post.TitleEn, dto.TitleEn, v => dto.TitleEn = v, v => { dto.Title = TitleText.SingleLine(v); displayTitle = null; })
+            .Add(post.Summary, dto.Summary, post.SummaryEn, dto.SummaryEn, v => dto.SummaryEn = v, v => dto.Summary = v)
+            .Add(post.Content, content, post.ContentEn, dto.ContentEn is null ? null : BlogContentSanitizer.Sanitize(dto.ContentEn),
+                v => dto.ContentEn = v, v => content = BlogContentSanitizer.Sanitize(v), html: true)
+            .ApplyAsync(_translation);
+
         post.Title = dto.Title.Trim();
+        post.DisplayTitle = displayTitle;
         post.Slug = slug!;
         post.Summary = dto.Summary.Trim();
         post.Category = dto.Category.Trim();

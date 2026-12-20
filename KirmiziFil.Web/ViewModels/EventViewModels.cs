@@ -43,6 +43,9 @@ public class EventInfo
 
     public int Id { get; set; }
     public string Title { get; set; } = "";
+
+    /// <summary>Başlık satırlarıyla (panelde Enter ile bölündüyse); görünümde "title-lines" sınıfıyla alt satıra geçer.</summary>
+    public string DisplayTitle { get; set; } = "";
     public string Slug { get; set; } = "";
     public string Url { get; set; } = "#";
     public string Color { get; set; } = "red";
@@ -100,6 +103,7 @@ public class EventInfo
         {
             Id = entity.Id,
             Title = entity.Title,
+            DisplayTitle = entity.DisplayTitle,
             IsTurkishOnly = entity.IsTurkishOnly,
             Slug = entity.Slug,
             Url = $"/etkinlikler/{entity.Slug}",

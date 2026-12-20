@@ -191,6 +191,10 @@ namespace KirmiziFil.DataAccess.Migrations
                     b.Property<int?>("CreatedByUserId")
                         .HasColumnType("int");
 
+                    b.Property<string>("DisplayTitle")
+                        .HasMaxLength(210)
+                        .HasColumnType("nvarchar(210)");
+
                     b.Property<bool>("ImageContain")
                         .HasColumnType("bit");
 
@@ -777,6 +781,10 @@ namespace KirmiziFil.DataAccess.Migrations
 
                     b.Property<string>("DescriptionEn")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DisplayTitle")
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
 
                     b.Property<DateTime?>("EndDate")
                         .HasColumnType("datetime2");
@@ -2366,6 +2374,10 @@ namespace KirmiziFil.DataAccess.Migrations
 
                     b.Property<string>("DescriptionEn")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DisplayTitle")
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
 
                     b.Property<DateTime?>("GoAheadAt")
                         .HasColumnType("datetime2");
