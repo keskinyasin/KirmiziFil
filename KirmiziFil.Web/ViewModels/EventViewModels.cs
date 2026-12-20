@@ -53,6 +53,12 @@ public class EventInfo
     public string? Description { get; set; }
     public string? Location { get; set; }
     public string DateText { get; set; } = "";
+
+    /// <summary>Gün(ler) tek satırda, örn. "9 / 16 / 23 / 30 Ocak Cumartesi" (paylaşım görseliyle aynı).</summary>
+    public string DaysText { get; set; } = "";
+
+    /// <summary>Örn. "Saat: 12.00–15.00".</summary>
+    public string TimeText { get; set; } = "";
     public string PriceText { get; set; } = "";
 
     /// <summary>Örn. "3 × 1.300 TL taksit"; taksit yoksa null.</summary>
@@ -112,6 +118,13 @@ public class EventInfo
             Description = entity.Description,
             Location = entity.Location,
             DateText = dateText,
+            DaysText = entity.EndDate is DateTime last && last.Date != entity.StartDate.Date
+                ? $"{ActivityDates.Day(entity.StartDate, KirmiziFil.Web.Localization.SiteCulture.IsEnglish)} – {ActivityDates.Day(last, KirmiziFil.Web.Localization.SiteCulture.IsEnglish)}"
+                : ActivityDates.Day(entity.StartDate, KirmiziFil.Web.Localization.SiteCulture.IsEnglish),
+            TimeText = ActivityDates.Times(new List<(DateTime, DateTime?)>
+            {
+                (entity.StartDate, entity.EndDate is DateTime sameDay && sameDay.Date == entity.StartDate.Date ? sameDay : null)
+            }, KirmiziFil.Web.Localization.SiteCulture.IsEnglish),
             IsFree = entity.Price <= 0,
             PriceText = entity.Price <= 0 ? T("Ücretsiz") : MoneyFormat.Tl(entity.Price),
             InstallmentText = ActivityKinds.InstallmentText(entity.Price, entity.InstallmentCount, KirmiziFil.Web.Localization.SiteCulture.IsEnglish),

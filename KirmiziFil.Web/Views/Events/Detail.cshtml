@@ -61,7 +61,7 @@
                 <h2 class="listing-detail__subtitle">@L["Tarih"]</h2>
 
                 <ol class="listing-detail__sessions">
-                    <li>@e.DateText</li>
+                    <li>@e.DaysText<br />@e.TimeText</li>
                 </ol>
 
                 <p class="listing-detail__calendar">
@@ -74,6 +74,14 @@
             <aside class="listing-detail__aside">
 
                 <dl class="listing-info">
+
+                    <div class="listing-info__row">
+                        <dt>@L["Tarih"]</dt>
+                        <dd>
+                            @e.DaysText
+                            <small class="listing-info__sub">@e.TimeText</small>
+                        </dd>
+                    </div>
 
                     <div class="listing-info__row">
                         <dt>@L["Ücret"]</dt>

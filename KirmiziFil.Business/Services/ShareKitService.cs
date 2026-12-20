@@ -761,49 +761,12 @@ public class ShareKitService : IShareKitService
             : text;
     }
 
-    /// <summary>TR: "9 Ocak Cumartesi" · EN: "Saturday 9 January".</summary>
-    private static string DayText(DateTime day, bool en) =>
-        en ? day.ToString("dddd d MMMM", English) : day.ToString("d MMMM dddd", Turkish);
+    // Tarihler sitedekiyle aynı biçimde (ActivityDates)
+    private static string DayText(DateTime day, bool en) => ActivityDates.Day(day, en);
 
-    /// <summary>
-    /// Ders/oturum günleri tek satırda. TR: "9 / 16 / 23 / 30 Ocak Cumartesi" (ay değişirse "26 Aralık, 2 / 9 Ocak Cumartesi").
-    /// EN: "Saturdays 9 / 16 / 23 / 30 January". Günlerin hepsi aynı haftanın günüyse gün adı eklenir.
-    /// </summary>
-    private static string SessionDates(IReadOnlyList<DateTime> starts, bool en)
-    {
-        if (starts.Count == 1)
-        {
-            return DayText(starts[0], en);
-        }
+    private static string SessionDates(IReadOnlyList<DateTime> starts, bool en) => ActivityDates.Days(starts, en);
 
-        var culture = en ? English : Turkish;
-        var months = starts
-            .GroupBy(d => (d.Year, d.Month))
-            .Select(g => string.Join(" / ", g.Select(d => d.Day)) + " " + g.First().ToString("MMMM", culture));
-
-        var text = string.Join(", ", months);
-        var sameWeekday = starts.All(d => d.DayOfWeek == starts[0].DayOfWeek);
-
-        if (!sameWeekday)
-        {
-            return text;
-        }
-
-        return en ? $"{starts[0].ToString("dddd", English)}s {text}" : $"{text} {starts[0].ToString("dddd", Turkish)}";
-    }
-
-    /// <summary>TR "Saat: 12.00–15.00" · EN "Time: 12.00–15.00"; dersler farklı saatlerdeyse ilk dersin saati.</summary>
-    private static string SessionTimes(IReadOnlyList<(DateTime Start, DateTime? End)> sessions, bool en)
-    {
-        var (start, end) = sessions[0];
-        var prefix = en ? "Time" : "Saat";
-        var text = end is DateTime e && e.Date == start.Date
-            ? $"{prefix}: {start:HH\\.mm}–{e:HH\\.mm}"
-            : $"{prefix}: {start:HH\\.mm}";
-
-        var same = sessions.All(s => s.Start.TimeOfDay == start.TimeOfDay && s.End?.TimeOfDay == end?.TimeOfDay);
-        return same || sessions.Count == 1 ? text : text + (en ? " (first lesson)" : " (ilk ders)");
-    }
+    private static string SessionTimes(IReadOnlyList<(DateTime Start, DateTime? End)> sessions, bool en) => ActivityDates.Times(sessions, en);
 
     /// <summary>"3.900 TL" ya da "3.900 TL (veya 3 × 1.300 TL taksit)"; 0 → "Ücretsiz" / "Free".</summary>
     private static string PriceText(decimal price, string? installments, bool en)
