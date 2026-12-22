@@ -5257,6 +5257,13 @@ $cash-tip: $mustard-700;
     }
 }
 
+.cash-sheet__hint {
+    display: block;
+    margin-top: 2px;
+    font-size: $text-xs;
+    color: $color-text-muted;
+}
+
 .cash-sheet--error {
     background-color: $red-50;
     color: $red-700;

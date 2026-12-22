@@ -29,6 +29,12 @@ public interface ICashRepository
     /// <summary>Tarih aralığındaki kayıtlar (kategoriyle), tarihe ve eklenme sırasına göre.</summary>
     Task<List<CashEntry>> GetEntriesAsync(DateTime from, DateTime to);
 
+    /// <summary>Değiştirmek için (izlenen) kayıtlar: Google tablo eşitlemesi.</summary>
+    Task<List<CashEntry>> GetEntriesForUpdateAsync(DateTime from, DateTime to);
+
+    /// <summary>Bu numaralı kayıt var mı (hangi dönemde olursa olsun)?</summary>
+    Task<bool> EntryExistsAsync(int id);
+
     Task<CashEntry?> GetEntryAsync(int id);
 
     Task<int> CountEntriesAsync(DateTime from, DateTime to);

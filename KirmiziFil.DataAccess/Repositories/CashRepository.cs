@@ -64,6 +64,17 @@ public class CashRepository : ICashRepository
             .ToListAsync();
     }
 
+    public Task<List<CashEntry>> GetEntriesForUpdateAsync(DateTime from, DateTime to)
+    {
+        return _context.CashEntries
+            .Include(e => e.Category)
+            .Where(e => e.Date >= from.Date && e.Date <= to.Date)
+            .OrderBy(e => e.Date).ThenBy(e => e.Id)
+            .ToListAsync();
+    }
+
+    public Task<bool> EntryExistsAsync(int id) => _context.CashEntries.AnyAsync(e => e.Id == id);
+
     public Task<CashEntry?> GetEntryAsync(int id)
     {
         return _context.CashEntries.Include(e => e.Category).FirstOrDefaultAsync(e => e.Id == id);
@@ -139,14 +150,15 @@ public class CashRepository : ICashRepository
     {
         var ids = userIds.Distinct().ToList();
 
-        if (ids.Count == 0)
-        {
-            return new Dictionary<int, string>();
-        }
+        // 0: Google tablodan gelen değişiklik (kişi yok)
+        var names = ids.Count == 0
+            ? new Dictionary<int, string>()
+            : await _context.Users.AsNoTracking()
+                .Where(u => ids.Contains(u.Id))
+                .ToDictionaryAsync(u => u.Id, u => string.IsNullOrWhiteSpace(u.DisplayName) ? (u.Email ?? "") : u.DisplayName);
 
-        return await _context.Users.AsNoTracking()
-            .Where(u => ids.Contains(u.Id))
-            .ToDictionaryAsync(u => u.Id, u => string.IsNullOrWhiteSpace(u.DisplayName) ? (u.Email ?? "") : u.DisplayName);
+        names[0] = "Google tablo";
+        return names;
     }
 
     public Task SaveAsync() => _context.SaveChangesAsync();

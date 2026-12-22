@@ -6374,6 +6374,13 @@ ol.meeting-decision-list > li .meeting-decision__text::before {
   margin: 0;
 }
 
+.cash-sheet__hint {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  color: #605C54;
+}
+
 .cash-sheet--error {
   background-color: #FDF4F2;
   color: #953729;
