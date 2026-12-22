@@ -26,9 +26,16 @@ public class CashEntry : BaseEntity
 
     public string? Note { get; set; }
 
+    /// <summary>0: Google tablodan geldi (kişi yok).</summary>
     public int CreatedByUserId { get; set; }
     public int? UpdatedByUserId { get; set; }
     public DateTime? UpdatedAt { get; set; }
+
+    /// <summary>
+    /// Google tabloyla son eşitlemedeki hali (tarih, tür, tutar, açıklama özeti). Hangi tarafın değiştiğini anlamak için:
+    /// tablodaki satır bundan farklıysa tablo, kayıt farklıysa panel değişmiştir. Hiç eşitlenmediyse boş.
+    /// </summary>
+    public string? SheetHash { get; set; }
 }
 
 /// <summary>Gelir ya da gider kategorisi (istatistik için; isteğe bağlı).</summary>

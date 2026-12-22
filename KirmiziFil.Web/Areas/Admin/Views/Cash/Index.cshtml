@@ -64,25 +64,26 @@
             Google tablo:
             @if (sheet.IsBusy)
             {
-                <text>gönderiliyor…</text>
+                <text>eşitleniyor…</text>
             }
             else if (sheet.LastError is not null)
             {
-                <span><strong>gönderilemedi</strong> · @sheet.LastError</span>
+                <span><strong>eşitlenemedi</strong> · @sheet.LastError</span>
             }
             else if (sheet.LastSuccessAt is DateTime ok)
             {
-                <text>@ok.ToString("d MMM HH:mm", tr) güncellendi ✓</text>
+                <text>@ok.ToString("d MMM HH:mm", tr) eşitlendi ✓</text>
             }
             else
             {
-                <text>kayıt kaydedilince kendiliğinden güncellenir</text>
+                <text>iki yönlü eşitlenir</text>
             }
+            <small class="cash-sheet__hint">Panelde kaydedince tablo hemen, tabloda yazınca panel birkaç dakika içinde güncellenir.</small>
         </span>
         @if (Model.CanWrite)
         {
             <form method="post" action="/admin/kasa/drive?donem=@p.Id&tarih=@p.StartDate.ToString("yyyy-MM-dd")" asp-antiforgery="true">
-                <button type="submit" class="btn btn--text btn--sm">Şimdi gönder</button>
+                <button type="submit" class="btn btn--text btn--sm">Şimdi eşitle</button>
             </form>
         }
     </div>

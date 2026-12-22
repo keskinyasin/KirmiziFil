@@ -12,6 +12,7 @@ public class CashEntryConfiguration : IEntityTypeConfiguration<CashEntry>
         builder.Property(e => e.Amount).HasPrecision(12, 2);
         builder.Property(e => e.Description).HasMaxLength(200).IsRequired();
         builder.Property(e => e.Note).HasMaxLength(500);
+        builder.Property(e => e.SheetHash).HasMaxLength(40);
 
         builder.HasOne(e => e.Category)
             .WithMany()

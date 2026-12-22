@@ -455,6 +455,10 @@ namespace KirmiziFil.DataAccess.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<string>("SheetHash")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
                     b.Property<int>("Type")
                         .HasColumnType("int");
 

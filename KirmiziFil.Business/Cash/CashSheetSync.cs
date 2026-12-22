@@ -1,5 +1,7 @@
 ﻿using System.Globalization;
 using System.Net;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Channels;
 using Google;
@@ -9,6 +11,7 @@ using Google.Apis.Sheets.v4;
 using Google.Apis.Sheets.v4.Data;
 using Google.Apis.Util;
 using KirmiziFil.DataAccess.Repositories;
+using KirmiziFil.Dto;
 using KirmiziFil.Entities;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -143,54 +146,71 @@ public sealed class CashSheetWorker : BackgroundService
         _logger = logger;
     }
 
+    /// <summary>Tablodaki değişiklikler bu aralıkla panele alınır (yakın dönemler).</summary>
+    public static readonly TimeSpan PullInterval = TimeSpan.FromMinutes(3);
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        if (!_queue.IsEnabled)
+        {
+            return;
+        }
+
         try
         {
-            while (await _queue.Reader.WaitToReadAsync(stoppingToken))
+            // Uygulama açılınca hemen bir kez tablodan al
+            var nextPull = DateTime.UtcNow.AddSeconds(20);
+            Task<bool>? waiting = null;
+
+            while (!stoppingToken.IsCancellationRequested)
             {
-                // Peş peşe kayıtlar tek seferde gönderilsin
-                await Task.Delay(TimeSpan.FromSeconds(2), stoppingToken);
+                waiting ??= _queue.Reader.WaitToReadAsync(stoppingToken).AsTask();
+                var delay = nextPull - DateTime.UtcNow;
+
+                if (delay > TimeSpan.Zero)
+                {
+                    await Task.WhenAny(waiting, Task.Delay(delay, stoppingToken));
+                }
 
                 var dates = new HashSet<DateTime>();
                 var all = false;
+                var queued = false;
 
-                while (_queue.Reader.TryRead(out var date))
+                if (waiting.IsCompleted)
                 {
-                    if (date is DateTime d) dates.Add(d);
-                    else all = true;
-                }
-
-                _status.Start();
-
-                for (var attempt = 0; ; attempt++)
-                {
-                    try
-                    {
-                        using var scope = _scopes.CreateScope();
-                        var sync = scope.ServiceProvider.GetRequiredService<ICashSheetSync>();
-                        await sync.SyncAsync(all ? null : dates, stoppingToken);
-                        _status.Success();
-                        break;
-                    }
-                    catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+                    if (!await waiting)
                     {
                         return;
                     }
-                    catch (Exception ex)
+
+                    waiting = null;
+
+                    // Peş peşe kayıtlar tek seferde gönderilsin
+                    await Task.Delay(TimeSpan.FromSeconds(2), stoppingToken);
+
+                    while (_queue.Reader.TryRead(out var date))
                     {
-                        var final = attempt >= RetryDelays.Length;
-                        _logger.LogWarning(ex, "Kasa Google tabloya yazılamadı (deneme {Attempt}).", attempt + 1);
-                        _status.Fail(CashSheetSync.Friendly(ex), final);
-
-                        if (final)
-                        {
-                            break;
-                        }
-
-                        await Task.Delay(RetryDelays[attempt], stoppingToken);
+                        queued = true;
+                        if (date is DateTime d) dates.Add(d);
+                        else all = true;
                     }
                 }
+
+                var periodic = DateTime.UtcNow >= nextPull;
+
+                if (!queued && !periodic)
+                {
+                    continue;
+                }
+
+                if (periodic)
+                {
+                    nextPull = DateTime.UtcNow.Add(PullInterval);
+                }
+
+                await RunAsync(sync => queued
+                    ? sync.SyncAsync(all ? null : dates, stoppingToken)
+                    : sync.SyncRecentAsync(stoppingToken), stoppingToken, quiet: !queued);
             }
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -198,19 +218,65 @@ public sealed class CashSheetWorker : BackgroundService
             // uygulama kapanıyor
         }
     }
+
+    /// <param name="quiet">Düzenli kontrolde "gönderiliyor…" gösterilmez; yalnız hata ya da başarı yazılır.</param>
+    private async Task RunAsync(Func<ICashSheetSync, Task> work, CancellationToken stoppingToken, bool quiet)
+    {
+        if (!quiet)
+        {
+            _status.Start();
+        }
+
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                using var scope = _scopes.CreateScope();
+                await work(scope.ServiceProvider.GetRequiredService<ICashSheetSync>());
+                _status.Success();
+                return;
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                var final = attempt >= RetryDelays.Length || quiet;
+                _logger.LogWarning(ex, "Kasa Google tabloyla eşitlenemedi (deneme {Attempt}).", attempt + 1);
+                _status.Fail(CashSheetSync.Friendly(ex), final);
+
+                if (final)
+                {
+                    return;
+                }
+
+                await Task.Delay(RetryDelays[attempt], stoppingToken);
+            }
+        }
+    }
 }
 
 public interface ICashSheetSync
 {
-    /// <summary>dates null ise bütün dönemler; değilse bu tarihlerin dönemleri.</summary>
+    /// <summary>dates null ise bütün dönemler; değilse bu tarihlerin dönemleri. Önce tablodaki değişiklikler alınır, sonra yazılır.</summary>
     Task SyncAsync(IReadOnlyCollection<DateTime>? dates, CancellationToken cancellationToken);
+
+    /// <summary>Düzenli kontrol: yakın dönemler (son 5 hafta ve bu hafta).</summary>
+    Task SyncRecentAsync(CancellationToken cancellationToken);
 }
 
 /// <summary>
-/// Kasa → Google E-Tablolar (tek yönlü). Her dönem tablodaki kendi sayfasına yazılır: başlıktaki tarih aralığıyla
-/// ("… | 2 - 8 Kasım 2026") bulunur, yalnızca Tarih/Açıklama/Gelir/Bahşiş/Gider sütunları baştan yazılır;
-/// sağdaki özet ve formüller tablonun kendisinde kalır. Sayfa yoksa önceki haftanın sayfası kopyalanır, açılışı önceki
-/// sayfanın devrine bağlanır ve "Özet" sayfasına satır eklenir (tek istekte; yarım kalmaz).
+/// Kasa ↔ Google E-Tablolar (iki yönlü). Her dönem tablodaki kendi sayfasındadır: başlıktaki tarih aralığıyla
+/// ("… | 2 - 8 Kasım 2026") bulunur; yalnızca Tarih/Açıklama/Gelir/Bahşiş/Gider sütunlarına dokunulur, sağdaki özet ve
+/// formüller tablonun kendisinde kalır. Sayfa yoksa önceki haftanın sayfası kopyalanır, açılışı önceki sayfanın devrine
+/// bağlanır ve "Özet" sayfasına satır eklenir (tek istekte; yarım kalmaz).
+/// <para>
+/// Eşitleme: her satırın Tarih hücresinin notunda kaydın numarası ("kf#123") durur. Tablodan önce okunur:
+/// tabloda değişen satır kayda, tabloya yeni yazılan satır yeni kayda dönüşür, tablodan silinen satırın kaydı silinir.
+/// Aynı kayıt hem panelde hem tabloda değiştiyse panel geçerlidir. Kapatılan dönemde tablodaki değişiklik alınmaz.
+/// Sonra dönem tabloya yeniden yazılır (değişiklik yoksa yazılmaz).
+/// </para>
 /// </summary>
 public sealed partial class CashSheetSync : ICashSheetSync
 {
@@ -218,48 +284,365 @@ public sealed partial class CashSheetSync : ICashSheetSync
     private static readonly string[] Months =
         ["ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık"];
 
+    /// <summary>Tablodan gelen değişikliklerde kişi yok.</summary>
+    private const int SheetUser = 0;
+
     private readonly ICashRepository _cash;
+    private readonly ICashSheetQueue _queue;
     private readonly GoogleSheetsOptions _options;
 
-    public CashSheetSync(ICashRepository cash, IOptions<GoogleSheetsOptions> options)
+    public CashSheetSync(ICashRepository cash, ICashSheetQueue queue, IOptions<GoogleSheetsOptions> options)
     {
         _cash = cash;
+        _queue = queue;
         _options = options.Value;
     }
 
-    public async Task SyncAsync(IReadOnlyCollection<DateTime>? dates, CancellationToken cancellationToken)
+    public Task SyncAsync(IReadOnlyCollection<DateTime>? dates, CancellationToken cancellationToken) =>
+        RunAsync((start, end) => dates is null || dates.Any(d => d >= start && d <= end), cancellationToken);
+
+    public Task SyncRecentAsync(CancellationToken cancellationToken)
+    {
+        var from = DateTime.Today.AddDays(-35);
+        return RunAsync((start, end) => end >= from && start <= DateTime.Today.AddDays(7), cancellationToken);
+    }
+
+    private async Task RunAsync(Func<DateTime, DateTime, bool> wanted, CancellationToken ct)
     {
         if (!_options.IsConfigured)
         {
             return;
         }
 
-        var periods = await _cash.GetPeriodsAsync();
-        var targets = dates is null
-            ? periods
-            : periods.Where(p => dates.Any(d => d >= p.StartDate && d <= p.EndDate)).ToList();
-
-        if (targets.Count == 0)
-        {
-            return;
-        }
-
         using var service = CreateService();
         var id = _options.SpreadsheetIdValue!;
+        var book = await ReadAsync(service, id, ct);
 
-        foreach (var period in targets.OrderBy(p => p.StartDate))
+        // Tabloda olup panelde olmayan hafta (sayfayı elle kopyaladıysan): dönemi oluştur
+        foreach (var tab in book.Tabs.Where(t => wanted(t.Start, t.End)))
         {
-            var entries = await _cash.GetEntriesAsync(period.StartDate, period.EndDate);
-            await SyncPeriodAsync(service, id, period, entries, cancellationToken);
+            if (await _cash.GetPeriodForDateAsync(tab.Start) is null && !await _cash.AnyPeriodOverlapsAsync(tab.Start, tab.End))
+            {
+                var settings = await _cash.GetSettingsAsync();
+                _cash.Add(new CashPeriod { StartDate = tab.Start, EndDate = tab.End, CarryOver = settings.DefaultCarryOver });
+                await _cash.SaveAsync();
+            }
+        }
+
+        var periods = (await _cash.GetPeriodsAsync()).Where(p => wanted(p.StartDate, p.EndDate)).OrderBy(p => p.StartDate).ToList();
+
+        foreach (var period in periods)
+        {
+            var tab = book.Tabs.FirstOrDefault(t => t.Start == period.StartDate && t.End == period.EndDate);
+            List<SheetRow>? rows = null;
+            var keepSheet = false;
+
+            if (tab is not null)
+            {
+                (rows, keepSheet) = await PullAsync(service, id, tab, period, ct);
+            }
+
+            var entries = await _cash.GetEntriesForUpdateAsync(period.StartDate, period.EndDate);
+
+            // Boş dönem için yeni sayfa açılmaz; yarım yazılmış satır varsa (tarih ya da tutar eksik) tabloya dokunulmaz
+            if ((tab is null && entries.Count == 0) || keepSheet)
+            {
+                continue;
+            }
+
+            var created = await PushAsync(service, id, period, entries, rows, ct);
+
+            if (created)
+            {
+                book = await ReadAsync(service, id, ct);
+            }
         }
     }
 
-    // ---------------- Bir dönem ----------------
+    // ---------------- Tablodan panele ----------------
 
-    private async Task SyncPeriodAsync(SheetsService service, string id, CashPeriod period, List<CashEntry> entries, CancellationToken ct)
+    /// <summary>Tablodaki bir satır (veri alanı).</summary>
+    private sealed record SheetRow(int Row, int? Id, DateTime? Date, string Description, CashEntryType? Type, decimal Amount, bool IsEmpty)
+    {
+        public bool IsComplete => Date is not null && Type is not null && Amount > 0;
+    }
+
+    /// <returns>Tablodaki satırlar ve tabloya yazılmasın mı (yarım satır var).</returns>
+    private async Task<(List<SheetRow> Rows, bool KeepSheet)> PullAsync(SheetsService service, string id, Tab tab, CashPeriod period, CancellationToken ct)
+    {
+        var rows = await ReadRowsAsync(service, id, tab, ct);
+        var incomplete = rows.Any(r => !r.IsEmpty && !r.IsComplete);
+
+        // Kapatılan dönem: tablodaki değişiklik alınmaz (yalnızca yönetici panelden değiştirir); tablo panele göre yazılır
+        if (period.IsClosed)
+        {
+            return (rows, false);
+        }
+
+        var entries = await _cash.GetEntriesForUpdateAsync(period.StartDate, period.EndDate);
+        var byId = entries.ToDictionary(e => e.Id);
+        var seen = new HashSet<int>();
+        var fresh = new List<SheetRow>();
+        var changed = false;
+
+        foreach (var row in rows.Where(r => r.IsComplete))
+        {
+            if (row.Id is int rid && byId.TryGetValue(rid, out var entry) && seen.Add(rid))
+            {
+                var rowHash = Hash(row.Date!.Value, row.Type!.Value, row.Amount, row.Description);
+                var entryHash = Hash(entry);
+
+                if (entry.SheetHash is null)
+                {
+                    // İlk eşitleme: aynıysa bağla; farklıysa panel geçerli (tabloya yazılır)
+                    if (rowHash == entryHash)
+                    {
+                        entry.SheetHash = rowHash;
+                        changed = true;
+                    }
+                }
+                else if (rowHash != entry.SheetHash && entryHash == entry.SheetHash)
+                {
+                    // Yalnız tabloda değişti: kayda al
+                    var before = CashService.Describe(entry.Type, entry.Amount, entry.Description, entry.Date);
+                    Apply(entry, row);
+                    entry.SheetHash = rowHash;
+                    entry.UpdatedByUserId = SheetUser;
+                    entry.UpdatedAt = DateTime.Now;
+                    Log(entry.Id, period.Id, "değiştirdi",
+                        $"Google tablodan: {before} → {CashService.Describe(entry.Type, entry.Amount, entry.Description, entry.Date)}");
+                    changed = true;
+
+                    if (entry.Date < period.StartDate || entry.Date > period.EndDate)
+                    {
+                        _queue.Enqueue(entry.Date);
+                    }
+                }
+
+                continue;
+            }
+
+            // Numarası başka bir kayda ait (panelde başka haftaya taşınmış ya da silinmiş): panel geçerli, satır kalkar
+            if (row.Id is int other && !byId.ContainsKey(other) && await _cash.EntryExistsAsync(other))
+            {
+                continue;
+            }
+
+            if (row.Id is int gone && !byId.ContainsKey(gone))
+            {
+                // Panelde silinmiş kaydın satırı: tabloya yeniden yazılırken kalkar
+                continue;
+            }
+
+            fresh.Add(row);
+        }
+
+        // Numarasız satırlar: aynı bilgideki, henüz eşitlenmemiş kayıtla eşleşir (ilk eşitleme); yoksa yeni kayıt
+        foreach (var row in fresh)
+        {
+            var rowHash = Hash(row.Date!.Value, row.Type!.Value, row.Amount, row.Description);
+            var match = entries.FirstOrDefault(e => !seen.Contains(e.Id) && e.SheetHash is null && Hash(e) == rowHash);
+
+            if (match is not null)
+            {
+                seen.Add(match.Id);
+                match.SheetHash = rowHash;
+                changed = true;
+                continue;
+            }
+
+            // İlk eşitlemede açıklaması tabloda düzeltilmiş satır: aynı gün, tür ve tutardaki tek kayıtla eşleşir, açıklama tablodan alınır
+            var similar = entries.Where(e => !seen.Contains(e.Id) && e.Id > 0 && e.SheetHash is null
+                && e.Date == row.Date && e.Type == row.Type && e.Amount == row.Amount).ToList();
+
+            if (similar.Count == 1)
+            {
+                var entry = similar[0];
+                seen.Add(entry.Id);
+                var before = entry.Description;
+                Apply(entry, row);
+                entry.SheetHash = rowHash;
+                entry.UpdatedByUserId = SheetUser;
+                entry.UpdatedAt = DateTime.Now;
+                Log(entry.Id, period.Id, "değiştirdi", $"Google tablodan: açıklama “{before}” → “{entry.Description}”");
+                changed = true;
+                continue;
+            }
+
+            var created = new CashEntry { CreatedByUserId = SheetUser, SheetHash = rowHash };
+            Apply(created, row);
+            _cash.Add(created);
+            entries.Add(created);
+            Log(null, period.Id, "ekledi", "Google tablodan: " + CashService.Describe(created.Type, created.Amount, created.Description, created.Date));
+            changed = true;
+
+            if (created.Date < period.StartDate || created.Date > period.EndDate)
+            {
+                _queue.Enqueue(created.Date);
+            }
+        }
+
+        // Tablodan silinen satırlar: panelde o arada değişmediyse kayıt da silinir (yarım satır varken silme yapılmaz)
+        if (!incomplete)
+        {
+            foreach (var entry in entries.Where(e => e.Id > 0 && e.SheetHash is not null && !seen.Contains(e.Id)).ToList())
+            {
+                if (Hash(entry) != entry.SheetHash)
+                {
+                    continue;
+                }
+
+                _cash.Remove(entry);
+                Log(null, period.Id, "sildi", "Google tablodan: " + CashService.Describe(entry.Type, entry.Amount, entry.Description, entry.Date));
+                changed = true;
+            }
+        }
+
+        if (changed)
+        {
+            await _cash.SaveAsync();
+        }
+
+        return (rows, incomplete);
+    }
+
+    private static void Apply(CashEntry entry, SheetRow row)
+    {
+        var type = row.Type!.Value;
+
+        // Tür değiştiyse kategori uymaz
+        if (entry.Type != type || type == CashEntryType.Tip)
+        {
+            entry.CategoryId = null;
+        }
+
+        entry.Date = row.Date!.Value;
+        entry.Type = type;
+        entry.Amount = Math.Round(row.Amount, 2);
+        entry.Description = Description(row.Description, type);
+    }
+
+    private static string Description(string text, CashEntryType type)
+    {
+        var value = (text ?? "").Trim();
+
+        if (value.Length == 0)
+        {
+            value = CashFormat.TypeName(type);
+        }
+
+        return value.Length > 200 ? value[..200] : value;
+    }
+
+    private void Log(int? entryId, int periodId, string action, string summary) => _cash.Add(new CashLog
+    {
+        EntryId = entryId,
+        PeriodId = periodId,
+        UserId = SheetUser,
+        Action = action,
+        Summary = summary.Length > 400 ? summary[..400] : summary
+    });
+
+    /// <summary>Tarih, tür, tutar ve açıklamanın özeti (hangi tarafın değiştiğini anlamak için).</summary>
+    private static string Hash(CashEntry e) => Hash(e.Date, e.Type, e.Amount, e.Description);
+
+    private static string Hash(DateTime date, CashEntryType type, decimal amount, string description)
+    {
+        var text = $"{date:yyyy-MM-dd}|{(int)type}|{Math.Round(amount, 2).ToString("0.00", CultureInfo.InvariantCulture)}|{Description(description, type)}";
+        return Convert.ToHexString(SHA1.HashData(Encoding.UTF8.GetBytes(text)));
+    }
+
+    [GeneratedRegex(@"kf#(?<id>\d+)")]
+    private static partial Regex NoteId();
+
+    /// <summary>Veri alanındaki satırları değerleri ve Tarih hücresinin notuyla okur.</summary>
+    private static async Task<List<SheetRow>> ReadRowsAsync(SheetsService service, string id, Tab tab, CancellationToken ct)
+    {
+        var (first, last) = Columns(tab);
+        var get = service.Spreadsheets.Get(id);
+        get.Ranges = new Repeatable<string>(new[] { $"{Quote(tab.Title)}!{Column(first)}{tab.DataStart}:{Column(last)}{tab.DataEnd}" });
+        get.IncludeGridData = true;
+        get.Fields = "sheets(data(rowData(values(effectiveValue,formattedValue,note))))";
+        var result = await get.ExecuteAsync(ct);
+
+        var data = result.Sheets?.FirstOrDefault()?.Data?.FirstOrDefault()?.RowData ?? new List<RowData>();
+        var rows = new List<SheetRow>();
+
+        for (var i = 0; i < data.Count; i++)
+        {
+            var values = data[i]?.Values ?? new List<CellData>();
+            CellData? Cell(int column) => column > 0 && column - first < values.Count ? values[column - first] : null;
+
+            var dateCell = Cell(tab.DateCol);
+            var description = Text(Cell(tab.DescCol));
+            var date = ParseDate(dateCell);
+            var income = Amount(Cell(tab.IncomeCol));
+            var tip = Amount(Cell(tab.TipCol));
+            var expense = Amount(Cell(tab.ExpenseCol));
+            var noteId = NoteId().Match(dateCell?.Note ?? "") is { Success: true } m ? int.Parse(m.Groups["id"].Value) : (int?)null;
+
+            CashEntryType? type = null;
+            var amount = 0m;
+
+            if (income > 0) { type = CashEntryType.Income; amount = income; }
+            else if (tip > 0) { type = CashEntryType.Tip; amount = tip; }
+            else if (expense > 0) { type = CashEntryType.Expense; amount = expense; }
+
+            var empty = date is null && amount == 0 && description.Length == 0 && Text(dateCell).Length == 0;
+            rows.Add(new SheetRow(tab.DataStart + i, noteId, date, description, type, amount, empty));
+        }
+
+        return rows;
+    }
+
+    private static string Text(CellData? cell) =>
+        (cell?.EffectiveValue?.StringValue ?? cell?.FormattedValue ?? "").Trim();
+
+    private static decimal Amount(CellData? cell)
+    {
+        if (cell?.EffectiveValue?.NumberValue is double number)
+        {
+            return Math.Round((decimal)number, 2);
+        }
+
+        return CashFormat.TryParseAmount(cell?.EffectiveValue?.StringValue ?? cell?.FormattedValue, out var value) ? value : 0m;
+    }
+
+    private static DateTime? ParseDate(CellData? cell)
+    {
+        if (cell?.EffectiveValue?.NumberValue is double serial && serial > 30000 && serial < 80000)
+        {
+            return DateTime.FromOADate(serial).Date;
+        }
+
+        var text = (cell?.EffectiveValue?.StringValue ?? cell?.FormattedValue ?? "").Trim();
+
+        if (text.Length == 0)
+        {
+            return null;
+        }
+
+        string[] formats = ["yyyy-MM-dd", "dd.MM.yyyy", "d.M.yyyy", "dd/MM/yyyy", "d/M/yyyy", "dd.MM.yy", "d MMMM yyyy"];
+
+        return DateTime.TryParseExact(text, formats, Turkish, DateTimeStyles.None, out var date) ? date.Date : null;
+    }
+
+    private static (int First, int Last) Columns(Tab tab)
+    {
+        var columns = new[] { tab.DateCol, tab.DescCol, tab.IncomeCol, tab.TipCol, tab.ExpenseCol }.Where(c => c > 0).ToList();
+        return (columns.Min(), columns.Max());
+    }
+
+    // ---------------- Panelden tabloya ----------------
+
+    /// <param name="sheetRows">Tablodaki satırlar (az önce okundu); aynıysa yeniden yazılmaz. Null: sayfa yok ya da okunmadı.</param>
+    /// <returns>Yeni sayfa açıldı mı?</returns>
+    private async Task<bool> PushAsync(SheetsService service, string id, CashPeriod period, List<CashEntry> entries,
+        List<SheetRow>? sheetRows, CancellationToken ct)
     {
         var book = await ReadAsync(service, id, ct);
         var tab = book.Tabs.FirstOrDefault(t => t.Start == period.StartDate && t.End == period.EndDate);
+        var created = false;
 
         if (tab is null)
         {
@@ -267,11 +650,57 @@ public sealed partial class CashSheetSync : ICashSheetSync
             book = await ReadAsync(service, id, ct);
             tab = book.Tabs.FirstOrDefault(t => t.Start == period.StartDate && t.End == period.EndDate)
                 ?? throw new InvalidOperationException("Yeni hafta sayfası oluşturuldu ama bulunamadı.");
+            created = true;
+            sheetRows = null;
         }
 
+        var ordered = entries.OrderBy(e => e.Date).ThenBy(e => e.Id).ToList();
+
+        // Tablo zaten aynıysa (aynı sırada aynı kayıtlar, numaralarıyla) yazma
+        if (sheetRows is not null)
+        {
+            var current = sheetRows.Where(r => !r.IsEmpty).ToList();
+            var same = current.Count == ordered.Count && current.Select((r, i) =>
+                r.Id == ordered[i].Id && r.IsComplete &&
+                Hash(r.Date!.Value, r.Type!.Value, r.Amount, r.Description) == Hash(ordered[i])).All(x => x);
+
+            if (same)
+            {
+                await MarkSyncedAsync(ordered);
+                return created;
+            }
+        }
+
+        await SyncPeriodAsync(service, id, tab, ordered, ct);
+        await MarkSyncedAsync(ordered);
+        return created;
+    }
+
+    private async Task MarkSyncedAsync(List<CashEntry> entries)
+    {
+        var changed = false;
+
+        foreach (var entry in entries)
+        {
+            var hash = Hash(entry);
+
+            if (entry.SheetHash != hash)
+            {
+                entry.SheetHash = hash;
+                changed = true;
+            }
+        }
+
+        if (changed)
+        {
+            await _cash.SaveAsync();
+        }
+    }
+
+    private async Task SyncPeriodAsync(SheetsService service, string id, Tab tab, List<CashEntry> entries, CancellationToken ct)
+    {
         var rows = entries
-            .OrderBy(e => e.Date).ThenBy(e => e.Id)
-            .Select(e => (e.Date, e.Description, e.Type, e.Amount))
+            .Select(e => (e.Id, e.Date, e.Description, e.Type, e.Amount))
             .ToList();
 
         // Satır yetmezse veri alanının içine satır eklenir; toplam formülleri (SUM) kendiliğinden genişler
@@ -298,19 +727,20 @@ public sealed partial class CashSheetSync : ICashSheetSync
             tab.DataEnd += add;
         }
 
-        var first = new[] { tab.DateCol, tab.DescCol, tab.IncomeCol, tab.TipCol, tab.ExpenseCol }.Where(c => c > 0).Min();
-        var last = new[] { tab.DateCol, tab.DescCol, tab.IncomeCol, tab.TipCol, tab.ExpenseCol }.Max();
+        var (first, last) = Columns(tab);
         var width = last - first + 1;
         var values = new List<IList<object>>();
+        var notes = new List<RowData>();
 
         for (var r = tab.DataStart; r <= tab.DataEnd; r++)
         {
             var line = Enumerable.Repeat<object>("", width).ToArray();
             var index = r - tab.DataStart;
+            string? note = null;
 
             if (index < rows.Count)
             {
-                var (date, description, type, amount) = rows[index];
+                var (entryId, date, description, type, amount) = rows[index];
                 Put(line, first, tab.DateCol, date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
                 Put(line, first, tab.DescCol, SafeText(description));
                 Put(line, first, type switch
@@ -319,15 +749,34 @@ public sealed partial class CashSheetSync : ICashSheetSync
                     CashEntryType.Tip => tab.TipCol,
                     _ => tab.ExpenseCol
                 }, (double)amount);
+                note = $"kf#{entryId} (panel kaydının numarası; silme)";
             }
 
             values.Add(line);
+            notes.Add(new RowData { Values = new List<CellData> { new() { Note = note } } });
         }
 
         var range = $"{Quote(tab.Title)}!{Column(first)}{tab.DataStart}:{Column(last)}{tab.DataEnd}";
         var update = service.Spreadsheets.Values.Update(new ValueRange { Range = range, Values = values }, id, range);
         update.ValueInputOption = SpreadsheetsResource.ValuesResource.UpdateRequest.ValueInputOptionEnum.USERENTERED;
         await update.ExecuteAsync(ct);
+
+        // Kayıt numaraları Tarih hücresinin notunda (tablodaki değişiklik hangi kayda ait, anlaşılsın)
+        await service.Spreadsheets.BatchUpdate(new BatchUpdateSpreadsheetRequest
+        {
+            Requests = new List<Request>
+            {
+                new()
+                {
+                    UpdateCells = new UpdateCellsRequest
+                    {
+                        Start = new GridCoordinate { SheetId = tab.SheetId, RowIndex = tab.DataStart - 1, ColumnIndex = tab.DateCol - 1 },
+                        Rows = notes,
+                        Fields = "note"
+                    }
+                }
+            }
+        }, id).ExecuteAsync(ct);
     }
 
     private static void Put(object[] line, int first, int column, object value)
