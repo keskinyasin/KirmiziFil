@@ -2625,7 +2625,16 @@ $admin-tabbar-height: 64px;
         left: $space-12;
         z-index: 55;
         display: grid;
+        // Geniş telefonda iki sütun: liste kısalır
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        align-content: start;
         gap: $space-8;
+        // Ekrana sığmazsa üst kısmı kaybolmasın: yüksekliği ekranla sınırlı, içinde kaydırılır
+        max-height: calc(100vh - #{$admin-tabbar-height} - env(safe-area-inset-bottom) - env(safe-area-inset-top) - 76px);
+        max-height: calc(100dvh - #{$admin-tabbar-height} - env(safe-area-inset-bottom) - env(safe-area-inset-top) - 76px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
         padding: $space-16;
         border-radius: $radius-md;
         background-color: $color-surface;
@@ -2637,14 +2646,17 @@ $admin-tabbar-height: 64px;
     }
 
     .admin-newsheet__title {
+        grid-column: 1 / -1;
         margin: 0 0 $space-4;
         font-size: $text-sm;
         color: $color-text-muted;
     }
 
     .admin-newsheet__link {
-        display: block;
-        padding: $space-12 $space-16;
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: $space-8 $space-12;
         border: 1px solid $neutral-200;
         border-radius: $radius-sm;
         color: inherit;
