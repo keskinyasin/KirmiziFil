@@ -3816,7 +3816,14 @@ img.logo-image {
     left: 0.75rem;
     z-index: 55;
     display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    align-content: start;
     gap: 0.5rem;
+    max-height: calc(100vh - 64px - env(safe-area-inset-bottom) - env(safe-area-inset-top) - 76px);
+    max-height: calc(100dvh - 64px - env(safe-area-inset-bottom) - env(safe-area-inset-top) - 76px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     padding: 1rem;
     border-radius: 0.75rem;
     background-color: #FFFFFF;
@@ -3826,13 +3833,16 @@ img.logo-image {
     display: none;
   }
   .admin-newsheet__title {
+    grid-column: 1/-1;
     margin: 0 0 0.25rem;
     font-size: 0.875rem;
     color: #605C54;
   }
   .admin-newsheet__link {
-    display: block;
-    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
     border: 1px solid #E6E4DF;
     border-radius: 0.5rem;
     color: inherit;
