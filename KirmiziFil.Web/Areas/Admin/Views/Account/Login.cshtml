@@ -5,8 +5,22 @@
     Layout = "_AuthLayout";
 }
 
+@inject Microsoft.Extensions.Options.IOptions<KirmiziFil.Business.Demo.DemoOptions> DemoSettings
+
 <h1 class="admin-auth__title">Yönetim Paneli</h1>
 <p class="admin-auth__text">Devam etmek için giriş yap.</p>
+
+@if (DemoSettings.Value.Enabled)
+{
+    var demo = DemoSettings.Value;
+    <div class="form-alert form-alert--info demo-login">
+        <strong>Demo hesabı</strong> (yönetici):<br />
+        E-posta: <code>@demo.AdminEmail</code><br />
+        Şifre: <code>@demo.AdminPassword</code>
+        <button type="button" class="btn btn--outline btn--sm demo-login__fill"
+                onclick="document.getElementById('Email').value='@demo.AdminEmail';document.getElementById('Password').value='@demo.AdminPassword';">Doldur</button>
+    </div>
+}
 
 <form asp-action="Login" method="post" class="form" novalidate>
 

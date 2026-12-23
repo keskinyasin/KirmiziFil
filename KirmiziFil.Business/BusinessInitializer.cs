@@ -32,6 +32,13 @@ public static class BusinessInitializer
 
         await RenameLegacyCategoriesAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), logger);
 
+        // Demo site: ilk açılışta (demo hesabı yoksa) örnek içerikle doldur; gerçek yönetici oluşturulmaz
+        if (bool.TryParse(configuration["Demo:Enabled"], out var demoEnabled) && demoEnabled)
+        {
+            await scope.ServiceProvider.GetRequiredService<KirmiziFil.Business.Demo.DemoSeeder>().EnsureAsync();
+            return;
+        }
+
         if (await userManager.Users.AnyAsync())
         {
             return;

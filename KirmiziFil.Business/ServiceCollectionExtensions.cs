@@ -100,6 +100,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPaymentService, PaymentService>();
         services.AddScoped<ISiteImageService, SiteImageService>();
         services.AddScoped<IBlogSubmissionService, BlogSubmissionService>();
+        services.AddScoped<KirmiziFil.Business.Demo.DemoSeeder>();
         services.AddScoped<IBlogSubmissionPublishNotifier, BlogSubmissionPublishNotifier>();
         services.AddScoped<IPaymentExpiryService, PaymentExpiryService>();
         services.AddScoped<KirmiziFil.Business.Cash.ICashService, KirmiziFil.Business.Cash.CashService>();

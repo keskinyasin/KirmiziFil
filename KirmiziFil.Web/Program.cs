@@ -51,6 +51,27 @@ builder.Services.AddSingleton<KirmiziFil.Business.Cash.ICashSheetQueue>(sp => sp
 builder.Services.AddScoped<KirmiziFil.Business.Cash.ICashSheetSync, KirmiziFil.Business.Cash.CashSheetSync>();
 builder.Services.AddHostedService<KirmiziFil.Business.Cash.CashSheetWorker>();
 
+// Demo site (Demo__Enabled=true): örnek içerik, gece sıfırlama; e-posta gönderilmez, Google tabloya ve DeepL'e bağlanılmaz
+builder.Services.Configure<KirmiziFil.Business.Demo.DemoOptions>(builder.Configuration.GetSection("Demo"));
+builder.Services.AddHostedService<KirmiziFil.Business.Demo.DemoResetWorker>();
+var demo = builder.Configuration.GetSection("Demo").Get<KirmiziFil.Business.Demo.DemoOptions>() ?? new KirmiziFil.Business.Demo.DemoOptions();
+
+if (demo.Enabled)
+{
+    builder.Services.PostConfigure<KirmiziFil.Business.Notifications.EmailOptions>(options => options.Mode = "Pickup");
+    builder.Services.PostConfigure<KirmiziFil.Business.Cash.GoogleSheetsOptions>(options =>
+    {
+        options.SpreadsheetId = null;
+        options.ServiceAccountKeyPath = null;
+        options.ServiceAccountJson = null;
+    });
+
+    if (!demo.AllowTranslation)
+    {
+        builder.Services.PostConfigure<KirmiziFil.Business.Translation.DeepLOptions>(options => options.ApiKey = null);
+    }
+}
+
 // Panelden yüklenen görseller (wwwroot/uploads)
 builder.Services.AddSingleton<KirmiziFil.Web.Services.ImageStorage>();
 
@@ -108,6 +129,31 @@ app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+// Demo: demo hesabının şifresi ve kullanıcı yetkileri değiştirilemez (herkes aynı hesapla girer)
+if (demo.Enabled)
+{
+    app.Use(async (context, next) =>
+    {
+        var path = context.Request.Path;
+        var blocked = HttpMethods.IsPost(context.Request.Method)
+            && (path.StartsWithSegments("/admin/sifre")
+                || (path.StartsWithSegments("/admin/kullanicilar") && !path.StartsWithSegments("/admin/kullanicilar/ekle")));
+
+        if (blocked)
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            context.Response.ContentType = "text/html; charset=utf-8";
+            await context.Response.WriteAsync(
+                "<!DOCTYPE html><html lang=\"tr\"><meta charset=\"utf-8\"><body style=\"font-family:sans-serif;padding:2rem\">" +
+                "<p>Demo sitede şifre ve kullanıcı yetkileri değiştirilemez (herkes aynı demo hesabıyla girer).</p>" +
+                "<p><a href=\"javascript:history.back()\">← Geri dön</a></p></body></html>");
+            return;
+        }
+
+        await next();
+    });
+}
 
 app.MapStaticAssets();
 
