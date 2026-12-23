@@ -1,0 +1,16 @@
+﻿@inject Microsoft.Extensions.Options.IOptions<KirmiziFil.Business.Demo.DemoOptions> DemoSettings
+@* Demo sitede her sayfanın üstünde (site ve panel) *@
+@if (DemoSettings.Value.Enabled)
+{
+    var english = KirmiziFil.Web.Localization.SiteCulture.IsEnglish && !Context.Request.Path.StartsWithSegments("/admin");
+    <div class="demo-banner" role="note">
+        @if (english)
+        {
+            <span><strong>Demo site.</strong> Everything here is sample content; changes are reset every night. <a href="/admin">Try the admin panel →</a></span>
+        }
+        else
+        {
+            <span><strong>Bu bir demo sitesidir.</strong> İçerikler örnektir; yapılan değişiklikler her gece sıfırlanır. <a href="/admin">Yönetim panelini dene →</a></span>
+        }
+    </div>
+}
