@@ -35,7 +35,11 @@ public sealed class DemoSeeder
         _environment = environment;
     }
 
-    /// <summary>Demo hesabı yoksa (ilk açılış ya da boş veritabanı) sıfırlar.</summary>
+    /// <summary>
+    /// Demo hesabı yoksa (ilk açılış ya da boş veritabanı) ya da son sıfırlamanın üzerinden bir günden fazla geçtiyse sıfırlar.
+    /// Ücretsiz sunucuda site gece uykudayken saatli sıfırlama kaçabilir; uyanınca burada yakalanır.
+    /// Demo hesabı her sıfırlamada yeniden oluşturulduğu için oluşturulma zamanı son sıfırlama zamanıdır.
+    /// </summary>
     public async Task EnsureAsync(CancellationToken ct = default)
     {
         if (!_options.Enabled)
@@ -43,7 +47,9 @@ public sealed class DemoSeeder
             return;
         }
 
-        if (await _users.FindByEmailAsync(_options.AdminEmail) is null)
+        var admin = await _users.FindByEmailAsync(_options.AdminEmail);
+
+        if (admin is null || admin.CreatedAt < DateTime.Now.AddDays(-1))
         {
             await ResetAsync(ct);
         }

@@ -21,6 +21,13 @@ public static class BusinessInitializer
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<int>>>();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
         var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("KirmiziFil.Seed");
+        var demoMode = bool.TryParse(configuration["Demo:Enabled"], out var demoEnabled) && demoEnabled;
+
+        // Demo sunucusunda tablolar açılışta kurulur/güncellenir (Update-Database gerekmez); yerelde eskisi gibi elle yapılır
+        if (demoMode)
+        {
+            await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+        }
 
         foreach (var role in AppRoles.All)
         {
@@ -33,7 +40,7 @@ public static class BusinessInitializer
         await RenameLegacyCategoriesAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), logger);
 
         // Demo site: ilk açılışta (demo hesabı yoksa) örnek içerikle doldur; gerçek yönetici oluşturulmaz
-        if (bool.TryParse(configuration["Demo:Enabled"], out var demoEnabled) && demoEnabled)
+        if (demoMode)
         {
             await scope.ServiceProvider.GetRequiredService<KirmiziFil.Business.Demo.DemoSeeder>().EnsureAsync();
             return;
