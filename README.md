@@ -1,85 +1,101 @@
 # Kırmızı Fil
 
-Kırmızı Fil; onarım kültürünü, döngüsel ekonomiyi, ikinci el kullanımını, topluluk dayanışmasını ve sosyal girişimciliği bir araya getiren modern bir dijital platformdur.
+> **In English:** Kırmızı Fil is the website and admin panel of a real community workshop space in Türkiye. Visitors sign up for workshops, courses and events, request repairs, browse second-hand items and write for the blog. The team runs registrations, payments, the cash book, meetings and content from the panel. Built with ASP.NET Core MVC (.NET 10), EF Core and SQL Server in five layers.
 
-Bu proje; Repair Cafe, Workshop, 2. El Market, Kafe, Blog, Etkinlikler ve Topluluk modüllerinden oluşan ölçeklenebilir bir ASP.NET Core MVC uygulamasıdır.
+Kırmızı Fil atölye mekânının web sitesi ve yönetim paneli. Onarım kültürünü, ikinci el kullanımını ve topluluk dayanışmasını bir araya getiren mekânın günlük işleri buradan yürür.
 
----
+**Durum:** Geliştirme sürüyor, yayına hazırlanıyor.
 
-## Vizyon
+<!-- Ekran görüntüleri: docs/images altına eklenecek -->
 
-Kırmızı Fil'i yalnızca bir web sitesi değil;
+## Sitede neler var?
 
-- topluluk platformu,
-- etkinlik yönetim sistemi,
-- ikinci el pazaryeri,
-- içerik yönetim sistemi,
-- Progressive Web App (PWA)
+- **Atölye, kurs ve etkinlikler:** Kayıtsız, "katılacağım" bildirimli ya da kontenjanlı katılım. Kontenjan dolunca bekleme listesi.
+- **Program takvimi:** Telefon ve bilgisayar takvimine eklenebilir.
+- **Kayıtlarım:** Ziyaretçi e-postasına gelen kodla kayıtlarını görür ve iptal eder.
+- **Tamir başvurusu, ikinci el vitrini ve bağış formu**
+- **Blog:** Yazılar, bülten aboneliği ve okurdan yazı gönderimi.
+- **Gönüllülük, üyelik, dilek ve öneriler**
+- **Vegan menü:** Mekânda QR kodla açılır.
+- **Site içi arama, Türkçe ve İngilizce arayüz**
+- **PWA:** Telefona yüklenir, bildirim gönderir.
 
-olarak geliştirmek.
+## Panelde neler var?
 
----
+- **Roller ve izinler:** Yönetici ve Editör. Editörün göreceği bölümler tek tek seçilir.
+- **İçerik onayı:** Editörün hazırladığı içerik yönetici onayından sonra yayınlanır.
+- **Kayıtlar:** Yoklama, rezervasyon ücreti takibi, elle kayıt, dışa aktarma. Süresi içinde ödenmeyen kayıt kendiliğinden iptal olur.
+- **Kurslar:** Ders yoklaması ve katılım belgesi.
+- **Kasa:** Gelir ve gider, dönem kapatma, içe aktarma, istatistik ve Google E-Tablolar'a aktarma.
+- **Toplantılar:** Notlar, kararlar, şablonlar ve hatırlatmalar.
+- **Paylaşım:** Etkinlik bilgilerinden sosyal medya görseli ve metni.
+- **Site metinleri ve görselleri:** Kod değiştirmeden düzenlenir.
+- **İstatistikler:** Site içinde tutulan sayfa görüntüleme ve tıklama sayıları.
+
+## Öne çıkan teknik kararlar
+
+- **Kontenjan yarışı:** Kayıtlar `Serializable` transaction içinde eklenir. Son yere aynı anda başvuran iki kişi birden kabul edilmez.
+- **Arka plan işleri:** Ödeme süresi, hatırlatma ve e-tablo aktarımı `BackgroundService` ile çalışır.
+- **Güvenli geliştirme ayarı:** Geliştirmede e-posta gönderilmez, `App_Data/emails` klasörüne yazılır.
+- **Demo modu:** `Demo:Enabled` açıkken site örnek içerikle dolar ve her gece sıfırlanır.
 
 ## Teknolojiler
 
-- ASP.NET Core MVC (.NET 10)
-- Entity Framework Core + SQL Server
-- 5 katmanlı mimari (Entities, DataAccess, Dto, Business, Web)
-- SCSS (Sass)
-- Vanilla JavaScript
-- Progressive Web App (PWA)
-- Responsive Design
-- SEO Ready
-- Accessibility (WCAG)
-- Git & GitHub
+ASP.NET Core MVC (.NET 10), Entity Framework Core, SQL Server, ASP.NET Core Identity, SCSS, Vanilla JavaScript, Web Push
 
----
+## Mimari
 
-## Yol Haritası
+| Proje | Görevi |
+| --- | --- |
+| `KirmiziFil.Entities` | Varlık sınıfları |
+| `KirmiziFil.DataAccess` | `DbContext`, repository'ler, migration'lar |
+| `KirmiziFil.Dto` | Katmanlar arasında taşınan veriler |
+| `KirmiziFil.Business` | İş kuralları, bildirimler, arka plan işleri |
+| `KirmiziFil.Web` | Site, yönetim paneli, PWA dosyaları |
 
-- [x] ASP.NET Core MVC kurulumu
-- [x] Git altyapısı
-- [x] Design System
-- [x] Component Library
-- [x] Home Page
-- [x] Veri Katmanı (EF Core)
-- [ ] Repair
-- [ ] Workshop
-- [ ] Events
-- [ ] Blog
-- [ ] Community
-- [ ] Market
-- [ ] Admin Panel
-- [ ] PWA
-- [ ] Çoklu Dil
+Ayrıntılar: [mimari](docs/architecture.md), [kod standartları](docs/coding-standards.md), [git akışı](docs/git-workflow.md)
 
----
+## Kurulum
 
-## Geliştirme Ortamı
+Gerekenler: .NET 10 SDK, SQL Server LocalDB, Node.js.
 
-1. Visual Studio ile `KirmiziFil.slnx` dosyasını açın.
-2. `KirmiziFil.Web` projesini başlangıç projesi yapın (sağ tık → Set as Startup Project). Package Manager Console'da **Default project: `KirmiziFil.DataAccess`** seçip veritabanını oluşturun:
+1. Visual Studio ile `KirmiziFil.slnx` dosyasını aç, `KirmiziFil.Web` projesini başlangıç projesi yap.
+2. Package Manager Console'da **Default project: `KirmiziFil.DataAccess`** seçip veritabanını oluştur:
 
    ```powershell
    Update-Database
    ```
 
-   Bağlantı dizesi `appsettings.json` içindedir (varsayılan: `(localdb)\MSSQLLocalDB`, veritabanı `KirmiziFilDb`).
-3. Stiller için proje kökünde `npm install`, ardından `npm run build` (ya da geliştirirken `npm run watch`). Site `style.css`, yönetim paneli `admin.css` kullanır; ikisi de bu komutla derlenir.
-4. İlk yönetici hesabı için `KirmiziFil.Web` projesine sağ tık → **Manage User Secrets** ve şunu ekleyin (şifre depoya girmez):
+   Bağlantı dizesi `appsettings.json` içindedir. Varsayılan sunucu `(localdb)\MSSQLLocalDB`, veritabanı `KirmiziFilDb`.
+3. Stilleri proje kökünde derle. Geliştirirken `npm run watch` değişiklikleri izler.
+
+   ```powershell
+   npm install
+   npm run build
+   ```
+
+4. İlk yönetici için `KirmiziFil.Web` > sağ tık > **Manage User Secrets**. Şifre depoya girmez:
 
    ```json
    {
      "AdminSeed": {
-       "Email": "ornek@kirmizifil.com",
+       "Email": "ornek@example.com",
        "Password": "enAz8karakter1",
        "DisplayName": "Ad Soyad"
      }
    }
    ```
 
-   Uygulama açılırken hiç kullanıcı yoksa bu hesap **Yönetici** rolüyle oluşturulur. Panel: `/admin`.
-5. F5 ile çalıştırın.
+   Hiç kullanıcı yoksa uygulama açılırken bu hesap **Yönetici** olarak oluşturulur.
+5. F5 ile çalıştır. Panel: `/admin`
+
+DeepL çevirisi ve Google E-Tablolar isteğe bağlıdır, anahtarları da User Secrets'a yazılır (`DeepL:ApiKey`, `GoogleSheets`).
+
+## Bilinen eksikler
+
+- Otomatik test yok
+- Ödeme havale/EFT ile alınır ve panelden elle işaretlenir, kartla ödeme yok
+- Kasa aktarımı tek yönlü: e-tabloda yapılan değişiklik siteye dönmez
 
 ---
 
